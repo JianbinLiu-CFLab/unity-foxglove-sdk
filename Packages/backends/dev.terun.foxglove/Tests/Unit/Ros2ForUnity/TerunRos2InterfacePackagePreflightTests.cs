@@ -305,7 +305,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             while (directory != null)
             {
                 if (File.Exists(Path.Combine(directory.FullName, ".gitattributes"))
-                    && Directory.Exists(Path.Combine(directory.FullName, "Packages", "dev.unity2foxglove.sdk")))
+                    && Directory.Exists(Path.Combine(directory.FullName, "Packages", "backends", "dev.terun.foxglove")))
                 {
                     return directory.FullName;
                 }

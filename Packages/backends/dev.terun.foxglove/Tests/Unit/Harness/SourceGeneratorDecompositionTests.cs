@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SourceGeneratorCompileSurfacesIncludeSplitFiles()
         {
-            var testSurface = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props");
+            var testSurface = TestSources.Text("Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props");
 
             var testSurfaceDoc = XDocument.Parse(testSurface);
             Assert.True(testSurfaceDoc.Descendants().Attributes()
@@ -33,9 +33,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             foreach (var root in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor",
-                         "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared",
-                         "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared",
+                         "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor",
+                         "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared",
+                         "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared",
                      })
             {
                 var validatorRoot = CSharpSyntaxTree.ParseText(TestSources.Text(root + "/TerunGenerationModelValidator.cs")).GetRoot();
@@ -57,9 +57,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var paths = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/TerunGenerationModelValidator.cs",
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/TerunGenerationModelValidator.cs"
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs",
+                "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared/TerunGenerationModelValidator.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/TerunGenerationModelValidator.cs"
             };
             var expected = TestSources.Text(paths[0]);
 

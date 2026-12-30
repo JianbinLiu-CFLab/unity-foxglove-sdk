@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void RemoteMcapRefreshReusesCachedReplayPathAndBearerToken()
         {
             var serverDir = Path.Combine(TestSources.RepoRoot,
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager");
             var serverFiles = Directory.GetFiles(serverDir, "FoxgloveManager.Server*.cs", SearchOption.AllDirectories)
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToArray();
@@ -64,7 +64,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ManagerEditorCachesTransportAndServiceSnapshotsPerRepaintFrame()
         {
             var editorDir = Path.Combine(TestSources.RepoRoot,
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager");
             var editorFiles = Directory.GetFiles(editorDir, "FoxgloveManagerEditor*.cs", SearchOption.AllDirectories)
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToArray();
@@ -106,7 +106,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void CoreManagerEditorStaysFreeOfOptionalRos2AndBridgeDrawers()
         {
             var editorDir = Path.Combine(TestSources.RepoRoot,
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager");
             var csFiles = Directory.GetFiles(editorDir, "*.cs", SearchOption.AllDirectories)
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToArray();

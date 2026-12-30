@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             VerifyScriptContractPin();
 
-            var perfProgram = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Performance/Program.cs", null);
+            var perfProgram = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Performance/Program.cs", null);
             Assert.Contains("GitCommitTimeoutMs", CollectIdentifiers(perfProgram));
             Assert.Contains(perfProgram.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "startedAtUtc"
@@ -50,10 +50,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(openH264ProbeLines.Any(l => l.IndexOf("PartialFrame", StringComparison.Ordinal) >= 0));
             Assert.True(openH264ProbeLines.Any(l => l.IndexOf("--openh264-dll is ignored on non-Windows builds", StringComparison.Ordinal) >= 0));
 
-            var serializerRegistry = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrSerializerRegistry.g.cs", null);
+            var serializerRegistry = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrSerializerRegistry.g.cs", null);
             RequireLiteralPresent(CollectStrings(serializerRegistry), "does not have a deterministic sample factory");
 
-            var catalog = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/FoxgloveRos2MsgSchemaCatalog.cs", null);
+            var catalog = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/FoxgloveRos2MsgSchemaCatalog.cs", null);
             Assert.Contains(catalog.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "BySchemaName.TryGetValue"
                     && inv.ArgumentList.Arguments.Count == 2);
@@ -62,11 +62,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void VideoSidecarArchitectureContracts()
         {
-            var mfMain = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs", null);
-            var mfCom = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.ComInterop.cs", null);
-            var mfLifecycle = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.Lifecycle.cs", null);
-            var mfNative = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.NativeLifecycle.cs", null);
-            var mfOutput = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.Output.cs", null);
+            var mfMain = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs", null);
+            var mfCom = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.ComInterop.cs", null);
+            var mfLifecycle = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.Lifecycle.cs", null);
+            var mfNative = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.NativeLifecycle.cs", null);
+            var mfOutput = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.Output.cs", null);
             var mfTrees = new[] { mfMain, mfCom, mfLifecycle, mfNative, mfOutput };
             var createSample = RequireMethod(mfNative, "CreateSample");
             Assert.Contains(createSample.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -108,7 +108,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && b.Left.ToString() == "worker != null"
                     && b.Right.ToString() == "worker.IsAlive");
 
-            var pipeline = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs", null);
+            var pipeline = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs", null);
             var submit = RequireMethod(pipeline, "SubmitVideoFrame");
             Assert.Contains(submit.ConstraintClauses,
                 cc => cc.Name.Identifier.ValueText == "TFrameBytes"
@@ -133,8 +133,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(token, pipelineIds);
             }
 
-            var openH264 = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs", null);
-            var openWorker = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/WorkerLifecycle.cs", null);
+            var openH264 = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs", null);
+            var openWorker = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/WorkerLifecycle.cs", null);
             var openIds = CollectIdentifiers(openH264);
             Assert.Contains("ICameraVideoRgbFrameSourceSidecar", openIds);
             Assert.Contains("TrySubmitRgbFrame", openIds);
@@ -160,13 +160,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression.ToString() == "ReadLittleEndianLength"
                     && inv.ArgumentList.Arguments.Count == 3
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "header");
-            var openProtocol = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/ProtocolAndOutput.cs", null);
+            var openProtocol = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/ProtocolAndOutput.cs", null);
             var readLength = RequireMethod(openProtocol, "ReadLittleEndianLength");
             Assert.Empty(readLength.DescendantNodes().OfType<ArrayCreationExpressionSyntax>());
             Assert.Empty(readLength.DescendantNodes().OfType<ImplicitArrayCreationExpressionSyntax>());
             Assert.Empty(readLength.DescendantNodes().OfType<StackAllocArrayCreationExpressionSyntax>());
 
-            var normalizer = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/H264AccessUnitNormalizer.cs", null);
+            var normalizer = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/H264AccessUnitNormalizer.cs", null);
             var tryNorm = RequireMethod(normalizer, "TryNormalizeSample");
             var buildAnnexB = RequireMethod(normalizer, "BuildAnnexB");
             Assert.Contains(tryNorm.DescendantNodes().OfType<ForEachStatementSyntax>(),
@@ -174,14 +174,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(buildAnnexB.DescendantNodes().OfType<ForEachStatementSyntax>(),
                 fe => fe.Identifier.ValueText == "nal" && fe.Expression.ToString() == "nals");
 
-            var h264 = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs", null);
-            var h265 = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs", null);
+            var h264 = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs", null);
+            var h265 = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs", null);
             Assert.Contains(h264.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "TryEnqueueFrame" && m.TypeParameterList != null);
             Assert.Contains(h265.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "TryEnqueueFrame" && m.TypeParameterList != null);
 
-            var session = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs", null);
+            var session = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs", null);
             Assert.Contains("ICameraVideoSidecarDeferredCleanup", CollectIdentifiers(session));
             Assert.Contains(session.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "CameraVideoSidecarRetirementRegistry.Retire");
@@ -194,7 +194,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             VerifyScriptContractPin();
 
-            var manager = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs", null);
+            var manager = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs", null);
             Assert.Contains(manager.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "_enableRemoteMcapFileServer");
             Assert.Contains(manager.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -205,7 +205,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 v => v.Identifier.ValueText == "_disableLivePublishers"
                     && (v.Initializer == null || v.Initializer.Value.IsKind(SyntaxKind.FalseLiteralExpression)));
 
-            var editor = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs", null);
+            var editor = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Mcap.cs", null);
             var editorStrings = CollectStrings(editor);
             foreach (var label in new[]
             {
@@ -251,7 +251,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "foxgloveUrl");
 
-            var setup = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs", null);
+            var setup = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Setup.cs", null);
             Assert.Contains(setup.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.LogicalAndExpression)
                     && b.Left.ToString() == "_replayAutoPlay"

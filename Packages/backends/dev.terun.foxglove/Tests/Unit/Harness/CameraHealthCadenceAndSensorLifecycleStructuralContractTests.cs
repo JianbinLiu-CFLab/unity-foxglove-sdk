@@ -22,8 +22,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class CameraHealthCadenceAndSensorLifecycleStructuralContractTests
     {
-        private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
-        private const string R2fuRoot = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string CoreRoot = "Packages/backends/dev.terun.foxglove";
+        private const string R2fuRoot = "Packages/ros2/dev.terun.ros2.native";
 
         /// <summary>
         /// Verifies pure camera health policy modes, admission ordering before render,
@@ -495,7 +495,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var dir = AppContext.BaseDirectory;
                 while (!string.IsNullOrEmpty(dir))
                 {
-                    if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                    if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                         return dir;
                     dir = Path.GetDirectoryName(dir);
                 }

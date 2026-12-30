@@ -304,7 +304,8 @@ namespace Unity.FoxgloveSDK.UnitTests
             var path = Path.Combine(
                 LocateRepoRoot(),
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Protocol",
                 "BinaryEncoding.cs");
@@ -349,7 +350,7 @@ namespace Unity.FoxgloveSDK.UnitTests
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null)
             {
-                if (File.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir.FullName;
                 dir = dir.Parent;
             }

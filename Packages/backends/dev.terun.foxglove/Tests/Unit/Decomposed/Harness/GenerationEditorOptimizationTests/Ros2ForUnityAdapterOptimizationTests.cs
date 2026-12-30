@@ -33,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             })
             {
                 var root = CSharpSyntaxTree.ParseText(
-                    TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/" + file),
+                    TestSources.Text("Packages/ros2/dev.terun.ros2.native/Runtime/Native/" + file),
                     CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetRoot();
                 var fields = root.DescendantNodes().OfType<FieldDeclarationSyntax>().ToArray();
                 var locals = root.DescendantNodes().OfType<VariableDeclaratorSyntax>().ToArray();
@@ -59,7 +59,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CameraBridgeDiscoversPublishersOnceAndKeepsOwnershipDeferred()
         {
-            var cameraBridge = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
+            var cameraBridge = TestSources.Text("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
             Assert.Equal(1, TestSources.Count(cameraBridge, "FindObjectsByType<FoxgloveCameraPublisher>"));
         }
     }

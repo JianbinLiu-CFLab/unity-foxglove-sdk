@@ -174,7 +174,7 @@ namespace UnityEngine
             var canonical = TerunManifestJsonWriter.WriteCanonical(manifest);
             var legacyRuntimeDto = new TerunSchemaManifestInfo(
                 1,
-                "dev.unity2foxglove.sdk",
+                "dev.terun.foxglove",
                 "TerunSchemaManifestGenerator",
                 1,
                 manifest.GlobalManifestHash,

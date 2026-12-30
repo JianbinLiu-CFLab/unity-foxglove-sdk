@@ -25,8 +25,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class CustomRos2InterfaceAndDataTransportContractsTests
     {
-        private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
-        private const string R2fuRoot = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string CoreRoot = "Packages/backends/dev.terun.foxglove";
+        private const string R2fuRoot = "Packages/ros2/dev.terun.ros2.native";
 
         /// <summary>
         /// Verifies Data Transport Inspector foldout neutrality and Terun transport provider

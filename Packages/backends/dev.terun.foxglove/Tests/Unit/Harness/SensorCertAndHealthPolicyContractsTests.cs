@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void VirtualImuOverrideQueueAndDispatchContractsHold()
         {
-            var imuRoot = SensorCertHealthParse("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
+            var imuRoot = SensorCertHealthParse("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Imu/VirtualImu.cs");
             SensorCertHealthAssertMutableField(imuRoot, "_initialized", "bool");
             SensorCertHealthAssertMutableField(imuRoot, "_nextDroppedSamplesLogTime", "double");
 
@@ -46,7 +46,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CertificateGeneratorUsesPairTransactionAndValidMeta()
         {
-            var genRoot = SensorCertHealthParse("Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
+            var genRoot = SensorCertHealthParse("Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
             Assert.True(genRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "FoxgloveCertificatePairTransaction.Begin"));
             Assert.True(genRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
@@ -57,14 +57,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Any(inv => inv.Expression.ToString() == "transaction.Commit"
                     && inv.ArgumentList.Arguments.Count == 0));
 
-            var csprojPath = Path.Combine(SensorCertHealthRepoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj".Replace('/', Path.DirectorySeparatorChar));
+            var csprojPath = Path.Combine(SensorCertHealthRepoRoot, "Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj".Replace('/', Path.DirectorySeparatorChar));
             var includes = XDocument.Load(csprojPath).Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => ((string)e.Attribute("Include") ?? string.Empty).Replace('\\', '/'))
                 .ToArray();
             Assert.Contains("../../Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs", includes);
 
-            var metaLines = SensorCertHealthReadText("Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveCertificatePairTransaction.cs.meta")
+            var metaLines = SensorCertHealthReadText("Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveCertificatePairTransaction.cs.meta")
                 .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
             var guidLine = Assert.Single(metaLines, l => l.StartsWith("guid:", StringComparison.Ordinal));
             var guid = guidLine.Substring("guid:".Length).Trim();
@@ -75,21 +75,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CameraHealthDiagnosticsSidecarAndModeResetContractsHold()
         {
-            var diagRoot = SensorCertHealthParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs");
+            var diagRoot = SensorCertHealthParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs");
             Assert.NotNull(SensorCertHealthFindMethod(diagRoot, "AllowCameraCaptureBySourceRate"));
             Assert.True(diagRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression is MemberAccessExpressionSyntax ma
                     && ma.Name.Identifier.ValueText == "RecordRateSkip"
                     && inv.ArgumentList.Arguments.Count == 0));
 
-            var ifaceRoot = SensorCertHealthParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/ICameraVideoEncoderSidecar.cs");
+            var ifaceRoot = SensorCertHealthParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/ICameraVideoEncoderSidecar.cs");
             var props = ifaceRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>()
                 .Select(p => p.Identifier.ValueText)
                 .ToArray();
             Assert.Contains("OutputQueueDepth", props);
             Assert.Contains("MaxOutputQueue", props);
 
-            var editorRoot = SensorCertHealthParse("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
+            var editorRoot = SensorCertHealthParse("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             var applyBlocks = editorRoot.DescendantNodes().OfType<BlockSyntax>()
                 .Where(b => b.Statements.Count >= 3)
                 .ToArray();

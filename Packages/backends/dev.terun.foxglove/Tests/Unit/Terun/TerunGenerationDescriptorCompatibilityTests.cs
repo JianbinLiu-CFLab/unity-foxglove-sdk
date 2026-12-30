@@ -347,7 +347,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.True(File.Exists(Path.Combine(
                 FindRepoRoot(),
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Tests",
                 "Unit",
                 "TestHelpers",
@@ -363,7 +364,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                  directory = directory.Parent)
             {
                 if (File.Exists(Path.Combine(directory.FullName, "README.md"))
-                    && Directory.Exists(Path.Combine(directory.FullName, "Packages", "dev.unity2foxglove.sdk")))
+                    && Directory.Exists(Path.Combine(directory.FullName, "Packages", "backends", "dev.terun.foxglove")))
                 {
                     return directory.FullName;
                 }

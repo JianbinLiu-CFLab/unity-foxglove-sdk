@@ -40,7 +40,7 @@ class ComposeUnityManifestTests(unittest.TestCase):
                     selected = {
                         name
                         for name in manifest["dependencies"]
-                        if name.startswith(("dev.unity2foxglove.", "dev.terun."))
+                        if name.startswith("dev.terun.")
                     }
                     self.assertTrue(selected)
                     package_data = {
@@ -51,13 +51,13 @@ class ComposeUnityManifestTests(unittest.TestCase):
                     }
                     for name, data in package_data.items():
                         for dependency, version in data.get("dependencies", {}).items():
-                            if dependency.startswith(("dev.unity2foxglove.", "dev.terun.")):
+                            if dependency.startswith("dev.terun."):
                                 self.assertIn(dependency, selected)
                                 self.assertEqual(
                                     version,
                                     package_data[dependency]["version"],
                                 )
-                        self.assertFalse(set(data.get("unity2foxgloveConflicts", [])) & selected)
+                        self.assertFalse(set(data.get("terunConflicts", [])) & selected)
 
     def test_rejects_invalid_distro_shape_without_writing(self) -> None:
         """Distro arguments must match the selected native profile before mutation."""
@@ -112,7 +112,7 @@ class ComposeUnityManifestTests(unittest.TestCase):
             self.assertEqual(0, self._run(project, "core", None).returncode)
             dependencies = self._read_manifest(project)["dependencies"]
             self.assertNotIn("dev.terun.ros2.runtime.jazzy.win64", dependencies)
-            self.assertNotIn("dev.unity2foxglove.ros2forunity", dependencies)
+            self.assertNotIn("dev.terun.ros2.native", dependencies)
 
     def test_profile_switch_removes_native_facade_from_non_native_profiles(self) -> None:
         """Switching from native to any non-native profile removes the native facade."""
@@ -122,22 +122,22 @@ class ComposeUnityManifestTests(unittest.TestCase):
                     self.assertEqual(0, self._run(project, "native", "jazzy").returncode)
                     self.assertEqual(0, self._run(project, profile, None).returncode)
                     dependencies = self._read_manifest(project)["dependencies"]
-                    self.assertNotIn("dev.unity2foxglove.ros2forunity", dependencies)
+                    self.assertNotIn("dev.terun.ros2.native", dependencies)
 
     def test_core_profile_removes_an_installed_rerun_package(self) -> None:
         """Selecting the Foxglove SDK removes the mutually exclusive Rerun package."""
         with self._project() as project:
             manifest_path = project / "Packages" / "manifest.json"
             manifest = self._read_manifest(project)
-            manifest["dependencies"]["dev.unity2foxglove.rerun"] = "file:" + os.path.relpath(
-                ROOT / "Packages" / "dev.unity2foxglove.rerun", manifest_path.parent
+            manifest["dependencies"]["dev.terun.rerun"] = "file:" + os.path.relpath(
+                ROOT / "Packages" / "backends" / "dev.terun.rerun", manifest_path.parent
             ).replace(os.sep, "/")
             manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
             result = self._run(project, "core", None)
             self.assertEqual(0, result.returncode, result.stderr)
             dependencies = self._read_manifest(project)["dependencies"]
-            self.assertNotIn("dev.unity2foxglove.rerun", dependencies)
-            self.assertIn("dev.unity2foxglove.sdk", dependencies)
+            self.assertNotIn("dev.terun.rerun", dependencies)
+            self.assertIn("dev.terun.foxglove", dependencies)
 
     def test_atomic_replace_preserves_manifest_mode(self) -> None:
         """Atomic composition retains the existing POSIX manifest mode."""
@@ -178,24 +178,24 @@ class ComposeUnityManifestTests(unittest.TestCase):
         with self._project() as project:
             manifest_path = project / "Packages" / "manifest.json"
             manifest = self._read_manifest(project)
-            manifest["dependencies"]["dev.unity2foxglove.ros2bridge"] = (
+            manifest["dependencies"]["dev.terun.ros2.bridge"] = (
                 "file:"
                 + os.path.relpath(
-                    ROOT / "Packages" / "dev.unity2foxglove.ros2bridge",
+                    ROOT / "Packages" / "ros2" / "dev.terun.ros2.bridge",
                     manifest_path.parent,
                 ).replace(os.sep, "/")
             )
             manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
             result = self._run(project, "native-custom", "jazzy")
             self.assertEqual(0, result.returncode, result.stderr)
-            self.assertIn("dev.unity2foxglove.ros2bridge", self._read_manifest(project)["dependencies"])
+            self.assertIn("dev.terun.ros2.bridge", self._read_manifest(project)["dependencies"])
 
     def test_rejects_external_fake_local_entry_without_writing(self) -> None:
         """A local-looking package entry outside the repository is rejected before writing."""
         with self._project() as project:
             manifest_path = project / "Packages" / "manifest.json"
             manifest = self._read_manifest(project)
-            manifest["dependencies"]["dev.unity2foxglove.fake"] = "file:../../outside/fake"
+            manifest["dependencies"]["dev.terun.fake"] = "file:../../outside/fake"
             manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
             before = manifest_path.read_bytes()
             result = self._run(project, "core", None)
@@ -217,14 +217,14 @@ class ComposeUnityManifestTests(unittest.TestCase):
     def test_references_packages_in_layer_folders(self) -> None:
         """A package below a layer folder is referenced by its real path."""
         with self._project() as project:
-            for package_id in ("dev.unity2foxglove.sdk", "dev.unity2foxglove.ros2bridge"):
+            for package_id in ("dev.terun.foxglove", "dev.terun.ros2.bridge"):
                 package = project / "source-packages" / "layer" / package_id
                 package.mkdir(parents=True)
                 (package / "package.json").write_text(json.dumps({"name": package_id}), encoding="utf-8")
             result = self._run(project, "bridge", None, packages_root=project / "source-packages")
             self.assertEqual(0, result.returncode, result.stderr)
             dependencies = self._read_manifest(project)["dependencies"]
-            self.assertEqual("file:../source-packages/layer/dev.unity2foxglove.sdk", dependencies["dev.unity2foxglove.sdk"])
+            self.assertEqual("file:../source-packages/layer/dev.terun.foxglove", dependencies["dev.terun.foxglove"])
 
     def test_rejects_comments_and_trailing_commas(self) -> None:
         """JSON comments and trailing commas are rejected instead of rewritten."""

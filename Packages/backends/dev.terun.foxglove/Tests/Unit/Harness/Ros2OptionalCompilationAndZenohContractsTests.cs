@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void OptionalNativeAndAdapterLanePropsContractsHold()
         {
-            var unitPath = "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj";
+            var unitPath = "Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj";
 
             foreach (var rel in new[] { unitPath })
             {
@@ -42,7 +42,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.True(raw.Length > 0);
             }
 
-            var propsDoc = XDocument.Load(R2OptFullPath("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
+            var propsDoc = XDocument.Load(R2OptFullPath("Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props"));
             var compileEls = propsDoc.Descendants().Where(e => e.Name.LocalName == "Compile").ToArray();
             Assert.True(compileEls.Any(e => ((string)e.Attribute("Remove") ?? string.Empty).Replace('\\', '/')
                 .EndsWith("/Runtime/Native/**/*.cs", StringComparison.Ordinal)));
@@ -54,12 +54,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Contains("ITerun*.cs", StringComparison.Ordinal)));
 
             var editorModelsEl = compileEls.Single(e => ((string)e.Attribute("Include") ?? string.Empty).Replace('\\', '/')
-                .EndsWith("dev.unity2foxglove.ros2forunity/Editor/Native/Terun/**/*.cs", StringComparison.Ordinal));
+                .EndsWith("dev.terun.ros2.native/Editor/Native/Terun/**/*.cs", StringComparison.Ordinal));
             var cond = (string)editorModelsEl.Attribute("Condition") ?? string.Empty;
             Assert.True(cond.Contains("IncludeRos2ForUnityAdapter", StringComparison.Ordinal)
                 && cond.Contains("IncludeRos2ForUnityNative", StringComparison.Ordinal));
 
-            var stubRoot = R2OptParse("Packages/dev.unity2foxglove.sdk/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs");
+            var stubRoot = R2OptParse("Packages/backends/dev.terun.foxglove/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs");
             var nodeCls = stubRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "ROS2Node");
             var internalCtor = nodeCls.DescendantNodes().OfType<ConstructorDeclarationSyntax>()
@@ -77,7 +77,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CustomInterfaceDefineAndPreflightContractsHold()
         {
-            var defineRoot = R2OptParse("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeDefineInstaller.cs");
+            var defineRoot = R2OptParse("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeDefineInstaller.cs");
             Assert.True(defineRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression is IdentifierNameSyntax id
                     && id.Identifier.ValueText == "GetActiveCustomTypesupportSelection"
@@ -96,7 +96,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].ToString() == "parts"
                     && inv.ArgumentList.Arguments[1].ToString() == "Ros2ForUnityRuntimeSelection.CustomTypesupportCompileSymbol"));
 
-            var preflightRoot = R2OptParse("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityCustomTypesupportPreflight.cs");
+            var preflightRoot = R2OptParse("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportPreflight.cs");
             Assert.True(preflightRoot.DescendantNodes().OfType<IfStatementSyntax>()
                 .Any(ifs => ifs.Condition.ToString().Contains("input.Selection == null || !input.Selection.IsReady", StringComparison.Ordinal)));
             Assert.True(preflightRoot.DescendantNodes().OfType<IfStatementSyntax>()
@@ -106,7 +106,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ZenohRouterSettingsEnvLeaseAndInspectorOrderContractsHold()
         {
-            var selDir = "Packages/dev.unity2foxglove.ros2forunity/Editor/Decomposed/Ros2ForUnityRuntimeSelection/";
+            var selDir = "Packages/ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityRuntimeSelection/";
             var envRoot = R2OptParse(selDir + "EnvironmentLease.cs");
             var restartRoot = R2OptParse(selDir + "RestartAndEnvironment.cs");
             var sessionRoot = R2OptParse(selDir + "SessionAndCommunication.cs");
@@ -132,7 +132,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Any(ce => ce.Condition.ToString() == "string.IsNullOrWhiteSpace(rmwImplementation)"
                     && ce.WhenTrue.ToString() == "null"));
 
-            var zenohRoot = R2OptParse("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityZenohRouterSettings.cs");
+            var zenohRoot = R2OptParse("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityZenohRouterSettings.cs");
             Assert.True(zenohRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Any(v => v.Identifier.ValueText == "DefaultZenohRouterPort"
                     && v.Initializer != null
@@ -162,7 +162,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(zenohRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "Ros2ForUnityEditorEnvironmentLease.Set"));
 
-            var guardRoot = R2OptParse("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs");
+            var guardRoot = R2OptParse("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimePlayModeGuard.cs");
             Assert.True(guardRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression is MemberAccessExpressionSyntax ma
                     && ma.Name.Identifier.ValueText == "RestoreEditorProcessEnvironment"
@@ -172,7 +172,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && ma.Name.Identifier.ValueText == "GetZenohRouterEndpointRequiringEditorRestart"
                     || inv.Expression.ToString() == "GetZenohRouterEndpointRequiringEditorRestart"));
 
-            var inspRoot = R2OptParse("Packages/dev.unity2foxglove.ros2forunity/Editor/TerunRos2CustomTypesupportInspector.cs");
+            var inspRoot = R2OptParse("Packages/ros2/dev.terun.ros2.native/Editor/TerunRos2CustomTypesupportInspector.cs");
             var headerLit = inspRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .First(l => l.IsKind(SyntaxKind.StringLiteralExpression)
                     && l.Token.ValueText.Contains("Custom Terun ROS 2 Interface", StringComparison.Ordinal));

@@ -1,5 +1,5 @@
 {
-  "name": "dev.unity2foxglove.remotegateway.win64",
+  "name": "dev.terun.foxglove.gateway.win64",
   "version": "0.1.0-preview.1",
   "displayName": "Unity2Foxglove Remote Gateway - Win64",
   "license": "Apache-2.0",
@@ -14,7 +14,7 @@
     "win64"
   ],
   "dependencies": {
-    "dev.unity2foxglove.sdk": "1.9.8"
+    "dev.terun.foxglove": "1.9.8"
   },
   "author": {
     "name": "Unity2Foxglove"

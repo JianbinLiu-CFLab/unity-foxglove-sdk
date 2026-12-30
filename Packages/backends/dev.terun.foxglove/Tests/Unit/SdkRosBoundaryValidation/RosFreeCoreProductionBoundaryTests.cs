@@ -23,13 +23,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
     {
         private static readonly string[] ProductionRoots =
         {
-            "Packages/dev.unity2foxglove.sdk/Runtime",
-            "Packages/dev.unity2foxglove.sdk/Editor"
+            "Packages/backends/dev.terun.foxglove/Runtime",
+            "Packages/backends/dev.terun.foxglove/Editor"
         };
 
         private static readonly string[] CheckedInGeneratedProductionFiles =
         {
-            "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt"
+            "Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt"
         };
 
         private static readonly string[] TextExtensions =
@@ -114,7 +114,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
         public void CheckedInGeneratedCoreSourceIsPartOfTheProductionScan()
         {
             const string generatedSource =
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt";
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt";
             var scanned = EnumerateProductionFiles()
                 .Select(Relative)
                 .ToArray();
@@ -128,8 +128,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
 
         [Fact]
         public void SdkReadmeRoutesRosTransportsToCompanionPackages()
-            => Assert.True(MarkdownContractDocument.LoadRepositoryFile("Packages/dev.unity2foxglove.sdk/README.md")
-                .HasInlineCodeToken("dev.unity2foxglove.ros2bridge"));
+            => Assert.True(MarkdownContractDocument.LoadRepositoryFile("Packages/backends/dev.terun.foxglove/README.md")
+                .HasInlineCodeToken("dev.terun.ros2.bridge"));
 
         [Fact]
         public void Phase162SetupUsesR2fuProviderInsteadOfRemovedManagerField()
@@ -177,7 +177,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
         public void BridgeSampleUsesProviderSerialization()
         {
             var components = StructuredYamlContract.LoadUnityYamlDocuments(
-                    "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scenes/Ros2BridgeSample.unity")
+                    "Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/Scenes/Ros2BridgeSample.unity")
                 .Where(document => document.ClassId == "114")
                 .ToDictionary(document => document.FileId, document => document.Root.GetMapping("MonoBehaviour"));
 

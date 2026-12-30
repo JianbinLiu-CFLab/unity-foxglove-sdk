@@ -24,19 +24,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class RuntimeTransformCursorAndCoreContractsTests
     {
-        private const string TransformPublisherPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs";
-        private const string CoordConverterPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/CoordinateConverterFloat3.cs";
-        private const string MazeBuilderPath = "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/ProceduralMazeBuilder.cs";
-        private const string LidarSchedulerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs";
-        private const string CursorEndpointPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs";
-        private const string SourceHelpersPath = "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/PhaseValidationSourceHelpers.cs";
-        private const string SubscriptionRegistryPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs";
-        private const string ClientPublishHandlerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs";
-        private const string GraphHandlerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs";
-        private const string McapReplayEnginePath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs";
-        private const string ReplayPropertyCachePath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPropertyCache.cs";
-        private const string McapReaderIndexingTestsPath = "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapReaderIndexingTests.cs";
-        private const string WsHandshakeHandlerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsHandshakeHandler.cs";
+        private const string TransformPublisherPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs";
+        private const string CoordConverterPath = "Packages/backends/dev.terun.foxglove/Runtime/Sensors/CoordinateConverterFloat3.cs";
+        private const string MazeBuilderPath = "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/ProceduralMazeBuilder.cs";
+        private const string LidarSchedulerPath = "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs";
+        private const string CursorEndpointPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs";
+        private const string SourceHelpersPath = "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/PhaseValidationSourceHelpers.cs";
+        private const string SubscriptionRegistryPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Registries/SubscriptionRegistry.cs";
+        private const string ClientPublishHandlerPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/SessionClientPublishHandler.cs";
+        private const string GraphHandlerPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/SessionGraphHandler.cs";
+        private const string McapReplayEnginePath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayEngine.cs";
+        private const string ReplayPropertyCachePath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayPropertyCache.cs";
+        private const string McapReaderIndexingTestsPath = "Packages/backends/dev.terun.foxglove/Tests/Unit/Mcap/McapReaderIndexingTests.cs";
+        private const string WsHandshakeHandlerPath = "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsHandshakeHandler.cs";
 
         /// <summary>
         /// Verifies Phase 164-34 transform/maze, Phase 164-35 LiDAR crossings, and Phase 164-37 validation scan contracts.

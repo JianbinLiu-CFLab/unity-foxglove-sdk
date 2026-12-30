@@ -148,8 +148,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             while (dir != null)
             {
                 if (File.Exists(Path.Combine(dir.FullName, "Unity2Foxglove.sln"))
-                    || (Directory.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.sdk"))
-                        && Directory.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.ros2bridge"))))
+                    || (Directory.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove"))
+                        && Directory.Exists(Path.Combine(dir.FullName, "Packages", "ros2", "dev.terun.ros2.bridge"))))
                     return dir.FullName;
 
                 dir = dir.Parent;

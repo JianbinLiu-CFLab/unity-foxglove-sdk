@@ -19,17 +19,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TerunCodegenDecompositionAndSharedTraversalContractsHold()
         {
-            var codegenRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+            var codegenRoot = UfcParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             var codegenCls = codegenRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "TerunCodeGenerator");
             Assert.True(UfcHasExactMods(codegenCls, SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword, SyntaxKind.PartialKeyword));
 
-            var memberDataRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunMemberData.cs");
+            var memberDataRoot = UfcParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunMemberData.cs");
             var memberDataCls = memberDataRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "MemberData");
             Assert.True(UfcHasExactMods(memberDataCls, SyntaxKind.PublicKeyword, SyntaxKind.SealedKeyword));
 
-            var scannerRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
+            var scannerRoot = UfcParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunAssemblyScanner.cs");
             var combinedScan = UfcSingleMethod(scannerRoot, "ScanTerunMembersAndServices");
             Assert.True(UfcHasExactMods(combinedScan, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword));
             Assert.Equal("TerunAndServiceScanResult", combinedScan.ReturnType.ToString());
@@ -55,7 +55,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && inv.ArgumentList.Arguments.Count == 1
                 && inv.ArgumentList.Arguments[0].ToString() == "type"));
 
-            var validatorRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceValidator.cs");
+            var validatorRoot = UfcParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunServiceValidator.cs");
             var scanService = UfcSingleMethod(validatorRoot, "ScanServiceType");
             Assert.True(UfcHasExactMods(scanService, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword));
             Assert.Equal("List<TerunServiceSourceEmitter.ServiceMethod>", scanService.ReturnType.ToString());
@@ -67,7 +67,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void InputHubSessionRebindContractHolds()
         {
-            var hubRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveInputHub.cs");
+            var hubRoot = UfcParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveInputHub.cs");
             var setManager = UfcSingleMethod(hubRoot, "SetManager");
             var unsub = setManager.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .Single(a => a.IsKind(SyntaxKind.SubtractAssignmentExpression)
@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void InputHubDispatchAuthorizationContractHolds()
         {
-            var hubRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveInputHub.cs");
+            var hubRoot = UfcParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveInputHub.cs");
             var dispatch = UfcSingleMethod(hubRoot, "OnClientMessage");
             var refreshCall = dispatch.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "ApplyManagerPolicy"
@@ -116,7 +116,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void InputHubRouterTransportAndManifestContractsHold()
         {
-            var hubRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveInputHub.cs");
+            var hubRoot = UfcParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveInputHub.cs");
             var dispatch = UfcSingleMethod(hubRoot, "OnClientMessage");
             var diagIf = dispatch.DescendantNodes().OfType<IfStatementSyntax>().Single(ifs =>
                 ifs.Condition.DescendantNodes().OfType<BinaryExpressionSyntax>().Any(b =>
@@ -135,12 +135,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && inv.ArgumentList.Arguments[0].ToString() == "result.Diagnostic");
             Assert.True(stagedExpr.SpanStart < diagCheck.SpanStart);
 
-            var routerRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunInputRouter.cs");
+            var routerRoot = UfcParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInputRouter.cs");
             var snapField = routerRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_registrationSnapshots"));
             Assert.Equal("Dictionary<string, Registration[]>", snapField.Declaration.Type.ToString());
 
-            var providerRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
+            var providerRoot = UfcParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var resolveSchema = UfcSingleMethod(providerRoot, "TryResolveTransportSchema");
             Assert.True(resolveSchema.DescendantNodes().OfType<TryStatementSyntax>().Any(ts =>
                 ts.Block.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
@@ -149,7 +149,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].ToString() == "contribution.StableSchemaId")
                 && ts.Catches.Any(cc => cc.Declaration?.Type.ToString() == "Exception")));
 
-            var manifestRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestWriter.cs");
+            var manifestRoot = UfcParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestWriter.cs");
             Assert.True(manifestRoot.DescendantNodes().OfType<FieldDeclarationSyntax>().Any(f =>
                 UfcHasExactMods(f, SyntaxKind.PublicKeyword, SyntaxKind.ConstKeyword)
                 && f.Declaration.Type.ToString() == "int"
@@ -163,7 +163,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RuntimeStopCleanupContractHolds()
         {
-            var runtimeLifecycle = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.Lifecycle.cs");
+            var runtimeLifecycle = UfcParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Lifecycle.cs");
             var runStop = UfcSingleMethod(runtimeLifecycle, "RunStopCleanup");
             var detachAccess = Assert.Single(runStop.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .Where(ma => ma.ToString() == "_recording.DetachFromSession"));
@@ -189,7 +189,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ClientEventsTeardownRuntimeStopClockAndMsgPackContractsHold()
         {
-            var ceRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
+            var ceRoot = UfcParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
             var evtStruct = ceRoot.DescendantNodes().OfType<StructDeclarationSyntax>()
                 .Single(s => s.Identifier.ValueText == "ClientEvent");
             Assert.True(evtStruct.DescendantNodes().OfType<FieldDeclarationSyntax>().Any(f =>
@@ -210,7 +210,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && inv.ArgumentList.Arguments[0].ToString() == "evt.Generation"
                 && inv.ArgumentList.Arguments[1].ToString() == "generation"));
 
-            var mgrRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+            var mgrRoot = UfcParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             var onDestroy = UfcSingleMethod(mgrRoot, "OnDestroy");
             var retryCall = onDestroy.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "FoxgloveManagerTeardownState.RunRuntimeDisposeWithRetry");
@@ -222,12 +222,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && l1.ParameterList.Parameters.Count == 0
                 && l1.Body.ToString() == "_runtime = null");
 
-            var pubBaseRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+            var pubBaseRoot = UfcParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var validateTopic = UfcSingleMethod(pubBaseRoot, "ValidateConfiguredTopic");
             Assert.True(validateTopic.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(v =>
                 v.Identifier.ValueText == "key" && v.Initializer?.Value.ToString() == "\"invalid-topic\""));
 
-            var serverRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+            var serverRoot = UfcParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var enableEnc = serverRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "_runtime.EnableMessageEncoding"
                     && inv.ArgumentList.Arguments.Count == 1
@@ -238,13 +238,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 startSession.Ancestors().OfType<MethodDeclarationSyntax>().First());
             Assert.True(enableEnc.SpanStart < startSession.SpanStart);
 
-            var clockRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
+            var clockRoot = UfcParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
             Assert.True(clockRoot.DescendantNodes().OfType<BinaryExpressionSyntax>().Any(b =>
                 b.IsKind(SyntaxKind.GreaterThanExpression)
                 && b.Left.ToString() == "deltaNs"
                 && b.Right.ToString() == "ulong.MaxValue"));
 
-            var writerRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs");
+            var writerRoot = UfcParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs");
             var writeString = UfcSingleMethod(writerRoot, "WriteString");
             var getCount = writeString.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "StrictUtf8.GetByteCount"

@@ -57,7 +57,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             var current = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(current))
             {
-                var candidate = Path.Combine(current, "Packages", "dev.unity2foxglove.sdk", "package.json");
+                var candidate = Path.Combine(current, "Packages", "backends", "dev.terun.foxglove", "package.json");
                 if (File.Exists(candidate))
                     return current;
                 current = Path.GetDirectoryName(current);
@@ -66,13 +66,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             current = Directory.GetCurrentDirectory();
             while (!string.IsNullOrEmpty(current))
             {
-                var candidate = Path.Combine(current, "Packages", "dev.unity2foxglove.sdk", "package.json");
+                var candidate = Path.Combine(current, "Packages", "backends", "dev.terun.foxglove", "package.json");
                 if (File.Exists(candidate))
                     return current;
                 current = Path.GetDirectoryName(current);
             }
 
-            throw new DirectoryNotFoundException("Unable to locate repository root containing Packages/dev.unity2foxglove.sdk/package.json.");
+            throw new DirectoryNotFoundException("Unable to locate repository root containing Packages/backends/dev.terun.foxglove/package.json.");
         }
 
         /// <summary>

@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void LaserScanReplayAndImuLifecycleContractsHold()
         {
-            var laserRoot = UsvParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
+            var laserRoot = UsvParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
             Assert.True(laserRoot.DescendantNodes().OfType<LocalDeclarationStatementSyntax>().Any(ld =>
                 ld.Declaration.Type.ToString() == "long"
                 && ld.Declaration.Variables.Any(v => v.Identifier.ValueText == "generation")));
@@ -46,17 +46,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && b.Left.ToString() == "_endAngleDegrees"
                 && b.Right.ToString() == "_cachedEndAngleDegrees"));
 
-            var transformRoot = UsvParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
+            var transformRoot = UsvParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
             Assert.True(transformRoot.DescendantNodes().OfType<IdentifierNameSyntax>()
                 .Any(id => id.Identifier.ValueText == "SuppressLivePublishersForReplay"));
 
-            var runtimeReplayRoot = UsvParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.RecordingAndReplay.cs");
+            var runtimeReplayRoot = UsvParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.RecordingAndReplay.cs");
             Assert.True(runtimeReplayRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>()
                 .Any(p => p.Identifier.ValueText == "ReplaySuppressesLivePublishing"));
             Assert.True(runtimeReplayRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Any(m => m.Identifier.ValueText == "SetReplayLiveSuppression"));
 
-            var imuRoot = UsvParse("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
+            var imuRoot = UsvParse("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Imu/VirtualImu.cs");
             Assert.True(imuRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Any(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_lifecycleGeneration")));
             Assert.True(imuRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -79,7 +79,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void OpenH264SidecarAndProbeTimestampContractsHold()
         {
             var sidecarWorker = UsvParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/WorkerLifecycle.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/WorkerLifecycle.cs");
             var writer = UsvSingleMethod(sidecarWorker, "RunStdinWriter");
             Assert.True(writer.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .Any(ma => ma.ToString() == "OpenH264AllocationPolicy.ProtocolHeaderBytes"));
@@ -148,7 +148,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void PointCloudPolicyHandoffImuBuilderJpegAndVideoTimestampContractsHold()
         {
-            var pcRoot = UsvParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var pcRoot = UsvParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var pcUpdate = UsvSingleMethod(pcRoot, "Update");
             var managerGuard = pcUpdate.DescendantNodes().OfType<IfStatementSyntax>()
                 .Single(ifs => ifs.Condition.ToString() == "_manager == null"
@@ -173,7 +173,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && inv.ArgumentList.Arguments.Count == 1
                 && inv.ArgumentList.Arguments[0].ToString() == "frame.Points"));
 
-            var imuBuilderRoot = UsvParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs");
+            var imuBuilderRoot = UsvParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs");
             Assert.True(imuBuilderRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "double.IsNaN"));
             Assert.True(imuBuilderRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
@@ -181,14 +181,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(imuBuilderRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Any(m => m.Identifier.ValueText == "ValidateFiniteVector"));
 
-            var jpegRoot = UsvParse("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/ManagedJpegEncoder.cs");
+            var jpegRoot = UsvParse("Packages/backends/dev.terun.foxglove/Runtime/Utilities/ManagedJpegEncoder.cs");
             Assert.True(jpegRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "ArrayPool<byte>.Shared.Rent"));
             Assert.True(jpegRoot.DescendantNodes().OfType<FinallyClauseSyntax>().Any(fc =>
                 fc.Block.DescendantNodes().OfType<InvocationExpressionSyntax>()
                     .Any(inv => inv.Expression.ToString() == "ArrayPool<byte>.Shared.Return")));
 
-            var videoRoot = UsvParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
+            var videoRoot = UsvParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
             Assert.True(videoRoot.DescendantNodes().OfType<IfStatementSyntax>().Any(ifs =>
                 ifs.Condition.ToString() == "accessUnit.TimestampNs == 0UL"
                 && ifs.Statement is ContinueStatementSyntax));

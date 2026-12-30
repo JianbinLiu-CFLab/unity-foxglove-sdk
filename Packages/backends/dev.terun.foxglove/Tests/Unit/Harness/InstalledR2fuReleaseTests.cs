@@ -28,12 +28,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(packageName, pkgJson.RootElement.GetProperty("name").GetString());
             Assert.Equal($"r2fu-{distro}-win64", pkgJson.RootElement.GetProperty("unity2foxgloveRuntimeId").GetString());
 
-            Assert.True(File.Exists(RepoPath($"Packages/dev.unity2foxglove.ros2forunity/Compliance/r2fu-{distro}-win64-runtime-inventory.json")));
+            Assert.True(File.Exists(RepoPath($"Packages/ros2/dev.terun.ros2.native/Compliance/r2fu-{distro}-win64-runtime-inventory.json")));
             if (distro == "lyrical")
-                Assert.True(File.Exists(RepoPath("Packages/dev.unity2foxglove.ros2forunity/Compliance/r2fu-lyrical-win64-runtime-notices.md")));
+                Assert.True(File.Exists(RepoPath("Packages/ros2/dev.terun.ros2.native/Compliance/r2fu-lyrical-win64-runtime-notices.md")));
 
             using var adoption = JsonDocument.Parse(TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Compliance/ros2-for-unity-adoption-manifest.json"));
+                "Packages/ros2/dev.terun.ros2.native/Compliance/ros2-for-unity-adoption-manifest.json"));
             var record = adoption.RootElement.GetProperty("supportedRuntimePackages").EnumerateArray()
                 .Single(entry => entry.GetProperty("packageName").GetString() == packageName);
             using var manifest = JsonDocument.Parse(TestSources.Text(package + "RuntimeSupport/runtime-manifest.json"));
@@ -94,7 +94,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             if (distro == "jazzy")
             {
                 using var compliance = JsonDocument.Parse(TestSources.Text(
-                    "Packages/dev.unity2foxglove.ros2forunity/Compliance/r2fu-jazzy-win64-runtime-inventory.json"));
+                    "Packages/ros2/dev.terun.ros2.native/Compliance/r2fu-jazzy-win64-runtime-inventory.json"));
                 var complianceHashes = compliance.RootElement.GetProperty("files").EnumerateArray().ToDictionary(
                     row => row.GetProperty("path").GetString(),
                     row => row.GetProperty("sha256").GetString(),

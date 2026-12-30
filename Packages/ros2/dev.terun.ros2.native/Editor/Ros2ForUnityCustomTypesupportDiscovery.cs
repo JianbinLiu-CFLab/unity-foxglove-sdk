@@ -162,7 +162,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             var packageValid = StringEquals(Text(package["name"]), activeAddOnPackage)
                                && package["unity2foxgloveTerunCustomTypesupportAddOn"]?.Value<bool>() == true
                                && dependencies != null
-                               && !string.IsNullOrWhiteSpace(Text(dependencies["dev.unity2foxglove.ros2forunity"]));
+                               && !string.IsNullOrWhiteSpace(Text(dependencies["dev.terun.ros2.native"]));
             var manifestValid = packageValid
                                 && source != null
                                 && baseRuntime != null

@@ -32,7 +32,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
         public void PackedPointCloudBackpressureCooldownUsesDoublePrecisionUnscaledTime()
         {
             var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
             var options = Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default
                 .WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var root = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source, options).GetRoot();

@@ -1,7 +1,7 @@
 from pathlib import Path
 import unittest
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / 'Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Transport/TerunTransportProviderRegistry.cs'
+SRC = ROOT / 'Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/TerunTransportProviderRegistry.cs'
 
 class H01MismatchCleanupTests(unittest.TestCase):
     """R4.1 regression contract."""

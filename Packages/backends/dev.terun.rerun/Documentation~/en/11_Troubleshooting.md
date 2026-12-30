@@ -9,12 +9,12 @@ Use this page when something does not work. Look first at the top of the `RerunM
 The Console shows:
 
 ```text
-Unity2Foxglove SDK (dev.unity2foxglove.sdk) and Unity2Rerun SDK (dev.unity2foxglove.rerun) cannot be installed in the same project. Remove one of them in Window > Package Manager.
+Unity2Foxglove SDK (dev.terun.foxglove) and Unity2Rerun SDK (dev.terun.rerun) cannot be installed in the same project. Remove one of them in Window > Package Manager.
 ```
 
 Keep the one you need and remove the other. If Unity asks to enter Safe Mode, exit Safe Mode first, or delete the package line from `Packages/manifest.json`. To use both, create one Unity project for each. [Choosing a package](14_Choosing_a_Package.md) compares them and explains the reason.
 
-The ROS 2 packages `dev.unity2foxglove.ros2bridge` and `dev.unity2foxglove.ros2forunity` need the Foxglove SDK. Remove them too when you keep the Rerun package.
+The ROS 2 packages `dev.terun.ros2.bridge` and `dev.terun.ros2.native` need the Foxglove SDK. Remove them too when you keep the Rerun package.
 
 ## Inspector Preflight Warning Appears
 
@@ -22,7 +22,7 @@ The custom Inspector checks common setup issues before Play Mode. Warnings are a
 
 Common fixes:
 
-1. Use the reset button if Recording Directory is inside `Packages/dev.unity2foxglove.rerun`.
+1. Use the reset button if Recording Directory is inside `Packages/backends/dev.terun.rerun`.
 2. Add one `RerunManager`, or assign a specific Manager when the scene has more than one.
 3. Use `rerun+http://127.0.0.1:9876/proxy` for loopback or `rerun+https://host:port/proxy` for non-loopback live endpoints (plaintext remote endpoints are rejected unless Allow Insecure Remote Endpoint is enabled).
 4. If Live Expected Server Cert Sha256 is set, use a `rerun+https://` endpoint and a 64-character hex SHA-256 fingerprint.

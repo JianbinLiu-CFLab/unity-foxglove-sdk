@@ -41,7 +41,7 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
     private const string ExecutableName =
         "TerunCustomRos2InterfaceSample.exe";
     private const string SampleDirectoryAssetPath =
-        "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun Custom ROS2 Interface";
+        "Packages/ros2/dev.terun.ros2.native/Samples~/Terun Custom ROS2 Interface";
     private const string SampleMetadataStagingAssetPath =
         "Assets/__Phase181SampleMetadataStaging";
     private const string SampleMetadataStagingSampleAssetPath =

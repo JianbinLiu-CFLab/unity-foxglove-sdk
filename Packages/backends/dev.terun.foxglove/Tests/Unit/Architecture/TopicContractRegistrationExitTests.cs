@@ -39,13 +39,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
             var expected = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.MessagePack.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayController.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.Publishing.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TransportEvents.cs",
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeMcapCodecs.cs",
-                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/RemoteGatewayMirrorSink.cs"
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.MessagePack.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayController.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Publishing.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TransportEvents.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeMcapCodecs.cs",
+                "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/RemoteGatewayMirrorSink.cs"
             };
 
             Assert.Equal(expected.OrderBy(path => path), actual.OrderBy(path => path));
@@ -75,7 +75,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             while (dir != null)
             {
                 if (Directory.Exists(Path.Combine(dir.FullName, "Unity2Foxglove"))
-                    && File.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                    && File.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir.FullName;
 
                 dir = dir.Parent;

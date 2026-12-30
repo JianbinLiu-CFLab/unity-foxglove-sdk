@@ -25,7 +25,8 @@ namespace Unity.FoxgloveSDK.Tests
             var dir = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Schemas",
                 "Proto",
@@ -82,7 +83,8 @@ namespace Unity.FoxgloveSDK.Tests
             var dir = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Components",
                 "TerunService");
@@ -115,7 +117,8 @@ namespace Unity.FoxgloveSDK.Tests
             var dir = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Core",
                 "Replay");
@@ -142,7 +145,8 @@ namespace Unity.FoxgloveSDK.Tests
             var dir = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Core",
                 "Runtime");
@@ -191,7 +195,8 @@ namespace Unity.FoxgloveSDK.Tests
             var dir = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "IO",
                 "Mcap",
@@ -261,7 +266,8 @@ namespace Unity.FoxgloveSDK.Tests
             var dir = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "IO",
                 "Mcap",
@@ -295,7 +301,8 @@ namespace Unity.FoxgloveSDK.Tests
             var dir = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Editor",
                 "SourceGenerators",
                 "src");
@@ -323,7 +330,8 @@ namespace Unity.FoxgloveSDK.Tests
             var dir = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Editor",
                 "Manager");
             if (!Directory.Exists(dir))
@@ -350,7 +358,8 @@ namespace Unity.FoxgloveSDK.Tests
             var dir = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Components",
                 "Manager");
@@ -378,7 +387,8 @@ namespace Unity.FoxgloveSDK.Tests
             var dir = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Components",
                 "Manager");

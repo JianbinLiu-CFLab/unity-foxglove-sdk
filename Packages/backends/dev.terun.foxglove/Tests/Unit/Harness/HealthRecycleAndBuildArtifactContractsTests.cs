@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void HealthProbeRecycleAndDemoBoundsContractsHold()
         {
-            var probe = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeU2R2HealthProbe.cs");
+            var probe = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeU2R2HealthProbe.cs");
             var prefixField = probe.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .SelectMany(f => f.Declaration.Variables)
                 .Single(v => v.Identifier.ValueText == "RequestIdPrefix");
@@ -56,7 +56,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "timeoutMs"
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "cancellationToken");
 
-            var frame = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudFrame.cs");
+            var frame = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/PackedPointCloudFrame.cs");
             Assert.Contains(frame.Usings, u => u.Name.ToString() == "System.Threading");
             var recycledField = frame.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .SelectMany(f => f.Declaration.Variables)
@@ -72,7 +72,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "_dataRecycled"
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "1");
 
-            var mouseDrag = ParseTree("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/MouseDragCube.cs");
+            var mouseDrag = ParseTree("Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scripts/MouseDragCube.cs");
             Assert.Contains(mouseDrag.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Mathf.Clamp"
                     && i.ArgumentList.Arguments.Count == 3

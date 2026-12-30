@@ -4,7 +4,7 @@
 #
 # Purpose: Validate Unity package structure, public docs, and sample hygiene.
 # Usage: python Scripts/package/validate_unity_package.py
-# Inputs: Repository package files under Packages/dev.unity2foxglove.sdk.
+# Inputs: Repository package files under Packages/backends/dev.terun.foxglove.
 # Outputs: Prints release validation checks and exits nonzero on failure.
 
 """Validate Unity package structure, public docs, and sample hygiene.

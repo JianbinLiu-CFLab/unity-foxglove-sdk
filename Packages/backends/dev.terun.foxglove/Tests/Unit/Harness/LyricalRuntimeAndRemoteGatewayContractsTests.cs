@@ -54,11 +54,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B4B2AssertContainsLine(rootReadmeLines, "unselected by default", StringComparison.Ordinal);
 
             var managerRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             B4B2AssertNoSymbolOrLiteralContaining(managerRoots, "Ros2Bridge", StringComparison.Ordinal);
 
             var managerProviderRoots = B4B2ParseSingleAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var demandProps = managerProviderRoots
                 .SelectMany(r => r.DescendantNodes().OfType<PropertyDeclarationSyntax>())
                 .Where(p => string.Equals(p.Identifier.ValueText, "HasOrdinaryTransportDemand", StringComparison.Ordinal))
@@ -74,20 +74,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var publisherBaseRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             B4B2AssertNoSymbolOrLiteralContaining(publisherBaseRoots, "_ros2BridgeOutput", StringComparison.Ordinal);
 
             var cameraEditorRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             var pointCloudEditorRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
             B4B2AssertNoSymbolOrLiteralContaining(cameraEditorRoots, "ROS2 Bridge", StringComparison.Ordinal);
             B4B2AssertNoSymbolOrLiteralContaining(pointCloudEditorRoots, "ROS2 Bridge", StringComparison.Ordinal);
 
             var managerEditorRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             var bridgeDrawerRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/Ros2BridgeProviderDrawer.cs");
             foreach (var forbidden in new[] { "payload-format", "ros2msg" })
             {
                 B4B2AssertNoSymbolOrLiteralContaining(managerEditorRoots, forbidden, StringComparison.Ordinal);
@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             using (var bridgePkg = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.ros2bridge/package.json"))
+                "Packages/ros2/dev.terun.ros2.bridge/package.json"))
             {
                 var description = bridgePkg.RootElement.GetProperty("description").GetString() ?? string.Empty;
                 Assert.Contains("Optional ROS 2 Bridge transport Provider", description, StringComparison.Ordinal);
@@ -103,7 +103,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var protocolDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2bridge/Documentation~/en/U2R2_PROTOCOL.md");
+                "Packages/ros2/dev.terun.ros2.bridge/Documentation~/en/U2R2_PROTOCOL.md");
             var protocolLines = B4B2AllDocLines(protocolDoc);
             foreach (var token in new[]
             {
@@ -147,26 +147,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var r2fuReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/README.md");
+                "Packages/ros2/dev.terun.ros2.native/README.md");
             var r2fuLines = B4B2AllDocLines(r2fuReadme);
             B4B2AssertContainsLine(r2fuLines, "dev.terun.ros2.runtime.lyrical.win64", StringComparison.Ordinal);
             B4B2AssertContainsLine(r2fuLines, "active runtime dropdown", StringComparison.Ordinal);
             B4B2AssertContainsLine(r2fuLines, "After an Editor session has loaded one ROS2 runtime", StringComparison.Ordinal);
 
             var adapterSampleReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/README.md");
+                "Packages/ros2/dev.terun.ros2.native/Samples~/ROS2 For Unity External Adapter/README.md");
             var adapterSampleLines = B4B2AllDocLines(adapterSampleReadme);
             B4B2AssertContainsLine(adapterSampleLines, "dev.terun.ros2.runtime.lyrical.win64", StringComparison.Ordinal);
             B4B2AssertContainsLine(adapterSampleLines, "active runtime dropdown", StringComparison.Ordinal);
             B4B2AssertContainsLine(adapterSampleLines, "If this Editor session already entered Play Mode", StringComparison.Ordinal);
 
             var selectorRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs");
             B4B2AssertNoExactStringLiteral(selectorRoots, "Lyrical Win64");
             B4B2AssertNoEditorApplicationOpenProject(selectorRoots);
 
             using (var nativeAsmdef = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"))
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"))
             {
                 var raw = nativeAsmdef.RootElement.GetRawText();
                 Assert.DoesNotContain("UNITY2FOXGLOVE_ROS2_FOR_UNITY_JAZZY_WIN64_PACKAGE", raw, StringComparison.Ordinal);
@@ -182,38 +182,38 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase171RemoteGatewayPackageBoundaryAndSecurityContractsHold()
         {
             using (var gwPkg = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.remotegateway.win64/package.json"))
+                "Packages/backends/dev.terun.foxglove.gateway.win64/package.json"))
             {
                 var root = gwPkg.RootElement;
-                Assert.Equal("dev.unity2foxglove.remotegateway.win64", root.GetProperty("name").GetString());
-                Assert.True(root.GetProperty("dependencies").TryGetProperty("dev.unity2foxglove.sdk", out _));
+                Assert.Equal("dev.terun.foxglove.gateway.win64", root.GetProperty("name").GetString());
+                Assert.True(root.GetProperty("dependencies").TryGetProperty("dev.terun.foxglove", out _));
                 Assert.Contains("Windows x64", root.GetProperty("description").GetString() ?? string.Empty, StringComparison.Ordinal);
             }
 
             var gwReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.remotegateway.win64/README.md");
+                "Packages/backends/dev.terun.foxglove.gateway.win64/README.md");
             var gwReadmeLines = B4B2AllDocLines(gwReadme);
             B4B2AssertContainsLine(gwReadmeLines, "disabled by default", StringComparison.OrdinalIgnoreCase);
             B4B2AssertContainsLine(gwReadmeLines, "Foxglove Cloud", StringComparison.Ordinal);
             B4B2AssertContainsLine(gwReadmeLines, "Windows x64", StringComparison.Ordinal);
 
             var gwNotices = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.remotegateway.win64/THIRD_PARTY_NOTICES.md");
+                "Packages/backends/dev.terun.foxglove.gateway.win64/THIRD_PARTY_NOTICES.md");
             var gwNoticeLines = B4B2AllDocLines(gwNotices);
             B4B2AssertContainsLine(gwNoticeLines, "foxglove-sdk", StringComparison.OrdinalIgnoreCase);
             B4B2AssertContainsLine(gwNoticeLines, "LiveKit", StringComparison.OrdinalIgnoreCase);
 
             using (var coreAsmdef = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Unity.FoxgloveSDK.asmdef"))
+                "Packages/backends/dev.terun.foxglove/Runtime/Unity.FoxgloveSDK.asmdef"))
             {
                 Assert.DoesNotContain("RemoteGateway", coreAsmdef.RootElement.GetRawText(), StringComparison.Ordinal);
             }
 
             foreach (var corePath in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs",
             })
             {
                 var coreRoots = B4B2ParseWithPartials(corePath);
@@ -221,11 +221,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var mirrorRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/RemoteGatewayMirrorSink.cs");
+                "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/RemoteGatewayMirrorSink.cs");
             B4B2AssertNoSymbolOrLiteralContaining(mirrorRoots, "IFoxgloveTransport", StringComparison.Ordinal);
 
             var handleRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/Native/RemoteGatewayHandle.cs");
+                "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/Native/RemoteGatewayHandle.cs");
             foreach (var root in handleRoots)
             {
                 var legacyUnqualifiedProp = root.DescendantNodes()
@@ -237,7 +237,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var eventQueueRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/RemoteGatewayEventQueue.cs");
+                "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/RemoteGatewayEventQueue.cs");
             foreach (var root in eventQueueRoots)
             {
                 var legacyFactory = root.DescendantNodes()
@@ -248,16 +248,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var controllerRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/FoxgloveRemoteGatewayController.cs");
+                "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/FoxgloveRemoteGatewayController.cs");
             B4B2AssertNoSymbolOrLiteralContaining(controllerRoots, "_deviceToken", StringComparison.Ordinal);
             B4B2AssertNoThreadPoolQueueUserWorkItem(controllerRoots);
 
             var policyRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/RemoteGatewayCapabilityPolicy.cs");
+                "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/RemoteGatewayCapabilityPolicy.cs");
             B4B2AssertNoSymbolOrLiteralContaining(policyRoots, "FOXGLOVE_GATEWAY_CAPABILITY_CLIENT_PUBLISH", StringComparison.Ordinal);
 
             var callbackRoots = B4B2ParseWithPartials(
-                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/Native/RemoteGatewayCallbacks.cs");
+                "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/Native/RemoteGatewayCallbacks.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(callbackRoots, "UnityEngine");
             B4B2AssertNoSymbolOrLiteralContaining(callbackRoots, "UnityEngine", StringComparison.Ordinal);
         }

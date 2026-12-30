@@ -35,11 +35,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void FoxgloveSessionReplayAndMcapEngineContractsHold()
         {
             var sessionTrees = P48SesParseMany(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Parameters.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Lifecycle.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Channels.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Publishing.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.Parameters.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Lifecycle.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Channels.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Publishing.cs");
 
             var allFields = sessionTrees.SelectMany(t => t.DescendantNodes().OfType<FieldDeclarationSyntax>()).ToList();
             foreach (var fieldName in new[]
@@ -133,7 +133,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                        && inv.ArgumentList.Arguments.Count == 1
                        && inv.ArgumentList.Arguments[0].Expression.ToString() == "0");
 
-            var cursorReq = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayCursorRequest.cs");
+            var cursorReq = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayCursorRequest.cs");
             var cursorState = cursorReq.DescendantNodes().OfType<StructDeclarationSyntax>()
                 .Single(s => s.Identifier.ValueText == "ReplayCursorState");
             Assert.Contains(cursorState.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -141,7 +141,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(cursorState.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "PlaybackStatusEnded");
 
-            var cursorEndpoint = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
+            var cursorEndpoint = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
             var jsonEscape = P48SesFindMethod(new[] { cursorEndpoint }, "JsonEscape");
             Assert.Contains(jsonEscape.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "JsonConvert.ToString");
@@ -152,13 +152,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                        && p.Operand is InvocationExpressionSyntax inv
                        && inv.Expression.ToString() == "TryGetOriginBounds");
 
-            var extCursor = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ExternalReplayCursorController.cs");
+            var extCursor = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ExternalReplayCursorController.cs");
             Assert.Contains(extCursor.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "Volatile.Read"
                        && inv.ArgumentList.Arguments.Count == 1
                        && inv.ArgumentList.Arguments[0].Expression.ToString() == "_enabled");
 
-            var sidecarWriter = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/SchemaEvidenceSidecarWriter.cs");
+            var sidecarWriter = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Core/Recording/SchemaEvidenceSidecarWriter.cs");
             var publishSidecar = P48SesFindMethod(new[] { sidecarWriter }, "PublishStagedSidecar");
             Assert.Contains(publishSidecar.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "backupDirectory");
@@ -166,7 +166,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 l => l.IsKind(SyntaxKind.StringLiteralExpression)
                      && l.Token.ValueText.IndexOf("Preserved existing sidecar backup", StringComparison.Ordinal) >= 0);
 
-            var orchestrator = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayOrchestrator.cs");
+            var orchestrator = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayOrchestrator.cs");
             foreach (var handlerField in new[]
                      {
                          "_replayMessageHandlers",
@@ -181,13 +181,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var chunkRecordReader = P48SesParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayChunkRecordReader.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayChunkRecordReader.cs");
             Assert.Single(chunkRecordReader.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression)
                      && l.Token.ValueText == "MCAP opcode 0x00 is invalid inside chunk.");
 
             var recordDecoder = P48SesParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapRecordDecoder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapRecordDecoder.cs");
             Assert.Contains(recordDecoder.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "RequireExactSegmentEnd"
                        && inv.ArgumentList.Arguments.Count == 3
@@ -203,7 +203,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TransportSecurityAndCoreRegistryContractsHold()
         {
-            var sendQueue = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs");
+            var sendQueue = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsSendQueue.cs");
             Assert.Contains(sendQueue.Usings, u => u.Name.ToString() == "System.Diagnostics");
             var waitUntilEmpty = P48SesFindMethod(new[] { sendQueue }, "WaitUntilEmpty");
             Assert.True(
@@ -214,7 +214,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(waitUntilEmpty.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "DateTime.UtcNow" || m.ToString() == "DateTime.Now");
 
-            var certDist = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveCertificateDistributor.cs");
+            var certDist = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Transport/Security/FoxgloveCertificateDistributor.cs");
             var certConstFields = certDist.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Where(f => f.Modifiers.Any(SyntaxKind.ConstKeyword))
                 .SelectMany(f => f.Declaration.Variables)
@@ -270,7 +270,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(stopNoLock.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "_clientHandlersIdle.Wait");
 
-            var handshake = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsHandshakeHandler.cs");
+            var handshake = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsHandshakeHandler.cs");
             var httpSyntax = handshake.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "HttpRequestSyntax");
             var readLine = httpSyntax.DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -291,13 +291,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             P48SesVerifyHttpLineAndCertificateSizeBehavior();
 
-            var tlsOptions = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveTlsOptions.cs");
+            var tlsOptions = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Transport/Security/FoxgloveTlsOptions.cs");
             Assert.Contains(tlsOptions.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "X509KeyStorageFlags.DefaultKeySet");
             Assert.DoesNotContain(tlsOptions.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "X509KeyStorageFlags.Exportable");
 
-            var frameCodec = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsFrameCodec.cs");
+            var frameCodec = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsFrameCodec.cs");
             var readFrame3 = frameCodec.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "ReadFrame" && m.ParameterList.Parameters.Count == 3);
             var readFrameStackAllocs = readFrame3.DescendantNodes().OfType<StackAllocArrayCreationExpressionSyntax>()
@@ -321,7 +321,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("byte[4]", afterHeaderHeapAllocs);
             Assert.DoesNotContain("byte[8]", afterHeaderHeapAllocs);
 
-            var assetRegistry = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
+            var assetRegistry = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
             Assert.Contains(assetRegistry.DescendantNodes().OfType<QualifiedNameSyntax>(),
                 q => q.ToString() == "System.Security.SecurityException");
             Assert.Contains(assetRegistry.DescendantNodes().OfType<MethodDeclarationSyntax>(),
@@ -330,7 +330,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "NormalizeUriPrefix");
 
-            var serviceRegistry = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
+            var serviceRegistry = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             var sweepTimeouts = P48SesFindMethod(new[] { serviceRegistry }, "SweepTimeouts");
             Assert.Contains(sweepTimeouts.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "call.Fail");
@@ -340,7 +340,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(drainCompletedTo.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "RemovePendingCall");
 
-            var paramSubs = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ParameterSubscriptionRegistry.cs");
+            var paramSubs = P48SesParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Core/Registries/ParameterSubscriptionRegistry.cs");
             var unsubscribe = P48SesFindMethod(new[] { paramSubs }, "Unsubscribe");
             Assert.Contains(unsubscribe.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.NotEqualsExpression)

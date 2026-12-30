@@ -202,11 +202,11 @@ namespace Unity.RerunSDK.Editor.Tests
             }
         }
 
-        [Test]
-        public void FolderChecksOfferARepair()
+        [TestCase("../Packages/backends/dev.terun.rerun/Recordings")]
+        [TestCase("Packages/dev.terun.rerun/Recordings")]
+        public void FolderChecksOfferARepair(string directory)
         {
-            _settings.FindProperty("_recordingDirectory").stringValue =
-                "../Packages/dev.unity2foxglove.rerun/Recordings";
+            _settings.FindProperty("_recordingDirectory").stringValue = directory;
             _settings.ApplyModifiedPropertiesWithoutUndo();
 
             var diagnostic = RerunInspectorDiagnostics.CollectManagerDiagnostics(_settings, _inspected).Single();

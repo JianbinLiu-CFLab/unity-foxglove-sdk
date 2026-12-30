@@ -23,15 +23,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class RuntimeJazzySystemInfoAndNamingContractsTests
     {
-        private const string ManagerPublishingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs";
-        private const string ManagerServerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs";
-        private const string BridgePackageJsonPath = "Packages/dev.unity2foxglove.ros2bridge/package.json";
-        private const string BridgeHealthOptionsPath = "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthOptions.cs";
+        private const string ManagerPublishingPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs";
+        private const string ManagerServerPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs";
+        private const string BridgePackageJsonPath = "Packages/ros2/dev.terun.ros2.bridge/package.json";
+        private const string BridgeHealthOptionsPath = "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthOptions.cs";
         private const string JazzyPackageJsonPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/package.json";
         private const string JazzyAsmdefPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.JazzyWin64.asmdef";
         private const string JazzyInventoryPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/RuntimeSupport/r2fu-jazzy-win64-runtime-inventory.json";
-        private const string AdoptionManifestPath = "Packages/dev.unity2foxglove.ros2forunity/Compliance/ros2-for-unity-adoption-manifest.json";
-        private const string SystemInfoPublisherPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs";
+        private const string AdoptionManifestPath = "Packages/ros2/dev.terun.ros2.native/Compliance/ros2-for-unity-adoption-manifest.json";
+        private const string SystemInfoPublisherPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs";
 
         /// <summary>
         /// Verifies Phase 93 Manager/Bridge separation and Phase 97 C++ health-ping / options immutability contracts.

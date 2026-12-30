@@ -272,8 +272,7 @@ namespace Unity.RerunSDK.Editor
                     directory, Path.Combine(Application.dataPath, ".."), Application.persistentDataPath, "time")
                     .Replace('\\', '/')
                     .TrimEnd('/') + "/";
-                return fullPath.IndexOf(
-                    "/Packages/dev.unity2foxglove.rerun/", StringComparison.OrdinalIgnoreCase) >= 0;
+                return fullPath.IndexOf("/dev.terun.rerun/", StringComparison.OrdinalIgnoreCase) >= 0;
             }
             catch (Exception error) when (error is ArgumentException || error is NotSupportedException
                 || error is PathTooLongException)

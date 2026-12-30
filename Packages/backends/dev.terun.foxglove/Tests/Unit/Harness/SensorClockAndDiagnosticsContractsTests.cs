@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void McapDecoderServerLidarAndEncoderGuardsHold()
         {
-            var decodedRoot = SensorDiagParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodedDataLoaderTypes.cs");
+            var decodedRoot = SensorDiagParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDecodedDataLoaderTypes.cs");
             var decodedClass = decodedRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "McapDecodedMessage");
             SensorDiagAssertField(decodedClass, "_problems", "List<McapDecodeProblem>", SyntaxKind.PrivateKeyword, expectReadOnly: false);
@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("_problems ?? (_problems = new List<McapDecodeProblem>())", getter.ExpressionBody?.Expression.ToString());
             Assert.Equal("_problems = value", setter.ExpressionBody?.Expression.ToString());
 
-            var httpRoot = SensorDiagParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpServer.cs");
+            var httpRoot = SensorDiagParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapHttpServer.cs");
             var ctor = httpRoot.DescendantNodes().OfType<ConstructorDeclarationSyntax>().Single(c =>
                 c.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
                 && c.ParameterList.Parameters.Count == 1
@@ -54,7 +54,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("Task<bool>", isListeningAsync.ReturnType.ToString());
             Assert.True(SensorDiagHasInvocation(isListeningAsync, "Task.WhenAny", "connect", "timeout"));
 
-            var lidarRoot = SensorDiagParse("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/LidarScanDiagnostics.cs");
+            var lidarRoot = SensorDiagParse("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/LidarScanDiagnostics.cs");
             SensorDiagAssertField(lidarRoot, "_scans", "int", SyntaxKind.PrivateKeyword, expectReadOnly: false);
             Assert.True(lidarRoot.DescendantNodes().OfType<IfStatementSyntax>()
                 .Any(ifs => ifs.Condition.ToString() == "_scans < LogIntervalTicks"));
@@ -63,7 +63,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && v.Initializer != null
                 && v.Initializer.Value.ToString() == "Math.Max(1, _scans)"));
 
-            var ffmpegRoot = SensorDiagParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH265EncoderOptions.cs");
+            var ffmpegRoot = SensorDiagParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegH265EncoderOptions.cs");
             var createStartInfo = ffmpegRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "CreateStartInfo" && m.ParameterList.Parameters.Count == 2);
             Assert.True(createStartInfo.DescendantNodes().OfType<IfStatementSyntax>()
@@ -73,7 +73,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void VirtualImuSystemInfoAndCameraCalibrationCacheContractsHold()
         {
-            var imuRoot = SensorDiagParse("Packages/dev.unity2foxglove.sdk/Editor/Sensors/VirtualImuEditor.cs");
+            var imuRoot = SensorDiagParse("Packages/backends/dev.terun.foxglove/Editor/Sensors/VirtualImuEditor.cs");
             var showAdvanced = SensorDiagAssertField(imuRoot, "_showAdvancedImuModel", "bool", SyntaxKind.PrivateKeyword, expectReadOnly: false);
             Assert.Null(showAdvanced.Declaration.Variables.Single(v => v.Identifier.ValueText == "_showAdvancedImuModel").Initializer);
             var onEnable = SensorDiagFindMethod(imuRoot, "OnEnable");
@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var cacheProps = SensorDiagFindMethod(imuRoot, "CacheProperties");
             Assert.True(SensorDiagHasInvocation(cacheProps, "CacheCovarianceElements", "_orientationCovarianceProperty", "_orientationCovarianceElements"));
 
-            var sysInfoRoot = SensorDiagParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs");
+            var sysInfoRoot = SensorDiagParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs");
             var update = SensorDiagFindMethod(sysInfoRoot, "Update");
             Assert.True(update.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword)));
             Assert.Equal("void", update.ReturnType.ToString());
@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 ifs.Condition.ToString() == "!EnsureManagerAvailable()"
                 && ifs.Statement is ReturnStatementSyntax));
 
-            var calRoot = SensorDiagParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraCalibrationPublisher.cs");
+            var calRoot = SensorDiagParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraCalibrationPublisher.cs");
             SensorDiagAssertMatrixField(calRoot, "_k", "9");
             SensorDiagAssertMatrixField(calRoot, "_r", "9");
             SensorDiagAssertMatrixField(calRoot, "_p", "12");
@@ -109,23 +109,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManifestChannelCameraWarningAndLidarProbeContractsHold()
         {
-            var manifestRoot = SensorDiagParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapOfficialManifestSerializer.cs");
+            var manifestRoot = SensorDiagParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapOfficialManifestSerializer.cs");
             Assert.True(manifestRoot.DescendantNodes().OfType<FieldDeclarationSyntax>().Any(f =>
                 f.Modifiers.Any(m => m.IsKind(SyntaxKind.ConstKeyword))
                 && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "MaxDateTimeOffsetUnixSeconds")));
             Assert.True(manifestRoot.DescendantNodes().OfType<IfStatementSyntax>()
                 .Any(ifs => ifs.Condition.ToString() == "seconds > MaxDateTimeOffsetUnixSeconds"));
 
-            var channelsRoot = SensorDiagParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Channels.cs");
+            var channelsRoot = SensorDiagParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Channels.cs");
             Assert.True(channelsRoot.DescendantNodes().OfType<UsingDirectiveSyntax>()
                 .Any(u => u.Name.ToString() == "System.Threading"));
             var validateGen = SensorDiagFindMethod(channelsRoot, "ValidateChannelSessionGeneration");
             Assert.True(SensorDiagHasInvocation(validateGen, "Volatile.Read", "ref _connectionState.ChannelSessionGeneration"));
 
-            var camRoot = SensorDiagParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
+            var camRoot = SensorDiagParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             SensorDiagAssertField(camRoot, "_cameraHealthLimitWarningIssued", "bool", SyntaxKind.PrivateKeyword, expectReadOnly: false);
 
-            var diagRoot = SensorDiagParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs");
+            var diagRoot = SensorDiagParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs");
             var warnMethod = SensorDiagFindMethod(diagRoot, "WarnIfCameraHealthLimitsInvalid");
             Assert.True(warnMethod.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
                 inv.Expression.ToString() == "Debug.LogWarning"
@@ -134,7 +134,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && lit.IsKind(SyntaxKind.StringLiteralExpression)
                     && lit.Token.ValueText.Contains("Camera health queue limits must be positive", StringComparison.Ordinal))));
 
-            var lidarTestsRoot = SensorDiagParse("Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/LidarProfileAndPatternTests.cs");
+            var lidarTestsRoot = SensorDiagParse("Packages/backends/dev.terun.foxglove/Tests/Unit/Sensors/LidarProfileAndPatternTests.cs");
             foreach (var name in new[] { "RosetteAzimuthFrequencyRatio", "RosettePositiveAzimuthProbeFrequency", "RosettePositiveElevationProbeFrequency" })
             {
                 Assert.True(lidarTestsRoot.DescendantNodes().OfType<FieldDeclarationSyntax>().Any(f =>

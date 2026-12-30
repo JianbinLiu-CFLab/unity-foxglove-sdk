@@ -318,7 +318,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             }
 
             var decomposedTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
             var parsedPaths = decomposedTrees
                 .Select(t => (t.SyntaxTree.FilePath ?? string.Empty).Replace('\\', '/'))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -334,21 +334,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             {
                 "# Main Guide",
                 "",
-                "<!-- ## Hidden Heading [Hidden Link](Packages/dev.unity2foxglove.sdk/package.json) `hidden-token` -->",
+                "<!-- ## Hidden Heading [Hidden Link](Packages/backends/dev.terun.foxglove/package.json) `hidden-token` -->",
                 "<!--",
                 "## Multiline Hidden",
                 "| Hidden | Row |",
                 "| --- | --- |",
                 "| `secret` | nope |",
                 "-->",
-                "Escaped \\[NotALink](Packages/dev.unity2foxglove.sdk/package.json) and \\`not-code\\` and \\# NotHeading.",
+                "Escaped \\[NotALink](Packages/backends/dev.terun.foxglove/package.json) and \\`not-code\\` and \\# NotHeading.",
                 "",
                 "    ## Indented Code Heading",
-                "    [Indented Link](Packages/dev.unity2foxglove.sdk/package.json)",
+                "    [Indented Link](Packages/backends/dev.terun.foxglove/package.json)",
                 "    `indented-code-token`",
                 "",
                 "Inline code `<!-- visible-code -->` stays visible.",
-                "Use `dotnet test` and check [SDK Manifest](Packages/dev.unity2foxglove.sdk/package.json#section).",
+                "Use `dotnet test` and check [SDK Manifest](Packages/backends/dev.terun.foxglove/package.json#section).",
                 "",
                 "## Commands",
                 "| Flag | Mode |",
@@ -379,7 +379,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             Assert.True(doc.HasInlineCodeToken("dotnet test"));
             Assert.True(doc.HasInlineCodeToken("--phase189"));
             Assert.Single(doc.Links);
-            Assert.True(doc.HasRelativeLink("Packages/dev.unity2foxglove.sdk/package.json", verifyExistsOnDisk: true));
+            Assert.True(doc.HasRelativeLink("Packages/backends/dev.terun.foxglove/package.json", verifyExistsOnDisk: true));
             Assert.False(doc.HasRelativeLink("Packages/does-not-exist/package.json", verifyExistsOnDisk: true));
             Assert.Equal(2, doc.TableRows.Count);
             Assert.True(doc.TableRows[0].IsHeader);
@@ -391,15 +391,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         [Fact]
         public void StructuredConfigContractReadsJsonXmlYamlBlockScalarsAndInvalidatesDynamicPythonConstants()
         {
-            using (var pkg = StructuredConfigContract.LoadJsonDocument("Packages/dev.unity2foxglove.sdk/package.json"))
+            using (var pkg = StructuredConfigContract.LoadJsonDocument("Packages/backends/dev.terun.foxglove/package.json"))
             {
-                Assert.Equal("dev.unity2foxglove.sdk", pkg.RootElement.GetProperty("name").GetString());
+                Assert.Equal("dev.terun.foxglove", pkg.RootElement.GetProperty("name").GetString());
             }
 
-            var csproj = StructuredConfigContract.LoadXmlDocument("Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
+            var csproj = StructuredConfigContract.LoadXmlDocument("Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
             var compiles = StructuredConfigContract.ExtractMsBuildCompileItems(csproj);
             Assert.NotEmpty(compiles);
-            var props = StructuredConfigContract.LoadXmlDocument("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props");
+            var props = StructuredConfigContract.LoadXmlDocument("Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props");
             var packages = StructuredConfigContract.ExtractMsBuildPackageReferences(props);
             Assert.True(packages.Any(p => string.Equals(p.Key, "Microsoft.CodeAnalysis.CSharp", StringComparison.Ordinal)));
 

@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void BridgeScriptConformanceRunnersAndPackageToolingContractsHold()
         {
             var protoChannel = P49HrnParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs");
             var protoTrivia = string.Join("\n", protoChannel.DescendantTrivia().Select(t => t.ToFullString()));
             Assert.True(protoTrivia.IndexOf("allocates once per call", StringComparison.Ordinal) >= 0);
 
@@ -48,7 +48,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(P49HrnHasSeq(bashTokens, "cdr-with-encapsulation|cdr-body-only)"));
 
             var sgDoc = XDocument.Load(P49HrnResolveFile(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"));
+                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"));
             Assert.Contains(sgDoc.Descendants(),
                 e => e.Name.LocalName == "PackageReference"
                      && e.Attribute("Include")?.Value == "Microsoft.CodeAnalysis.CSharp"
@@ -57,7 +57,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 c => c.Value.IndexOf("4.2.0 is the tested package pin", StringComparison.Ordinal) >= 0);
 
             var testSurfaceDoc = XDocument.Load(P49HrnResolveFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
+                "Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props"));
             Assert.Contains(testSurfaceDoc.Descendants().Attributes(),
                 a => a.Value.Replace('\\', '/').EndsWith("Editor/SourceGenerators/src/**/*.cs", StringComparison.Ordinal));
 
@@ -99,7 +99,7 @@ print('OK')
         public void EditorReviewMcapOwnershipAndLongUptimeContractsHold()
         {
             var mgrEditor = P49HrnParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             var drawTransport = mgrEditor.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "DrawTransportModeProperty");
             Assert.Contains(drawTransport.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -114,14 +114,14 @@ print('OK')
                      && s.IndexOf("Select Web Socket or Secure Web Socket.", StringComparison.Ordinal) >= 0);
 
             var camHealthTests = P49HrnParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraPipelineHealthPolicyTests.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Sensors/CameraPipelineHealthPolicyTests.cs");
             Assert.Contains(camHealthTests.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text"
                        && inv.ArgumentList.Arguments.Count == 1
                        && inv.ArgumentList.Arguments[0].Expression.ToString() == "relativePath");
 
             var svcEmitter = P49HrnParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceSourceEmitter/TerunServiceSourceEmitter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunServiceSourceEmitter/TerunServiceSourceEmitter.cs");
             Assert.Contains(svcEmitter.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression)
                      && l.Token.ValueText.IndexOf(
@@ -134,7 +134,7 @@ print('OK')
                 w => w.Condition.ToString() == "count > 0 && (payload[count] & 0xC0) == 0x80");
 
             var manifestWriter = P49HrnParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestWriter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestWriter.cs");
             var replaceFile = manifestWriter.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "ReplaceFile");
             var firstMove = replaceFile.DescendantNodes().OfType<InvocationExpressionSyntax>()
@@ -142,7 +142,7 @@ print('OK')
             Assert.True(firstMove.Ancestors().Any(a => a is TryStatementSyntax));
 
             var mcapReader = P49HrnParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapReader.cs");
             var mcapReaderCls = mcapReader.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "McapReader");
             Assert.True(mcapReaderCls.Modifiers.Any(SyntaxKind.PublicKeyword));
@@ -152,7 +152,7 @@ print('OK')
             Assert.True(readerTrivia.IndexOf("reader borrows the supplied stream", StringComparison.Ordinal) >= 0);
 
             var imuBridge = P49HrnParseSingle(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuNativeBridge.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityImuNativeBridge.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var imuUpdate = imuBridge.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Update");
@@ -165,7 +165,7 @@ print('OK')
                 && c.SpanStart < imuRefresh.SpanStart));
 
             var pcBridge = P49HrnParseSingle(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             Assert.Contains(pcBridge.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)

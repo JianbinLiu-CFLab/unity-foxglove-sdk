@@ -166,7 +166,7 @@ class PushEvidenceTests(unittest.TestCase):
     def test_verified_base_preserves_obligations_across_cancelled_main_pushes(self) -> None:
         """A docs-only push after a cancelled native push must still classify from the last green push."""
         m0 = self.base
-        native_file = self.repo / "Packages/dev.unity2foxglove.sdk/Runtime/NativeChange.cs"
+        native_file = self.repo / "Packages/backends/dev.terun.foxglove/Runtime/NativeChange.cs"
         native_file.parent.mkdir(parents=True, exist_ok=True)
         native_file.write_text("class NativeChange {}\n", encoding="utf-8")
         self._run_git("add", "-A")
@@ -214,7 +214,7 @@ class PushEvidenceTests(unittest.TestCase):
         m0 = self.base
         # M1: native change merged while runner disabled -> push workflow succeeded, target job skipped.
         self._run_git("switch", "-qc", "native-disabled")
-        native_file = self.repo / "Packages/dev.unity2foxglove.sdk/Runtime/NativeChange.cs"
+        native_file = self.repo / "Packages/backends/dev.terun.foxglove/Runtime/NativeChange.cs"
         native_file.parent.mkdir(parents=True, exist_ok=True)
         native_file.write_text("class NativeChange {}\n", encoding="utf-8")
         self._run_git("add", "-A")
@@ -271,7 +271,7 @@ class PushEvidenceTests(unittest.TestCase):
     def test_verified_base_advances_for_push_covered_by_passing_pr_native_job(self) -> None:
         """A merged PR whose pull_request run passed the target job legitimately advances verified_base."""
         self._run_git("switch", "-qc", "native-tested")
-        native_file = self.repo / "Packages/dev.unity2foxglove.sdk/Runtime/NativeTested.cs"
+        native_file = self.repo / "Packages/backends/dev.terun.foxglove/Runtime/NativeTested.cs"
         native_file.parent.mkdir(parents=True, exist_ok=True)
         native_file.write_text("class NativeTested {}\n", encoding="utf-8")
         self._run_git("add", "-A")
@@ -315,7 +315,7 @@ class PushEvidenceTests(unittest.TestCase):
 
     def test_verified_base_fails_closed_when_api_fails_or_no_green_ancestor(self) -> None:
         """Missing or failed verified_base lookups emit empty base so ci_scope fails closed."""
-        native_file = self.repo / "Packages/dev.unity2foxglove.sdk/Runtime/NativeChange.cs"
+        native_file = self.repo / "Packages/backends/dev.terun.foxglove/Runtime/NativeChange.cs"
         native_file.parent.mkdir(parents=True, exist_ok=True)
         native_file.write_text("class NativeChange {}\n", encoding="utf-8")
         self._run_git("add", "-A")

@@ -20,17 +20,17 @@ if str(REPO_ROOT) not in sys.path:
 from Scripts.package.package_catalog import resolve_package_dir  # noqa: E402
 
 PACKAGE_ROOT = REPO_ROOT / "Packages"
-LOCAL_PACKAGE_PREFIXES = ("dev.unity2foxglove.", "dev.terun.")
+LOCAL_PACKAGE_PREFIXES = ("dev.terun.",)
 RUNTIME_PREFIX = "dev.terun.ros2.runtime."
 TYPESUPPORT_PREFIX = "dev.terun.ros2.interfaces."
 STATIC_INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
 DISTROS = ("humble", "jazzy", "lyrical")
 PROFILE_BASE_PACKAGES = {
-    "core": ("dev.unity2foxglove.sdk",),
-    "bridge": ("dev.unity2foxglove.sdk", "dev.unity2foxglove.ros2bridge"),
-    "gateway": ("dev.unity2foxglove.sdk", "dev.unity2foxglove.remotegateway.win64"),
-    "native": ("dev.unity2foxglove.sdk", "dev.unity2foxglove.ros2forunity"),
-    "native-custom": ("dev.unity2foxglove.sdk", "dev.unity2foxglove.ros2forunity"),
+    "core": ("dev.terun.foxglove",),
+    "bridge": ("dev.terun.foxglove", "dev.terun.ros2.bridge"),
+    "gateway": ("dev.terun.foxglove", "dev.terun.foxglove.gateway.win64"),
+    "native": ("dev.terun.foxglove", "dev.terun.ros2.native"),
+    "native-custom": ("dev.terun.foxglove", "dev.terun.ros2.native"),
 }
 
 
@@ -133,7 +133,7 @@ def _validate_selected_packages(
     selected_set = set(selected)
     for package_id in selected:
         data = package_data[package_id]
-        conflicts = data.get("unity2foxgloveConflicts", ())
+        conflicts = data.get("terunConflicts", ())
         if isinstance(conflicts, list) and selected_set.intersection(conflicts):
             raise ManifestCompositionError(f"selected packages violate conflicts: {package_id}")
         dependencies = data.get("dependencies", {})
@@ -161,13 +161,13 @@ def _should_remove_existing_package(
         return package_id not in {name for name in selected if name.startswith(TYPESUPPORT_PREFIX)}
     if package_id == STATIC_INTERFACE_PACKAGE_ID:
         return package_id not in selected
-    if package_id == "dev.unity2foxglove.ros2forunity":
+    if package_id == "dev.terun.ros2.native":
         return package_id not in selected
-    conflicts = package_data.get("unity2foxgloveConflicts", ())
+    conflicts = package_data.get("terunConflicts", ())
     if isinstance(conflicts, list) and selected.intersection(conflicts):
         return True
     for data in selected_data.values():
-        selected_conflicts = data.get("unity2foxgloveConflicts", ())
+        selected_conflicts = data.get("terunConflicts", ())
         if isinstance(selected_conflicts, list) and package_id in selected_conflicts:
             return True
     return False

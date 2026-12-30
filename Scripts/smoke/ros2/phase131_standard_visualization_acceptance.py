@@ -31,7 +31,7 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(line_buffering=True)
 
 DEFAULT_RVIZ_CONFIG = pathlib.Path(
-    r"Packages\dev.unity2foxglove.ros2forunity\Samples~"
+    r"Packages\ros2\dev.terun.ros2.native\Samples~"
     r"\RViz2 Standard Visualization v1\rviz2_standard_visualization.rviz"
 )
 NODE_128 = "unity2foxglove_phase128_rviz2"

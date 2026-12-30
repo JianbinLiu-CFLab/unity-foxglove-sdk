@@ -26,7 +26,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class UnitArchitectureGatewayAndCertNegativeContractsTests
     {
-        private const string GatewayRuntimeRoot = "Packages/dev.unity2foxglove.remotegateway.win64/Runtime";
+        private const string GatewayRuntimeRoot = "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime";
 
         /// <summary>
         /// Verifies core SDK assemblies, MCAP decode registry, and core editors keep zero ROS2 references.
@@ -35,36 +35,36 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void GeneratedProtoAndCoreRosIsolationContractsHold()
         {
             var assemblyInfoRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/AssemblyInfo.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/AssemblyInfo.cs");
             var internalsAttrs = assemblyInfoRoots
                 .SelectMany(r => r.AttributeLists.SelectMany(l => l.Attributes))
                 .ToArray();
             Assert.NotEmpty(internalsAttrs);
             U1AgcAssertNoAstPatternMatch(assemblyInfoRoots, "ros2", RegexOptions.IgnoreCase);
 
-            var runtimeRefs = U1AgcLoadAsmdefReferences("Packages/dev.unity2foxglove.sdk/Runtime/Unity.FoxgloveSDK.asmdef");
+            var runtimeRefs = U1AgcLoadAsmdefReferences("Packages/backends/dev.terun.foxglove/Runtime/Unity.FoxgloveSDK.asmdef");
             Assert.DoesNotContain("Unity.FoxgloveSDK.Proto", runtimeRefs);
             Assert.DoesNotContain("Unity.FoxgloveSDK.Proto.Messages", runtimeRefs);
 
-            var protoRefs = U1AgcLoadAsmdefReferences("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Unity.FoxgloveSDK.Proto.asmdef");
+            var protoRefs = U1AgcLoadAsmdefReferences("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Unity.FoxgloveSDK.Proto.asmdef");
             Assert.DoesNotContain("Unity2Foxglove.Ros2Bridge.Generated", protoRefs);
 
             var registryRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
             Assert.NotEmpty(registryRoots);
             U1AgcAssertNoAstPatternMatch(registryRoots, "ros2", RegexOptions.IgnoreCase);
 
             var managerMainRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             Assert.NotEmpty(managerMainRoots);
             U1AgcAssertNoAstPatternMatch(managerMainRoots, "Ros2Bridge", RegexOptions.None);
 
             var cameraEditorFiles = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Paths.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Windows.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Paths.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Windows.cs",
             };
             var cameraEditorRoots = U1AgcParseAllAcrossProfiles(cameraEditorFiles);
             Assert.NotEmpty(cameraEditorRoots);
@@ -185,13 +185,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RemoteGatewayPackageDocsAndScriptsContractsHold()
         {
-            using (var pkgDoc = StructuredConfigContract.LoadJsonDocument("Packages/dev.unity2foxglove.remotegateway.win64/package.json"))
+            using (var pkgDoc = StructuredConfigContract.LoadJsonDocument("Packages/backends/dev.terun.foxglove.gateway.win64/package.json"))
             {
                 var description = pkgDoc.RootElement.GetProperty("description").GetString() ?? string.Empty;
                 Assert.True(Regex.IsMatch(description, "Windows x64", RegexOptions.CultureInvariant));
             }
 
-            var readme = MarkdownContractDocument.LoadRepositoryFile("Packages/dev.unity2foxglove.remotegateway.win64/README.md");
+            var readme = MarkdownContractDocument.LoadRepositoryFile("Packages/backends/dev.terun.foxglove.gateway.win64/README.md");
             Assert.True(readme.HasInlineCodeToken("FOXGLOVE_DEVICE_TOKEN"));
             Assert.Contains(readme.ProseLines, line => Regex.IsMatch(line, "default-off", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
             Assert.Contains(readme.ProseLines, line => Regex.IsMatch(line, "Foxglove Cloud", RegexOptions.CultureInvariant));
@@ -199,8 +199,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var asmdefPath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Unity.FoxgloveSDK.asmdef",
-                         "Packages/dev.unity2foxglove.sdk/Editor/Unity.FoxgloveSDK.Editor.asmdef",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Unity.FoxgloveSDK.asmdef",
+                         "Packages/backends/dev.terun.foxglove/Editor/Unity.FoxgloveSDK.Editor.asmdef",
                      })
             {
                 using (var doc = StructuredConfigContract.LoadJsonDocument(asmdefPath))
@@ -290,7 +290,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void DemoSampleAssetsAndCertificateStagingContractsHold()
         {
             var codegenRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             Assert.NotEmpty(codegenRoots);
             foreach (var root in codegenRoots)
             {
@@ -337,7 +337,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var sampleReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/README.md");
+                "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/README.md");
             Assert.NotEmpty(sampleReadme.Headings);
             Assert.DoesNotContain(sampleReadme.ProseLines, l => Regex.IsMatch(l, @"InputSystem_Actions\.inputactions", RegexOptions.CultureInvariant));
             Assert.DoesNotContain(sampleReadme.InlineCodeTokens, t => Regex.IsMatch(t, @"InputSystem_Actions\.inputactions", RegexOptions.CultureInvariant));
@@ -345,7 +345,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.False(sampleReadme.HasCodeBlockLine(null, l => Regex.IsMatch(l, @"InputSystem_Actions\.inputactions", RegexOptions.CultureInvariant)));
 
             var certGenRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
             Assert.NotEmpty(certGenRoots);
             RoslynNegativeContractAssert.AssertNoInvocation(
                 certGenRoots,

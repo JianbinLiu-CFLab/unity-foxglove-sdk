@@ -15,7 +15,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
     [Trait("Domain", "Architecture")]
     public sealed class RemoteGatewayPackageShapeTests
     {
-        private const string PackageRoot = "Packages/dev.unity2foxglove.remotegateway.win64";
+        private const string PackageRoot = "Packages/backends/dev.terun.foxglove.gateway.win64";
 
         [Fact]
         public void RemoteGatewayOptionalPackageSkeletonIsPresentAndDefaultOff()
@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
             using var packageJson = JsonDocument.Parse(Text(PackageRoot + "/package.json"));
             var root = packageJson.RootElement;
-            Assert.Equal("dev.unity2foxglove.remotegateway.win64", root.GetProperty("name").GetString());
+            Assert.Equal("dev.terun.foxglove.gateway.win64", root.GetProperty("name").GetString());
             Assert.Equal("Apache-2.0", root.GetProperty("license").GetString());
 
             Assert.True(File.Exists(PathOf(PackageRoot + "/LICENSE")));
@@ -64,7 +64,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 if (File.Exists(Path.Combine(dir.FullName, "README.md"))
                     && Directory.Exists(Path.Combine(dir.FullName, "Unity2Foxglove"))
                     && Directory.Exists(Path.Combine(dir.FullName, "Packages"))
-                    && File.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                    && File.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir.FullName;
 
                 dir = dir.Parent;

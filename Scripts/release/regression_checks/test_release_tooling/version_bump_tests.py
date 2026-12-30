@@ -60,7 +60,7 @@ class VersionBumpTests(unittest.TestCase):
 
     def test_root_readme_links_only_the_package_release(self) -> None:
         """The public README should expose exactly the current package release note."""
-        package_path = ROOT / "Packages/dev.unity2foxglove.sdk/package.json"
+        package_path = ROOT / "Packages/backends/dev.terun.foxglove/package.json"
         package_bytes = package_path.read_bytes()
         package = json.loads(package_bytes.decode("utf-8"))
         version = package["version"]
@@ -121,11 +121,11 @@ class VersionBumpTests(unittest.TestCase):
         """The package.json version property should be synchronized."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            path = root / "Packages/dev.unity2foxglove.sdk/package.json"
+            path = root / "Packages/backends/dev.terun.foxglove/package.json"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(
                 '{\n'
-                '  "name": "dev.unity2foxglove.sdk",\n'
+                '  "name": "dev.terun.foxglove",\n'
                 '  "version": "1.2.3"\n'
                 '}\n',
                 encoding="utf-8",
@@ -145,9 +145,9 @@ class VersionBumpTests(unittest.TestCase):
             paths = [
                 root / relative
                 for relative in (
-                    "Packages/dev.unity2foxglove.ros2forunity/package.json",
-                    "Packages/dev.unity2foxglove.ros2bridge/package.json",
-                    "Packages/dev.unity2foxglove.remotegateway.win64/package.json",
+                    "Packages/ros2/dev.terun.ros2.native/package.json",
+                    "Packages/ros2/dev.terun.ros2.bridge/package.json",
+                    "Packages/backends/dev.terun.foxglove.gateway.win64/package.json",
                 )
             ]
             for path in paths:
@@ -155,7 +155,7 @@ class VersionBumpTests(unittest.TestCase):
                 path.write_text(
                     '{\n'
                     '  "dependencies": {\n'
-                    '    "dev.unity2foxglove.sdk": "1.2.3"\n'
+                    '    "dev.terun.foxglove": "1.2.3"\n'
                     '  }\n'
                     '}\n',
                     encoding="utf-8",
@@ -166,8 +166,8 @@ class VersionBumpTests(unittest.TestCase):
 
             for path in paths:
                 text = path.read_text(encoding="utf-8")
-                self.assertIn('"dev.unity2foxglove.sdk": "9.9.9"', text)
-                self.assertNotIn('"dev.unity2foxglove.sdk": "1.2.3"', text)
+                self.assertIn('"dev.terun.foxglove": "9.9.9"', text)
+                self.assertNotIn('"dev.terun.foxglove": "1.2.3"', text)
 
     def test_invalid_release_date_is_rejected_before_repository_writes(self) -> None:
         """Release dates must be canonical, real ISO calendar dates."""
@@ -194,7 +194,7 @@ class VersionBumpTests(unittest.TestCase):
             for path in literal_paths:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(
-                    'dependencies == {"dev.unity2foxglove.sdk": "1.2.3"}\n',
+                    'dependencies == {"dev.terun.foxglove": "1.2.3"}\n',
                     encoding="utf-8",
                 )
 
@@ -218,7 +218,7 @@ class VersionBumpTests(unittest.TestCase):
             for path in literal_paths:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(
-                    'dependencies == {"dev.unity2foxglove.sdk": "1.2.3"}\n',
+                    'dependencies == {"dev.terun.foxglove": "1.2.3"}\n',
                     encoding="utf-8",
                 )
 
@@ -242,10 +242,10 @@ class VersionBumpTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(
                     'expected = "1.2.3"\n'
-                    'dependencies = {"dev.unity2foxglove.sdk": "1.2.3"}\n',
+                    'dependencies = {"dev.terun.foxglove": "1.2.3"}\n',
                     encoding="utf-8",
                 )
-            phase138_fallback = root / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs"
+            phase138_fallback = root / "Packages/backends/dev.terun.foxglove/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs"
             phase138_fallback.parent.mkdir(parents=True, exist_ok=True)
             phase138_fallback.write_text(
                 'Path.Combine("Unity2Foxglove SDK", "1.2.3", "Virtual LiDAR Maze Demo");\n',
@@ -272,13 +272,13 @@ class VersionBumpTests(unittest.TestCase):
                 json.dumps(
                     {
                         "dependencies": {
-                            "dev.unity2foxglove.ros2bridge": {
-                                "version": "file:../../Packages/dev.unity2foxglove.ros2bridge",
-                                "dependencies": {"dev.unity2foxglove.sdk": "1.9.6"},
+                            "dev.terun.ros2.bridge": {
+                                "version": "file:../../Packages/ros2/dev.terun.ros2.bridge",
+                                "dependencies": {"dev.terun.foxglove": "1.9.6"},
                             },
-                            "dev.unity2foxglove.ros2forunity": {
-                                "version": "file:../../Packages/dev.unity2foxglove.ros2forunity",
-                                "dependencies": {"dev.unity2foxglove.sdk": "1.9.6"},
+                            "dev.terun.ros2.native": {
+                                "version": "file:../../Packages/ros2/dev.terun.ros2.native",
+                                "dependencies": {"dev.terun.foxglove": "1.9.6"},
                             },
                             "com.unity.collections": {
                                 "version": "2.6.5",
@@ -299,11 +299,11 @@ class VersionBumpTests(unittest.TestCase):
             dependencies = data["dependencies"]
             self.assertEqual(
                 "1.9.7",
-                dependencies["dev.unity2foxglove.ros2bridge"]["dependencies"]["dev.unity2foxglove.sdk"],
+                dependencies["dev.terun.ros2.bridge"]["dependencies"]["dev.terun.foxglove"],
             )
             self.assertEqual(
                 "1.9.7",
-                dependencies["dev.unity2foxglove.ros2forunity"]["dependencies"]["dev.unity2foxglove.sdk"],
+                dependencies["dev.terun.ros2.native"]["dependencies"]["dev.terun.foxglove"],
             )
             self.assertEqual("2.6.5", dependencies["com.unity.collections"]["version"])
             self.assertEqual(

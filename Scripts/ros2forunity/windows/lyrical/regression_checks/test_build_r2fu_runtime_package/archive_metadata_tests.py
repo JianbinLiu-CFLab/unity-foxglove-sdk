@@ -15,7 +15,7 @@ class LyricalArchiveMetadataTests:
                 "dev.terun.ros2.runtime.humble.win64",
                 "dev.terun.ros2.runtime.jazzy.win64",
             ],
-            manifest["unity2foxgloveConflicts"],
+            manifest["terunConflicts"],
         )
         artifact = self.builder.RuntimeArtifact("artifact.zip", "0" * 64, 1, 1)
         self.assertIn(

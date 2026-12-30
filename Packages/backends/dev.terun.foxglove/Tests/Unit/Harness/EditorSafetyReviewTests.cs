@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void TimedOutOpenH264ProbeWaitsForKilledProcessBeforeDrainingPipes()
         {
             var method = Method(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264ExecutableCheck.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264ExecutableCheck.cs",
                 "Check");
             var invocations = method.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
             var kill = invocations.FirstOrDefault(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("TryKill(process)")));

@@ -8,7 +8,7 @@ class Phase186AssemblyReferenceTests:
 
     def test_matrix_markers_authenticate_expected_source_paths(self) -> None:
         """Marker gates must bind compile items to owning paths, not basenames."""
-        props = (ROOT / "Packages/dev.unity2foxglove.sdk/Tests/PackageMatrix/PackageMatrix.Common.props").read_text(encoding="utf-8")
+        props = (ROOT / "Packages/backends/dev.terun.foxglove/Tests/PackageMatrix/PackageMatrix.Common.props").read_text(encoding="utf-8")
         self.assertIn("Runtime/Components/Terun/Transport/TerunTransportProviderRegistry.cs", props)
         self.assertIn("Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrWriter.cs", props)
         self.assertNotIn("'%(Compile.Filename)' == 'Ros2CdrWriter'", props)
@@ -162,7 +162,7 @@ class Phase186AssemblyReferenceTests:
 
     def test_guid_reference_finds_a_runtime_package_in_another_layer_folder(self) -> None:
         """The runtime packages belong to the R2FU boundary wherever their folders are."""
-        r2fu = "dev.unity2foxglove.ros2forunity"
+        r2fu = "dev.terun.ros2.native"
         for r2fu_folder, runtime_folder in (("ros2", "."), (".", "ros2/runtimes"), ("ros2", "ros2/runtimes")):
             with self.subTest(r2fu=r2fu_folder, runtime=runtime_folder), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)

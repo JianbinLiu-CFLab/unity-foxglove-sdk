@@ -37,7 +37,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B2R2AssertNoIdentifierOrStringReference(phase106Roots, "SpinOnce");
 
             var factoryRoots = B2R2ParseAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2FoxgloveRos2ContextFactory.cs");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Unity2FoxgloveRos2ContextFactory.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(factoryRoots, "UnityEngine");
             B2R2AssertNoIdentifierNamed(factoryRoots, "UnityEngine");
             B2R2AssertNoIdentifierNamed(factoryRoots, "GameObject");
@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B2R2AssertNoIdentifierNamed(manualAdapterRoots, "QualityOfServiceProfile");
 
             var phase128SampleRoots = B2R2ParseAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs");
+                "Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs");
             B2R2AssertNoIdentifierNamed(phase128SampleRoots, "QualityOfServiceProfile");
             B2R2AssertNoExactStringLiteral(phase128SampleRoots, "/clock");
         }
@@ -65,9 +65,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var readme = MarkdownContractDocument.LoadRepositoryFile("README.md");
             var roadmap = MarkdownContractDocument.LoadRepositoryFile("ROADMAP.md");
             var optionalReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/README.md");
+                "Packages/ros2/dev.terun.ros2.native/README.md");
             var optionalNotices = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/THIRD_PARTY_NOTICES.md");
+                "Packages/ros2/dev.terun.ros2.native/THIRD_PARTY_NOTICES.md");
 
             var readmeLines = B2R2AllDocLines(readme);
             var roadmapLines = B2R2AllDocLines(roadmap);
@@ -79,10 +79,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B2R2AssertContainsLine(readmeLines,
                 "does not require ROS for its core WebSocket, MCAP, Replay, or Terun workflows",
                 StringComparison.Ordinal);
-            B2R2AssertContainsLine(readmeLines, "dev.unity2foxglove.ros2forunity", StringComparison.Ordinal);
+            B2R2AssertContainsLine(readmeLines, "dev.terun.ros2.native", StringComparison.Ordinal);
             B2R2AssertContainsLine(readmeLines, "optional", StringComparison.OrdinalIgnoreCase);
-            B2R2AssertContainsLine(readmeLines, "Packages/dev.unity2foxglove.sdk", StringComparison.Ordinal);
-            B2R2AssertContainsLine(readmeLines, "Packages/dev.unity2foxglove.ros2forunity", StringComparison.Ordinal);
+            B2R2AssertContainsLine(readmeLines, "Packages/backends/dev.terun.foxglove", StringComparison.Ordinal);
+            B2R2AssertContainsLine(readmeLines, "Packages/ros2/dev.terun.ros2.native", StringComparison.Ordinal);
             B2R2AssertContainsLine(readmeLines, "Unity2Foxglove demo project", StringComparison.Ordinal);
 
             var quickStartHeading = readme.Headings.Single(h =>
@@ -137,14 +137,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("\"p131_no_run_rviz2\": true", pyReport, StringComparison.Ordinal);
 
             var optionalReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/README.md");
+                "Packages/ros2/dev.terun.ros2.native/README.md");
             var optionalLines = B2R2AllDocLines(optionalReadme);
             Assert.True(optionalReadme.HasHeading("RViz2 Standard Visualization Acceptance", level: 2));
             B2R2AssertContainsLine(optionalLines, "/tf", StringComparison.Ordinal);
             B2R2AssertContainsLine(optionalLines, "/scan", StringComparison.Ordinal);
 
             var p128Readme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/README.md");
+                "Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 Standard Visualization Acceptance/README.md");
             var p128ReadmeLines = B2R2AllDocLines(p128Readme);
             Assert.True(p128Readme.HasInlineCodeToken("UNITY2FOXGLOVE_ROS2_FOR_UNITY"));
             B2R2AssertContainsLine(p128ReadmeLines, "external ROS2 For Unity", StringComparison.OrdinalIgnoreCase);
@@ -193,7 +193,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var p131Readme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization v1/README.md");
+                "Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 Standard Visualization v1/README.md");
             var p131ReadmeLines = B2R2AllDocLines(p131Readme);
             foreach (var token in new[]
             {
@@ -227,7 +227,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var pc2Readme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 PointCloud2 Acceptance/README.md");
+                "Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 PointCloud2 Acceptance/README.md");
             Assert.True(pc2Readme.HasInlineCodeToken("Publish Shared Base Tf"));
 
             var p131Evidence = MarkdownContractDocument.LoadRepositoryFile(

@@ -23,18 +23,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class RuntimeMcapVideoAndBuildContractsTests
     {
-        private const string McapReplayEnginePath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs";
-        private const string McapReplayChunkReaderPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayChunkRecordReader.cs";
-        private const string McapReaderPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs";
-        private const string McapIndexedReaderPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapIndexedReader.cs";
-        private const string PublisherBasePath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs";
-        private const string OpenH264SidecarPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs";
+        private const string McapReplayEnginePath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayEngine.cs";
+        private const string McapReplayChunkReaderPath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayChunkRecordReader.cs";
+        private const string McapReaderPath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapReader.cs";
+        private const string McapIndexedReaderPath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapIndexedReader.cs";
+        private const string PublisherBasePath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs";
+        private const string OpenH264SidecarPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs";
         private const string OpenH264ProbeSidecarPath = "Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbeSidecar.cs";
-        private const string VirtualImuPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs";
-        private const string R2fuSelectionPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs";
-        private const string R2fuInspectorPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs";
-        private const string R2fuPlayModeGuardPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs";
-        private const string TerunPlayModeHookPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs";
+        private const string VirtualImuPath = "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Imu/VirtualImu.cs";
+        private const string R2fuSelectionPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs";
+        private const string R2fuInspectorPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelectorInspector.cs";
+        private const string R2fuPlayModeGuardPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimePlayModeGuard.cs";
+        private const string TerunPlayModeHookPath = "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestPlayModeHook.cs";
 
         /// <summary>
         /// Verifies Phase 163-10 MCAP reader/replay negative boundaries and Phase 163-14 publisher lookup contract.

@@ -28,9 +28,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class ProfilerTerunEmitterAndHarnessHygieneContractsTests
     {
-        private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
-        private const string BridgeRoot = "Packages/dev.unity2foxglove.ros2bridge";
-        private const string R2fuRoot = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string CoreRoot = "Packages/backends/dev.terun.foxglove";
+        private const string BridgeRoot = "Packages/ros2/dev.terun.ros2.bridge";
+        private const string R2fuRoot = "Packages/ros2/dev.terun.ros2.native";
 
         /// <summary>
         /// Verifies Phase151 profiler neutrality/endian/manual-marker guards, Phase153-155

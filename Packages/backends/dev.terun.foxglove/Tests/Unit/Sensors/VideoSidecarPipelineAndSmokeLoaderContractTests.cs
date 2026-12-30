@@ -26,7 +26,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class VideoSidecarPipelineAndSmokeLoaderContractTests
     {
         private static readonly string VideoDir =
-            Path.Combine("Packages", "dev.unity2foxglove.sdk", "Runtime", "Schemas", "Proto", "Video");
+            Path.Combine("Packages", "backends", "dev.terun.foxglove", "Runtime", "Schemas", "Proto", "Video");
 
         [Fact]
         public void PacketizersSupportRangeAppendAndDrainTailOnFlush()
@@ -148,7 +148,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void OptionalProtobufSchemaShapeDiagnosisAndRos2ClockAtomicDisposeContracts()
         {
             var schemaRegRoot = ParseVideoPipelineFile(
-                Path.Combine("Packages", "dev.unity2foxglove.sdk", "Runtime", "Core", "Runtime", "FoxgloveRuntime.SchemaRegistration.cs"));
+                Path.Combine("Packages", "backends", "dev.terun.foxglove", "Runtime", "Core", "Runtime", "FoxgloveRuntime.SchemaRegistration.cs"));
             var stringLiterals = schemaRegRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .Where(lit => lit.IsKind(SyntaxKind.StringLiteralExpression))
                 .Select(lit => lit.Token.ValueText)
@@ -484,12 +484,12 @@ print('OK')
             }
 
             using (var pkgDoc = System.Text.Json.JsonDocument.Parse(
-                File.ReadAllBytes(Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/package.json"))))
+                File.ReadAllBytes(Path.Combine(TestSources.RepoRoot, "Packages/backends/dev.terun.foxglove/package.json"))))
             {
                 AssertJsonHasNoToken(pkgDoc.RootElement, "openh264");
             }
 
-            var pkgHelper = File.ReadAllBytes(Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/openh264_probe_encoder.cpp"));
+            var pkgHelper = File.ReadAllBytes(Path.Combine(TestSources.RepoRoot, "Packages/backends/dev.terun.foxglove/Editor/Native/OpenH264/openh264_probe_encoder.cpp"));
             var scriptHelper = File.ReadAllBytes(Path.Combine(TestSources.RepoRoot, "Scripts/native/openh264_probe/openh264_probe_encoder.cpp"));
             Assert.Equal(pkgHelper, scriptHelper);
 

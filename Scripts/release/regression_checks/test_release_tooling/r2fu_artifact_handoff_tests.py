@@ -6,7 +6,7 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
     def test_release_artifact_and_source_pins_reach_the_installed_packages(self) -> None:
         """The compliance record and shipped runtime identify the same verified release."""
         from xml.etree import ElementTree
-        compliance = ROOT / "Packages/dev.unity2foxglove.ros2forunity/Compliance"
+        compliance = ROOT / "Packages/ros2/dev.terun.ros2.native/Compliance"
         adoption = json.loads((compliance / "ros2-for-unity-adoption-manifest.json").read_bytes())
         source = {
             "releaseTag": "v1.1.0",
@@ -68,7 +68,7 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             package_name = "dev.terun.ros2.runtime.jazzy.win64"
-            compliance = root / "Packages/dev.unity2foxglove.ros2forunity/Compliance"
+            compliance = root / "Packages/ros2/dev.terun.ros2.native/Compliance"
             package = root / "Packages" / "ros2" / "runtimes" / package_name
             (package / "RuntimeSupport").mkdir(parents=True)
             compliance.mkdir(parents=True)
@@ -142,7 +142,7 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             package_name = "dev.terun.ros2.runtime.jazzy.win64"
-            compliance = root / "Packages/dev.unity2foxglove.ros2forunity/Compliance"
+            compliance = root / "Packages/ros2/dev.terun.ros2.native/Compliance"
             package = root / "Packages" / "ros2" / "runtimes" / package_name
             (package / "RuntimeSupport").mkdir(parents=True)
             compliance.mkdir(parents=True)

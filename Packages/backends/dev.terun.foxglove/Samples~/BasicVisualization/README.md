@@ -40,7 +40,7 @@ This sample intentionally does not demonstrate:
 
 ## Import Steps
 
-1. Install `dev.unity2foxglove.sdk` through Unity Package Manager.
+1. Install `dev.terun.foxglove` through Unity Package Manager.
 2. Open **Window > Package Manager**.
 3. Select **Unity2Foxglove SDK**.
 4. Expand **Samples**.

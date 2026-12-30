@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class McapConformanceDataLoaderSessionAndSensorStructuralContractTests
     {
         private const string RuntimeTestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
+            "Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props";
 
         /// <summary>
         /// Verifies the MCAP conformance console project, mode switches, JSON/reader/writer
@@ -33,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void McapConformanceConsoleAndWrapperContractsHold()
         {
-            var csproj = XDocument.Load(ResolveFile("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/Unity2Foxglove.McapConformance.csproj"));
+            var csproj = XDocument.Load(ResolveFile("Packages/backends/dev.terun.foxglove/Tests/McapConformance/Unity2Foxglove.McapConformance.csproj"));
             Assert.Equal("Microsoft.NET.Sdk", (string)csproj.Root.Attribute("Sdk"));
             var packageRefs = csproj.Descendants()
                 .Where(e => e.Name.LocalName == "PackageReference")
@@ -42,7 +42,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("Newtonsoft.Json", packageRefs);
             Assert.Contains("ZstdSharp.Port", packageRefs);
 
-            var program = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/Program.cs");
+            var program = ParseTree("Packages/backends/dev.terun.foxglove/Tests/McapConformance/Program.cs");
             var switchLabels = program.DescendantNodes().OfType<CaseSwitchLabelSyntax>()
                 .Select(c => ExtractString(c.Value))
                 .Where(s => s != null)
@@ -50,14 +50,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var mode in new[] { "read-streamed", "read-indexed", "write" })
                 Assert.Contains(mode, switchLabels);
 
-            var json = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceJson.cs");
+            var json = ParseTree("Packages/backends/dev.terun.foxglove/Tests/McapConformance/McapConformanceJson.cs");
             var jsonStrings = GatherStringValues(json);
             foreach (var key in new[] { "records", "schemas", "channels", "messages", "statistics" })
                 Assert.Contains(key, jsonStrings);
             Assert.NotNull(FindMethod(json, "Field"));
             Assert.NotNull(FindMethod(json, "ByteArray"));
 
-            var reader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceReader.cs");
+            var reader = ParseTree("Packages/backends/dev.terun.foxglove/Tests/McapConformance/McapConformanceReader.cs");
             Assert.NotNull(FindMethod(reader, "ReadStreamed"));
             Assert.NotNull(FindMethod(reader, "ReadIndexed"));
             Assert.Contains(GatherStringValues(reader), s => s == "SummaryOffset");
@@ -68,7 +68,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var id in new[] { "OpcodeMessageIndex", "OpcodeSummaryOffset", "McapIndexedReader", "McapSequentialReadLimits" })
                 Assert.Contains(id, readerIds);
 
-            var writer = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceWriter.cs");
+            var writer = ParseTree("Packages/backends/dev.terun.foxglove/Tests/McapConformance/McapConformanceWriter.cs");
             Assert.Contains(writer.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "options.UseChunking");
             Assert.NotNull(FindMethod(writer, "Unsupported"));
@@ -110,18 +110,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void DataLoaderAndRemoteHttpHardeningContractsHold()
         {
-            var server = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpServer.cs");
+            var server = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapHttpServer.cs");
             var disposeTimeout = FindFieldDeclarator(server, "DisposeWaitTimeout");
             Assert.NotNull(disposeTimeout.Initializer);
             Assert.Equal("TimeSpan.FromMilliseconds(50)", disposeTimeout.Initializer.Value.ToString());
 
-            var optionsComments = GatherCommentTrivia(ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpOptions.cs"));
+            var optionsComments = GatherCommentTrivia(ParseTree("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapHttpOptions.cs"));
             Assert.Contains(optionsComments, c => c.IndexOf("wildcard CORS", StringComparison.Ordinal) >= 0);
             Assert.Contains(optionsComments, c => c.IndexOf("loopback MCAP", StringComparison.Ordinal) >= 0);
             Assert.Contains(optionsComments, c => c.IndexOf("http.sys URL ACL", StringComparison.Ordinal) >= 0);
             Assert.Contains(optionsComments, c => c.IndexOf("non-loopback", StringComparison.Ordinal) >= 0);
 
-            var decodeReg = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs", "UNITY_5_3_OR_NEWER");
+            var decodeReg = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs", "UNITY_5_3_OR_NEWER");
             Assert.Contains(decodeReg.DescendantNodes().OfType<AttributeSyntax>(),
                 a => a.Name.ToString().IndexOf("RuntimeInitializeOnLoadMethod", StringComparison.Ordinal) >= 0);
             Assert.True(HasCall(decodeReg, "FactoryDiagnostics.Clear"));
@@ -129,7 +129,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.Left.ToString() == "BuiltInFactories"
                     && a.Right.ToString() == "CreateBuiltInFactoriesLazy()");
 
-            var router = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpRouter.cs");
+            var router = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapHttpRouter.cs");
             var copy = router.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "CopyAndCloseAsync" && m.ParameterList.Parameters.Count == 4);
             Assert.True(HasCall(copy, "ArrayPool<byte>.Shared.Rent", "81920"));
@@ -137,21 +137,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 f => HasCall(f.Block, "ArrayPool<byte>.Shared.Return", "buffer"));
             Assert.True(HasCall(router, "_source.GetManifestBytes"));
 
-            var dataSource = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapDataSourcePrototype.cs");
+            var dataSource = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapDataSourcePrototype.cs");
             Assert.NotNull(FindFieldDeclarator(dataSource, "_cachedManifestBytes"));
             Assert.NotNull(FindMethod(dataSource, "GetManifestBytes"));
 
             foreach (var rel in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoaderMessage.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoaderSchema.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodedDataLoaderTypes.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpRouter.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapManifestMapper.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapModels.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/DataLoader/McapFoxgloveProtobufDecoderFactory.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoaderMessage.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoaderSchema.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDecodedDataLoaderTypes.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapHttpRouter.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapManifestMapper.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapModels.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/DataLoader/McapFoxgloveProtobufDecoderFactory.cs",
             })
             {
                 foreach (var symbols in new[] { Array.Empty<string>(), new[] { "UNITY_5_3_OR_NEWER" } })
@@ -165,7 +165,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 }
             }
 
-            var loader = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
+            var loader = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
             Assert.Contains(loader.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression != null && r.Expression.ToString() == "Array.Empty<McapDataLoaderMessage>()");
         }
@@ -178,7 +178,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SessionSynchronizationAndGraphAtomicityContractsHold()
         {
-            var session = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
+            var session = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs");
             var warnLock = FindFieldDeclarator(session, "_subscriptionBudgetWarnedClientsLock");
             var warnLockDecl = Assert.IsType<FieldDeclarationSyntax>(warnLock.Parent.Parent);
             Assert.Contains(warnLockDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
@@ -192,25 +192,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 || (warnLock.Initializer.Value is ObjectCreationExpressionSyntax obj
                     && obj.Type.ToString() == "object"
                     && (obj.ArgumentList == null || obj.ArgumentList.Arguments.Count == 0)));
-            var sessionLifecycle = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Lifecycle.cs");
-            var sessionTransport = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TransportEvents.cs");
+            var sessionLifecycle = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Lifecycle.cs");
+            var sessionTransport = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TransportEvents.cs");
             Assert.Contains(sessionLifecycle.DescendantNodes().OfType<LockStatementSyntax>(),
                 l => l.Expression.ToString() == "_subscriptionBudgetWarnedClientsLock");
             Assert.Contains(sessionTransport.DescendantNodes().OfType<LockStatementSyntax>(),
                 l => l.Expression.ToString() == "_subscriptionBudgetWarnedClientsLock");
 
-            var connection = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Connection.cs");
+            var connection = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.Connection.cs");
             Assert.Contains(connection.DescendantNodes().OfType<LockStatementSyntax>(),
                 l => l.Expression.ToString() == "_subscriptionBudgetWarnedClientsLock");
             Assert.Contains(connection.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>(),
                 c => c.Expression.ToString() == "Volatile.Read(ref _runtime)"
                     && c.WhenNotNull.ToString() == ".RequestReplaySubscriberBackfill()");
 
-            var sessionPub = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TimeAndEncoding.cs");
+            var sessionPub = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TimeAndEncoding.cs");
             Assert.True(HasCall(sessionPub, "_timeBroadcaster.TryReserveBroadcast", "DateTime.UtcNow.Ticks", "rateHz")
                 || HasCall(session, "_timeBroadcaster.TryReserveBroadcast", "DateTime.UtcNow.Ticks", "rateHz"));
 
-            var broadcaster = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionTimeBroadcaster.cs");
+            var broadcaster = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/SessionTimeBroadcaster.cs");
             var reserve = FindMethod(broadcaster, "TryReserveBroadcast");
             Assert.True(HasCall(reserve, "Interlocked.Read", "ref _lastBroadcastTicks"));
             Assert.Contains(reserve.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -218,7 +218,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count == 3
                     && i.ArgumentList.Arguments[0].ToString() == "ref _lastBroadcastTicks");
 
-            var clientPublish = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs");
+            var clientPublish = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/SessionClientPublishHandler.cs");
             var removeClient = FindMethod(clientPublish, "RemoveClient");
             Assert.Contains(removeClient.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "removedGraphTopics");
@@ -228,7 +228,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .First(i => i.Expression.ToString() == "_graph.RemoveClientPublishedTopic");
             Assert.True(graphCall.SpanStart > lockStmt.Span.End);
 
-            var graphReg = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ConnectionGraphRegistry.cs");
+            var graphReg = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Registries/ConnectionGraphRegistry.cs");
             var subAndSnap = FindMethod(graphReg, "SubscribeAndGetSnapshot");
             Assert.Contains(subAndSnap.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.Equal("ConnectionGraphUpdate", subAndSnap.ReturnType.ToString());
@@ -238,10 +238,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(subAndSnap.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression != null && r.Expression.ToString() == "BuildSnapshotLocked()");
 
-            var graphHandler = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
+            var graphHandler = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/SessionGraphHandler.cs");
             Assert.True(HasCall(graphHandler, "_graph.SubscribeAndGetSnapshot", "clientId"));
 
-            var paramComments = GatherCommentTrivia(ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ParameterSubscriptionRegistry.cs"));
+            var paramComments = GatherCommentTrivia(ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Registries/ParameterSubscriptionRegistry.cs"));
             Assert.Contains(paramComments, c => c.IndexOf("cannot narrow the subscription", StringComparison.Ordinal) >= 0);
             Assert.Contains(paramComments, c => c.IndexOf("unsubscribe first", StringComparison.Ordinal) >= 0);
         }
@@ -254,14 +254,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ProtobufBuildersAndTypedPublisherContractsHold()
         {
-            var schemaReg = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs");
+            var schemaReg = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs");
             Assert.Contains(schemaReg.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "stack"
                     && v.Initializer != null
                     && v.Initializer.Value.ToString() == "new Stack<DependencyFrame>()");
             Assert.True(HasCall(schemaReg, "ordered.Add", "frame.FileName"));
 
-            var legacyVideo = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
+            var legacyVideo = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
             Assert.Contains(legacyVideo.DescendantNodes().OfType<AttributeSyntax>(),
                 a => a.Name.ToString() == "Obsolete"
                     && a.ArgumentList != null
@@ -269,7 +269,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && ExtractString(a.ArgumentList.Arguments[0].Expression) == "Use FoxgloveCameraPublisher with CameraOutputMode.H264Ffmpeg."
                     && a.ArgumentList.Arguments[1].Expression.IsKind(SyntaxKind.FalseLiteralExpression));
 
-            var laser = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/LaserScanMessageBuilder.cs");
+            var laser = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/LaserScanMessageBuilder.cs");
             Assert.Contains(GatherCommentTrivia(laser),
                 c => c.IndexOf("Reverse or wrapped angle ranges are valid", StringComparison.Ordinal) >= 0);
             var laserCreate = laser.DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -277,7 +277,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasCall(laserCreate, "ToRequiredReadOnlyList"));
             Assert.True(HasCall(laserCreate, "ToReadOnlyListOrEmpty"));
 
-            var packTree = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
+            var packTree = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
             var pack = packTree.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "Pack" && m.ParameterList.Parameters.Count == 3);
             Assert.Contains(pack.DescendantNodes().OfType<ArrayCreationExpressionSyntax>(),
@@ -292,20 +292,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && o.ArgumentList.Arguments[3].ToString() == "true"
                     && o.ArgumentList.Arguments[4].ToString() == "true");
 
-            var pcBuilderComments = GatherCommentTrivia(ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs"));
+            var pcBuilderComments = GatherCommentTrivia(ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs"));
             Assert.Contains(pcBuilderComments, c => c.IndexOf("call <see cref=\"Build(PointCloudFrame)\"/> to share one", StringComparison.Ordinal) >= 0);
             Assert.Contains(pcBuilderComments, c => c.IndexOf("packed-data scan", StringComparison.Ordinal) >= 0);
 
-            var cal = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/CameraCalibrationMessageBuilder.cs");
+            var cal = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/CameraCalibrationMessageBuilder.cs");
             var calCreate = cal.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "CreateProtobuf" && m.ReturnType.ToString() == "Foxglove.CameraCalibration");
             Assert.True(HasCall(calCreate, "ToReadOnlyListOrEmpty"));
 
-            var factory = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/DataLoader/McapFoxgloveProtobufDecoderFactory.cs");
+            var factory = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/DataLoader/McapFoxgloveProtobufDecoderFactory.cs");
             Assert.NotNull(FindFieldDeclarator(factory, "s_parserCache"));
             Assert.True(HasCall(factory, "s_parserCache.GetOrAdd"));
 
-            var imuBuilder = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs");
+            var imuBuilder = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs");
             Assert.True(HasCall(imuBuilder, "ComputeDoubleMessagePayloadSize"));
         }
 
@@ -317,7 +317,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void VirtualLidarAndImuSafetyGuardContractsHold()
         {
-            var lidar = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
+            var lidar = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidar.cs");
             var lidarStrings = GatherStringValues(lidar);
             Assert.Contains(lidarStrings, s => s.IndexOf("Physics layers included in LiDAR raycasts", StringComparison.Ordinal) >= 0
                 && s.IndexOf("own layer to avoid self-collision returns", StringComparison.Ordinal) >= 0);
@@ -331,7 +331,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(GatherStringValues(warnSelf),
                 s => s.IndexOf("includes this GameObject's layer", StringComparison.Ordinal) >= 0);
 
-            var scheduler = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
+            var scheduler = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
             var schedule = FindMethod(scheduler, "SchedulePendingScan");
             Assert.Contains(schedule.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "commandBudget"
@@ -350,7 +350,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(GatherStringValues(scheduler),
                 s => s.IndexOf("timingOverrun={8} profileInvalidation={9}", StringComparison.Ordinal) >= 0);
 
-            var imu = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
+            var imu = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Imu/VirtualImu.cs");
             Assert.True(HasCall(imu, "ImuSubStep.NormalizeRateHz", "_globalPhysicsRateHzOverride")
                 || HasCall(imu, "NormalizeRateHz", "_globalPhysicsRateHzOverride"));
             var fixedUpdate = FindMethod(imu, "FixedUpdate");

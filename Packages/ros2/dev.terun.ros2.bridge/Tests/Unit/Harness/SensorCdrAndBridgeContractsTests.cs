@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void PointCloudAndLaserScanReuseContractsHold()
         {
-            var qos = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/PointCloudQoS.cs");
+            var qos = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Utilities/PointCloudQoS.cs");
             var buildVoxel = qos.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "BuildVoxelSampleIndices"
                     && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.InternalKeyword))
@@ -43,7 +43,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasCall(buildVoxel, "indices.Clear"));
             Assert.True(HasCall(buildVoxel, "seen.Clear"));
 
-            var reducer = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs");
+            var reducer = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs");
             VerifyInstanceField(reducer, "_voxelSampleIndices", "List<int>", SyntaxKind.PrivateKeyword, SyntaxKind.ReadOnlyKeyword);
             VerifyInstanceField(reducer, "_voxelKeys", "HashSet<PointCloudQoS.VoxelKey>", SyntaxKind.PrivateKeyword, SyntaxKind.ReadOnlyKeyword);
             var prepare = reducer.DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -62,28 +62,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && a.Left.ToString() == "packedLayout"
                     && a.Right.ToString() == "sourceLayout");
 
-            var pubRaw = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Raw.cs");
+            var pubRaw = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Raw.cs");
             Assert.True(HasCall(pubRaw, "PointCloudMessageBuilder.CreateProtobuf", "frame", "packedLayout"));
-            var pubPacked = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
+            var pubPacked = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
             Assert.True(HasCall(pubPacked, "PointCloudPackedDataBuilder.Build", "frame", "packedLayout"));
-            var pubDraco = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
+            var pubDraco = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
             Assert.Contains(pubDraco.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "_cachedNativeDracoMaxPublishRateHz");
             Assert.Contains(pubDraco.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "_cachedNativeDracoPublishIntervalNs");
 
             var mapping = ParseTree(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Mapping.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Mapping.cs",
                 "UNITY_5_3_OR_NEWER");
             var serializeCall = mapping.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => i.Expression.ToString() == "Ros2CdrSensorPointCloud2Builder.SerializeOwned");
             Assert.Contains(serializeCall.ArgumentList.Arguments, a => a.ToString() == "pointCloud2.Fields");
             Assert.Contains(serializeCall.ArgumentList.Arguments, a => a.ToString() == "pointCloud2.Data");
 
-            var rosPc = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrPointCloudBuilder.cs");
+            var rosPc = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrPointCloudBuilder.cs");
             Assert.True(HasCall(rosPc, "PointCloudPackedDataBuilder.BuildPooled", "frame", "layout"));
-            var rosPc2 = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs");
+            var rosPc2 = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs");
             Assert.True(HasCall(rosPc2, "PointCloudPackedDataBuilder.BuildPooled", "frame", "layout"));
 
-            var laser = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
+            var laser = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
             VerifyInstanceField(laser, "_cachedStartAngleRadians", "double", SyntaxKind.PrivateKeyword);
             VerifyInstanceField(laser, "_cachedEndAngleRadians", "double", SyntaxKind.PrivateKeyword);
             var laserUpdate = FindMethod(laser, "Update");
@@ -97,7 +97,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void VirtualLidarAndRegistryCachingContractsHold()
         {
-            var lidar = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
+            var lidar = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidar.cs");
             VerifyInstanceField(lidar, "_onScanBoundary", "LidarScanBoundaryHandler", SyntaxKind.PrivateKeyword);
             Assert.Contains(lidar.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
@@ -117,7 +117,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 id => id.Identifier.ValueText == "OnScanBoundaryAction");
             Assert.True(HasCall(fixedUpdate, "StartNewScan", "Time.fixedTimeAsDouble"));
 
-            var registry = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/LidarModelRegistry.cs");
+            var registry = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/LidarModelRegistry.cs");
             var allRo = FindFieldDeclarator(registry, "_allReadOnly");
             var allRoDecl = Assert.IsType<FieldDeclarationSyntax>(allRo.Parent.Parent);
             Assert.Contains(allRoDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
@@ -144,7 +144,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CdrWriterAndBuilderSpanContractsHold()
         {
-            var writer = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrWriter.cs");
+            var writer = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrWriter.cs");
             VerifyInstanceField(writer, "_buffer", "byte[]", SyntaxKind.PrivateKeyword);
             VerifyInstanceField(writer, "_position", "int", SyntaxKind.PrivateKeyword);
             Assert.NotNull(FindMethod(writer, "EnsureCapacity"));
@@ -167,7 +167,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.ParameterList.Parameters[0].Identifier.ValueText == "value");
             Assert.NotNull(writeSpan);
 
-            var generated = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrGeneratedSerializers.g.cs");
+            var generated = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrGeneratedSerializers.g.cs");
             Assert.Contains(generated.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString().EndsWith(".Data.Span", StringComparison.Ordinal));
             Assert.Contains(generated.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
@@ -208,13 +208,13 @@ print('OK')
             Assert.True(exitCode == 0 && stdout.Trim().EndsWith("OK", StringComparison.Ordinal),
                 $"CDR generator Python AST probe failed (exit={exitCode}): stdout={stdout} stderr={stderr}");
 
-            var frame = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrFrameTransformBuilder.cs");
+            var frame = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrFrameTransformBuilder.cs");
             Assert.Contains(frame.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 o => o.Type.ToString() == "Ros2CdrWriter" && o.ArgumentList?.Arguments.Count == 1 && o.ArgumentList.Arguments[0].ToString() == "128");
-            var scene = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSceneUpdateBuilder.cs");
+            var scene = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSceneUpdateBuilder.cs");
             Assert.Contains(scene.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 o => o.Type.ToString() == "Ros2CdrWriter" && o.ArgumentList?.Arguments.Count == 1 && o.ArgumentList.Arguments[0].ToString() == "EstimateCapacity(message)");
-            var camera = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrCameraCalibrationBuilder.cs");
+            var camera = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrCameraCalibrationBuilder.cs");
             var toListOrEmpty = camera.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "ToListOrEmpty"
                     && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword))
@@ -235,7 +235,7 @@ print('OK')
         [Fact]
         public void BridgePayloadStreamingDeadlineAndHealthContractsHold()
         {
-            var bridgeFrame = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
+            var bridgeFrame = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
             var createOwned = bridgeFrame.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "CreateOwned"
                     && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.InternalKeyword))
@@ -246,11 +246,11 @@ print('OK')
             Assert.Contains(bridgeFrame.DescendantNodes().OfType<ConditionalExpressionSyntax>(),
                 c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("clonePayload ? (byte[])payload.Clone() : payload")));
 
-            var publisher = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs");
+            var publisher = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs");
             Assert.Contains(publisher.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Ros2BridgeFrame.CreateOwned");
 
-            var frameWriter = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs");
+            var frameWriter = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs");
             var writeMethod = frameWriter.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "Write"
                     && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.InternalKeyword))
@@ -265,7 +265,7 @@ print('OK')
             Assert.True(HasCall(frameWriter, "destination.Write", "headerBytes", "0", "headerBytes.Length"));
             Assert.True(HasCall(frameWriter, "frame.WritePayloadTo", "destination"));
 
-            var tcp = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeTcpClient.cs");
+            var tcp = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTcpClient.cs");
             VerifyInstanceField(tcp, "_sendTimeoutMs", "int", SyntaxKind.PrivateKeyword);
             Assert.Contains(tcp.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
@@ -287,7 +287,7 @@ print('OK')
             Assert.Contains("publisher_contracts_.rollback_create(frame.topic)", runtimeInl, StringComparison.Ordinal);
             Assert.Contains("publishers_.find(frame.topic)", runtimeInl, StringComparison.Ordinal);
 
-            var sessionLifecycle = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeConnection/SessionLifecycle.cs");
+            var sessionLifecycle = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeConnection/SessionLifecycle.cs");
             var waitMethod = FindMethod(sessionLifecycle, "WaitForResponse");
             var failIf = waitMethod.DescendantNodes().OfType<IfStatementSyntax>()
                 .First(s => SyntaxFactory.AreEquivalent(s.Condition, SyntaxFactory.ParseExpression("pending.TryFail(timeout)")));
@@ -297,7 +297,7 @@ print('OK')
             Assert.Contains(waitMethod.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression != null && SyntaxFactory.AreEquivalent(r.Expression, SyntaxFactory.ParseExpression("pending.GetResponse()")));
 
-            var health = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs");
+            var health = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs");
             var draw = FindMethod(health, "Draw");
             var completeCall = draw.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => i.Expression.ToString() == "CompleteTaskIfReady" && i.ArgumentList.Arguments.Count == 0);
@@ -311,7 +311,7 @@ print('OK')
             Assert.Contains(health.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "TaskScheduler.Default");
 
-            var testSources = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/TestSources.cs");
+            var testSources = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Harness/TestSources.cs");
             Assert.Contains(testSources.DescendantNodes().OfType<ThrowStatementSyntax>(),
                 t => t.Expression is ObjectCreationExpressionSyntax oc && oc.Type.ToString() == "InvalidDataException");
             Assert.Contains(testSources.DescendantNodes().OfType<BinaryExpressionSyntax>(),

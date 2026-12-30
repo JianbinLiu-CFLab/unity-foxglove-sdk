@@ -80,9 +80,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         public void NativeAssemblyCanReachSharedFatalExceptionPolicy()
         {
             using var native = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
             using var adapter = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2Foxglove.Ros2ForUnity.asmdef");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Unity2Foxglove.Ros2ForUnity.asmdef");
             Assert.Contains(adapter.RootElement.GetProperty("name").GetString(), Strings(native, "references"));
 
             Assert.False(typeof(TerunRos2NativeExceptionPolicy).IsVisible);
@@ -115,7 +115,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             }
 
             using var core = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Unity.FoxgloveSDK.asmdef");
+                "Packages/backends/dev.terun.foxglove/Runtime/Unity.FoxgloveSDK.asmdef");
             Assert.All(
                 Strings(core, "references").Concat(Strings(core, "defineConstraints")),
                 value => Assert.False(

@@ -89,7 +89,7 @@ print('OK')
 ";
             P47ScAssertPythonProbe(pySchemaProbe, "schema generator, freshness, and conformance AST contracts");
 
-            var readOpts = P47ScParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReadOptions.cs");
+            var readOpts = P47ScParseSingle("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapReadOptions.cs");
             var readOptIds = readOpts.DescendantNodes().OfType<SyntaxNode>()
                 .Select(n => n switch
                 {
@@ -104,7 +104,7 @@ print('OK')
             foreach (var name in new[] { "McapReadOrder", "FileOrder", "LogTimeDescending", "UseOfficialEndTimeSemantics", "AllowLinearFallback", "ValidateCrcs" })
                 Assert.Contains(name, readOptIds);
 
-            var confReader = P47ScParseSingle("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceReader.cs");
+            var confReader = P47ScParseSingle("Packages/backends/dev.terun.foxglove/Tests/McapConformance/McapConformanceReader.cs");
             Assert.Contains(confReader.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 oc => oc.Type.ToString() == "McapStreamingReader");
             Assert.Contains(confReader.DescendantNodes().OfType<ClassDeclarationSyntax>(),
@@ -112,7 +112,7 @@ print('OK')
             Assert.Contains(confReader.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("AllowLinearFallback = false")));
 
-            var indexedReader = P47ScParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapIndexedReader.cs");
+            var indexedReader = P47ScParseSingle("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapIndexedReader.cs");
             Assert.Contains(indexedReader.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 oc => oc.Type.ToString() == "McapStreamingReader");
 
@@ -128,7 +128,7 @@ print('OK')
             var supportsSlice = writerTsTokens.Skip(supportsIdx).Take(runWriteIdx - supportsIdx).ToList();
             Assert.False(P47ScHasSeq(supportsSlice, "TestFeatures", ".", "UseChunks"));
 
-            var codecs = P47ScParseSingle("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeMcapCodecs.cs");
+            var codecs = P47ScParseSingle("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeMcapCodecs.cs");
             var codecComments = codecs.DescendantTrivia()
                 .Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)
                     || t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
@@ -137,7 +137,7 @@ print('OK')
                 .ToArray();
             Assert.Contains(codecComments, c => P47ScHasSub(c, "The SDK never discovers these factories through reflection."));
 
-            var cdrReader = P47ScParseSingle("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrReader.cs");
+            var cdrReader = P47ScParseSingle("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrReader.cs");
             Assert.Contains(cdrReader.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 ma => SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("BinaryPrimitives.ReadInt64LittleEndian")));
         }
@@ -267,7 +267,7 @@ print('OK')
 
         private static void P47ScAssertRuntimeCsprojCompiles(params string[] fileNames)
         {
-            var doc = XDocument.Load(P47ScResolveFile("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
+            var doc = XDocument.Load(P47ScResolveFile("Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props"));
             var includes = doc.Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => e.Attribute("Include")?.Value?.Replace('\\', '/'))

@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class CameraPublisherVideoAndSensorContractTests
     {
         private static readonly string PublishersDir =
-            Path.Combine("Packages", "dev.unity2foxglove.sdk", "Runtime", "Schemas", "Proto", "Publishers");
+            Path.Combine("Packages", "backends", "dev.terun.foxglove", "Runtime", "Schemas", "Proto", "Publishers");
 
         [Fact]
         public void CameraPublisherOutputModeAndVideoFieldContracts()

@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class ReplaySchemaSidecarAndSystemInfoStructuralContractTests
     {
         private const string TestsCsprojPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
+            "Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props";
 
         private static readonly string[] UnityRuntimeSymbols =
         {
@@ -46,7 +46,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void OpenH264ProbeAndNativeHelperContractsHold()
         {
             var modeRoot = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraOutputMode.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraOutputMode.cs",
                 Array.Empty<string>());
             var modeEnum = modeRoot.DescendantNodes().OfType<EnumDeclarationSyntax>()
                 .First(e => e.Identifier.ValueText == "CameraOutputMode");
@@ -121,7 +121,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SchemaEvidenceIdentityUxAndSidecarWiringHold()
         {
             var manager = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs",
                 UnityRuntimeSymbols);
             var sourceVar = LocateFieldVar(manager, "_identityModeSource");
             var sourceDecl = (FieldDeclarationSyntax)sourceVar.Parent.Parent;
@@ -142,7 +142,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && !p.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
 
             var sidecarWriter = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/SchemaEvidenceSidecarWriter.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Recording/SchemaEvidenceSidecarWriter.cs",
                 Array.Empty<string>());
             Assert.Contains(sidecarWriter.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left is ImplicitElementAccessSyntax idx
@@ -151,7 +151,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && a.Right.ToString() == "terunHash ?? string.Empty");
 
             var manifestWriter = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestWriter.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestWriter.cs",
                 UnityEditorSymbols);
             Assert.Contains(manifestWriter.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "WriteIfChanged"
@@ -160,7 +160,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "manifest.GlobalManifestHash + \"\\n\"");
 
             var setup = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Setup.cs",
                 UnityRuntimeSymbols);
             var setupRecording = LocateMethod(setup, "SetupRecording");
             Assert.Contains(setupRecording.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
@@ -177,7 +177,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 s => s.IndexOf("mixed replay/live data", StringComparison.Ordinal) >= 0);
 
             var server = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs",
                 UnityRuntimeSymbols);
             Assert.Contains(server.DescendantNodes().OfType<IfStatementSyntax>(),
                 s => s.Condition is PrefixUnaryExpressionSyntax notExpr
@@ -185,20 +185,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && notExpr.Operand.ToString() == "SetupRecording()");
 
             var paths = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs",
                 UnityEditorSymbols);
             AssertStringConstant(paths, "DefaultCurrentEvidenceRoot", "Assets/Generated");
             Assert.NotNull(LocateMethod(paths, "ResolveTerunOutputDirectory"));
             Assert.NotNull(LocateMethod(paths, "ResolveUnity2FoxgloveOutputDirectory"));
 
             var codegen = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs",
                 UnityEditorSymbols);
             Assert.Contains(codegen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Unity2FoxgloveSchemaEvidencePaths.ResolveTerunOutputDirectory");
 
             var playHook = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestPlayModeHook.cs",
                 UnityEditorSymbols);
             Assert.Contains(playHook.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "TerunCodeGenerator.GenerateManifestFilesOnlyWithResult"
@@ -209,13 +209,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "refresh.Manifest");
 
             var aggregateGen = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/SchemaManifest/Unity2FoxgloveSchemaManifestGenerator.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/SchemaManifest/Unity2FoxgloveSchemaManifestGenerator.cs",
                 UnityEditorSymbols);
             Assert.Contains(aggregateGen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Unity2FoxgloveSchemaEvidencePaths.ResolveUnity2FoxgloveOutputDirectory");
 
             var mcapEditor = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Mcap.cs",
                 UnityEditorSymbols);
             var editorLiterals = GatherLiterals(mcapEditor);
             foreach (var expected in new[]
@@ -242,7 +242,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ReplayPoseOwnershipArbitrationAndForwardingHold()
         {
             var replayForwarders = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ReplayForwarders.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ReplayForwarders.cs",
                 UnityRuntimeSymbols);
             Assert.Contains(replayForwarders.DescendantNodes().OfType<EventDeclarationSyntax>(),
                 e => e.Identifier.ValueText == "OnReplayMessageContext"
@@ -253,12 +253,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && !e.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
 
             var orchestrator = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayOrchestrator.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayOrchestrator.cs",
                 Array.Empty<string>());
             Assert.NotNull(LocateFieldVar(orchestrator, "_replayContextForwarder"));
 
             var adapter = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs",
                 UnityRuntimeSymbols);
             var arbiterVar = LocateFieldVar(adapter, "_poseArbiter");
             var arbiterDecl = (FieldDeclarationSyntax)arbiterVar.Parent.Parent;
@@ -333,7 +333,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SystemInfoPublisherAndSchemaContractsHold()
         {
             var publisher = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs",
                 UnityEditorSymbols);
             var cls = publisher.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .First(c => c.Identifier.ValueText == "FoxgloveSystemInfoPublisher");
@@ -401,7 +401,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var schemaDefs = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Registry/FoxgloveSchemaDefinitions.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Registry/FoxgloveSchemaDefinitions.cs",
                 Array.Empty<string>());
             AssertStringConstant(schemaDefs, "SystemInfoSchemaName", "unity2foxglove.SystemInfo");
             var defLiterals = GatherLiterals(schemaDefs);
@@ -418,7 +418,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void TerunSchemaCacheCountingValidationAndHashingOptimizationsHold()
         {
             var registry = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs",
                 UnityRuntimeSymbols);
             Assert.NotNull(LocateFieldVar(registry, "GeneratedSchemaCache"));
             var register = LocateMethod(registry, "RegisterGeneratedSchemas");
@@ -437,7 +437,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "GeneratedSchemaCache.Clear" && i.ArgumentList.Arguments.Count == 0);
 
             var writer = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunSchemaInfoWriter.cs",
                 Array.Empty<string>());
             foreach (var name in new[] { "GenerateSource", "VerifyGeneratedInfo" })
             {
@@ -461,7 +461,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "value");
 
             var topology = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs",
                 Array.Empty<string>());
             var validateGroups = LocateMethod(topology, "ValidateTopicGroups");
             Assert.Contains(validateGroups.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -484,7 +484,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && v.Initializer.Value.ToString() == "members[0]");
 
             var hasher = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestHasher.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunManifest/TerunManifestHasher.cs",
                 Array.Empty<string>());
             var shaMethod = LocateMethod(hasher, "Sha256Hex");
             Assert.Contains(shaMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -652,7 +652,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var current = new DirectoryInfo(AppContext.BaseDirectory);
             while (current != null)
             {
-                if (File.Exists(Path.Combine(current.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(current.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return Path.Combine(current.FullName, relativePath.Replace('/', Path.DirectorySeparatorChar));
                 current = current.Parent;
             }

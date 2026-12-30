@@ -64,12 +64,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.True(product.Topic.StartsWith(namespacePrefix + "/", StringComparison.Ordinal), product.Topic);
 
             var asmdef = JObject.Parse(File.ReadAllText(P46BrResolveFile(
-                "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts/Unity2Foxglove.Ros2Bridge.Sample.asmdef")));
+                "Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/Scripts/Unity2Foxglove.Ros2Bridge.Sample.asmdef")));
             var refs = ((JArray)asmdef["references"]).Values<string>().ToArray();
             Assert.Contains("Unity2Foxglove.Ros2Bridge.Generated", refs);
 
             var sceneBlocks = P46BrParseUnityYamlDocuments(
-                "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scenes/Ros2BridgeSample.unity");
+                "Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/Scenes/Ros2BridgeSample.unity");
             Assert.True(sceneBlocks.Count > 5);
             var controllerBlock = sceneBlocks.Single(b =>
                 b.Fields.TryGetValue("m_EditorClassIdentifier", out var id)
@@ -98,7 +98,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(sceneBlocks, b =>
                 b.Fields.TryGetValue("_childFrameId", out var cfid) && string.Equals(cfid, "Moving Cube", StringComparison.Ordinal));
 
-            var cubeRoot = P46BrParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
+            var cubeRoot = P46BrParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
             Assert.Contains(cubeRoot.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression != null
                     && SyntaxFactory.AreEquivalent(
@@ -106,7 +106,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         SyntaxFactory.ParseExpression("_cachedExplicitFrameId ?? SanitizeFrameId(_frameId, gameObject.name)")));
 
             var layout = JObject.Parse(File.ReadAllText(P46BrResolveFile(
-                "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/FoxgloveRos2BridgeLayout.json")));
+                "Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/FoxgloveRos2BridgeLayout.json")));
             var layoutTopicPairs = ((JArray)layout["savedProps"]?["topics"])
                 .OfType<JObject>()
                 .Select(o => (o["topic"]?.Value<string>(), o["schemaName"]?.Value<string>()))
@@ -161,7 +161,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(schema, ps1Strings);
 
             var providerRoots = P46BrParseWithPartials(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
                 "UNITY_5_3_OR_NEWER");
             Assert.Contains(providerRoots.SelectMany(r => r.DescendantNodes().OfType<IdentifierNameSyntax>()),
                 id => id.Identifier.ValueText == "ITerunOrdinaryPayloadMapper");
@@ -680,7 +680,7 @@ print('OK')
 
         private static void P46BrAssertRuntimeCsprojCompiles(params string[] fileNames)
         {
-            var doc = XDocument.Load(P46BrResolveFile("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
+            var doc = XDocument.Load(P46BrResolveFile("Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props"));
             var includes = doc.Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => e.Attribute("Include")?.Value?.Replace('\\', '/'))

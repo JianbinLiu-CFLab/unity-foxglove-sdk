@@ -128,7 +128,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(creation.Type.ToString(), "UTF8Encoding", StringComparison.Ordinal));
 
             var lidarRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/LidarMazeVehicleController.cs");
+                "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/LidarMazeVehicleController.cs");
             var autoWander = lidarRoots
                 .SelectMany(root => RoslynNegativeContractAssert.FindMethodsByName(root, "ComputeAutoWander"))
                 .ToArray();
@@ -140,7 +140,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(ma.Expression.ToString(), "_wanderDirection", StringComparison.Ordinal));
 
             var bridgeSampleRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSampleController.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSampleController.cs");
             var bridgeUpdates = bridgeSampleRoots
                 .SelectMany(root => RoslynNegativeContractAssert.FindMethodsByName(root, "Update"))
                 .Where(m => m.ParameterList.Parameters.Count == 0)

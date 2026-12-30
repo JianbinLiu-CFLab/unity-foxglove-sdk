@@ -18,7 +18,7 @@ def check_package_metadata(results: list[CheckResult]) -> None:
         return
 
     expected = {
-        "name": "dev.unity2foxglove.ros2forunity",
+        "name": "dev.terun.ros2.native",
         "version": "0.1.0-preview.1",
         "displayName": "Unity2Foxglove ROS2 For Unity",
         "license": "Apache-2.0",
@@ -31,7 +31,7 @@ def check_package_metadata(results: list[CheckResult]) -> None:
     add(
         results,
         "package depends only on core SDK package",
-        dependencies == {"dev.unity2foxglove.sdk": "1.9.8"},
+        dependencies == {"dev.terun.foxglove": "1.9.8"},
         f"dependencies={dependencies!r}",
     )
 

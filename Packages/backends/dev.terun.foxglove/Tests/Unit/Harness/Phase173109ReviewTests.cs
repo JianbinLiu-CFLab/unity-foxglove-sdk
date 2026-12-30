@@ -37,7 +37,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void RuntimeIdentityValidationDoesNotHardcodeSiblingConflictCount()
         {
             var root = CSharpSyntaxTree.ParseText(
-                TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs"),
+                TestSources.Text("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs"),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR")).GetRoot();
 
             Assert.False(root.DescendantNodes().OfType<BinaryExpressionSyntax>()
@@ -61,9 +61,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             using var document = JsonDocument.Parse(TestSources.Text(relativePath));
             Assert.True(
-                document.RootElement.TryGetProperty("unity2foxgloveConflicts", out var conflicts)
+                document.RootElement.TryGetProperty("terunConflicts", out var conflicts)
                     && conflicts.ValueKind == JsonValueKind.Array,
-                "Missing unity2foxgloveConflicts array: " + relativePath);
+                "Missing terunConflicts array: " + relativePath);
             var actual = conflicts.EnumerateArray().Select(item => item.GetString()).ToArray();
             Assert.Equal(expected, actual);
         }
@@ -111,8 +111,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             foreach (var path in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/TerunRos2InterfacePackagePreflightTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/TerunRos2InterfacePackageWriterTests.cs",
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Ros2ForUnity/TerunRos2InterfacePackagePreflightTests.cs",
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Ros2ForUnity/TerunRos2InterfacePackageWriterTests.cs",
             })
             {
                 var syntax = CSharpSyntaxTree.ParseText(TestSources.Text(path)).GetRoot();

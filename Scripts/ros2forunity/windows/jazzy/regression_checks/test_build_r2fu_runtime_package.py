@@ -18,7 +18,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[5]
-assert (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "package.json").exists(), (
+assert (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "package.json").exists(), (
     f"Repo root resolution failed: {ROOT}"
 )
 BUILDER_PATH = ROOT / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "build_r2fu_runtime_package.py"
@@ -104,7 +104,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
                 "dev.terun.ros2.runtime.humble.win64",
                 "dev.terun.ros2.runtime.lyrical.win64",
             ],
-            manifest["unity2foxgloveConflicts"],
+            manifest["terunConflicts"],
         )
         artifact = self.builder.RuntimeArtifact("artifact.zip", "0" * 64, 1, 1)
         self.assertIn(
@@ -371,7 +371,8 @@ class RuntimePackageExtractionTests(unittest.TestCase):
         expected = (
             self.builder.ROOT
             / "Packages"
-            / "dev.unity2foxglove.ros2forunity"
+            / "ros2"
+            / "dev.terun.ros2.native"
             / "Compliance"
             / (self.builder.RUNTIME_ID + "-runtime-inventory.json")
         )

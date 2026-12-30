@@ -557,9 +557,9 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         public void BoundaryTerunContractsMatchProductionInterfaceSignatures()
         {
             var production = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var fixture = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Fixtures/ManagerProductionBoundaryTerunContracts.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Fixtures/ManagerProductionBoundaryTerunContracts.cs");
             var interfaceNames = new[]
             {
                 "IFoxgloveLogSource",

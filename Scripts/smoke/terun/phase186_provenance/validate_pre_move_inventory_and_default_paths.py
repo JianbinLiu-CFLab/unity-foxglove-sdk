@@ -216,7 +216,8 @@ def _default_paths(repository: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path
         / "PROVENANCE.json",
         repository
         / "Packages"
-        / "dev.unity2foxglove.sdk"
+        / "backends"
+        / "dev.terun.foxglove"
         / "Tests"
         / "Unit"
         / "SdkRosBoundaryValidation"

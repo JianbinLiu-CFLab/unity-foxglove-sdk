@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests
                 declaration => declaration.Identifier.ValueText == "FoxgloveSession");
             var actual = session.Members.OfType<MethodDeclarationSyntax>()
                 .Select(method => method.WithoutTrivia().NormalizeWhitespace().ToFullString()).ToArray();
-            var sessionRoot = Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Runtime", "Core", "Session");
+            var sessionRoot = Path.Combine(repoRoot, "Packages", "backends", "dev.terun.foxglove", "Runtime", "Core", "Session");
             var expected = new[] { Path.Combine(sessionRoot, "FoxgloveSession.cs") }
                 .Concat(Directory.GetFiles(Path.Combine(sessionRoot, "Decomposed", "FoxgloveSession"), "*.cs"))
                 .SelectMany(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetRoot()

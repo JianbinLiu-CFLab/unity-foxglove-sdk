@@ -18,15 +18,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class RuntimeTestSurfaceMsBuildContractTests
     {
         private const string RuntimeProjectRelativePath =
-            "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj";
+            "Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj";
         private const string R2fuRuntimePrefix =
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/";
+            "Packages/ros2/dev.terun.ros2.native/Runtime/";
         private const string R2fuNativePrefix =
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/";
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/";
         private const string R2fuNativeTerunPrefix =
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/";
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/";
         private const string AdapterAllowedNativeRoutePath =
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2Route.cs";
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2Route.cs";
         private const string JazzyPluginsPrefix =
             "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Plugins/";
         private const int MsBuildEvaluationTimeoutMilliseconds = 60_000;
@@ -43,14 +43,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static readonly string[] NativeAllowlistedNonTerunPaths =
         {
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraMessageBuilder.cs",
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCompressedImageInboundBridge.cs",
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityInboundTimestamp.cs",
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs",
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeRecovery.cs",
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeRuntimeIdentity.cs",
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2InboundBridge.cs"
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraMessageBuilder.cs",
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCompressedImageInboundBridge.cs",
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityInboundTimestamp.cs",
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs",
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityNativeBridgeRecovery.cs",
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityNativeRuntimeIdentity.cs",
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPointCloud2InboundBridge.cs"
         };
 
         [Fact]
@@ -236,7 +236,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     : string.Empty;
                 var definingDir = item.TryGetProperty("DefiningProjectDirectory", out var dirElement)
                     ? (dirElement.GetString() ?? string.Empty).Trim()
-                    : Path.Combine(repoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Unit");
+                    : Path.Combine(repoRoot, "Packages/backends/dev.terun.foxglove/Tests/Unit");
                 var resolvedHint = string.IsNullOrEmpty(hintPath)
                     ? string.Empty
                     : ToRepoRelativePath(

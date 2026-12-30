@@ -1,7 +1,7 @@
 # Breaking Package-Boundary Upgrade
 
 This package boundary removes ROS-specific endpoint, QoS, schema, CDR, and runtime concepts
-from `dev.unity2foxglove.sdk`. Terun declarations now select transports by
+from `dev.terun.foxglove`. Terun declarations now select transports by
 stable Provider ID and express only portable delivery intent.
 
 There is no compatibility facade. Existing source must be migrated before it
@@ -9,11 +9,11 @@ will compile.
 
 ## Package selection
 
-- Keep `dev.unity2foxglove.sdk` for Foxglove WebSocket, MCAP, replay, and
+- Keep `dev.terun.foxglove` for Foxglove WebSocket, MCAP, replay, and
   transport-neutral Terun.
-- Install `dev.unity2foxglove.ros2forunity` plus exactly one compatible runtime
+- Install `dev.terun.ros2.native` plus exactly one compatible runtime
   package for direct typed R2FU publish/subscribe.
-- Install `dev.unity2foxglove.ros2bridge` for the U2R2 sidecar Bridge path.
+- Install `dev.terun.ros2.bridge` for the U2R2 sidecar Bridge path.
   The Bridge package depends only on the SDK and does not require R2FU.
 
 ## Terun declaration migration
@@ -72,9 +72,9 @@ combinations.
 
 R2FU-specific copy budgets, generated ROS interface identity, typesupport
 preflight, subscription/publisher hubs, and route diagnostics now live in
-`dev.unity2foxglove.ros2forunity`. U2R2 frames, CDR codecs, ROS message
+`dev.terun.ros2.native`. U2R2 frames, CDR codecs, ROS message
 builders, and Bridge diagnostics now live in
-`dev.unity2foxglove.ros2bridge`.
+`dev.terun.ros2.bridge`.
 
 ## Scene and script checklist
 

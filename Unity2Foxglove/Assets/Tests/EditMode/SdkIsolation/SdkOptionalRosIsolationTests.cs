@@ -14,7 +14,7 @@ namespace Unity2Foxglove.Tests.EditMode
     [Category("DirectoryValidationMigration")]
     public sealed class SdkOptionalRosIsolationTests
     {
-        private const string PackagePath = "Packages/dev.unity2foxglove.sdk/";
+        private const string PackagePath = "Packages/dev.terun.foxglove/";
         private const string ReservedNamespace = "internal sealed class ROS2 { }";
 
         [Test]

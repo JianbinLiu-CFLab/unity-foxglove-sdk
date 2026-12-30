@@ -5,6 +5,13 @@ __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 class _Phase184ProfileAcceptanceOrchestratorTests_validation:
     """Decomposed Phase192 implementation component."""
+    def test_static_interface_identity_reads_the_tracked_lock(self):
+        """The orchestrator finds the interface package in this repository."""
+
+        identity = load_module().load_static_interface_identity(ROOT)
+
+        self.assertEqual("terun_interfaces_v1", identity.package)
+
     def test_peer_graph_auditor_rejects_missing_unity_context_before_peer_budget(self):
         """The finite peer-result budget cannot start before the Play barrier."""
 

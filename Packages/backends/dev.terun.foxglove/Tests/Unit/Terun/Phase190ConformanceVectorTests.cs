@@ -122,7 +122,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         {
             var facade = FindRepoFile(
                 "Packages",
-                "dev.unity2foxglove.ros2bridge",
+                "ros2",
+                "dev.terun.ros2.bridge",
                 "Runtime",
                 "Protocol",
                 "U2R2ContractAuthority.cs");

@@ -1,8 +1,8 @@
 from pathlib import Path
 import subprocess, sys, unittest
 ROOT = Path.cwd()
-REF = ROOT / 'Packages/dev.unity2foxglove.ros2forunity/Editor/Native/Terun/TerunReflectionRos2CustomDtoShapeBuilder.cs'
-ROS = ROOT / 'Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/TerunRoslynRos2CustomDtoShapeBuilder.cs'
+REF = ROOT / 'Packages/ros2/dev.terun.ros2.native/Editor/Native/Terun/TerunReflectionRos2CustomDtoShapeBuilder.cs'
+ROS = ROOT / 'Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/TerunRoslynRos2CustomDtoShapeBuilder.cs'
 
 class H02022NullSequenceContractTests(unittest.TestCase):
     """R4.1 regression contract."""

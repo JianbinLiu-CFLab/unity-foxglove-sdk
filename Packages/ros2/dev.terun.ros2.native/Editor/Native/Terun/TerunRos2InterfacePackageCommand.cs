@@ -93,7 +93,7 @@ namespace Unity.FoxgloveSDK.Editor
         {
             var projectRoot = Directory.GetParent(Application.dataPath)?.Parent;
             if (projectRoot == null
-                || !Directory.Exists(Path.Combine(projectRoot.FullName, "Packages", "dev.unity2foxglove.sdk")))
+                || !Directory.Exists(Path.Combine(projectRoot.FullName, "Packages", "backends", "dev.terun.foxglove")))
             {
                 throw new DirectoryNotFoundException("Could not locate the Unity2Foxglove repository root from Application.dataPath.");
             }
@@ -113,7 +113,8 @@ namespace Unity.FoxgloveSDK.Editor
                 var sampleMetadata = File.Exists(Path.Combine(
                     repoRoot,
                     "Packages",
-                    "dev.unity2foxglove.sdk",
+                    "backends",
+                    "dev.terun.foxglove",
                     "Tests",
                     "Unit",
                     "Terun",

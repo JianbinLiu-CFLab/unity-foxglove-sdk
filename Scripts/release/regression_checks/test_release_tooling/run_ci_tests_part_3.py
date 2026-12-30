@@ -370,27 +370,27 @@ class _RunCiTestsPart3:
 
     def test_mcap_preflight_binds_latest_completion_and_clears_stale_evidence(self) -> None:
         """Replay preflight must not overwrite edits or expose evidence for a failed path."""
-        source = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Manager" / "McapReplayPreflightDrawer.cs").read_text(encoding="utf-8")
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Manager" / "McapReplayPreflightDrawer.cs").read_text(encoding="utf-8")
         self.assertIn("_pendingLatestReplayPathSnapshot", source)
         self.assertIn("ClearCurrentEvidence", source)
 
     def test_latest_recording_scan_is_streaming_and_cancellable(self) -> None:
         """Latest-recording discovery must avoid eager path-array materialization."""
-        source = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Manager" / "McapReplayPreflightDrawer.cs").read_text(encoding="utf-8")
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Manager" / "McapReplayPreflightDrawer.cs").read_text(encoding="utf-8")
         self.assertIn("Directory.EnumerateFiles", source)
         self.assertNotIn("Directory.GetFiles(recordingsDir, \"*.mcap\", SearchOption.AllDirectories)", source)
 
     def test_mcap_preflight_rejects_malformed_manifest_hash_identity(self) -> None:
         """Replay identity must not classify arbitrary text as a manifest hash."""
-        source = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Manager" / "McapReplayPreflightDrawer.cs").read_text(encoding="utf-8")
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Manager" / "McapReplayPreflightDrawer.cs").read_text(encoding="utf-8")
         self.assertIn("IsValidTerunHash", source)
         self.assertIn("if (!IsValidTerunHash(hash))", source)
         self.assertIn("return string.Empty;", source)
 
     def test_encoding_inspectors_preserve_unsupported_serialized_values(self) -> None:
         """Enum inspectors must not rewrite forward-compatible raw values on repaint."""
-        terun = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Shared" / "TerunEncodingEditorLabels.cs").read_text(encoding="utf-8")
-        publisher = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Shared" / "PublisherEncodingEditorLabels.cs").read_text(encoding="utf-8")
+        terun = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Shared" / "TerunEncodingEditorLabels.cs").read_text(encoding="utf-8")
+        publisher = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Shared" / "PublisherEncodingEditorLabels.cs").read_text(encoding="utf-8")
         self.assertIn("EditorGUI.BeginChangeCheck", terun)
         self.assertIn("EditorGUI.EndChangeCheck", terun)
         self.assertIn("EditorGUI.BeginChangeCheck", publisher)
@@ -398,31 +398,31 @@ class _RunCiTestsPart3:
     def test_phase13_try_read_repo_text_fails_closed_on_missing_source(self) -> None:
         """Shared runtime validation source helper must fail closed on missing files."""
         source = read_runtime_validation_source(
-            ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Unit" / "TestHelpers" / "PhaseValidationSourceHelpers.cs"
+            ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Unit" / "TestHelpers" / "PhaseValidationSourceHelpers.cs"
         )
         self.assertIn("if (!File.Exists(path))", source)
         self.assertIn("throw new FileNotFoundException", source)
 
     def test_phase13_recording_fixture_owns_and_cleans_temp_path(self) -> None:
         """Recording validation must retain the temp-path identity through cleanup."""
-        source = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Unit" / "Replay" / "ReplayPipelineAndArbitrationTests.cs").read_text(encoding="utf-8")
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Unit" / "Replay" / "ReplayPipelineAndArbitrationTests.cs").read_text(encoding="utf-8")
         self.assertIn("var recordingPath = Path.GetTempFileName()", source)
         self.assertIn("File.Delete(recordingPath)", source)
 
     def test_editor_security_uses_canonical_loopback_host_policy(self) -> None:
         """Root-CA exposure warnings must normalize IPv4/IPv6 loopback forms."""
-        source = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Manager" / "FoxgloveManagerEditor.Security.cs").read_text(encoding="utf-8")
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Manager" / "FoxgloveManagerEditor.Security.cs").read_text(encoding="utf-8")
         self.assertIn("FoxgloveManager.IsLoopbackHost(distributorHost)", source)
 
     def test_editor_path_picker_tolerates_malformed_existing_value(self) -> None:
         """Passive inspector rendering must survive malformed serialized paths."""
-        source = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Manager" / "FoxgloveManagerEditor.Helpers.cs").read_text(encoding="utf-8")
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Manager" / "FoxgloveManagerEditor.Helpers.cs").read_text(encoding="utf-8")
         self.assertIn("catch (Exception)", source)
         self.assertIn("return GetDefaultDir();", source)
 
     def test_phase140_queue_stress_bounds_thread_joins(self) -> None:
         """Concurrent queue validation must not hang indefinitely on a stalled worker."""
-        source = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Unit" / "Core" / "RuntimeUtilitiesEdgeTests.cs").read_text(encoding="utf-8")
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Unit" / "Core" / "RuntimeUtilitiesEdgeTests.cs").read_text(encoding="utf-8")
         self.assertIn("producer.Join(TimeSpan.FromSeconds", source)
         self.assertIn("consumer.Join(TimeSpan.FromSeconds", source)
 

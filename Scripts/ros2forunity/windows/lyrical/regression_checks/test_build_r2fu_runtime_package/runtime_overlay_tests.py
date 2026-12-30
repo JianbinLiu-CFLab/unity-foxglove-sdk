@@ -11,7 +11,8 @@ class LyricalRuntimeOverlayTests:
         expected = (
             self.builder.ROOT
             / "Packages"
-            / "dev.unity2foxglove.ros2forunity"
+            / "ros2"
+            / "dev.terun.ros2.native"
             / "Compliance"
             / (self.builder.RUNTIME_ID + "-runtime-inventory.json")
         )

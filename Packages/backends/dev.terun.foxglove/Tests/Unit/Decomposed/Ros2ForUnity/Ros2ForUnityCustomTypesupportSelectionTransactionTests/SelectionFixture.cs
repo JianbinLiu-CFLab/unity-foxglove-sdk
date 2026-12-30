@@ -90,7 +90,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
                         ["unity2foxgloveTerunCustomTypesupportAddOn"] = valid,
                         ["dependencies"] = new JObject
                         {
-                            ["dev.unity2foxglove.ros2forunity"] = "0.1.0-preview.1",
+                            ["dev.terun.ros2.native"] = "0.1.0-preview.1",
                             [runtime] = "0.1.0-preview.1"
                         }
                     }.ToString(Formatting.Indented));
@@ -191,7 +191,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
 
             public void WriteManifest(params string[] packageNames)
             {
-                var dependencies = new JObject { ["dev.unity2foxglove.sdk"] = "file:../../Packages/dev.unity2foxglove.sdk" };
+                var dependencies = new JObject { ["dev.terun.foxglove"] = "file:../../Packages/backends/dev.terun.foxglove" };
                 foreach (var packageName in packageNames)
                     dependencies[packageName] = "file:../../" + PackageReference(packageName);
                 File.WriteAllText(ManifestPath, new JObject { ["dependencies"] = dependencies }.ToString(Formatting.Indented) + "\n");

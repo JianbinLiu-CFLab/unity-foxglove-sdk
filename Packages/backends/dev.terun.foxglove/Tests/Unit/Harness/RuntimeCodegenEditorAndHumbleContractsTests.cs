@@ -22,18 +22,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class RuntimeCodegenEditorAndHumbleContractsTests
     {
-        private const string LogHubPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs";
-        private const string TopicMetadataEmitterPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs";
-        private const string CodeGeneratorPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs";
-        private const string PublishDispatchEmitterPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs";
-        private const string PlayModeHookPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs";
-        private const string BuildPreprocessPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs";
-        private const string SchemaInfoWriterPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs";
-        private const string ManagerEditorPath = "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs";
-        private const string ManagerEditorDiagnosticsPath = "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs";
-        private const string R2fuSetupDrawerPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs";
-        private const string PointCloudEditorPath = "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs";
-        private const string LifecycleGatePath = "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs";
+        private const string LogHubPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs";
+        private const string TopicMetadataEmitterPath = "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs";
+        private const string CodeGeneratorPath = "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs";
+        private const string PublishDispatchEmitterPath = "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs";
+        private const string PlayModeHookPath = "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestPlayModeHook.cs";
+        private const string BuildPreprocessPath = "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunBuildPreprocess.cs";
+        private const string SchemaInfoWriterPath = "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunSchemaInfoWriter.cs";
+        private const string ManagerEditorPath = "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs";
+        private const string ManagerEditorDiagnosticsPath = "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs";
+        private const string R2fuSetupDrawerPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityManagerSetupDrawer.cs";
+        private const string PointCloudEditorPath = "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs";
+        private const string LifecycleGatePath = "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs";
 
         /// <summary>
         /// Verifies Phase 164-21 Terun hub and Phase 164-22/23 emitter, codegen, and analyzer freshness contracts.

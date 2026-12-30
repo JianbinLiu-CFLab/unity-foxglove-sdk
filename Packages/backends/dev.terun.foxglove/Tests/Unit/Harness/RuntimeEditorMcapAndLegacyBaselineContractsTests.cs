@@ -31,26 +31,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase138MCameraMazeBoundariesDocsAndRegistryContractsHold()
         {
             var resolverRoots = B3R2ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
             B3R2AssertNoSymbolOrLiteralContaining(resolverRoots, "Ros2Cdr", StringComparison.Ordinal);
             B3R2AssertNoSymbolOrLiteralContaining(resolverRoots, "sensor_msgs", StringComparison.Ordinal);
             B3R2AssertNoSymbolOrLiteralContaining(resolverRoots, "tf2_msgs", StringComparison.Ordinal);
 
             var cameraEditorRoots = B3R2ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
                 B3R2CameraPublisherEditorSiblings);
             B3R2AssertNoStringLiteralContaining(cameraEditorRoots, "ROS2 Outputs", StringComparison.Ordinal);
             B3R2AssertNoStringLiteralContaining(cameraEditorRoots, "Publish CompressedImage DDS", StringComparison.Ordinal);
 
             var cameraInfoRoots = B3R2ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
             B3R2AssertNoSymbolOrLiteralContaining(cameraInfoRoots, "Ros2Cdr", StringComparison.Ordinal);
             B3R2AssertNoSymbolOrLiteralContaining(cameraInfoRoots, "Ros2PublisherSchemaNames", StringComparison.Ordinal);
             B3R2AssertNoSymbolOrLiteralContaining(cameraInfoRoots, "sensor_msgs", StringComparison.Ordinal);
             B3R2AssertNoSymbolOrLiteralContaining(cameraInfoRoots, "tf2_msgs", StringComparison.Ordinal);
 
             var publisherBaseRoots = B3R2ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs",
                 B3R2PublisherBaseSiblings);
             foreach (var root in publisherBaseRoots)
             {
@@ -63,7 +63,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var outputPolicyRoots = B3R2ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2NativeOutputPolicy.cs");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2NativeOutputPolicy.cs");
             B3R2AssertNoSymbolOrLiteralContaining(outputPolicyRoots, "_ros2NativeEnabled", StringComparison.Ordinal);
 
             var sdkSamplesBase = Path.Combine(
@@ -79,8 +79,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var mazeCodePaths = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs",
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
+                "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs",
+                "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
                 importedDemoRoot + "/VirtualLidarMazeDemoBootstrap.cs",
                 importedDemoRoot + "/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
             };
@@ -92,7 +92,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var builderPath in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
+                "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
                 importedDemoRoot + "/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
             })
             {
@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var mazeReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/README.md");
+                "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/README.md");
             var mazeReadmeLines = B3R2AllDocLines(mazeReadme);
             B3R2AssertContainsLine(mazeReadmeLines, "/unity/sensor/camera/image/compressed", StringComparison.Ordinal);
             B3R2AssertContainsLine(mazeReadmeLines, "/unity/sensor/camera/camera_info", StringComparison.Ordinal);
@@ -117,16 +117,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase163ReleaseLedgerRvizQosAndCursorBridgeContractsHold()
         {
             var goldenRoot = RoslynNegativeContractAssert.ParseRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture_Terun.golden.g.cs.txt");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture_Terun.golden.g.cs.txt");
             RoslynNegativeContractAssert.AssertNoInvocation(new[] { goldenRoot }, "__AppendTerunJsonString",
                 call => call.ArgumentList.Arguments.Count >= 2
                         && call.ArgumentList.Arguments[1].Expression.ToString()
                             .IndexOf("__terunCapture_3_0", StringComparison.Ordinal) >= 0);
 
             var shippedRows = B3R2LoadAnalyzerReleaseRows(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
+                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
             var unshippedRows = B3R2LoadAnalyzerReleaseRows(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
+                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
             foreach (var id in new[] { "TERUN006", "TERUN014", "TERUN018" })
             {
                 Assert.Contains(shippedRows, r =>
@@ -172,7 +172,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B3R2AssertContainsLine(importedPhase132Lines, "No transform", StringComparison.Ordinal);
 
             var cursorEndpointRoots = B3R2ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
             foreach (var root in cursorEndpointRoots)
             {
                 var charArrayAllocs = root.DescendantNodes()
@@ -185,7 +185,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var tickRoots = B3R2ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/TickCoordinator.cs");
             foreach (var root in tickRoots)
             {
                 var legacyWallClockOverloads = root.DescendantNodes()
@@ -213,7 +213,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase54To70DocsAndManagerInspectorWorkflowContractsHold()
         {
             var zhArch = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/10_架构说明.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/zh/10_架构说明.md");
             var zhArchLines = B3R2AllDocLines(zhArch);
             Assert.DoesNotContain(zhArchLines, l => l.IndexOf("Push broadcast deferred to Phase 7", StringComparison.Ordinal) >= 0);
             Assert.DoesNotContain(zhArchLines, l => l.IndexOf("No `time` capability declared", StringComparison.Ordinal) >= 0);
@@ -222,7 +222,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B3R2AssertContainsLine(zhArchLines, "clientPublish", StringComparison.Ordinal);
 
             var zhTerun = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/zh/07_Terun自动发布.md");
             var zhTerunLines = B3R2AllDocLines(zhTerun);
             Assert.DoesNotContain(zhTerunLines, l => l.IndexOf("RateHz =", StringComparison.Ordinal) >= 0);
             B3R2AssertContainsLine(zhTerunLines, "省略 `Hz`", StringComparison.Ordinal);
@@ -231,7 +231,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 B3R2AssertContainsLine(zhTerunLines, token, StringComparison.Ordinal);
 
             var editorRoots = B3R2ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs",
                 B3R2ManagerEditorSiblings);
             var forbiddenSections = new HashSet<string>(StringComparer.Ordinal)
             {
@@ -267,7 +267,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && forbiddenSubheaders.Contains(lit.Token.ValueText));
 
             var publishDataRoots = B3R2ParseSingleAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
             var drawPublishMethods = publishDataRoots
                 .SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Where(m => string.Equals(m.Identifier.ValueText, "DrawPublishDataSection", StringComparison.Ordinal))
@@ -281,7 +281,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             || string.Equals(lit.Token.ValueText, "Encoding", StringComparison.Ordinal)));
 
             var mainEditorRoots = B3R2ParseSingleAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             var connSecMethods = mainEditorRoots
                 .SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Where(m => string.Equals(m.Identifier.ValueText, "DrawConnectionSecuritySection", StringComparison.Ordinal))
@@ -322,13 +322,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var inspectorDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/12_Inspector_Reference.md");
             B3R2AssertContainsLine(B3R2AllDocLines(inspectorDoc),
                 "Zero, negative, non-finite, or overflowing values disable playback control with a warning.",
                 StringComparison.Ordinal);
 
             var mcapEditorRoots = B3R2ParseSingleAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
             foreach (var root in mcapEditorRoots)
             {
                 var forbiddenPreflightMethods = root.DescendantNodes()

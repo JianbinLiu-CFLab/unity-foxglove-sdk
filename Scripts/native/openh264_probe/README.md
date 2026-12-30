@@ -26,7 +26,7 @@ Example shape:
 
 ```powershell
 cl /EHsc /std:c++17 `
-  /I Packages\dev.unity2foxglove.sdk\Editor\Native\OpenH264\v2.6.0\include\wels `
+  /I Packages\backends\dev.terun.foxglove\Editor\Native\OpenH264\v2.6.0\include\wels `
   Scripts\native\openh264_probe\openh264_probe_encoder.cpp `
   /OUT:third-party\openh264_probe_encoder.exe
 ```

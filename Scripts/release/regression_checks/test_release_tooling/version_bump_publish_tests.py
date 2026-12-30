@@ -31,9 +31,9 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
 
     def _make_release_tree(self, root: Path, notes_body: str = "# Unity2Foxglove v1.9.8 Release Notes\n\n- Ready.\n") -> Path:
         """Create minimal package manifest and release notes files for publish tests."""
-        (root / "Packages/dev.unity2foxglove.sdk").mkdir(parents=True, exist_ok=True)
-        (root / "Packages/dev.unity2foxglove.sdk/package.json").write_text(
-            '{"name": "dev.unity2foxglove.sdk", "version": "1.9.8"}\n',
+        (root / "Packages/backends/dev.terun.foxglove").mkdir(parents=True, exist_ok=True)
+        (root / "Packages/backends/dev.terun.foxglove/package.json").write_text(
+            '{"name": "dev.terun.foxglove", "version": "1.9.8"}\n',
             encoding="utf-8",
         )
         notes = root / "docs/releases/RELEASE_NOTES_v1.9.8.md"

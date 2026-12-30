@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
     {
         private const string ReplayAdapterGuid = "745c54bef9ea4071a9b783828520c63d";
         private const string PlaceholderReplayAdapterGuid = "b3d0f1e2a4b5c6d7e8f9a0b1c2d3e4f5";
-        private const string OptionalRos2Package = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string OptionalRos2Package = "Packages/ros2/dev.terun.ros2.native";
 
         [Fact]
         public void RepositoryGitIgnoreIgnoresGeneratedTerunArtifactsWithoutGlobalExcludesPollution()
@@ -33,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Equal(0, RunIsolatedGitCheckIgnore(repoRoot, "Unity2Foxglove/Assets/Generated/Terun/probe.cs"));
             Assert.Equal(0, RunIsolatedGitCheckIgnore(repoRoot, "Unity2Foxglove/Assets/Generated.meta"));
             // Negative control: tracked SDK package manifest must NOT be ignored by repository .gitignore.
-            Assert.Equal(1, RunIsolatedGitCheckIgnore(repoRoot, "Packages/dev.unity2foxglove.sdk/package.json"));
+            Assert.Equal(1, RunIsolatedGitCheckIgnore(repoRoot, "Packages/backends/dev.terun.foxglove/package.json"));
         }
 
         [Fact]
@@ -42,9 +42,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var repoRoot = LocateBoundaryRepoRoot();
             var contractFiles = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunAttribute.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Attributes/TerunAttribute.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs",
             };
 
             foreach (var relPath in contractFiles)
@@ -70,9 +70,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             // 115B-E1: Schema evidence docs
             var phase115bDocs = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/08_MCAP_Recording_and_Replay.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/13_Schema_Coverage.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/08_MCAP录制回放.md",
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/08_MCAP_Recording_and_Replay.md",
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/13_Schema_Coverage.md",
+                "Packages/backends/dev.terun.foxglove/Documentation~/zh/08_MCAP录制回放.md",
                 "docs/research-shared-emitter-architecture.md",
             };
             var phase115bTerms = new[] { "Schema Evidence", "Off", "Warn", "Strict", ".schema", "Unity2Foxglove" };
@@ -85,8 +85,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             // 113-E1: Runtime schema info docs
             var phase113Docs = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md",
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/07_Terun_Zero_Code_Publishing.md",
+                "Packages/backends/dev.terun.foxglove/Documentation~/zh/07_Terun自动发布.md",
                 "docs/research-shared-emitter-architecture.md",
             };
             var phase113Terms = new[] { "runtime schema info", "manifest hash", "Editor Play Mode", "MCAP" };
@@ -212,7 +212,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 "sensor_msgs",
                 "visualization_msgs",
             };
-            var companionRoots = FindCompanionPackageRoots(Path.Combine(repoRoot, "Packages"), "dev.unity2foxglove.ros2", "dev.terun.ros2.");
+            var companionRoots = FindCompanionPackageRoots(Path.Combine(repoRoot, "Packages"), "dev.terun.ros2.");
             var companionAssemblies = new HashSet<string>(StringComparer.Ordinal);
             foreach (var path in companionRoots.SelectMany(
                          directory => Directory.EnumerateFiles(directory, "*.asmdef", SearchOption.AllDirectories)))
@@ -229,9 +229,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             };
             var coreRoots = new[]
             {
-                Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Runtime"),
-                Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Editor"),
-                Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Samples~"),
+                Path.Combine(repoRoot, "Packages", "backends", "dev.terun.foxglove", "Runtime"),
+                Path.Combine(repoRoot, "Packages", "backends", "dev.terun.foxglove", "Editor"),
+                Path.Combine(repoRoot, "Packages", "backends", "dev.terun.foxglove", "Samples~"),
             };
             var coreViolations = new List<string>();
             foreach (var dir in coreRoots.Where(d => Directory.Exists(d)))
@@ -270,7 +270,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     }
                 }
             }
-            using (var manifest = StructuredConfigContract.LoadJsonDocument("Packages/dev.unity2foxglove.sdk/package.json"))
+            using (var manifest = StructuredConfigContract.LoadJsonDocument("Packages/backends/dev.terun.foxglove/package.json"))
             {
                 coreViolations.AddRange(manifest.RootElement.GetProperty("dependencies").EnumerateObject()
                     .Select(dependency => dependency.Name)
@@ -322,8 +322,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             {
                 var packagesRoot = Path.Combine(tempRoot, "Packages");
                 var backendPkg = Path.Combine(packagesRoot, "backends", "dev.example.pkg");
-                var innerFakeCompanion = Path.Combine(backendPkg, "Tests", "Fixtures", "dev.unity2foxglove.ros2fake");
-                var ros2Adapter = Path.Combine(packagesRoot, "ros2", "dev.unity2foxglove.ros2forunity");
+                var innerFakeCompanion = Path.Combine(backendPkg, "Tests", "Fixtures", "dev.terun.ros2.fake");
+                var ros2Adapter = Path.Combine(packagesRoot, "ros2", "dev.terun.ros2.native");
                 var ros2Runtime = Path.Combine(packagesRoot, "ros2", "runtimes", "dev.terun.ros2.runtime.jazzy.win64");
                 var unrelatedRuntime = Path.Combine(packagesRoot, "ros2", "runtimes", "dev.example.pkg");
 
@@ -333,7 +333,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     File.WriteAllText(Path.Combine(pkg, "package.json"), "{}");
                 }
 
-                var discovered = FindCompanionPackageRoots(packagesRoot, "dev.unity2foxglove.ros2", "dev.terun.ros2.")
+                var discovered = FindCompanionPackageRoots(packagesRoot, "dev.terun.ros2.")
                     .Select(path => Path.GetRelativePath(packagesRoot, path).Replace('\\', '/'))
                     .OrderBy(path => path, StringComparer.Ordinal)
                     .ToArray();
@@ -341,7 +341,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 Assert.Equal(
                     new[]
                     {
-                        "ros2/dev.unity2foxglove.ros2forunity",
+                        "ros2/dev.terun.ros2.native",
                         "ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64",
                     },
                     discovered);
@@ -353,26 +353,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             }
         }
 
-        private static string[] FindCompanionPackageRoots(string packagesRoot, params string[] prefixes)
+        private static string[] FindCompanionPackageRoots(string packagesRoot, string prefix)
         {
             var results = new List<string>();
-            CollectPackageRoots(packagesRoot, prefixes, results);
+            CollectPackageRoots(packagesRoot, prefix, results);
             results.Sort(StringComparer.Ordinal);
             return results.ToArray();
         }
 
-        private static void CollectPackageRoots(string directory, string[] prefixes, List<string> results)
+        private static void CollectPackageRoots(string directory, string prefix, List<string> results)
         {
             foreach (var subDir in Directory.EnumerateDirectories(directory).OrderBy(path => path, StringComparer.Ordinal))
             {
                 if (File.Exists(Path.Combine(subDir, "package.json")))
                 {
-                    if (prefixes.Any(prefix => Path.GetFileName(subDir).StartsWith(prefix, StringComparison.Ordinal)))
+                    if (Path.GetFileName(subDir).StartsWith(prefix, StringComparison.Ordinal))
                         results.Add(subDir);
                 }
                 else
                 {
-                    CollectPackageRoots(subDir, prefixes, results);
+                    CollectPackageRoots(subDir, prefix, results);
                 }
             }
         }
@@ -549,7 +549,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Directory.GetParent(dir)?.FullName;
             }

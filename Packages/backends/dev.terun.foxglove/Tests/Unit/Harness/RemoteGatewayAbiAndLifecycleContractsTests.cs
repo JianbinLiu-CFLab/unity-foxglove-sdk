@@ -14,7 +14,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class RemoteGatewayAbiAndLifecycleContractsTests
     {
-        private const string RgRoot = "Packages/dev.unity2foxglove.remotegateway.win64/Runtime";
+        private const string RgRoot = "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime";
         private static readonly string RgAbiRepoRoot = RgAbiFindRepoRoot();
 
         [Fact]
@@ -171,7 +171,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(sinkCls.DescendantNodes().OfType<PropertyDeclarationSyntax>()
                 .Any(p => p.Identifier.ValueText == "DroppedMessageCount"));
 
-            var mgrPubRoot = RgAbiParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
+            var mgrPubRoot = RgAbiParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             Assert.True(mgrPubRoot.DescendantNodes().OfType<UsingDirectiveSyntax>()
                 .Any(u => u.Name.ToString() == "Unity.FoxgloveSDK.Core"));
             var setSink = RgAbiFindMethod(mgrPubRoot, "SetMirrorSink");

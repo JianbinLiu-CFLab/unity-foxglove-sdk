@@ -20,8 +20,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     public sealed class CustomRos2InterfaceBoundaryStructuralContractTests
     {
-        private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
-        private const string AdapterRoot = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string CoreRoot = "Packages/backends/dev.terun.foxglove";
+        private const string AdapterRoot = "Packages/ros2/dev.terun.ros2.native";
         private const string StaticPkgRoot = "Packages/ros2/dev.terun.ros2.interfaces";
         private const string InteropScriptTestPath =
             "Scripts/smoke/ros2/regression_checks/test_custom_ros2_interop_script_contracts.py";

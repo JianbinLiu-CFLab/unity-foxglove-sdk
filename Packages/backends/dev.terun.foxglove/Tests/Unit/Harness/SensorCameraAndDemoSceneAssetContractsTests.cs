@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ImuLidarPointCloudAndCameraJpegPipelineContractsHold()
         {
-            var imu = P48CamParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
+            var imu = P48CamParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Imu/VirtualImu.cs");
             Assert.Contains(imu.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                      && f.Declaration.Type.ToString() == "ISchemaRegistry"
@@ -62,7 +62,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Single(w => w.Condition.ToString().IndexOf("_queue.TryDequeue", StringComparison.Ordinal) >= 0);
             Assert.True(handlerSnap.SpanStart < drainLoop.SpanStart);
 
-            var lidar = P48CamParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
+            var lidar = P48CamParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
             Assert.Contains(lidar.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                      && f.Declaration.Type.ToString() == "int[]"
@@ -77,7 +77,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                        && inv.ArgumentList.Arguments.Count == 1
                        && inv.ArgumentList.Arguments[0].Expression.ToString() == "_scanCrossingCount + 1");
 
-            var pendingSlot = P48CamParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPendingFrameSlot.cs");
+            var pendingSlot = P48CamParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudPendingFrameSlot.cs");
             Assert.Contains(pendingSlot.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                      && f.Declaration.Type.ToString() == "PointCloudFrame"
@@ -118,13 +118,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && a.Right.ToString() == "\"phase155 frame \" + Time.frameCount");
 
             var publishPipeline = P48CamParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPublishPipeline.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraJpegPublishPipeline.cs");
             Assert.Contains(P48CamFindMethod(publishPipeline, "AllowCaptureByFrameBudget")
                     .DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "CameraFrameBudgetPolicy.Evaluate");
 
             var payloads = P48CamParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegWorkerPayloads.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraJpegWorkerPayloads.cs");
             var encodeReq = P48CamFindMethod(payloads, "EncodeJpegRequest");
             var encodeCall = encodeReq.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "ManagedJpegEncoder.EncodeRgb24");
@@ -142,14 +142,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.Left.ToString() == "Height" && a.Right.ToString() == "Math.Max(1, height)");
 
             var diagnostics = P48CamParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
             Assert.Contains(diagnostics.DescendantNodes().OfType<InterpolatedStringTextSyntax>(),
                 t => t.TextToken.ValueText.IndexOf("serializeMs=", StringComparison.Ordinal) >= 0);
 
             var cameraMain = P48CamParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             var cameraJpeg = P48CamParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
             Assert.Contains(cameraMain.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_lastPublishedCaptureUnixNs"));
             Assert.Contains(cameraJpeg.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -177,7 +177,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                        && inv.ArgumentList.Arguments.Any(a => a.Expression.ToString() == "identity"));
 
             var workerPipelineSource = File.ReadAllText(P48CamResolveFile(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs"));
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs"));
             var workerPipeline = CSharpSyntaxTree.ParseText(workerPipelineSource).GetCompilationUnitRoot();
             Assert.Contains(workerPipeline.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "EncodeJpegWorkerLoop");
@@ -196,7 +196,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void UnityDemoScenesMetaAndProjectIdentityContractsHold()
         {
             var metaLines = File.ReadAllLines(P48CamResolveFile(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs.meta"));
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs.meta"));
             var guidLine = Assert.Single(metaLines.Where(l => l.StartsWith("guid:", StringComparison.Ordinal)));
             var guid = guidLine.Substring("guid:".Length).Trim();
             Assert.True(Guid.TryParseExact(guid, "N", out _));

@@ -102,11 +102,11 @@ SKIP = "[SKIP]"
 # might otherwise make the project buildable.  This prevents a green local
 # aggregate from claiming current dependency-source availability.
 IGNORE_FAILED_SOURCES_OPTION: list[str] = []
-UNIT_TESTS_PROJ = "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj"
-ROS2_BRIDGE_UNIT_TESTS_PROJ = "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Unity2Foxglove.Ros2Bridge.UnitTests.csproj"
-PERFORMANCE_REGRESSION_TESTS_PROJ = "Packages/dev.unity2foxglove.sdk/Tests/Performance/Regression/FoxgloveSdk.PerformanceRegressionTests.csproj"
+UNIT_TESTS_PROJ = "Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj"
+ROS2_BRIDGE_UNIT_TESTS_PROJ = "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Unity2Foxglove.Ros2Bridge.UnitTests.csproj"
+PERFORMANCE_REGRESSION_TESTS_PROJ = "Packages/backends/dev.terun.foxglove/Tests/Performance/Regression/FoxgloveSdk.PerformanceRegressionTests.csproj"
 SOURCE_GENERATOR_PROJ = (
-    "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"
+    "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"
 )
 SOURCE_GENERATOR_VALIDATOR = "Scripts/package/validate_source_generator_dll.py"
 SCHEMA_GENERATED_OUTPUT_VALIDATOR = "Scripts/schema/validate_schema_generated_outputs.py"

@@ -56,7 +56,7 @@ namespace Unity.FoxgloveSDK.Tests
         public static string ReadTerunRos2SubscriptionBindingSources(string root)
         {
             const string facade =
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2SubscriptionBinding.cs";
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2SubscriptionBinding.cs";
             var facadePath = Path.Combine(root, facade.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(facadePath))
                 throw new FileNotFoundException("Missing ROS2 for Unity subscription binding source: " + facadePath, facadePath);
@@ -64,7 +64,8 @@ namespace Unity.FoxgloveSDK.Tests
             var fragmentDirectory = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.ros2forunity",
+                "ros2",
+                "dev.terun.ros2.native",
                 "Runtime",
                 "Native",
                 "Terun",
@@ -103,7 +104,7 @@ namespace Unity.FoxgloveSDK.Tests
         public static string ReadTerunRos2CustomPublisherHubSources(string root)
         {
             const string facade =
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherHub.cs";
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2CustomPublisherHub.cs";
             var facadePath = Path.Combine(root, facade.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(facadePath))
                 throw new FileNotFoundException("Missing ROS2 for Unity custom publisher hub facade: " + facadePath, facadePath);
@@ -111,7 +112,8 @@ namespace Unity.FoxgloveSDK.Tests
             var fragmentDirectory = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.ros2forunity",
+                "ros2",
+                "dev.terun.ros2.native",
                 "Runtime",
                 "Native",
                 "Terun",
@@ -150,7 +152,7 @@ namespace Unity.FoxgloveSDK.Tests
         public static string ReadRos2ForUnityCustomTypesupportSelectionTransactionSources(string root)
         {
             const string facade =
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs";
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs";
             var facadePath = Path.Combine(root, facade.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(facadePath))
                 throw new FileNotFoundException("Missing R2FU typesupport selection facade: " + facadePath, facadePath);
@@ -158,7 +160,8 @@ namespace Unity.FoxgloveSDK.Tests
             var fragmentDirectory = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.ros2forunity",
+                "ros2",
+                "dev.terun.ros2.native",
                 "Editor",
                 "Decomposed",
                 "Ros2ForUnityCustomTypesupportSelectionTransaction");
@@ -193,7 +196,8 @@ namespace Unity.FoxgloveSDK.Tests
             var dir = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Schemas",
                 "Proto",
@@ -225,7 +229,8 @@ namespace Unity.FoxgloveSDK.Tests
             var directory = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Editor",
                 "Publishers");
             var fileNames = new[]
@@ -308,7 +313,8 @@ namespace Unity.FoxgloveSDK.Tests
             var transportRoot = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Transport",
                 "WebSocket");
@@ -355,7 +361,8 @@ namespace Unity.FoxgloveSDK.Tests
             var runtimeRoot = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.ros2bridge",
+                "ros2",
+                "dev.terun.ros2.bridge",
                 "Runtime",
                 "Ros2Bridge");
             var paths = Ros2BridgeRuntimeSourceFileNames
@@ -423,7 +430,8 @@ namespace Unity.FoxgloveSDK.Tests
             var emitterRoot = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.ros2bridge",
+                "ros2",
+                "dev.terun.ros2.bridge",
                 "Editor",
                 "Terun");
             var paths = Ros2CustomCdrEmitterSourceFileNames
@@ -585,7 +593,8 @@ namespace Unity.FoxgloveSDK.Tests
             var dir = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "IO",
                 "Mcap",

@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RuntimeRegressionPerformanceConformanceScopeRemainsEmpty()
         {
-            var runtimeRoot = Path.Combine(RepoRoot, "Packages", "dev.unity2foxglove.sdk", "Tests", "Runtime");
+            var runtimeRoot = Path.Combine(RepoRoot, "Packages", "backends", "dev.terun.foxglove", "Tests", "Runtime");
 
             if (Directory.Exists(runtimeRoot))
                 Assert.Empty(Directory.GetFiles(runtimeRoot, "*.cs", SearchOption.AllDirectories));
@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void McapConformanceReaderStreamsAndScansFromOneFileRead()
         {
             var method = Method(
-                "Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceReader.cs",
+                "Packages/backends/dev.terun.foxglove/Tests/McapConformance/McapConformanceReader.cs",
                 "ReadStreamed",
                 parameterName: "filePath").ToFullString();
 
@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void McapConformanceJsonRecordSortsWithoutLinqAllocations()
         {
-            var method = Method("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceJson.cs", "Record").ToFullString();
+            var method = Method("Packages/backends/dev.terun.foxglove/Tests/McapConformance/McapConformanceJson.cs", "Record").ToFullString();
 
             Assert.Contains("Array.Sort(fields", method, StringComparison.Ordinal);
             Assert.Contains("new List<object[]>(fields.Length)", method, StringComparison.Ordinal);
@@ -56,8 +56,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void PerformancePayloadsKeepPerMessageSequenceData()
         {
-            var payloadMethod = Method("Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs", "MakeJsonPayload").ToFullString();
-            var fanoutMethod = Method("Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs", "RunPublishJsonFanout").ToFullString();
+            var payloadMethod = Method("Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.cs", "MakeJsonPayload").ToFullString();
+            var fanoutMethod = Method("Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.cs", "RunPublishJsonFanout").ToFullString();
 
             Assert.Contains("seq = msgIdx", payloadMethod, StringComparison.Ordinal);
             Assert.Contains("MakeJsonPayload(t, i)", fanoutMethod, StringComparison.Ordinal);
@@ -67,7 +67,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void PerformanceCommitLookupUsesRepositoryIdentityAndDrainsPipes()
         {
             var method = Method(
-                "Packages/dev.unity2foxglove.sdk/Tests/Performance/Program.cs",
+                "Packages/backends/dev.terun.foxglove/Tests/Performance/Program.cs",
                 "ResolveGitCommit").ToFullString();
 
             Assert.Contains("WorkingDirectory = RepoRoot", method, StringComparison.Ordinal);

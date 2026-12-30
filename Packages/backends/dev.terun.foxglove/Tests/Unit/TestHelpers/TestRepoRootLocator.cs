@@ -38,6 +38,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static bool LooksLikeRepoRoot(string dir)
             => File.Exists(Path.Combine(dir, "README.md"))
                && Directory.Exists(Path.Combine(dir, "Unity2Foxglove"))
-               && File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json"));
+               && File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json"));
     }
 }

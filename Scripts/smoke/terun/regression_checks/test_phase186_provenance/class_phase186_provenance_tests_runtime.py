@@ -55,7 +55,7 @@ class _Phase186ProvenanceTests_runtime:
             )
             canonical = (
                 repository
-                / "Packages/dev.unity2foxglove.sdk/Tests/Unit/SdkRosBoundaryValidation/"
+                / "Packages/backends/dev.terun.foxglove/Tests/Unit/SdkRosBoundaryValidation/"
                 "Fixtures/pre_move_sdk_ros_inventory.json"
             )
             canonical.parent.mkdir(parents=True)
@@ -331,7 +331,7 @@ class _Phase186ProvenanceTests_runtime:
         payload["implementations"][0]["referenceFiles"] = [
             payload["reference"]["inspectedFiles"][0]
         ]
-        del payload["implementations"][1]["introducedIn"]
+        del next(r for r in payload["implementations"] if "introducedIn" in r)["introducedIn"]
         payload["implementations"][0], payload["implementations"][1] = (
             payload["implementations"][1],
             payload["implementations"][0],

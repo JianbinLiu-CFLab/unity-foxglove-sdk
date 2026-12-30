@@ -203,7 +203,7 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 // Roslyn AST check on DrainReplayCallbacks finally block: _drainBuffer.Clear() runs inside lock before flag reset.
                 var repoRoot = LocateRepositoryRootDirectory();
                 var sourceText = File.ReadAllText(Path.Combine(
-                    repoRoot, "Packages", "dev.unity2foxglove.sdk", "Runtime", "Core", "Replay", "ReplayController.cs"));
+                    repoRoot, "Packages", "backends", "dev.terun.foxglove", "Runtime", "Core", "Replay", "ReplayController.cs"));
                 var tree = CSharpSyntaxTree.ParseText(sourceText);
                 var drainMethod = tree.GetRoot()
                     .DescendantNodes()
@@ -264,7 +264,7 @@ namespace Unity.FoxgloveSDK.Tests.Replay
         {
             var repoRoot = LocateRepositoryRootDirectory();
             var replayDir = Path.Combine(
-                repoRoot, "Packages", "dev.unity2foxglove.sdk", "Runtime", "Core", "Replay");
+                repoRoot, "Packages", "backends", "dev.terun.foxglove", "Runtime", "Core", "Replay");
             foreach (var file in Directory.GetFiles(replayDir, "ReplayController*.cs", SearchOption.TopDirectoryOnly))
             {
                 var root = CSharpSyntaxTree.ParseText(File.ReadAllText(file)).GetRoot();
@@ -425,7 +425,7 @@ namespace Unity.FoxgloveSDK.Tests.Replay
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Directory.GetParent(dir)?.FullName;
             }
@@ -564,7 +564,7 @@ namespace Unity.FoxgloveSDK.Tests.Replay
         {
             var source = File.ReadAllText(Path.Combine(
                 LocateRepositoryRootDirectory(),
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayController.Lifecycle.cs"));
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayController.Lifecycle.cs"));
             var root = CSharpSyntaxTree.ParseText(source).GetRoot();
             var method = root.DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()

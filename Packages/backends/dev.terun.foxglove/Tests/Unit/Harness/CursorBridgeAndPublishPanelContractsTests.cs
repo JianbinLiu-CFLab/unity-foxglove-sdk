@@ -77,13 +77,13 @@ print('OK')
 ";
             P46ExtAssertPythonProbe(smokeAstProbe, "phase139d_unity_cursor_bridge_acceptance.py AST contract");
 
-            var runtimeRoots = P46ExtParseWithPartials("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
+            var runtimeRoots = P46ExtParseWithPartials("Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             Assert.Contains(runtimeRoots.SelectMany(r => r.DescendantNodes().OfType<FieldDeclarationSyntax>()),
                 f => f.Declaration.Type.ToString() == "ExternalReplayCursorController");
             Assert.Contains(runtimeRoots.SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>()),
                 m => m.Identifier.ValueText == "GetPlaybackState");
 
-            var managerRoots = P46ExtParseWithPartials("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+            var managerRoots = P46ExtParseWithPartials("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             var cursorField = managerRoots.SelectMany(r => r.DescendantNodes().OfType<FieldDeclarationSyntax>())
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_enableReplayCursorBridge"));
             Assert.Equal("bool", cursorField.Declaration.Type.ToString());
@@ -94,7 +94,7 @@ print('OK')
             Assert.Contains(managerRoots.SelectMany(r => r.DescendantNodes().OfType<InvocationExpressionSyntax>()),
                 i => i.Expression.ToString() == "RefreshReplayCursorEndpointIfNeeded");
 
-            var endpointRoot = P46ExtParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
+            var endpointRoot = P46ExtParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
             var stopProp = endpointRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>()
                 .Single(p => p.Identifier.ValueText == "StopRequested");
             Assert.Equal("bool", stopProp.Type.ToString());
@@ -411,7 +411,7 @@ print('OK')
 
         private static void P46ExtAssertRuntimeCsprojCompiles(params string[] fileNames)
         {
-            var doc = XDocument.Load(P46ExtResolveFile("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
+            var doc = XDocument.Load(P46ExtResolveFile("Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props"));
             var includes = doc.Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => e.Attribute("Include")?.Value?.Replace('\\', '/'))

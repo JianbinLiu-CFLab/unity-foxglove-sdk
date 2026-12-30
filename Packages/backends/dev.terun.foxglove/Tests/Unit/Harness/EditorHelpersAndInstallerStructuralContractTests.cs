@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase163_26EditorHelpersAndInstallersContracts()
         {
-            var certGen = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
+            var certGen = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
             AssertConstString(certGen, "RelativeCertificateDirectory", "UserSettings/Unity2Foxglove/Certificates");
             Assert.Contains(certGen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Path.Combine"
@@ -42,10 +42,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var gitignorePath = Path.Combine(TestSources.RepoRoot, ".gitignore");
             Assert.Contains(File.ReadAllLines(gitignorePath), line => line.Replace('\\', '/').Trim().EndsWith("UserSettings/", StringComparison.Ordinal));
 
-            var manifest = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryManifest.cs");
-            var installer = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
-            var verifier = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/OpenH264/OpenH264ArtifactHashVerifier.cs");
-            var location = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264InstallLocation.cs");
+            var manifest = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryManifest.cs");
+            var installer = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
+            var verifier = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Shared/OpenH264/OpenH264ArtifactHashVerifier.cs");
+            var location = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264InstallLocation.cs");
 
             var downloadUrl = Assert.Single(manifest.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "DownloadUrl"));
@@ -177,10 +177,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.DoesNotContain("/home/", strVal, StringComparison.Ordinal);
             }
 
-            AssertProcessTimeoutGuard("Packages/dev.unity2foxglove.sdk/Editor/Shared/Process/FoxgloveEditorProcessRunner.cs", "Math.Max(1, timeoutMs)");
-            AssertProcessTimeoutGuard("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264ExecutableCheck.cs", "Math.Max(500, timeoutMs)");
+            AssertProcessTimeoutGuard("Packages/backends/dev.terun.foxglove/Editor/Shared/Process/FoxgloveEditorProcessRunner.cs", "Math.Max(1, timeoutMs)");
+            AssertProcessTimeoutGuard("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264ExecutableCheck.cs", "Math.Max(500, timeoutMs)");
 
-            var diagnostics = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
+            var diagnostics = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
             AssertInvokedMethod(diagnostics, "GetTransportStatsForRepaint");
             Assert.Contains(diagnostics.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "EditorGUILayout.LongField"
@@ -192,7 +192,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertInvokedMethod(diagnostics, "LabelField", receiver: "EditorGUILayout");
             AssertNoInvokedMethod(diagnostics, "Format", receiver: "string");
 
-            var editorDir = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager".Replace('/', Path.DirectorySeparatorChar));
+            var editorDir = Path.Combine(TestSources.RepoRoot, "Packages/backends/dev.terun.foxglove/Editor/Manager".Replace('/', Path.DirectorySeparatorChar));
             var hasStatsSnapshot = Directory.GetFiles(editorDir, "FoxgloveManagerEditor*.cs")
                 .Select(p => CSharpSyntaxTree.ParseText(File.ReadAllText(p)).GetCompilationUnitRoot())
                 .Any(r => r.DescendantNodes().OfType<InvocationExpressionSyntax>()

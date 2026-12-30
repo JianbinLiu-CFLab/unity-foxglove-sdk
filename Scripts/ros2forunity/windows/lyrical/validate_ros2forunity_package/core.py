@@ -4,7 +4,7 @@
 #
 # Purpose: Validate the optional ROS2 For Unity package boundary.
 # Usage: python Scripts/ros2forunity/windows/lyrical/validate_ros2forunity_package.py
-# Inputs: Packages/dev.unity2foxglove.ros2forunity package metadata and compliance manifest.
+# Inputs: Packages/ros2/dev.terun.ros2.native package metadata and compliance manifest.
 # Outputs: Prints package boundary checks and exits nonzero on failure.
 
 """Validate the optional ROS2 For Unity package boundary."""
@@ -35,10 +35,10 @@ DEFAULT_RMW_IMPLEMENTATION = "rmw_fastrtps_cpp"
 SUPPORTED_RMW_IMPLEMENTATIONS = ("rmw_fastrtps_cpp", "rmw_zenoh_cpp")
 
 ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
-if not (ROOT / "Packages" / "dev.unity2foxglove.sdk").is_dir():
+if not (ROOT / "Packages" / "backends" / "dev.terun.foxglove").is_dir():
     raise RuntimeError(f"REPO_ROOT_PARENT_DEPTH={REPO_ROOT_PARENT_DEPTH} resolved to wrong root: {ROOT}")
-PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity"
-CORE_PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.sdk"
+PACKAGE = ROOT / "Packages" / "ros2" / "dev.terun.ros2.native"
+CORE_PACKAGE = ROOT / "Packages" / "backends" / "dev.terun.foxglove"
 MANIFEST = PACKAGE / "Compliance" / "ros2-for-unity-adoption-manifest.json"
 RUNTIME_INVENTORY = PACKAGE / "Compliance" / "r2fu-lyrical-win64-runtime-inventory.json"
 RUNTIME_NOTICES = PACKAGE / "Compliance" / "r2fu-lyrical-win64-runtime-notices.md"

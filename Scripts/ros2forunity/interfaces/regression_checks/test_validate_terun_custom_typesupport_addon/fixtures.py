@@ -119,10 +119,10 @@ class _Fixture:
                 "name": package_id,
                 "version": "0.1.0-preview.1",
                 "license": "Apache-2.0",
-                "unity2foxgloveConflicts": others,
+                "terunConflicts": others,
                 "unity2foxgloveTerunCustomTypesupportAddOn": True,
                 "dependencies": {
-                    "dev.unity2foxglove.ros2forunity": "0.1.0-preview.1",
+                    "dev.terun.ros2.native": "0.1.0-preview.1",
                     "dev.terun.ros2.interfaces": "0.1.0-preview.1",
                     runtime["packageName"]: runtime["packageVersion"],
                 },

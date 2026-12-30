@@ -10,14 +10,14 @@ Stream Unity real-time data (Transforms, scene entities, camera frames, custom f
 
 ## Quick install
 
-In Unity Package Manager, choose **Install package from disk** (also called **Add package from disk**) and select `Packages/dev.unity2foxglove.sdk/package.json` in the repository checkout.
+In Unity Package Manager, choose **Install package from disk** (also called **Add package from disk**) and select `Packages/backends/dev.terun.foxglove/package.json` in the repository checkout.
 
 The repository's `Unity2Foxglove/` demo already has the following entry in its project manifest. If you manage another project's manifest by hand, merge the entry into its existing `dependencies` and adjust the `file:` path relative to that project's `Packages/` directory.
 
 ```json
 {
   "dependencies": {
-    "dev.unity2foxglove.sdk": "file:../../Packages/dev.unity2foxglove.sdk"
+    "dev.terun.foxglove": "file:../../Packages/backends/dev.terun.foxglove"
   }
 }
 ```
@@ -31,15 +31,15 @@ for those workflows.
 
 | If you need | Add alongside this SDK |
 | --- | --- |
-| Windows x64 Foxglove Cloud remote access | `dev.unity2foxglove.remotegateway.win64`. [Gateway setup](../dev.unity2foxglove.remotegateway.win64/README.md) |
-| ROS2 through the localhost sidecar bridge | `dev.unity2foxglove.ros2bridge`. [Bridge sample and sidecar setup](../dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md) |
-| Direct native ROS2 using packaged standard messages | `dev.unity2foxglove.ros2forunity` and exactly one `dev.terun.ros2.runtime.<distro>.win64` package. [Runtime selection](../dev.unity2foxglove.ros2forunity/README.md#runtime-selection) |
-| Direct native ROS2 using generated custom Terun DTOs | The adapter, one runtime, and interface source and typesupport generated for your DTOs and distro. The included `dev.terun.ros2.interfaces` and `dev.terun.ros2.interfaces.<distro>.win64` packages cover the [custom interface sample](../dev.unity2foxglove.ros2forunity/Samples~/Terun%20Custom%20ROS2%20Interface/README.md). |
+| Windows x64 Foxglove Cloud remote access | `dev.terun.foxglove.gateway.win64`. [Gateway setup](../dev.terun.foxglove.gateway.win64/README.md) |
+| ROS2 through the localhost sidecar bridge | `dev.terun.ros2.bridge`. [Bridge sample and sidecar setup](../../ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/README.md) |
+| Direct native ROS2 using packaged standard messages | `dev.terun.ros2.native` and exactly one `dev.terun.ros2.runtime.<distro>.win64` package. [Runtime selection](../../ros2/dev.terun.ros2.native/README.md#runtime-selection) |
+| Direct native ROS2 using generated custom Terun DTOs | The adapter, one runtime, and interface source and typesupport generated for your DTOs and distro. The included `dev.terun.ros2.interfaces` and `dev.terun.ros2.interfaces.<distro>.win64` packages cover the [custom interface sample](../../ros2/dev.terun.ros2.native/Samples~/Terun%20Custom%20ROS2%20Interface/README.md). |
 
 Do not install multiple packaged ROS2 runtimes or multiple custom typesupport
 add-ons in one Unity project. The full selection matrix, including the
 external ROS2 For Unity alternative, is in the
-[repository package-combination guide](../../README.md#package-combinations).
+[repository package-combination guide](../../../README.md#package-combinations).
 
 ## Minimal usage
 

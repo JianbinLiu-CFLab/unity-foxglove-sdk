@@ -30,9 +30,9 @@ OUTPUT = audit_lib.BUILD_ROOT / TOPIC
 PLAN = audit_lib.ROOT / "Plan" / "197_PHASE197_EVIDENCE_LED_LIFECYCLE_OWNERSHIP_PLAN.md"
 SCRIPT_REL = "Scripts/validation/plan_audit/lifecycle_ownership.py"
 OWNER_RENAMES_REL = "Scripts/validation/lifecycle_owner_renames.json"
-TEST_REL = "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxgloveManagerTeardownTests.cs"
-TEST_PROJECT_REL = "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj"
-TEARDOWN_REL = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManagerTeardownState.cs"
+TEST_REL = "Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/FoxgloveManagerTeardownTests.cs"
+TEST_PROJECT_REL = "Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj"
+TEARDOWN_REL = "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManagerTeardownState.cs"
 CANONICAL_TEST_NAMESPACE = "Unity.FoxgloveSDK.Tests.Unit.Terun"
 CANONICAL_TEST_CLASS = "FoxgloveManagerTeardownTests"
 CANONICAL_TEST_PREFIX = f"{CANONICAL_TEST_NAMESPACE}.{CANONICAL_TEST_CLASS}."
@@ -78,10 +78,10 @@ OWNER_NAMESPACES = {
     "Ros2BridgeWorkerLease": "Unity2Foxglove.Ros2Bridge",
 }
 OWNER_PATH_PREFIXES = {
-    "FoxgloveManager": "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/",
-    "FoxgloveSession": "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/",
-    "ReplayController": "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/",
-    "Ros2BridgeWorkerLease": "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/",
+    "FoxgloveManager": "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/",
+    "FoxgloveSession": "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/",
+    "ReplayController": "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/",
+    "Ros2BridgeWorkerLease": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/",
 }
 OWNER_SYNC_MODES = {
     "FoxgloveManager": "composed admission and fanout locks",
@@ -695,7 +695,7 @@ def _suggest_label(title: str, subjects: str, paths: list[str]) -> tuple[str, st
         return "cross-state", "shared state, ledger, generation, or registry wording on a lifecycle surface"
     if any(path.startswith((".github/", "Scripts/")) for path in paths) or "ci" in text or "validator" in text or "identity" in text:
         return "tooling", "workflow, validation, identity, or release surface"
-    if any("Tests/" in path or "test" in path.lower() for path in paths) and not any(path.startswith("Packages/dev.unity2foxglove.sdk/Runtime") for path in paths):
+    if any("Tests/" in path or "test" in path.lower() for path in paths) and not any(path.startswith("Packages/backends/dev.terun.foxglove/Runtime") for path in paths):
         return "test-brittle", "test or fixture surface dominates the merge"
     if any(token in text for token in ("config", "contract", "name guard", "schema")):
         return "config", "configuration or contract wording"
@@ -876,11 +876,11 @@ def _tests_check(base_sha: str) -> audit_lib.Check:
             "build/plan-audit/lifecycle_ownership/owner-map.json",
             f"canonical_test_issues={source_issues}",
         )
-    restore = _run(["dotnet", "restore", "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj", "-p:IncludeManagerProductionBoundary=true"], "197-manager-restore", 300.0)
+    restore = _run(["dotnet", "restore", "Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj", "-p:IncludeManagerProductionBoundary=true"], "197-manager-restore", 300.0)
     if restore["exit_code"] != 0:
-        return _check("197-W1-tests", "Plan/197... § 2 W1.3", "auto", "NOT_RUN", "dotnet restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeManagerProductionBoundary=true", restore["log"], "restore failed; Manager boundary test was not run")
+        return _check("197-W1-tests", "Plan/197... § 2 W1.3", "auto", "NOT_RUN", "dotnet restore Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeManagerProductionBoundary=true", restore["log"], "restore failed; Manager boundary test was not run")
     result_dir = _fresh_results_dir("focused")
-    command = ["dotnet", "test", "--no-restore", "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj", "-p:IncludeManagerProductionBoundary=true", "--filter", "FullyQualifiedName~FoxgloveManagerTeardownTests", "--logger", "trx;LogFileName=lifecycle-ownership.trx", "--results-directory", str(result_dir.relative_to(audit_lib.ROOT))]
+    command = ["dotnet", "test", "--no-restore", "Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj", "-p:IncludeManagerProductionBoundary=true", "--filter", "FullyQualifiedName~FoxgloveManagerTeardownTests", "--logger", "trx;LogFileName=lifecycle-ownership.trx", "--results-directory", str(result_dir.relative_to(audit_lib.ROOT))]
     result = _run(command, "197-W1-tests", 600.0)
     result_file = result_dir / "lifecycle-ownership.trx"
     passed = _trx_passed(result_file)
@@ -896,7 +896,7 @@ def _mutation_checks() -> list[audit_lib.Check]:
     path = audit_lib.ROOT / TEARDOWN_REL
     baseline_dir = _fresh_results_dir("baseline-mutation")
     baseline_command = [
-        "dotnet", "test", "--no-restore", "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
+        "dotnet", "test", "--no-restore", "Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
         "-p:IncludeManagerProductionBoundary=true", "--filter", "FullyQualifiedName~FoxgloveManagerTeardownTests",
         "--logger", "trx;LogFileName=baseline-mutation.trx", "--results-directory",
         str(baseline_dir.relative_to(audit_lib.ROOT)),
@@ -916,7 +916,7 @@ def _mutation_checks() -> list[audit_lib.Check]:
             with audit_lib.mutate(path, old, new):
                 result = _run(
                     [
-                        "dotnet", "test", "--no-restore", "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
+                        "dotnet", "test", "--no-restore", "Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
                         "-p:IncludeManagerProductionBoundary=true", "--filter", "FullyQualifiedName~FoxgloveManagerTeardownTests",
                         "--logger", f"trx;LogFileName={identifier}.trx", "--results-directory",
                         str(mutation_dir.relative_to(audit_lib.ROOT)),

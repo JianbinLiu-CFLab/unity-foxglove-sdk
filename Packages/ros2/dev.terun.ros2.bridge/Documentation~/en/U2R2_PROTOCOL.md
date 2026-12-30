@@ -20,7 +20,7 @@ a concrete mutation or stream action, an expected failure stage, and explicit
 
 The U2R2 v2 protocol implementation is original. Design review used only
 the architectural ideas listed in
-[the provenance ledger](../../../../Tools/ros2_bridge/unity2foxglove_ros2_bridge/PROVENANCE.json);
+[the provenance ledger](../../../../../Tools/ros2_bridge/unity2foxglove_ros2_bridge/PROVENANCE.json);
 no implementation code or comments were copied from the inspected upstream
 project.
 

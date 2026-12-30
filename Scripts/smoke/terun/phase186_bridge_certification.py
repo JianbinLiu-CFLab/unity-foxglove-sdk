@@ -333,8 +333,8 @@ def _validate_case_package_evidence(invocation: LiveInvocation) -> Mapping[str, 
     actual = str(composition.get("composition", ""))
     if expected == "bridge-only":
         if actual != "sdk-bridge" or composition.get("productPackages") != [
-            "dev.unity2foxglove.ros2bridge",
-            "dev.unity2foxglove.sdk",
+            "dev.terun.ros2.bridge",
+            "dev.terun.foxglove",
         ]:
             raise CertificationFailure("Bridge-only case package evidence differs")
     elif actual != "all-providers":

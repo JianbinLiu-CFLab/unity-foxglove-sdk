@@ -242,14 +242,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal(1, (int)PointCloudOutputMode.Draco);
             Assert.Throws<ArgumentOutOfRangeException>(() => PointCloudOutputProfile.ForMode((PointCloudOutputMode)999));
 
-            var plugin = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Plugins/Windows/x86_64/Unity2FoxgloveDracoNative.dll");
+            var plugin = Path.Combine(TestSources.RepoRoot, "Packages/backends/dev.terun.foxglove/Runtime/Plugins/Windows/x86_64/Unity2FoxgloveDracoNative.dll");
             Assert.True(File.Exists(plugin) && new FileInfo(plugin).Length > 0);
             Assert.True(File.Exists(plugin + ".meta"));
 
             var forbiddenBin = new[] { ".dll", ".exe", ".lib", ".a", ".so", ".dylib" };
             var forbiddenSrc = new[] { ".h", ".hpp", ".cc", ".cpp", ".c" };
             var packagesRoot = Path.Combine(TestSources.RepoRoot, "Packages");
-            var sdkSegment = Path.DirectorySeparatorChar + "dev.unity2foxglove.sdk" + Path.DirectorySeparatorChar;
+            var sdkSegment = Path.DirectorySeparatorChar + "dev.terun.foxglove" + Path.DirectorySeparatorChar;
             var assetsRoot = Path.Combine(TestSources.RepoRoot, "Unity2Foxglove", "Assets");
             foreach (var root in new[] { packagesRoot, assetsRoot })
             {

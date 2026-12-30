@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         public void ManagerInspectorOnInspectorGuiOrdersDataTransportMcapTerunServicesAndDiagnostics()
         {
             var repoRoot = LocateInspectorAstRepoRoot();
-            var editorMain = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+            var editorMain = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             var onInspectorGui = FindSingleMethod(editorMain, "OnInspectorGUI");
 
             var drawSectionTitles = onInspectorGui.DescendantNodes()
@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.True(diagnosticsIdx > terunServicesIdx, "'Diagnostics' must follow 'TerunServices'.");
 
             // 115C-F1 + 175C-7: Data Transport contains Publish Data & Subscribe Data subsections and Provider extensions.
-            var dataTransport = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.DataTransport.cs");
+            var dataTransport = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.DataTransport.cs");
             var drawDataTransport = FindSingleMethod(dataTransport, "DrawDataTransportSection");
             var subsectionTitles = drawDataTransport.DescendantNodes()
                 .OfType<InvocationExpressionSyntax>()
@@ -64,8 +64,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         public void ManagerInspectorSecurityAndWssControlsKeepCertGeneratorUngatedAndExposeRedactedActions()
         {
             var repoRoot = LocateInspectorAstRepoRoot();
-            var editorMain = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var editorSecurity = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Security.cs");
+            var editorMain = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
+            var editorSecurity = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Security.cs");
 
             // 52C-1e + 52C-1i1: DrawConnectionSecuritySection renders "Security / WSS", DrawSecureWebSocketFields, then DrawSecureWebSocketSection.
             var drawConnSecurity = FindSingleMethod(editorMain, "DrawConnectionSecuritySection");
@@ -136,7 +136,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Contains("Open Web", compactStringLiterals);
 
             var allEditorButtonLabels = Directory.GetFiles(
-                    Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Editor", "Manager"),
+                    Path.Combine(repoRoot, "Packages", "backends", "dev.terun.foxglove", "Editor", "Manager"),
                     "FoxgloveManagerEditor*.cs",
                     SearchOption.TopDirectoryOnly)
                 .Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f)).GetRoot())
@@ -187,7 +187,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var repoRoot = LocateInspectorAstRepoRoot();
 
             // 71A-4: Publish Data keeps _defaultPublishRateHz between "Publish Destinations" and "Component Publishers".
-            var publishData = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
+            var publishData = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
             var drawPublishData = FindSingleMethod(publishData, "DrawPublishDataSection");
             var pubInvocations = drawPublishData.DescendantNodes()
                 .OfType<InvocationExpressionSyntax>()
@@ -206,7 +206,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.True(compIdx > rateIdx, "'Component Publishers' must appear after _defaultPublishRateHz.");
 
             // 141E-10a + 141E-11: TerunServices keeps Terun Runtime Topics before Generated Services, reads snapshots, and copies via systemCopyBuffer.
-            var terunServices = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.TerunServices.cs");
+            var terunServices = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.TerunServices.cs");
             var drawTerunServices = FindSingleMethod(terunServices, "DrawTerunServicesSection");
             var svcInvocations = drawTerunServices.DescendantNodes()
                 .OfType<InvocationExpressionSyntax>()
@@ -231,7 +231,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     .Any(inv => InvocationTerminalName(inv) == "BuildServiceListText"));
 
             var allEditorInvocations = Directory.GetFiles(
-                    Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Editor", "Manager"),
+                    Path.Combine(repoRoot, "Packages", "backends", "dev.terun.foxglove", "Editor", "Manager"),
                     "FoxgloveManagerEditor*.cs",
                     SearchOption.TopDirectoryOnly)
                 .Select(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f)).GetRoot())
@@ -247,7 +247,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var repoRoot = LocateInspectorAstRepoRoot();
 
             // 73B-9: FoxgloveManager.TryPrepareSchemaPublish registers/advertises channel before checking HasChannelDemand.
-            var managerPub = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
+            var managerPub = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             var tryPrepare = FindSingleMethod(managerPub, "TryPrepareSchemaPublish");
             AssertInvocationOrderInMethod(
                 tryPrepare,
@@ -256,53 +256,53 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 "TryPrepareSchemaPublish must register channel before checking demand.");
 
             // 73F-1..2: FoxglovePublisher.Update
-            var genericPub = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisher.cs");
+            var genericPub = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisher.cs");
             var genericUpdate = FindSingleMethod(genericPub, "Update");
             AssertInvocationOrderInMethod(genericUpdate, new[] { "ShouldPublishNow" }, new[] { "TryPreparePublishPayload" }, "FoxglovePublisher.Update cadence before preflight.");
             AssertInvocationOrderInMethod(genericUpdate, new[] { "TryPreparePublishPayload" }, new[] { "CreateMessage" }, "FoxglovePublisher.Update preflight before CreateMessage.");
 
             // 73F-3..5: ProtobufPublisher.Update
-            var protoPub = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/ProtobufPublisher.cs");
+            var protoPub = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/ProtobufPublisher.cs");
             var protoUpdate = FindSingleMethod(protoPub, "Update");
             AssertInvocationOrderInMethod(protoUpdate, new[] { "ShouldPublishNow" }, new[] { "ShouldPreparePublishPayload" }, "ProtobufPublisher.Update cadence before preflight.");
             AssertInvocationOrderInMethod(protoUpdate, new[] { "ShouldPreparePublishPayload" }, new[] { "CreateMessage" }, "ProtobufPublisher.Update preflight before CreateMessage.");
             AssertInvocationOrderInMethod(protoUpdate, new[] { "ShouldPreparePublishPayload" }, new[] { "ToByteArray" }, "ProtobufPublisher.Update preflight before ToByteArray.");
 
             // 73F-6..8: FoxgloveTransformPublisher.Update
-            var tfPub = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
+            var tfPub = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
             var tfUpdate = FindSingleMethod(tfPub, "Update");
             AssertInvocationOrderInMethod(tfUpdate, new[] { "ShouldPublishNow" }, new[] { "ShouldPrepareAnyPublishPayload" }, "FoxgloveTransformPublisher.Update cadence before preflight.");
             AssertInvocationOrderInMethod(tfUpdate, new[] { "ShouldPrepareAnyPublishPayload" }, new[] { "CreateProtobufTransform" }, "FoxgloveTransformPublisher.Update preflight before protobuf creation.");
             AssertInvocationOrderInMethod(tfUpdate, new[] { "ShouldPrepareAnyPublishPayload" }, new[] { "CreateMessage" }, "FoxgloveTransformPublisher.Update preflight before JSON creation.");
 
             // 73F-9..10: FoxgloveCameraCalibrationPublisher.Update
-            var calPub = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraCalibrationPublisher.cs");
+            var calPub = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraCalibrationPublisher.cs");
             var calUpdate = FindSingleMethod(calPub, "Update");
             AssertInvocationOrderInMethod(calUpdate, new[] { "ShouldPublishNow" }, new[] { "ShouldPrepareAnyPublishPayload" }, "FoxgloveCameraCalibrationPublisher.Update cadence before preflight.");
             AssertInvocationOrderInMethod(calUpdate, new[] { "ShouldPrepareAnyPublishPayload" }, new[] { "BuildCalibration" }, "FoxgloveCameraCalibrationPublisher.Update preflight before BuildCalibration.");
 
             // 73F-11..12: FoxgloveLaserScanPublisher.Update
-            var laserPub = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
+            var laserPub = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
             var laserUpdate = FindSingleMethod(laserPub, "Update");
             AssertInvocationOrderInMethod(laserUpdate, new[] { "ShouldPublishNow" }, new[] { "ShouldPreparePublishPayload" }, "FoxgloveLaserScanPublisher.Update cadence before preflight.");
             AssertInvocationOrderInMethod(laserUpdate, new[] { "ShouldPreparePublishPayload" }, new[] { "ResolveRanges" }, "FoxgloveLaserScanPublisher.Update preflight before ResolveRanges.");
 
             // 73G-2..4: FoxgloveCameraPublisher.LateUpdate
-            var camPub = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
+            var camPub = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             var camLateUpdate = FindSingleMethod(camPub, "LateUpdate");
             AssertInvocationOrderInMethod(camLateUpdate, new[] { "ShouldPublishNow" }, new[] { "ShouldPreparePublishPayload" }, "FoxgloveCameraPublisher.LateUpdate cadence before preflight.");
             AssertInvocationOrderInMethod(camLateUpdate, new[] { "ShouldPreparePublishPayload" }, new[] { "Render" }, "FoxgloveCameraPublisher.LateUpdate preflight before Render.");
             AssertInvocationOrderInMethod(camLateUpdate, new[] { "ShouldPreparePublishPayload" }, new[] { "Request" }, "FoxgloveCameraPublisher.LateUpdate preflight before AsyncGPUReadback.Request.");
 
             // 73G-5..7: FoxgloveSceneCubePublisher.Update
-            var scenePub = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
+            var scenePub = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
             var sceneUpdate = FindSingleMethod(scenePub, "Update");
             AssertInvocationOrderInMethod(sceneUpdate, new[] { "ShouldPublishNow" }, new[] { "ShouldPrepareAnyPublishPayload" }, "FoxgloveSceneCubePublisher.Update cadence before preflight.");
             AssertInvocationOrderInMethod(sceneUpdate, new[] { "ShouldPrepareAnyPublishPayload" }, new[] { "CreateProtobufSceneUpdate" }, "FoxgloveSceneCubePublisher.Update preflight before protobuf creation.");
             AssertInvocationOrderInMethod(sceneUpdate, new[] { "ShouldPrepareAnyPublishPayload" }, new[] { "CreateMessage" }, "FoxgloveSceneCubePublisher.Update preflight before JSON creation.");
 
             // 73B-10 + 73G-8..11: FoxglovePointCloudPublisher.Update
-            var pcPub = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var pcPub = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var pcUpdate = FindSingleMethod(pcPub, "Update");
             AssertInvocationOrderInMethod(pcUpdate, new[] { "ShouldPublishNow" }, new[] { "ShouldPreparePublishPayload" }, "FoxglovePointCloudPublisher.Update cadence before preflight.");
             AssertInvocationOrderInMethod(pcUpdate, new[] { "ShouldPreparePublishPayload" }, new[] { "PrepareFrameForQoS" }, "FoxglovePointCloudPublisher.Update preflight before PrepareFrameForQoS.");
@@ -318,8 +318,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         public void DataTransportInspectorGatesProviderCreationAndMultiObjectEditing()
         {
             var repoRoot = LocateInspectorAstRepoRoot();
-            var editorMain = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var publishData = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
+            var editorMain = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
+            var publishData = ParseCSharpFile(repoRoot, "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
 
             var editorClass = editorMain.DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
@@ -507,7 +507,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Directory.GetParent(dir)?.FullName;
             }

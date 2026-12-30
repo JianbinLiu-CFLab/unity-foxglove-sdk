@@ -86,7 +86,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             "dev.terun.ros2.interfaces.";
         private const string RuntimePackagePrefix = "dev.terun.ros2.runtime.";
         internal const string StaticInterfacePackageId = "dev.terun.ros2.interfaces";
-        private const string OptionalFacadePackageId = "dev.unity2foxglove.ros2forunity";
+        private const string OptionalFacadePackageId = "dev.terun.ros2.native";
         private const string NativePluginRelativeDirectory =
             "Runtime/Ros2ForUnity/Plugins/Windows/x86_64";
         private const string Ros2csCommonRelativePath =

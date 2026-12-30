@@ -89,7 +89,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var scenePath in new[]
                      {
                          "Unity2Foxglove/Assets/Scenes/SampleScene.unity",
-                         "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity",
+                         "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity",
                      })
             {
                 var docs = StructuredYamlContract.LoadUnityYamlDocuments(scenePath);
@@ -236,7 +236,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase173087ReviewAndRuntimeStopNegativeContractsHold()
         {
             var wsOptionsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWebSocketOptions.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/ManagedWebSocketOptions.cs");
             var redactMethods = wsOptionsRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "RedactUrl"))
                 .ToArray();
@@ -247,18 +247,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression is MemberAccessExpressionSyntax m && string.Equals(m.Expression.ToString(), "Regex", StringComparison.Ordinal));
 
             var samplesDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/03_Samples_and_Demo_Project.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/03_Samples_and_Demo_Project.md");
             Assert.False(samplesDoc.HasHeading("5. ROS2 Bridge Sample", 2));
             Assert.True(samplesDoc.HasHeading("5. Repository Demo Project", 2));
             Assert.True(samplesDoc.HasHeading("6. Sample Promotion Rule", 2));
 
             var replayHelperRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/McapReplayHelperExtractionTests.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Replay/McapReplayHelperExtractionTests.cs");
             RoslynNegativeContractAssert.AssertNoTypeReference(replayHelperRoots, "BindingFlags");
             RoslynNegativeContractAssert.AssertNoInvocation(replayHelperRoots, "GetField");
 
             var mcapDirectRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapDirectMessageRecordsTests.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Mcap/McapDirectMessageRecordsTests.cs");
             foreach (var root in mcapDirectRoots)
             {
                 var readerCreations = root.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()
@@ -285,7 +285,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && string.Equals(b.Left.ToString(), "summary.Statistics.MessageCount", StringComparison.Ordinal)));
 
             var installerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeDefineInstaller.cs");
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeDefineInstaller.cs");
             var forEditorMethods = installerRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "ReconcileCompileSymbolForEditor"))
                 .ToArray();
@@ -297,13 +297,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var runtimeFiles = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.Lifecycle.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.Publishing.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.RecordingAndReplay.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.RuntimeAndSchema.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.ReplaySuppression.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.SchemaRegistration.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Lifecycle.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Publishing.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.RecordingAndReplay.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.RuntimeAndSchema.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.ReplaySuppression.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.SchemaRegistration.cs",
             };
             var runtimeRoots = U1DrrParseAllAcrossProfiles(runtimeFiles);
             foreach (var root in runtimeRoots)
@@ -323,7 +323,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var sensorOptRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs");
             foreach (var root in sensorOptRoots)
             {
                 Assert.DoesNotContain(
@@ -332,7 +332,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var selectionRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs");
             var restartMethods = selectionRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "RestartEditorInCleanProcess"))
                 .ToArray();

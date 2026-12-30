@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests
     {
         private const string RuntimeTestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
+            "Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props";
 
         /// <summary>
         /// Verifies reverse channel subscriber indexing, session/runtime/manager demand gating,
@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SubscriptionDemandGatingAndPublisherPreflightContractsHold()
         {
-            var registry = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
+            var registry = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Registries/SubscriptionRegistry.cs");
             var byChannelField = FindFieldDeclarator(registry, "_byChannel");
             var byChannelDecl = Assert.IsType<FieldDeclarationSyntax>(byChannelField.Parent.Parent);
             Assert.Contains(byChannelDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
@@ -46,7 +46,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var hasSubs = FindMethod(registry, "HasSubscribersForChannel");
             Assert.True(HasCallAnyArgs(hasSubs, "_byChannel.TryGetValue"));
 
-            var session = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
+            var session = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs");
             var sessionDemand = FindMethod(session, "HasChannelDemand");
             Assert.Contains(sessionDemand.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.DoesNotContain(sessionDemand.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
@@ -59,19 +59,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var lockField = FindFieldDeclarator(session, "_subscriberScratchLock");
             var lockDecl = Assert.IsType<FieldDeclarationSyntax>(lockField.Parent.Parent);
             Assert.DoesNotContain(lockDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
-            var sessionPub = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Publishing.cs");
+            var sessionPub = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Publishing.cs");
             Assert.Contains(sessionPub.DescendantNodes().OfType<LockStatementSyntax>(),
                 l => l.Expression.ToString() == "_subscriberScratchLock"
                     && HasCall(l.Statement, "_subscriptions.CopySubscribersForChannel", "channelId", "_subscriberScratch"));
 
-            var runtime = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
+            var runtime = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             var runtimeDemand = FindMethod(runtime, "HasChannelDemand");
             Assert.Contains(runtimeDemand.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.DoesNotContain(runtimeDemand.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             Assert.NotNull(runtimeDemand.ExpressionBody);
             Assert.Contains("_session?.HasChannelDemand(channelId)", runtimeDemand.ExpressionBody.Expression.ToString(), StringComparison.Ordinal);
 
-            var managerPub = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
+            var managerPub = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             var tryPrepare = FindMethod(managerPub, "TryPrepareSchemaPublish");
             Assert.Contains(tryPrepare.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.DoesNotContain(tryPrepare.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
@@ -83,7 +83,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && p.Default.Value.IsKind(SyntaxKind.TrueLiteralExpression));
             Assert.True(HasCall(tryPrepare, "_runtime.HasChannelDemand", "channelId"));
 
-            var pubBase = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+            var pubBase = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var sharedPreflight = pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .FirstOrDefault(m => m.Identifier.ValueText == "ShouldPreparePublishPayload"
                     && m.ParameterList.Parameters.Count == 2);
@@ -102,7 +102,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(ordinaryHelper.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "_manager.HasOrdinaryTransportDemand");
 
-            var camera = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
+            var camera = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             var maxPending = FindFieldDeclarator(camera, "_maxPendingReadbacks");
             var maxPendingDecl = Assert.IsType<FieldDeclarationSyntax>(maxPending.Parent.Parent);
             Assert.DoesNotContain(maxPendingDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
@@ -118,12 +118,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CameraRawOutputAndTransformNativeBridgeContractsHold()
         {
-            var editor = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
+            var editor = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             Assert.Contains(editor.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "EditorGUILayout.LabelField"
                     && i.ArgumentList.Arguments.Any(a => ExtractString(a.Expression) == "Provider Payload"));
 
-            var resolver = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
+            var resolver = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
             var resolveRaw = FindMethod(resolver, "ResolveRawImageTopic");
             Assert.Contains(resolveRaw.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.Contains(resolveRaw.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
@@ -149,17 +149,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         a => a.Left.ToString() == "rawTopic"
                             && a.Right.ToString() == "ResolveRawImageTopic(profile, activeRawDefaultTopic)"));
 
-            var bridgePath = ResolveFile("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
+            var bridgePath = ResolveFile("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
             var bridgeLines = File.ReadAllLines(bridgePath);
             Assert.Contains(bridgeLines, l => l.Trim() == "#if UNITY2FOXGLOVE_ROS2_FOR_UNITY");
-            var bridge = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
+            var bridge = ParseTree("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var refreshRaw = FindMethod(bridge, "RefreshRawImageBindings");
             Assert.True(HasCall(bridge, "RefreshRawImageBindings", "cameraPublishers"));
             var isRawEligible = FindMethod(bridge, "IsRawEligible");
             Assert.Equal("bool", isRawEligible.ReturnType.ToString());
             Assert.True(HasCall(refreshRaw, "IsRawEligible", "publisher"));
 
-            var asmdefText = File.ReadAllText(ResolveFile("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"));
+            var asmdefText = File.ReadAllText(ResolveFile("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"));
             using (var doc = JsonDocument.Parse(asmdefText))
             {
                 var refs = doc.RootElement.GetProperty("references")
@@ -171,7 +171,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.DoesNotContain("Unity.FoxgloveSDK.Runtime", refs);
             }
 
-            var transformPub = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
+            var transformPub = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
             Assert.Contains(transformPub.DescendantNodes().OfType<EventFieldDeclarationSyntax>(),
                 e => e.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
                     && !e.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))
@@ -208,7 +208,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ReplayReuseAndCursorEndpointAllocationContractsHold()
         {
-            var endpoint = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
+            var endpoint = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
             var acceptedField = FindFieldDeclarator(endpoint, "AcceptedCursorResponseBytes");
             var acceptedDecl = Assert.IsType<FieldDeclarationSyntax>(acceptedField.Parent.Parent);
             Assert.Contains(acceptedDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
@@ -240,12 +240,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && a.Right.ToString() == "Array.Empty<byte>()");
             Assert.True(HasCall(tryWriteBytes, "context.Response.OutputStream.Write", "bytes", "0", "bytes.Length"));
 
-            var queue = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs");
+            var queue = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsSendQueue.cs");
             Assert.Contains(queue.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "Payload"
                     && a.Right.ToString() == "payload ?? Array.Empty<byte>()");
 
-            var sessionTime = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TimeAndEncoding.cs");
+            var sessionTime = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TimeAndEncoding.cs");
             var broadcastReplay = FindMethod(sessionTime, "BroadcastReplayBinary");
             Assert.Single(broadcastReplay.ParameterList.Parameters);
             Assert.Equal("byte[]", broadcastReplay.ParameterList.Parameters[0].Type.ToString());
@@ -259,7 +259,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void PointCloudDeskewOptionsAndBridgeTopicRoutingContractsHold()
         {
-            var pub = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var pub = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var enableField = FindFieldDeclarator(pub, "_enableMotionCompensation");
             var enableDecl = Assert.IsType<FieldDeclarationSyntax>(enableField.Parent.Parent);
             Assert.DoesNotContain(enableDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
@@ -284,19 +284,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasCallAnyArgs(fixedUpdate, "CoordinateConverter.UnityToFoxgloveRotation"));
             Assert.True(HasCallAnyArgs(fixedUpdate, "_motionPoseHistory.Add"));
 
-            var motion = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs");
+            var motion = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs");
             Assert.Contains(motion.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "PointCloudMotionCompensationInputConvention.ScanReferenceSensorFrame");
             Assert.NotNull(FindMethod(motion, "ShouldQueueDeskewedPackedPointCloudFrame"));
 
-            var pointData = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/VirtualLidarPointData.cs");
+            var pointData = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/VirtualLidarPointData.cs");
             Assert.NotNull(FindFieldDeclarator(pointData, "AcquisitionX"));
             Assert.NotNull(FindFieldDeclarator(pointData, "HasAcquisitionFrame"));
 
-            var buildJob = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarBuildPointsJob.cs", "UNITY_5_3_OR_NEWER");
+            var buildJob = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarBuildPointsJob.cs", "UNITY_5_3_OR_NEWER");
             Assert.NotNull(FindFieldDeclarator(buildJob, "AcquisitionWorldToLocal"));
 
-            var bridgePath = ResolveFile("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
+            var bridgePath = ResolveFile("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
             Assert.Contains(File.ReadAllLines(bridgePath), l => l.Trim() == "#if UNITY2FOXGLOVE_ROS2_FOR_UNITY");
         }
 

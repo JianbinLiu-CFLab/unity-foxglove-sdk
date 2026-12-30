@@ -4,6 +4,6 @@
 // Module: Runtime
 // Purpose: Stops compilation when the mutually exclusive Foxglove SDK is installed in the same project.
 
-#if UNITY2FOXGLOVE_SDK_INSTALLED
-#error Unity2Foxglove SDK (dev.unity2foxglove.sdk) and Unity2Rerun SDK (dev.unity2foxglove.rerun) cannot be installed in the same project. Remove one of them in Window > Package Manager.
+#if TERUN_FOXGLOVE_BACKEND_INSTALLED
+#error Unity2Foxglove SDK (dev.terun.foxglove) and Unity2Rerun SDK (dev.terun.rerun) cannot be installed in the same project. Remove one of them in Window > Package Manager.
 #endif

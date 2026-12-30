@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class TerunNativeSubscriptionContractTests
     {
         private const string TerunNativeRoot =
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun";
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun";
 
         [Fact]
         public void StopAllBindingsReportsRecoverableTeardownFailureWithoutInterruptingRemainingBindings()
@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var cleanupPath = Path.Combine(TestSources.RepoRoot,
                 TerunNativeRoot, "Decomposed/TerunRos2CustomPublisherHub/TerunRos2CustomPublisherHub.Cleanup.cs");
             var policyPath = Path.Combine(TestSources.RepoRoot,
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/TerunRos2NativeExceptionPolicy.cs");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/TerunRos2NativeExceptionPolicy.cs");
             var parseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var cleanupRoot = CSharpSyntaxTree.ParseText(File.ReadAllText(cleanupPath), parseOptions, cleanupPath).GetCompilationUnitRoot();
             var stopAllMethod = cleanupRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()

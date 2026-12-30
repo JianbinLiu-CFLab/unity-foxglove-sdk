@@ -22,29 +22,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class RuntimeHotPathAndCdrContractsTests
     {
-        private const string McapReplayEnginePath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs";
-        private const string CursorEndpointPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs";
-        private const string FoxgloveSchemasPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Generated/Descriptors/FoxgloveSchemas.cs";
-        private const string ProtobufRegistryPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs";
-        private const string SchemaManifestBuilderPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs";
-        private const string TimeUtilPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs";
-        private const string PublisherBasePath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs";
-        private const string LogHubPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs";
-        private const string CameraCaptureResourcesPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs";
-        private const string CameraReadbackTimingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraReadbackTiming.cs";
-        private const string CameraVideoPipelinePath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs";
-        private const string CameraJpegPipelinePath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPublishPipeline.cs";
-        private const string CameraInfoEditorPath = "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraInfoPublisherEditor.cs";
-        private const string MediaFoundationSidecarPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs";
-        private const string PointCloudQoSReducerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs";
-        private const string LaserScanBuilderPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/LaserScanMessageBuilder.cs";
-        private const string CoordConverterPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/CoordinateConverterFloat3.cs";
-        private const string LidarSchedulerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs";
-        private const string VirtualLidarPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs";
-        private const string SpinningPatternPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/SpinningScanPattern.cs";
-        private const string LidarBuildJobPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarBuildPointsJob.cs";
-        private const string Ros2CdrWriterPath = "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrWriter.cs";
-        private const string Ros2CdrGeneratedPath = "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrGeneratedSerializers.g.cs";
+        private const string McapReplayEnginePath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayEngine.cs";
+        private const string CursorEndpointPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs";
+        private const string FoxgloveSchemasPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Generated/Descriptors/FoxgloveSchemas.cs";
+        private const string ProtobufRegistryPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs";
+        private const string SchemaManifestBuilderPath = "Packages/backends/dev.terun.foxglove/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs";
+        private const string TimeUtilPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs";
+        private const string PublisherBasePath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs";
+        private const string LogHubPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs";
+        private const string CameraCaptureResourcesPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs";
+        private const string CameraReadbackTimingPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraReadbackTiming.cs";
+        private const string CameraVideoPipelinePath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs";
+        private const string CameraJpegPipelinePath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraJpegPublishPipeline.cs";
+        private const string CameraInfoEditorPath = "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraInfoPublisherEditor.cs";
+        private const string MediaFoundationSidecarPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs";
+        private const string PointCloudQoSReducerPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs";
+        private const string LaserScanBuilderPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/LaserScanMessageBuilder.cs";
+        private const string CoordConverterPath = "Packages/backends/dev.terun.foxglove/Runtime/Sensors/CoordinateConverterFloat3.cs";
+        private const string LidarSchedulerPath = "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs";
+        private const string VirtualLidarPath = "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidar.cs";
+        private const string SpinningPatternPath = "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/SpinningScanPattern.cs";
+        private const string LidarBuildJobPath = "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarBuildPointsJob.cs";
+        private const string Ros2CdrWriterPath = "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrWriter.cs";
+        private const string Ros2CdrGeneratedPath = "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrGeneratedSerializers.g.cs";
 
         /// <summary>
         /// Verifies Phase 164-11 replay/cursor and Phase 164-12 descriptor/manifest caching contracts.

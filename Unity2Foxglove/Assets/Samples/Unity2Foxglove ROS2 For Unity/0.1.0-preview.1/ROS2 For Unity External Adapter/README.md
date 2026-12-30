@@ -5,7 +5,7 @@ This sample imports a source-only adapter that connects the Unity2Foxglove ROS2 
 Recommended setup:
 
 ```text
-dev.unity2foxglove.ros2forunity
+dev.terun.ros2.native
 dev.terun.ros2.runtime.humble.win64
 dev.terun.ros2.runtime.jazzy.win64
 dev.terun.ros2.runtime.lyrical.win64
@@ -37,7 +37,7 @@ For an external, non-package ROS2 For Unity import, add that symbol manually.
 
 ## Unity Setup
 
-1. Install the `dev.unity2foxglove.ros2forunity` package.
+1. Install the `dev.terun.ros2.native` package.
 2. Keep at least one runtime candidate package under repository-root `Packages/`, such as `dev.terun.ros2.runtime.humble.win64`, `dev.terun.ros2.runtime.jazzy.win64`, or `dev.terun.ros2.runtime.lyrical.win64`.
 3. Import this package sample: `ROS2 For Unity External Adapter`.
 4. Add the ROS2 For Unity string smoke component to a scene object.

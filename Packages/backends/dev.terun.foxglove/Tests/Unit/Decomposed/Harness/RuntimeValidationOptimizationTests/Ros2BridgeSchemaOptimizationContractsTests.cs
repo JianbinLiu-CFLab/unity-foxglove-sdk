@@ -27,11 +27,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var files = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/DeferredSourceChanges.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/TransportSelection.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/ScanningAndDiagnostics.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/DeferredSourceChanges.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/TransportSelection.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/ScanningAndDiagnostics.cs",
             };
 
             foreach (var file in files)
@@ -61,7 +61,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 File.Delete(Path.Combine(
                     fixtureRoot,
                     "Packages",
-                    "dev.unity2foxglove.sdk",
+                    "backends",
+                    "dev.terun.foxglove",
                     "Runtime",
                     "Schemas",
                     "Proto",
@@ -89,7 +90,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var directory = Path.Combine(
                     fixtureRoot,
                     "Packages",
-                    "dev.unity2foxglove.sdk",
+                    "backends",
+                    "dev.terun.foxglove",
                     "Runtime",
                     "Schemas",
                     "Proto",

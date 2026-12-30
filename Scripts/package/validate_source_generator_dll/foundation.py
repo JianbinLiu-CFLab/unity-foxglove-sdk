@@ -16,9 +16,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-PROJECT = REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"
-ANALYZER_DIRECTORY = REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/analyzers/dotnet/cs"
-UNITY_PLUGIN_GOOGLE_PROTOBUF = REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Plugins/Google.Protobuf/Google.Protobuf.dll"
+PROJECT = REPO_ROOT / "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"
+ANALYZER_DIRECTORY = REPO_ROOT / "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/analyzers/dotnet/cs"
+UNITY_PLUGIN_GOOGLE_PROTOBUF = REPO_ROOT / "Packages/backends/dev.terun.foxglove/Plugins/Google.Protobuf/Google.Protobuf.dll"
 CHECKED_IN_ARTIFACTS = {
     "FoxgloveLogSourceGenerator.dll": ANALYZER_DIRECTORY / "FoxgloveLogSourceGenerator.dll",
     "Google.Protobuf.dll": ANALYZER_DIRECTORY / "Google.Protobuf.dll",
@@ -47,22 +47,22 @@ TARGETS = {
     "r2fu": AnalyzerTarget(
         "r2fu",
         REPO_ROOT
-        / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/TerunR2fuSourceGenerator.csproj",
+        / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/TerunR2fuSourceGenerator.csproj",
         {
             "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll":
                 REPO_ROOT
-                / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll",
+                / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll",
         },
         REPO_ROOT / "build/SourceGenerators/R2FU/validator/Release/netstandard2.0",
     ),
     "ros2bridge": AnalyzerTarget(
         "ros2bridge",
         REPO_ROOT
-        / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/TerunBridgeSourceGenerator.csproj",
+        / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/TerunBridgeSourceGenerator.csproj",
         {
             "Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll":
                 REPO_ROOT
-                / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll",
+                / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll",
         },
         REPO_ROOT / "build/SourceGenerators/Ros2Bridge/validator/Release/netstandard2.0",
     ),
@@ -113,23 +113,23 @@ DIAGNOSTIC_PREFIXES = {
 HINT_CONTRACTS = {
     "core": (
         REPO_ROOT
-        / "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs",
+        / "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs",
         "_Terun.g.cs",
     ),
     "r2fu": (
         REPO_ROOT
-        / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/TerunR2fuAnalyzerPipeline.cs",
+        / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/TerunR2fuAnalyzerPipeline.cs",
         "_unity2foxglove_r2fu_typed_ros2_Terun.g.cs",
     ),
     "ros2bridge": (
         REPO_ROOT
-        / "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/Ros2CustomCdrEmitter.cs",
+        / "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/Ros2CustomCdrEmitter.cs",
         "_unity2foxglove_ros2bridge_typed_cdr_Terun.g.cs",
     ),
 }
 COMPOSITION_TEST = (
     REPO_ROOT
-    / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/"
+    / "Packages/backends/dev.terun.foxglove/Tests/Unit/Ros2ForUnity/"
       "TerunAnalyzerCompositionContractTests.cs"
 )
 EXACT_SHARED_SOURCE_GROUPS = (
@@ -137,31 +137,31 @@ EXACT_SHARED_SOURCE_GROUPS = (
         "Identifier utility",
         (
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/IdentifierUtils.cs",
+            / "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/IdentifierUtils.cs",
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/IdentifierUtils.cs",
+            / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared/IdentifierUtils.cs",
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/IdentifierUtils.cs",
+            / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/IdentifierUtils.cs",
         ),
     ),
     (
         "Roslyn type-shape builder",
         (
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/TerunRoslynTypeShapeBuilder.cs",
+            / "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/TerunRoslynTypeShapeBuilder.cs",
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/TerunRoslynTypeShapeBuilder.cs",
+            / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared/TerunRoslynTypeShapeBuilder.cs",
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/TerunRoslynTypeShapeBuilder.cs",
+            / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/TerunRoslynTypeShapeBuilder.cs",
         ),
     ),
     (
         "Provider type shape",
         (
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/TerunTypeShape.cs",
+            / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared/TerunTypeShape.cs",
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/TerunTypeShape.cs",
+            / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/TerunTypeShape.cs",
         ),
     ),
 )
@@ -183,12 +183,12 @@ _VERBATIM_PROVIDER_COPIES = (
 EXACT_SHARED_SOURCE_GROUPS = EXACT_SHARED_SOURCE_GROUPS + tuple(
     (
         label,
-        (REPO_ROOT / "Packages/dev.unity2foxglove.sdk" / core,)
+        (REPO_ROOT / "Packages/backends/dev.terun.foxglove" / core,)
         + tuple(
             REPO_ROOT
-            / f"Packages/dev.unity2foxglove.{package}/Editor/SourceGenerators/src/Shared"
+            / f"Packages/ros2/dev.terun.ros2.{package}/Editor/SourceGenerators/src/Shared"
             / Path(core).name
-            for package in (("ros2forunity", "ros2bridge") if in_bridge else ("ros2forunity",))
+            for package in (("native", "bridge") if in_bridge else ("native",))
         ),
     )
     for label, core, in_bridge in _VERBATIM_PROVIDER_COPIES
@@ -197,65 +197,65 @@ EXACT_SHARED_SOURCE_GROUPS = EXACT_SHARED_SOURCE_GROUPS + (
     (
         "Foxglove log candidate discovery",
         (
-            REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/CandidateDiscovery.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/CandidateDiscovery.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/CandidateDiscovery.cs",
+            REPO_ROOT / "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/CandidateDiscovery.cs",
+            REPO_ROOT / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/CandidateDiscovery.cs",
+            REPO_ROOT / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/CandidateDiscovery.cs",
         ),
     ),
     (
         "Foxglove log generation diagnostics",
         (
-            REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/GenerationAndDiagnostics.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/GenerationAndDiagnostics.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/GenerationAndDiagnostics.cs",
+            REPO_ROOT / "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/GenerationAndDiagnostics.cs",
+            REPO_ROOT / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/GenerationAndDiagnostics.cs",
+            REPO_ROOT / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/GenerationAndDiagnostics.cs",
         ),
     ),
     (
         "Foxglove log member extraction",
         (
-            REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/MemberExtraction.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/MemberExtraction.cs",
+            REPO_ROOT / "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/MemberExtraction.cs",
+            REPO_ROOT / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/MemberExtraction.cs",
         ),
     ),
     (
         "Foxglove log services",
         (
-            REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/Services.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/Services.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/Services.cs",
+            REPO_ROOT / "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/Services.cs",
+            REPO_ROOT / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/Services.cs",
+            REPO_ROOT / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/Services.cs",
         ),
     ),
     (
         "Foxglove log utilities",
         (
-            REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/Utilities.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/Utilities.cs",
+            REPO_ROOT / "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/Utilities.cs",
+            REPO_ROOT / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/Decomposed/FoxgloveLogSourceGenerator/Utilities.cs",
         ),
     ),
     (
         "Generation model validator rules",
         (
-            REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
+            REPO_ROOT / "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
+            REPO_ROOT / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
+            REPO_ROOT / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
         ),
     ),
     (
         "Generation model validator topology",
         (
-            REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs",
+            REPO_ROOT / "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs",
+            REPO_ROOT / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs",
+            REPO_ROOT / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs",
         ),
     ),
 )
 PROVIDER_TYPE_SHAPE = (
     REPO_ROOT
-    / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/TerunTypeShape.cs"
+    / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/TerunTypeShape.cs"
 )
 CORE_TYPE_SHAPE = (
     REPO_ROOT
-    / "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunTypeShape.cs"
+    / "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunTypeShape.cs"
 )
 _CORE_TYPE_SHAPE_EXTENSION = (
     "\n    internal static class TerunLogicalSchemaNameResolver\n"

@@ -33,7 +33,7 @@ def verify_pinned_source_manifest() -> None:
     """Verify the committed trust anchor against the pinned source checkout."""
     build = load_module("remote_gateway_provenance_check", BUILD_PATH)
     manifest_path = ROOT / (
-        "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/"
+        "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/"
         "Plugins/Windows/x86_64/foxglove-gateway-native-artifact.json"
     )
     payload = json.loads(manifest_path.read_text(encoding="utf-8"))

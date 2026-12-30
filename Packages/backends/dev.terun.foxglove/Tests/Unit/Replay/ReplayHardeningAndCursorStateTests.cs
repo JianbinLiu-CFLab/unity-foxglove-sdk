@@ -217,7 +217,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
 
         private static TerunSchemaManifestInfo CreateManifest(string hash)
             => new TerunSchemaManifestInfo(
-                1, "dev.unity2foxglove.sdk", "Unity2Foxglove.Terun", 1, hash, hash,
+                1, "dev.terun.foxglove", "Unity2Foxglove.Terun", 1, hash, hash,
                 new List<TerunSchemaTypeInfo>
                 {
                     new TerunSchemaTypeInfo("Fixture", new[]

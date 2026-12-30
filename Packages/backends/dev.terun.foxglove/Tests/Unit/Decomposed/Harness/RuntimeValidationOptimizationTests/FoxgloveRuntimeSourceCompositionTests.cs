@@ -117,7 +117,7 @@ print('OK')
                 Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def writer_for_field", StringComparison.Ordinal)));
                 Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def generate_serializers", StringComparison.Ordinal)));
 
-                var sensor = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs");
+                var sensor = TestSources.Text("Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs");
                 var sensorLits = CSharpSyntaxTree.ParseText(sensor).GetRoot()
                     .DescendantNodes().OfType<LiteralExpressionSyntax>()
                     .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
@@ -129,7 +129,7 @@ print('OK')
             [Fact]
             public void MessagePackInputDispatchEmitterCompositionPreservesDeclaredSections()
             {
-                const string facadePath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs";
+                const string facadePath = "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs";
                 var facade = TestSources.Text(facadePath);
                 var source = PhaseValidationSourceHelpers.ReadRequiredRepoText(facadePath);
                 var facadeSections = ExtractDeclaredPhase192Sections(facade);
@@ -356,7 +356,7 @@ print('OK')
                     .Any(id => id.Identifier.ValueText == "fileNames"));
 
                 var source = TestSources.Text(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
+                    "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs");
                 var runtimeTokens = CSharpSyntaxTree.ParseText(source).GetRoot().DescendantTokens().ToArray();
                 var startPos = -1;
                 for (var i = 0; i <= runtimeTokens.Length - 4; i++)
@@ -378,7 +378,7 @@ print('OK')
             public void Ros2ForUnitySubscriptionHubCompositionPreservesSplitMethods()
             {
                 var source = TestSources.Text(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs");
+                    "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs");
 
                 var parseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols(
                     "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
@@ -419,14 +419,15 @@ print('OK')
             public void Ros2ForUnitySubscriptionHubCompositionFallsBackToMonolithicFacade()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun",
+                    "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
                     "TerunRos2SubscriptionHub.cs");
                 try
                 {
                     var expected = File.ReadAllText(Path.Combine(
                         root,
                         "Packages",
-                        "dev.unity2foxglove.ros2forunity",
+                        "ros2",
+                        "dev.terun.ros2.native",
                         "Runtime",
                         "Native",
                         "Terun",
@@ -444,7 +445,7 @@ print('OK')
             public void Ros2ForUnitySubscriptionHubCompositionRejectsMissingFragment()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun",
+                    "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
                     "TerunRos2SubscriptionHub.cs",
                     "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
                     "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs");
@@ -462,7 +463,7 @@ print('OK')
             public void Ros2ForUnitySubscriptionHubCompositionRejectsUnexpectedFragment()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun",
+                    "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
                     "TerunRos2SubscriptionHub.cs",
                     "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
                     "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
@@ -470,7 +471,8 @@ print('OK')
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2forunity",
+                    "ros2",
+                    "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
                     "Terun",
@@ -493,7 +495,7 @@ print('OK')
             public void Ros2ForUnitySubscriptionHubCompositionRejectsMalformedFragmentWrapper()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun",
+                    "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
                     "TerunRos2SubscriptionHub.cs",
                     "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
                     "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
@@ -501,7 +503,8 @@ print('OK')
                 var fragment = Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2forunity",
+                    "ros2",
+                    "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
                     "Terun",
@@ -523,12 +526,13 @@ print('OK')
             public void Ros2ForUnitySubscriptionBindingReaderRejectsUnexpectedFragment()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun",
+                    "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
                     "TerunRos2SubscriptionBinding.cs");
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2forunity",
+                    "ros2",
+                    "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
                     "Terun",
@@ -587,7 +591,7 @@ print('OK')
             public void Ros2BridgeRuntimeCompositionRejectsUnregisteredRootSiblingPartial()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge",
+                    "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge",
                     "Ros2BridgeRuntime.cs",
                     "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
                     "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
@@ -599,7 +603,8 @@ print('OK')
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2bridge",
+                    "ros2",
+                    "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge");
                 var extra = Path.Combine(runtimeRoot, "Ros2BridgeRuntime.Extra.cs");
@@ -618,7 +623,7 @@ print('OK')
             public void Ros2BridgeRuntimeCompositionRejectsUnregisteredRootPartialWithDifferentFileName()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge",
+                    "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge",
                     "Ros2BridgeRuntime.cs",
                     "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
                     "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
@@ -630,7 +635,8 @@ print('OK')
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2bridge",
+                    "ros2",
+                    "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge");
                 try
@@ -650,7 +656,7 @@ print('OK')
             public void Ros2BridgeRuntimeCompositionRejectsConditionalRootPartial()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge",
+                    "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge",
                     "Ros2BridgeRuntime.cs",
                     "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
                     "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
@@ -662,7 +668,8 @@ print('OK')
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2bridge",
+                    "ros2",
+                    "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge");
                 try
@@ -682,7 +689,7 @@ print('OK')
             public void Ros2BridgeRuntimeCompositionRejectsConjunctiveConditionalRootPartial()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge",
+                    "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge",
                     "Ros2BridgeRuntime.cs",
                     "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
                     "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
@@ -694,7 +701,8 @@ print('OK')
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2bridge",
+                    "ros2",
+                    "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge");
                 try
@@ -714,7 +722,7 @@ print('OK')
             public void Ros2BridgeRuntimeCompositionRejectsNegatedConjunctiveConditionalRootPartial()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge",
+                    "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge",
                     "Ros2BridgeRuntime.cs",
                     "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
                     "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
@@ -726,7 +734,8 @@ print('OK')
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2bridge",
+                    "ros2",
+                    "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge");
                 try
@@ -746,7 +755,7 @@ print('OK')
             public void Ros2BridgeRuntimeCompositionRejectsMissingRegisteredFragment()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge",
+                    "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge",
                     "Ros2BridgeRuntime.cs",
                     "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
                     "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
@@ -758,7 +767,8 @@ print('OK')
                 var fragment = Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2bridge",
+                    "ros2",
+                    "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge",
                     "Decomposed",
@@ -779,7 +789,7 @@ print('OK')
             public void Ros2CustomCdrEmitterCompositionRejectsNestedDuplicateFragmentName()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun",
+                    "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun",
                     "Ros2CustomCdrEmitter.cs",
                     "Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs",
                     "Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs",
@@ -790,7 +800,8 @@ print('OK')
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2bridge",
+                    "ros2",
+                    "dev.terun.ros2.bridge",
                     "Editor",
                     "Terun",
                     "Decomposed",
@@ -813,7 +824,7 @@ print('OK')
             public void Ros2CustomCdrEmitterCompositionWithTrailingBlanksParses()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun",
+                    "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun",
                     "Ros2CustomCdrEmitter.cs",
                     "Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs",
                     "Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs",
@@ -826,14 +837,16 @@ print('OK')
                     Path.Combine(
                         root,
                         "Packages",
-                        "dev.unity2foxglove.ros2bridge",
+                        "ros2",
+                        "dev.terun.ros2.bridge",
                         "Editor",
                         "Terun",
                         "Ros2CustomCdrEmitter.cs"),
                     Path.Combine(
                         root,
                         "Packages",
-                        "dev.unity2foxglove.ros2bridge",
+                        "ros2",
+                        "dev.terun.ros2.bridge",
                         "Editor",
                         "Terun",
                         "Decomposed",
@@ -898,7 +911,7 @@ print('OK')
             public void RestoredSdkTestIdSetRemainsExplicit()
             {
                 var source = TestSources.Text(
-                    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/FoxgloveRuntimeSourceCompositionTests.cs");
+                    "Packages/backends/dev.terun.foxglove/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/FoxgloveRuntimeSourceCompositionTests.cs");
                 var expected = new HashSet<string>(new[]
                 {
                     "RequiredRepoTextReadsPythonFacadesWithTheirSections",
@@ -944,7 +957,7 @@ print('OK')
 
                 foreach (var (path, methodName) in new[]
                 {
-                    ("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeHarnessTests.cs", "FoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethods"),
+                    ("Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/RuntimeHarnessTests.cs", "FoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethods"),
                 })
                 {
                     var standaloneRoot = CSharpSyntaxTree.ParseText(TestSources.Text(path)).GetRoot();

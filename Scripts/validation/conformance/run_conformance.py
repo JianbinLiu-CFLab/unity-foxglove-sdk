@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-PROJECT = REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj"
+PROJECT = REPO_ROOT / "Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj"
 VECTORS = {
     "FR-DECL-001": "DeclarationDefaultsVector",
     "FR-HOST-002": "DualHostVector",

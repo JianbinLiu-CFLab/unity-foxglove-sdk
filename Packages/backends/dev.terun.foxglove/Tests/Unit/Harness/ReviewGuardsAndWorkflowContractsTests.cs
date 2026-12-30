@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ReviewMetaLayoutLyricalAndProcessContractsHold()
         {
-            var metaLines = ReviewWorkflowReadText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/Rgb24ToNv12Converter.cs.meta")
+            var metaLines = ReviewWorkflowReadText("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/Rgb24ToNv12Converter.cs.meta")
                 .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
             var topYaml = ReviewWorkflowParseTopYaml(metaLines);
             Assert.Equal("640722833a8543f8b17e6094047f29c0", topYaml["guid"]);
@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("2", monoImporter["serializedVersion"]);
             Assert.Equal("0", monoImporter["executionOrder"]);
 
-            var layoutRoot = ReviewWorkflowParse("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanLayout.cs");
+            var layoutRoot = ReviewWorkflowParse("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanLayout.cs");
             var buildLayout = layoutRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Build");
             var buildDoc = string.Join("\n", buildLayout.GetLeadingTrivia()
@@ -93,7 +93,7 @@ if not any(isinstance(n, ast.FunctionDef) and n.name == 'test_managed_deps_rejec
 print('OK')
 ");
 
-            var procRoot = ReviewWorkflowParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/Process/FoxgloveEditorProcessRunner.cs");
+            var procRoot = ReviewWorkflowParse("Packages/backends/dev.terun.foxglove/Editor/Shared/Process/FoxgloveEditorProcessRunner.cs");
             var killField = procRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "KillProcessTreeMethod"));
             Assert.Equal("MethodInfo", killField.Declaration.Type.ToString());
@@ -105,7 +105,7 @@ print('OK')
             Assert.True(ReviewWorkflowHasLogWarningPrefix(procRoot, "Failed to drain process output streams"));
             Assert.True(ReviewWorkflowHasLogWarningPrefix(procRoot, "Failed to kill timed-out process"));
 
-            var emitterComments = string.Join("\n", ReviewWorkflowParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs")
+            var emitterComments = string.Join("\n", ReviewWorkflowParse("Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs")
                 .DescendantTrivia()
                 .Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia) || t.IsKind(SyntaxKind.MultiLineCommentTrivia))
                 .Select(t => t.ToFullString()));
@@ -116,7 +116,7 @@ print('OK')
         [Fact]
         public void PublisherCachingInspectorPerformanceAndIdentityContractsHold()
         {
-            var protoPubRoot = ReviewWorkflowParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/ProtobufPublisher.cs");
+            var protoPubRoot = ReviewWorkflowParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/ProtobufPublisher.cs");
             var schemaField = protoPubRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_cachedSchemaName"));
             Assert.True(schemaField.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword)));
@@ -127,7 +127,7 @@ print('OK')
                 && ret.Expression != null
                 && ret.Expression.ToString() == "_cachedSchemaName"));
 
-            var genericPubRoot = ReviewWorkflowParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisher.cs");
+            var genericPubRoot = ReviewWorkflowParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisher.cs");
             Assert.True(genericPubRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Any(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_warnedMissingMsgPackPayload")));
             Assert.True(genericPubRoot.DescendantNodes().OfType<IfStatementSyntax>().Any(i =>
@@ -139,7 +139,7 @@ print('OK')
                         && interp.Contents.OfType<InterpolatedStringTextSyntax>()
                             .Any(t => t.TextToken.ValueText.IndexOf("selected MsgPack encoding but did not provide a MessagePack payload", StringComparison.Ordinal) >= 0)))));
 
-            var lidarEditorRoot = ReviewWorkflowParse("Packages/dev.unity2foxglove.sdk/Editor/Sensors/VirtualLidarEditor.cs");
+            var lidarEditorRoot = ReviewWorkflowParse("Packages/backends/dev.terun.foxglove/Editor/Sensors/VirtualLidarEditor.cs");
             foreach (var fieldName in new[]
                      {
                          "_profileSource",
@@ -161,7 +161,7 @@ print('OK')
             Assert.True(onInspectorGui.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "DrawTIlSection" && inv.ArgumentList.Arguments.Count == 0));
 
-            var runnerRoot = ReviewWorkflowParse("Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs");
+            var runnerRoot = ReviewWorkflowParse("Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.cs");
             Assert.True(runnerRoot.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a =>
                 a.IsKind(SyntaxKind.SimpleAssignmentExpression)
                 && a.Left.ToString() == "maxGen2Collections"
@@ -170,7 +170,7 @@ print('OK')
                 && cond.WhenTrue.ToString() == "50"
                 && cond.WhenFalse.ToString() == "10"));
 
-            var protoUtilComments = string.Join("\n", ReviewWorkflowParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/FoxgloveProtoBuilderUtil.cs")
+            var protoUtilComments = string.Join("\n", ReviewWorkflowParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/FoxgloveProtoBuilderUtil.cs")
                 .DescendantTrivia()
                 .Where(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
                 .Select(t => t.ToFullString()));

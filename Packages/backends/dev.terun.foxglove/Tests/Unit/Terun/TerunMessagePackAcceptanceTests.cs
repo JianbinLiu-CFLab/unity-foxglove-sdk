@@ -243,14 +243,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 
             var liveSource = RepoPath(root, "Unity2Foxglove/Assets/Scripts/FullDemoVisualization/TestLog.MessagePack.cs");
             var liveMeta = liveSource + ".meta";
-            var packageSource = RepoPath(root, "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/TestLog.MessagePack.cs");
+            var packageSource = RepoPath(root, "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scripts/TestLog.MessagePack.cs");
             var packageMeta = packageSource + ".meta";
             Assert.True(FileBytesEqual(liveSource, packageSource), "Live and packaged TestLog.MessagePack.cs must be byte-identical.");
             Assert.True(FileBytesEqual(liveMeta, packageMeta), "Live and packaged TestLog.MessagePack.cs.meta must be byte-identical.");
-            Assert.True(File.Exists(RepoPath(root, "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll")));
-            Assert.True(File.Exists(RepoPath(root, "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll.meta")));
-            Assert.True(File.Exists(RepoPath(root, "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunMessagePackArtifactBatchCommand.cs")));
-            Assert.True(File.Exists(RepoPath(root, "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunMessagePackArtifactBatchCommand.cs.meta")));
+            Assert.True(File.Exists(RepoPath(root, "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll")));
+            Assert.True(File.Exists(RepoPath(root, "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll.meta")));
+            Assert.True(File.Exists(RepoPath(root, "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunMessagePackArtifactBatchCommand.cs")));
+            Assert.True(File.Exists(RepoPath(root, "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunMessagePackArtifactBatchCommand.cs.meta")));
 
             var sandbox = Path.Combine(Path.GetTempPath(), "u2f-phase185-evidence-" + Guid.NewGuid().ToString("N"));
             try
@@ -289,7 +289,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             var liveEvidenceRoot = Environment.GetEnvironmentVariable("PHASE185_EVIDENCE_ROOT");
             if (!string.IsNullOrWhiteSpace(liveEvidenceRoot))
             {
-                var version = JObject.Parse(File.ReadAllText(RepoPath(root, "Packages/dev.unity2foxglove.sdk/package.json"))).Value<string>("version");
+                var version = JObject.Parse(File.ReadAllText(RepoPath(root, "Packages/backends/dev.terun.foxglove/package.json"))).Value<string>("version");
                 Assert.False(string.IsNullOrWhiteSpace(version));
                 VerifyBatchEvidence(
                     RepoPath(root, "Unity2Foxglove/Assets/Generated/Terun"),

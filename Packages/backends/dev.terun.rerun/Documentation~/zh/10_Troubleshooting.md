@@ -7,10 +7,10 @@
 Console 显示：
 
 ```text
-Unity2Foxglove SDK (dev.unity2foxglove.sdk) and Unity2Rerun SDK (dev.unity2foxglove.rerun) cannot be installed in the same project. Remove one of them in Window > Package Manager.
+Unity2Foxglove SDK (dev.terun.foxglove) and Unity2Rerun SDK (dev.terun.rerun) cannot be installed in the same project. Remove one of them in Window > Package Manager.
 ```
 
-保留需要的包，移除另一个。如果 Unity 询问是否进入 Safe Mode，先退出 Safe Mode，或者直接从 `Packages/manifest.json` 删除那一行。保留 Rerun 包时，也要移除 `dev.unity2foxglove.ros2bridge` 和 `dev.unity2foxglove.ros2forunity`，它们依赖 Foxglove SDK。
+保留需要的包，移除另一个。如果 Unity 询问是否进入 Safe Mode，先退出 Safe Mode，或者直接从 `Packages/manifest.json` 删除那一行。保留 Rerun 包时，也要移除 `dev.terun.ros2.bridge` 和 `dev.terun.ros2.native`，它们依赖 Foxglove SDK。
 
 ## 没有 `.rrd` 文件，或文件是空的
 

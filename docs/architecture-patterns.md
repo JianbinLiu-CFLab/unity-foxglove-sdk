@@ -80,7 +80,7 @@ The report is intentionally heuristic. It measures C# file-size hotspots, namesp
 
 Validation categories are explicit:
 
-- **CI-safe:** xUnit suites under `Packages/dev.unity2foxglove.sdk/Tests/Unit/` and `Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/`. These depend only on tracked repository artifacts and runtime-generated files.
+- **CI-safe:** xUnit suites under `Packages/backends/dev.terun.foxglove/Tests/Unit/` and `Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/`. These depend only on tracked repository artifacts and runtime-generated files.
 - **Local Evidence:** opt-in checks that may require machine-local tools, generated artifacts, or external runtimes. Run targeted xUnit tests with `dotnet test --filter` (for example, opt-in environment-gated smoke facts) or the standalone smoke scripts under `Scripts/smoke/` and `Tools/terun_dev_cli/TerunDevCli.csproj`.
 - **Manual Smoke / Optional Tooling:** commands that require live services, native tools, generated fixtures, or external runtimes.
 

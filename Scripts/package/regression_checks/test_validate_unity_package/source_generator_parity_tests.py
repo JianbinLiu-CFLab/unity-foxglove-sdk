@@ -28,9 +28,9 @@ class SourceGeneratorParityTests:
         """All three independently packaged identifier helpers must share one gate."""
         groups = dict(self.validator.EXACT_SHARED_SOURCE_GROUPS)
         expected = {
-            ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/IdentifierUtils.cs",
-            ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/IdentifierUtils.cs",
-            ROOT / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/IdentifierUtils.cs",
+            ROOT / "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/IdentifierUtils.cs",
+            ROOT / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared/IdentifierUtils.cs",
+            ROOT / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/IdentifierUtils.cs",
         }
 
         self.assertEqual(expected, set(groups["Identifier utility"]))
@@ -40,9 +40,9 @@ class SourceGeneratorParityTests:
         groups = dict(self.validator.EXACT_SHARED_SOURCE_GROUPS)
         shared = "Editor/SourceGenerators/src/Shared/"
         validator_group = {
-            ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs",
-            ROOT / f"Packages/dev.unity2foxglove.ros2forunity/{shared}TerunGenerationModelValidator.cs",
-            ROOT / f"Packages/dev.unity2foxglove.ros2bridge/{shared}TerunGenerationModelValidator.cs",
+            ROOT / "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs",
+            ROOT / f"Packages/ros2/dev.terun.ros2.native/{shared}TerunGenerationModelValidator.cs",
+            ROOT / f"Packages/ros2/dev.terun.ros2.bridge/{shared}TerunGenerationModelValidator.cs",
         }
 
         self.assertEqual(validator_group, set(groups["Generation model validator"]))
@@ -58,7 +58,7 @@ class SourceGeneratorParityTests:
             for core in paths
             for copy in paths
         }
-        sdk = ROOT / "Packages/dev.unity2foxglove.sdk"
+        sdk = ROOT / "Packages/backends/dev.terun.foxglove"
         cores = {
             path.name: path
             for folder in ("Editor/Shared", "Editor/SourceGenerators/src")
@@ -72,8 +72,8 @@ class SourceGeneratorParityTests:
             "TerunGenerationModel.cs",
             "TerunTypeShape.cs",
         }
-        for package in ("ros2forunity", "ros2bridge"):
-            for copy in (ROOT / f"Packages/dev.unity2foxglove.{package}/{shared}").rglob("*.cs"):
+        for package in ("native", "bridge"):
+            for copy in (ROOT / f"Packages/ros2/dev.terun.ros2.{package}/{shared}").rglob("*.cs"):
                 core = cores.get(copy.name)
                 if core is None or copy.name in known_unguarded_variants:
                     continue

@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManagerClientDispatchAndStopTailContractsHold()
         {
-            var clientEventsRoot = ClientDispatchParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
+            var clientEventsRoot = ClientDispatchParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
             var drain = ClientDispatchFindMethod(clientEventsRoot, "DrainClientEventQueue");
             Assert.True(ClientDispatchHasInvocation(drain, "Volatile.Read", "ref _connectionState.ChannelSessionGeneration"));
             Assert.True(ClientDispatchHasInvocation(drain, "ClientEventGenerationGate.IsCurrent", "evt.Generation", "generation"));
@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && a.Left.ToString() == "drainIndex"
                 && a.Right.ToString() == "_clientEventDrainScratch.Count"));
 
-            var forwardersRoot = ClientDispatchParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.RuntimeForwarders.cs");
+            var forwardersRoot = ClientDispatchParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.RuntimeForwarders.cs");
             var attach = ClientDispatchFindMethod(forwardersRoot, "AttachRuntimeForwarders");
             Assert.True(attach.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a =>
                 a.IsKind(SyntaxKind.SimpleAssignmentExpression)
@@ -42,7 +42,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && a.Left.ToString() == "session.OnClientMessageWithEncoding"
                 && a.Right.ToString() == "_clientMessageForwarder"));
 
-            var serverRoot = ClientDispatchParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+            var serverRoot = ClientDispatchParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var detach = ClientDispatchFindMethod(serverRoot, "DetachRuntimeForwarders");
             Assert.True(detach.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a =>
                 a.IsKind(SyntaxKind.CoalesceAssignmentExpression)
@@ -103,7 +103,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void MirrorSinkTrackedCubeFrameBuilderTlsAndWorkerContractsHold()
         {
-            var sinkRoot = ClientDispatchParse("Packages/dev.unity2foxglove.remotegateway.win64/Runtime/RemoteGatewayMirrorSink.cs");
+            var sinkRoot = ClientDispatchParse("Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/RemoteGatewayMirrorSink.cs");
             ClientDispatchAssertMutableInstanceField(sinkRoot, "_disposed", "int", SyntaxKind.PrivateKeyword);
             var sinkDispose = ClientDispatchFindMethod(sinkRoot, "Dispose");
             Assert.True(ClientDispatchHasInvocation(sinkDispose, "Interlocked.CompareExchange", "ref _disposed", "1", "0"));
@@ -120,7 +120,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && lit.IsKind(SyntaxKind.StringLiteralExpression)
                     && lit.Token.ValueText.Contains("publishing this transform instead", StringComparison.Ordinal))));
 
-            var builderRoot = ClientDispatchParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraRawImageFrameBuilder.cs");
+            var builderRoot = ClientDispatchParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraRawImageFrameBuilder.cs");
             var checkedLen = ClientDispatchFindMethod(builderRoot, "CheckedRgb24ByteLength");
             Assert.True(checkedLen.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword)));
             Assert.True(checkedLen.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
@@ -132,7 +132,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(checkedLen.DescendantNodes().OfType<IfStatementSyntax>()
                 .Any(ifs => ifs.Condition.ToString() == "byteLength > int.MaxValue"));
 
-            var tlsRoot = ClientDispatchParse("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveTlsOptions.cs");
+            var tlsRoot = ClientDispatchParse("Packages/backends/dev.terun.foxglove/Runtime/Transport/Security/FoxgloveTlsOptions.cs");
             var tlsComments = string.Join("\n", tlsRoot.DescendantTrivia(descendIntoTrivia: true)
                 .Where(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
                     || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)
@@ -143,7 +143,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("password as a managed string", tlsComments, StringComparison.Ordinal);
             Assert.Contains("remain in memory", tlsComments, StringComparison.Ordinal);
 
-            var workerRoot = ClientDispatchParse("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundWorkerLifecycle.cs");
+            var workerRoot = ClientDispatchParse("Packages/backends/dev.terun.foxglove/Runtime/Utilities/BackgroundWorkerLifecycle.cs");
             var workerClass = workerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "BackgroundWorkerLifecycle");
             Assert.True(workerClass.Modifiers.Any(m => m.IsKind(SyntaxKind.InternalKeyword)));
@@ -153,7 +153,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var workerDispose = ClientDispatchFindMethod(workerClass, "Dispose");
             Assert.True(ClientDispatchHasInvocation(workerDispose, "Idle.Dispose"));
 
-            var pipelineRoot = ClientDispatchParse("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs");
+            var pipelineRoot = ClientDispatchParse("Packages/backends/dev.terun.foxglove/Runtime/Utilities/BackgroundEncodePipeline.cs");
             Assert.True(pipelineRoot.DescendantNodes().OfType<FinallyClauseSyntax>()
                 .Any(fc => ClientDispatchHasInvocation(fc, "_worker.Dispose")));
         }

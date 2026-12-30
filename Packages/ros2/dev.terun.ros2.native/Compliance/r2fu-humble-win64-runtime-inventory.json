@@ -4,7 +4,7 @@
   "artifactName": "Ros2ForUnity_humble_standalone_windows_x86_64.zip",
   "artifactSize": 15290756,
   "sha256": "fa6310404c6f3f418b33c19987c2187ce4ebdf3976113c591df5ae887990f5f1",
-  "inspectorSha256": "ae8a29d5834face1c87cb86e7d0a8d25c688a09b0f3957c1e6928b76cd27686a",
+  "inspectorSha256": "57eaccbb4156c82271415a12bcfac05a89ea79064c22a5a2508dc0288ff87bce",
   "sha256Sidecar": "Ros2ForUnity_humble_standalone_windows_x86_64.sha256.txt",
   "source": {
     "upstream": "RobotecAI/ros2-for-unity",

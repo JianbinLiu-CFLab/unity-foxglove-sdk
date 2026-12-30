@@ -52,7 +52,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase138ILidarThroughputAndDracoContractsHold()
         {
             var lidarRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidar.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 lidarRoots,
                 "SetField",
@@ -66,7 +66,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(lidarRoots, "_protectedScanRateHz");
 
             var schedulerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 schedulerRoots,
                 "Complete",
@@ -94,14 +94,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var buildJobRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarBuildPointsJob.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarBuildPointsJob.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(buildJobRoots, "VirtualLidarHitData");
 
             foreach (var diagPath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/LidarScanDiagnostics.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishDiagnostics.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/LidarScanDiagnostics.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudPublishDiagnostics.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs",
                      })
             {
                 var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(diagPath);
@@ -109,7 +109,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var transformRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
             foreach (var root in transformRoots)
             {
                 Assert.False(
@@ -121,11 +121,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var dracoEncoderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(dracoEncoderRoots, "Unity.FoxgloveSDK.Sensors.Lidar");
 
             var pcEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
             var pcEditorLiterals = pcEditorRoots
                 .SelectMany(r => r.DescendantNodes().OfType<LiteralExpressionSyntax>()
                     .Where(lit => lit.IsKind(SyntaxKind.StringLiteralExpression))
@@ -134,7 +134,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         .Select(text => text.TextToken.ValueText)))
                 .ToArray();
             var demoReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/README.md");
+                "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/README.md");
             var combinedDocs = pcEditorLiterals.Concat(demoReadme.ProseLines).ToArray();
             Assert.False(
                 combinedDocs.Any(s =>
@@ -158,8 +158,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var demoScriptPath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
-                         "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs",
+                         "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
+                         "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs",
                          importedDemoRoot + "/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
                          importedDemoRoot + "/VirtualLidarMazeDemoBootstrap.cs",
                      })
@@ -193,7 +193,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase138SAnd138TImuAndCameraDdsContractsHold()
         {
             var imuEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Sensors/VirtualImuEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Sensors/VirtualImuEditor.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 imuEditorRoots,
                 "LabelField",
@@ -212,7 +212,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "VirtualImuEditor must not render legacy Publish On Start or Noise controls.");
 
             var imuRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Imu/VirtualImu.cs");
             var imuUpdates = imuRoots
                 .SelectMany(root => RoslynNegativeContractAssert.FindMethodsByName(root, "Update"))
                 .ToArray();
@@ -232,7 +232,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var imuBuilderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuMessageBuilder.cs");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityImuMessageBuilder.cs");
             var forbiddenCovProps = new HashSet<string>(StringComparer.Ordinal)
             {
                 "Orientation_covariance", "Angular_velocity_covariance", "Linear_acceleration_covariance",
@@ -259,7 +259,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "FoxgloveCameraPublisherEditor must not expose ROS2 or DDS Inspector wording.");
 
             using (var nativeAsmdef = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"))
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"))
             {
                 var references = nativeAsmdef.RootElement.GetProperty("references")
                     .EnumerateArray()
@@ -269,7 +269,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var transformRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(transformRoots, "tf2_msgs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(transformRoots, "ROS2");
         }
@@ -282,7 +282,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase139RemoteMcapSmokeAndRegistryContractsHold()
         {
             var mcapEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(mcapEditorRoots, "FindFoxgloveCliExecutable");
             var forbiddenMcapUi = new[]
             {
@@ -380,7 +380,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
             var dir = Path.Combine(
                 repoRoot,
-                "Packages", "dev.unity2foxglove.sdk", "Editor", "Publishers");
+                "Packages", "backends", "dev.terun.foxglove", "Editor", "Publishers");
             return Directory.GetFiles(dir, "FoxgloveCameraPublisherEditor*.cs")
                 .OrderBy(p => p, StringComparer.Ordinal)
                 .Select(p => Path.GetRelativePath(repoRoot, p).Replace('\\', '/'))

@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void FoxgloveLogHubTriggerAndReplaySuppressionContractsHold()
         {
             var lifecycle = P42FrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
             var trigger = lifecycle.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Trigger");
             var mods = trigger.Modifiers.Select(m => m.Kind()).OrderBy(k => k).ToArray();
@@ -42,7 +42,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[2].Expression.IsKind(SyntaxKind.TrueLiteralExpression));
 
             var publishing = P42FrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
             var tryPublish = publishing.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "TryPublish");
             Assert.Contains(
@@ -64,7 +64,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .Any(m => m.Name.Identifier.ValueText == "FoxgloveLog_EndCapture"));
 
             var managerPublishing = P42FrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             Assert.Contains(
                 managerPublishing.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "SuppressLivePublishersForReplay");
@@ -74,13 +74,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void TerunInboundQueueLimitsAndLocalServiceContractsHold()
         {
             var inputSource = P42FrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunInputSource.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInputSource.cs");
             Assert.Contains(
                 inputSource.DescendantNodes().OfType<InterfaceDeclarationSyntax>(),
                 i => i.Identifier.ValueText == "IFoxgloveInputSource");
 
             var inboundJson = P42FrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunInboundJson.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInboundJson.cs");
             Assert.Contains(
                 inboundJson.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "ContainsForbiddenTypeHint");
@@ -91,7 +91,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "ContainsForbiddenTypeHint");
 
             var clientEvents = P42FrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
             Assert.Contains(
                 clientEvents.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Type.ToString() == "BoundedEventQueue<ClientEvent>");
@@ -107,7 +107,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "_clientEventDispatchState.Invoke");
 
             var hub = P42FrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveInputHub.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveInputHub.cs");
             Assert.Contains(
                 hub.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.AddAssignmentExpression)
@@ -125,7 +125,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && a.Right.ToString() == "policy.TransportAdmissionRateLimitHz");
 
             var subSession = P42FrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionSession.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionSession.cs");
             var subIdentifiers = subSession.DescendantNodes().OfType<IdentifierNameSyntax>()
                 .Select(id => id.Identifier.ValueText)
                 .ToHashSet(StringComparer.Ordinal);
@@ -133,7 +133,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("TerunSubscriptionMaxPayloadBytes", subIdentifiers);
 
             var localService = P42FrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/TerunService/FoxgloveLocalServiceCall.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/TerunService/FoxgloveLocalServiceCall.cs");
             var statusEnum = localService.DescendantNodes().OfType<EnumDeclarationSyntax>()
                 .Single(e => e.Identifier.ValueText == "FoxgloveLocalServiceCallStatus");
             Assert.Contains(statusEnum.Members, m => m.Identifier.ValueText == "TimedOut");
@@ -148,7 +148,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Path.GetDirectoryName(dir);
             }

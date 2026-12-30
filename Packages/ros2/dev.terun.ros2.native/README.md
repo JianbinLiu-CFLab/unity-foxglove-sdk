@@ -7,11 +7,11 @@ follow the [breaking package-boundary upgrade guide](Documentation~/Breaking-Pac
 
 ## Installation
 
-1. In Unity Package Manager, install the [core SDK](../dev.unity2foxglove.sdk/README.md) from disk, then select `Packages/dev.unity2foxglove.ros2forunity/package.json` from the checkout. The SDK is the adapter's only direct UPM dependency.
-2. For packaged native ROS2 on Windows x64, choose exactly one active runtime for Humble, Jazzy or Lyrical before entering Play Mode. The [demo manifest](../../Unity2Foxglove/Packages/manifest.json) already selects the Jazzy Win64 runtime and its matching custom typesupport. See [Runtime selection](#runtime-selection) for other projects or distros.
+1. In Unity Package Manager, install the [core SDK](../../backends/dev.terun.foxglove/README.md) from disk, then select `Packages/ros2/dev.terun.ros2.native/package.json` from the checkout. The SDK is the adapter's only direct UPM dependency.
+2. For packaged native ROS2 on Windows x64, choose exactly one active runtime for Humble, Jazzy or Lyrical before entering Play Mode. The [demo manifest](../../../Unity2Foxglove/Packages/manifest.json) already selects the Jazzy Win64 runtime and its matching custom typesupport. See [Runtime selection](#runtime-selection) for other projects or distros.
 3. Standard-message samples use the message assemblies in the runtime. For native PointCloud2 input, import the [ROS2 PointCloud2 Inbound sample](Samples~/ROS2%20PointCloud2%20Inbound/README.md). For your own Terun DTOs, generate the interface source from your contracts and build the matching distro-specific typesupport. The checked-in interface and typesupport packages cover the [Terun Custom ROS2 Interface sample](Samples~/Terun%20Custom%20ROS2%20Interface/README.md).
 
-The separate `dev.unity2foxglove.ros2bridge` package provides the loopback sidecar transport. Its [ROS2 Bridge Sample](../dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md) covers that installation and startup path.
+The separate `dev.terun.ros2.bridge` package provides the loopback sidecar transport. Its [ROS2 Bridge Sample](../dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/README.md) covers that installation and startup path.
 
 ## Runtime process contract
 
@@ -61,7 +61,7 @@ ROS2 For Unity graph snapshots can be intermittent in `ros2 topic list`; use act
 
 | Install set | Expected behavior |
 |---|---|
-| `dev.unity2foxglove.sdk` | Fully usable by itself for normal Foxglove WebSocket, MCAP, Replay, and Terun workflows. |
+| `dev.terun.foxglove` | Fully usable by itself for normal Foxglove WebSocket, MCAP, Replay, and Terun workflows. |
 | Adapter and SDK, with no runtime | The facade is an API boundary only. It compiles and reports a missing runtime. It is not end-user ready for ROS2 publishing until a runtime supplies the backing implementation. |
 | Distro runtime alone | Supplies ROS2 For Unity files and standard-message assemblies for Windows x64. It has no UPM dependency on the adapter or SDK. |
 | Adapter + one matching Win64 runtime | Adds native ROS2 publish and subscribe to the SDK project. |
@@ -176,7 +176,7 @@ In the Manager's **Data Transport** section, select **ROS 2 Native (R2FU)** as a
 
 For a Windows-local Editor bring-up row, run the distro- and RMW-specific custom
 ROS2 interface acceptance helper listed under
-[Custom Terun ROS2 Interface Acceptance](../../Scripts/README.md#custom-terun-ros2-interface-acceptance)
+[Custom Terun ROS2 Interface Acceptance](../../../Scripts/README.md#custom-terun-ros2-interface-acceptance)
 in the repository `Scripts/README.md`. It
 waits for a correlated custom String subscription before probing nested DTO,
 sequence, and null/empty values. Its result is not Linux or Player
@@ -198,7 +198,7 @@ second real-time ROS2 stream.
 
 The ROS2 For Unity Runtime selector is in the `FoxgloveManager` Inspector under **Data Transport**. It discovers candidate runtime packages in the `Packages/` directory next to the Unity project folder. Use this sibling layout for your own project too. A runtime resolved from another location still needs a matching candidate in that directory for the selector to recognize it.
 
-Outside Play Mode, use the active runtime dropdown labeled **Active Runtime** to select [Humble](../ros2/runtimes/dev.terun.ros2.runtime.humble.win64/README.md), [Jazzy](../ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/README.md) or [Lyrical](../ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/README.md). The selector updates the current project's `Packages/manifest.json` and requests a package reimport. It checks both the manifest and `Packages/packages-lock.json` for runtime packages, including a runtime brought in by a typesupport dependency.
+Outside Play Mode, use the active runtime dropdown labeled **Active Runtime** to select [Humble](../runtimes/dev.terun.ros2.runtime.humble.win64/README.md), [Jazzy](../runtimes/dev.terun.ros2.runtime.jazzy.win64/README.md) or [Lyrical](../runtimes/dev.terun.ros2.runtime.lyrical.win64/README.md). The selector updates the current project's `Packages/manifest.json` and requests a package reimport. It checks both the manifest and `Packages/packages-lock.json` for runtime packages, including a runtime brought in by a typesupport dependency.
 
 When the active runtime is Lyrical and the package contains the Zenoh payload, the Inspector also exposes a `Communication Mode` dropdown. `FastDDS (default)` sets `RMW_IMPLEMENTATION=rmw_fastrtps_cpp`; `Zenoh (rmw_zenoh_cpp)` sets `RMW_IMPLEMENTATION=rmw_zenoh_cpp` before ROS2 For Unity initializes. Zenoh mode is Lyrical-only and should be selected before entering Play Mode in a fresh Editor session.
 
@@ -364,7 +364,7 @@ The **Clock Publisher** component publishes Unity game time on `/clock` as `rosg
 
 `/clock` changes the time of every `use_sim_time` node in the ROS domain, so Unity never starts it by itself. Configure the scene before entering Play Mode.
 
-1. On `FoxgloveManager`, set **Time Source** to `Simulation`. See the [Time Source reference](../dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md#311-time-source).
+1. On `FoxgloveManager`, set **Time Source** to `Simulation`. See the [Time Source reference](../../backends/dev.terun.foxglove/Documentation~/en/12_Inspector_Reference.md#311-time-source).
 2. In **Data Transport > Publish Data > Publish Destinations**, select **ROS 2 Native (R2FU)**.
 3. On a GameObject, choose **Add Component > Foxglove > ROS2 For Unity > Clock Publisher**.
 4. Start the ROS 2 nodes with `use_sim_time`.

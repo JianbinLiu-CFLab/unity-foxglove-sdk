@@ -177,7 +177,7 @@ Problems 面板显示当前连接中的问题和错误。
 SDK 提供了预配置的 Foxglove 布局文件 `FoxgloveLayout.json`，位于包目录：
 
 ```
-Packages/dev.unity2foxglove.sdk/Samples~/BasicVisualization/FoxgloveLayout.json
+Packages/backends/dev.terun.foxglove/Samples~/BasicVisualization/FoxgloveLayout.json
 ```
 
 ### 导入步骤

@@ -1,7 +1,7 @@
 import pathlib
 import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-SLOT = ROOT / 'Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2OwnedLatestSlot.cs'
+SLOT = ROOT / 'Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2OwnedLatestSlot.cs'
 
 class H03FatalBoundaryContractTests(unittest.TestCase):
     """R4.1 regression contract."""

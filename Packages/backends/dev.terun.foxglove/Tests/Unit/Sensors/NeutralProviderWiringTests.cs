@@ -113,7 +113,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
         private static SyntaxNode[] ProviderSyntaxNodes(params string[] names)
         {
-            var dir = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers");
+            var dir = Path.Combine(TestSources.RepoRoot, "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers");
             var nodes = names.SelectMany(name =>
             {
                 var members = Directory.GetFiles(dir, name + "*.cs")

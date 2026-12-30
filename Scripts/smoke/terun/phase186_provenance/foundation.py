@@ -52,7 +52,7 @@ _LEDGER_RELATIVE = (
     "Tools/ros2_bridge/unity2foxglove_ros2_bridge/PROVENANCE.json"
 )
 _INVENTORY_RELATIVE = (
-    "Packages/dev.unity2foxglove.sdk/Tests/Unit/SdkRosBoundaryValidation/Fixtures/"
+    "Packages/backends/dev.terun.foxglove/Tests/Unit/SdkRosBoundaryValidation/Fixtures/"
     "pre_move_sdk_ros_inventory.json"
 )
 _FIXTURE_RELATIVE = (
@@ -60,12 +60,12 @@ _FIXTURE_RELATIVE = (
     "u2r2_protocol_vectors.json"
 )
 _PROTOCOL_DOCS = (
-    "Packages/dev.unity2foxglove.ros2bridge/Documentation~/en/U2R2_PROTOCOL.md",
+    "Packages/ros2/dev.terun.ros2.bridge/Documentation~/en/U2R2_PROTOCOL.md",
     "Tools/ros2_bridge/unity2foxglove_ros2_bridge/U2R2_PROTOCOL.md",
 )
 _PROTOCOL_DOC_LEDGER_LINKS = {
     _PROTOCOL_DOCS[0]: (
-        "../../../../Tools/ros2_bridge/unity2foxglove_ros2_bridge/"
+        "../../../../../Tools/ros2_bridge/unity2foxglove_ros2_bridge/"
         "PROVENANCE.json"
     ),
     _PROTOCOL_DOCS[1]: "PROVENANCE.json",
@@ -98,11 +98,11 @@ def __decomposed_authority_paths(repository: pathlib.Path) -> tuple[str, ...]:
     return tuple(sorted(paths))
 _PROTOCOL_SOURCE_ROOTS = (
     (
-        "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol",
+        "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol",
         "*.cs",
     ),
     (
-        "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol",
         "*.cs",
     ),
     (
@@ -131,6 +131,8 @@ _PROTOCOL_SOURCE_ROOTS = (
         "u2r2_protocol*.hpp",
     ),
 )
+_BRIDGE_ROOT = "Packages/ros2/dev.terun.ros2.bridge/"
+_FORMER_BRIDGE_ROOT = "Packages/dev.unity2foxglove.ros2bridge/"
 _PHASE186B_SOURCE_COMMITS = (
     (
         "c66a694a1e2a1a229598837a5d593d71e93b2c86",

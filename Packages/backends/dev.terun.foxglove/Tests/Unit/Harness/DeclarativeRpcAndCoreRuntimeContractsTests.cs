@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void DeclarativeTerunServiceRegistrationFallbackAndDemoContractsHold()
         {
             var managerServices = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Services.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Services.cs");
             var registerWithHandler = managerServices.DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "RegisterService"
@@ -40,7 +40,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 r => r.Expression?.ToString() == "_runtime?.RegisterService(descriptor, handler) ?? 0");
 
             var serviceValidator = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceValidator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunServiceValidator.cs");
             var scanMethod = P41RpcSingleMethod(serviceValidator, "ScanTerunServiceMethods");
             Assert.True(P41RpcHasExactMods(scanMethod, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword));
             Assert.Equal("TerunServiceScanResult", scanMethod.ReturnType.ToString());
@@ -64,13 +64,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Any(a => a.ToString().Contains("!duplicateNames.Contains(", StringComparison.Ordinal)));
 
             var codeGenerator = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             Assert.Contains(
                 codeGenerator.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "TerunServiceSourceEmitter.GeneratedSourceName");
 
             var reconciler = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGeneratedSourceReconciler.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGeneratedSourceReconciler.cs");
             var patternField = reconciler.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "GeneratedServiceSourcePattern"));
             Assert.True(P41RpcHasExactMods(patternField, SyntaxKind.PublicKeyword, SyntaxKind.ConstKeyword));
@@ -87,7 +87,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var demoPath in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs",
+                "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs",
                 "Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs"
             })
             {
@@ -112,7 +112,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void CoreTickWebSocketSessionGeneratedAndResetContractsHold()
         {
             var tickRoot = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/TickCoordinator.cs");
             var clockTick = tickRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "playbackClock.Tick"
                     && inv.ArgumentList.Arguments.Count == 0);
@@ -124,7 +124,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(clockTick.SpanStart < replayTick.SpanStart);
 
             var wsConn = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsConnection.cs");
             foreach (var waitName in new[] { "WaitForLivenessMonitor", "WaitForSendLoop" })
             {
                 Assert.Contains(
@@ -140,12 +140,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].ToString() == "frameStream");
 
             var wsOpts = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWebSocketOptions.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/ManagedWebSocketOptions.cs");
             Assert.Contains(
                 wsOpts.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "EstablishedIdleTimeoutMs" && p.Type.ToString() == "int");
             var wsAdmission = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/Decomposed/ManagedWsBackend/ManagedWsBackend.AdmissionAndHandshake.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/Decomposed/ManagedWsBackend/ManagedWsBackend.AdmissionAndHandshake.cs");
             Assert.Contains(
                 wsAdmission.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "ManagedWebSocketOptions.NormalizeEstablishedIdleTimeoutMs"
@@ -164,7 +164,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Unity2Foxglove/Assets/Scripts/FullDemoVisualization/TestLog.MessagePack.cs");
             Assert.NotEmpty(declaredTopics);
             var generatedRoot = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
             var generatedClass = generatedRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "TestLog");
             Assert.Contains(
@@ -196,7 +196,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("0.01f", position2Info.ArgumentList.Arguments[3].Expression.ToString());
 
             var sessionRoot = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs");
             foreach (var fieldRef in new[] { "ref _runtime", "ref _recorder" })
             {
                 Assert.Contains(
@@ -212,7 +212,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var logHubLifecycle = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
             var resetStatic = P41RpcSingleMethod(logHubLifecycle, "ResetStaticState");
             Assert.Contains(
                 resetStatic.AttributeLists.SelectMany(al => al.Attributes),
@@ -222,7 +222,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && attr.ArgumentList.Arguments[0].ToString() == "RuntimeInitializeLoadType.SubsystemRegistration");
 
             var recordingRoot = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/RecordingController.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Recording/RecordingController.cs");
             var attachMethod = P41RpcSingleMethod(recordingRoot, "AttachToSessionLocked");
             var unsub = attachMethod.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .First(a => a.IsKind(SyntaxKind.SubtractAssignmentExpression)
@@ -303,7 +303,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
             {
-                if (File.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir.FullName;
             }
 

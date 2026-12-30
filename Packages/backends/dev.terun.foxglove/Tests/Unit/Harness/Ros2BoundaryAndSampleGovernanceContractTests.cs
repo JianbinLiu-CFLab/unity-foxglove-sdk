@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CoreSdkNonCSharpAssetsHaveNoHardR2fuDependency()
         {
-            var sdkRoot = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk");
+            var sdkRoot = Path.Combine(TestSources.RepoRoot, "Packages/backends/dev.terun.foxglove");
             var scanTargets = new[]
             {
                 Path.Combine(sdkRoot, "Runtime"),
@@ -64,7 +64,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void OptionalRos2RuntimeIsolatesUnityAndUpstreamRos2References()
         {
             var optionalRuntime = Path.Combine(TestSources.RepoRoot,
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime");
+                "Packages/ros2/dev.terun.ros2.native/Runtime");
             var nativePrefix = Path.Combine(optionalRuntime, "Native") + Path.DirectorySeparatorChar;
             var forbiddenIdentifiers = new HashSet<string>(StringComparer.Ordinal)
             {
@@ -97,7 +97,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.DoesNotContain(withoutUnity.DescendantTokens(),
                     token => token.ValueText == "UnityEngine");
 
-                if (string.Equals(rel, "Packages/dev.unity2foxglove.ros2forunity/Runtime/TerunRos2Qos.cs", StringComparison.Ordinal))
+                if (string.Equals(rel, "Packages/ros2/dev.terun.ros2.native/Runtime/TerunRos2Qos.cs", StringComparison.Ordinal))
                 {
                     var directives = withUnity.DescendantTrivia()
                         .Where(t => t.IsKind(SyntaxKind.IfDirectiveTrivia))
@@ -135,7 +135,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void BridgeSampleScriptsDoNotLaunchExternalTools()
         {
             var sampleDir = Path.Combine(TestSources.RepoRoot,
-                "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample");
+                "Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample");
             var scripts = Directory.GetFiles(sampleDir, "*.cs", SearchOption.AllDirectories)
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToArray();

@@ -104,7 +104,8 @@ def validate_static_authority(repository: pathlib.Path) -> dict[str, Any]:
     analyzer = (
         root
         / "Packages"
-        / "dev.unity2foxglove.sdk"
+        / "backends"
+        / "dev.terun.foxglove"
         / "Editor"
         / "SourceGenerators"
         / "analyzers"

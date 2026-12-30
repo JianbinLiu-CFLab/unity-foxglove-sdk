@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             // Pinned Cisco OpenH264 v2.6.0 manifest metadata and attribution.
             var manifestRoot = ParseOpenH264ContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryManifest.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryManifest.cs");
             var manifestConsts = manifestRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .ToDictionary(v => v.Identifier.ValueText, v => v.Initializer?.Value.ToString() ?? "", StringComparer.Ordinal);
             Assert.Equal("\"v2.6.0\"", manifestConsts["Version"]);
@@ -40,7 +40,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             // Downloader bounds body copy with safe file handle, timeout CTS, and MaxCompressedAssetBytes.
             var downloadRoot = ParseOpenH264ContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/Decomposed/OpenH264OfficialBinaryInstaller/Download.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/Decomposed/OpenH264OfficialBinaryInstaller/Download.cs");
             var downloadFile = Assert.Single(
                 downloadRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "DownloadFile");
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             // OpenH264ExecutableCheck requires validated length-prefixed decodable H.264 access unit before reporting Found.
             var checkRoot = ParseOpenH264ContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264ExecutableCheck.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264ExecutableCheck.cs");
             var checkMethod = Assert.Single(
                 checkRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "Check");
@@ -114,7 +114,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             // OpenH264EncoderSidecar stdout reader handles skip sentinel and bounds check inside BOTH v2 and legacy branches.
             var workerRoot = ParseOpenH264ContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/WorkerLifecycle.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/WorkerLifecycle.cs");
             var protoBranchIf = Assert.Single(
                 workerRoot.DescendantNodes().OfType<IfStatementSyntax>(),
                 ifs => ifs.Condition.ToString() == "Volatile.Read(ref _helperProtocolVersion) >= 2");
@@ -145,7 +145,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             // All 6 manager publish/prepare entry points gate on !TryValidatePublishTopic(...) and return early.
             var pubRoot = ParseOpenH264ContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             var expectedOperations = new[]
             {
                 "\"prepare schema publish\"",
@@ -186,7 +186,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             // FoxgloveParameterComponent unregisters owned parameters on both OnDisable and OnDestroy.
             var paramCompRoot = ParseOpenH264ContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Parameters/FoxgloveParameterComponent.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Parameters/FoxgloveParameterComponent.cs");
             foreach (var hook in new[] { "OnDisable", "OnDestroy" })
             {
                 var hookMethod = Assert.Single(
@@ -203,7 +203,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             // Publisher gates both PublishMsgPack and Publish on !TryPreparePublishPayload(out var resolution) and reuses resolution.
             var pubClassRoot = ParseOpenH264ContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisher.cs");
             var updateMethod = Assert.Single(
                 pubClassRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "Update");

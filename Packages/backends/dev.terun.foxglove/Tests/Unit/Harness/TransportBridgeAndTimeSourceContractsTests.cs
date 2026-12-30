@@ -35,10 +35,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void TransportStatsMetaCameraAliasAndR2fuBuildersContractsHold()
         {
             var meta = StructuredYamlContract.ParseYamlMappingLines(File.ReadAllLines(ResolveFile(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Common/TransportStats.cs.meta")));
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/Common/TransportStats.cs.meta")));
             Assert.Equal("ff999633f6d940a38ffcfbb1cd78dd9b", meta.GetScalar("guid"));
 
-            var resolver = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
+            var resolver = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
             var resolveImage = FindMethod(resolver, "ResolveImageTopic");
             var docText = string.Concat(resolveImage.GetLeadingTrivia()
                 .Where(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 SyntaxFactory.ParseExpression("ResolveCompressedImageTopic(sensorUnitProfile, fallbackTopic)")));
 
             var pcBuilder = ParseTree(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2MessageBuilder.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPointCloud2MessageBuilder.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var cachedField = pcBuilder.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .SelectMany(f => f.Declaration.Variables)
@@ -82,14 +82,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[2].Expression.ToString() == "StringComparison.Ordinal");
 
             var imuBuilder = ParseTree(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuMessageBuilder.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityImuMessageBuilder.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var imuComments = string.Join(" ", imuBuilder.DescendantTrivia()
                 .Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia) || t.IsKind(SyntaxKind.MultiLineCommentTrivia))
                 .Select(t => t.ToString()));
             Assert.Contains("allocation-visible until publisher copy/retain semantics are proven", imuComments, StringComparison.Ordinal);
 
-            var bridgeFrame = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
+            var bridgeFrame = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
             var createValidated = FindMethod(bridgeFrame, "CreateValidated");
             Assert.Contains(createValidated.Modifiers, m => m.IsKind(SyntaxKind.InternalKeyword));
             Assert.Contains(createValidated.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
@@ -106,7 +106,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && unary.Operand is InvocationExpressionSyntax inv
                     && inv.Expression.ToString() == "FoxgloveRos2MsgSchemaCatalog.TryGet");
 
-            var guardHelper = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs");
+            var guardHelper = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs");
             var guardLiterals = GatherStringLiterals(guardHelper);
             Assert.Contains("README.md", guardLiterals);
             Assert.Contains("Unity2Foxglove", guardLiterals);
@@ -138,7 +138,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("mutex", lockExprs);
             Assert.Contains("clockMutex", lockExprs);
 
-            var pcDiag = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Diagnostics.cs");
+            var pcDiag = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Diagnostics.cs");
             var scratchField = pcDiag.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .SelectMany(f => f.Declaration.Variables)
                 .Single(v => v.Identifier.ValueText == "_packedPointCloudWorkerTimingArgs");
@@ -155,7 +155,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 v => v.Identifier.ValueText == "args"
                     && v.Initializer?.Value.ToString() == "_packedPointCloudWorkerTimingArgs");
 
-            var rgShape = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayPackageShapeTests.cs");
+            var rgShape = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/Architecture/RemoteGatewayPackageShapeTests.cs");
             Assert.Contains(rgShape.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Assert.Matches"
                     && i.ArgumentList.Arguments.Count >= 1
@@ -167,15 +167,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax combine
                     && combine.Expression.ToString() == "Path.Combine"
-                    && combine.ArgumentList.Arguments.Count == 4
+                    && combine.ArgumentList.Arguments.Count == 5
                     && combine.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax p1
                     && p1.Token.ValueText == "Packages"
-                    && combine.ArgumentList.Arguments[2].Expression is LiteralExpressionSyntax p2
-                    && p2.Token.ValueText == "dev.unity2foxglove.sdk"
-                    && combine.ArgumentList.Arguments[3].Expression is LiteralExpressionSyntax p3
+                    && combine.ArgumentList.Arguments[3].Expression is LiteralExpressionSyntax p2
+                    && p2.Token.ValueText == "dev.terun.foxglove"
+                    && combine.ArgumentList.Arguments[4].Expression is LiteralExpressionSyntax p3
                     && p3.Token.ValueText == "package.json");
 
-            var emitter = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TriggerEmitter.cs");
+            var emitter = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/TriggerEmitter.cs");
             var emitApply = FindMethod(emitter, "EmitApplyMethods");
             var parms = emitApply.ParameterList.Parameters
                 .Select(p => (Type: p.Type?.ToString(), Name: p.Identifier.ValueText))

@@ -29,32 +29,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var xmlSummaryTargets = new (string path, string memberName, string[] terms)[]
             {
                 // 105B-1..8
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeCommandRunner.cs", "IRos2BridgeCommandRunner", new[] { "ROS2", "Process" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeCommandRunner.cs", "Ros2BridgeCommandResult", new[] { "timeout", "error" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeHealthProbe.cs", "IRos2BridgeHealthProbe", new[] { "U2R2", "sidecar" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthReport.cs", "Ros2BridgeHealthReport", new[] { "diagnostic" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthReport.cs", "CurrentSchemaVersion", new[] { "JSON" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthRunner.cs", "Ros2BridgeHealthRunner", new[] { "offline", "live" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeU2R2HealthCodec.cs", "ProtocolVersion", new[] { "U2R2" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeU2R2HealthProbe.cs", "Ros2BridgeU2R2HealthProbe", new[] { "loopback", "Inspector" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeCommandRunner.cs", "IRos2BridgeCommandRunner", new[] { "ROS2", "Process" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeCommandRunner.cs", "Ros2BridgeCommandResult", new[] { "timeout", "error" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeHealthProbe.cs", "IRos2BridgeHealthProbe", new[] { "U2R2", "sidecar" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthReport.cs", "Ros2BridgeHealthReport", new[] { "diagnostic" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthReport.cs", "CurrentSchemaVersion", new[] { "JSON" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthRunner.cs", "Ros2BridgeHealthRunner", new[] { "offline", "live" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeU2R2HealthCodec.cs", "ProtocolVersion", new[] { "U2R2" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeU2R2HealthProbe.cs", "Ros2BridgeU2R2HealthProbe", new[] { "loopback", "Inspector" }),
                 // 105C-1..4
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs", "Ros2BridgeRuntime", new[] { "queue", "reconnect" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeTcpClient.cs", "Ros2BridgeTcpClient", new[] { "loopback" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs", "CdrEncoding", new[] { "CDR" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs", "MaxHeaderBytes", new[] { "U2R2", "bytes" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs", "Ros2BridgeRuntime", new[] { "queue", "reconnect" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTcpClient.cs", "Ros2BridgeTcpClient", new[] { "loopback" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs", "CdrEncoding", new[] { "CDR" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs", "MaxHeaderBytes", new[] { "U2R2", "bytes" }),
                 // 105D-1..6
-                ("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryManifest.cs", "OpenH264OfficialBinaryManifest", new[] { "Cisco", "binary" }),
-                ("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryManifest.cs", "DownloadUrl", new[] { "Cisco" }),
-                ("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraOutputMode.cs", "JpegTopic", new[] { "Default" }),
-                ("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudOutputMode.cs", "RawTopic", new[] { "Default" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Publishing/Ros2PublisherSchemaNames.cs", "FrameTransform", new[] { "foxglove_msgs" }),
-                ("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/PointCloudQoS.cs", "XyzPackedStrideBytes", new[] { "bytes" }),
+                ("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryManifest.cs", "OpenH264OfficialBinaryManifest", new[] { "Cisco", "binary" }),
+                ("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryManifest.cs", "DownloadUrl", new[] { "Cisco" }),
+                ("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraOutputMode.cs", "JpegTopic", new[] { "Default" }),
+                ("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudOutputMode.cs", "RawTopic", new[] { "Default" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Publishing/Ros2PublisherSchemaNames.cs", "FrameTransform", new[] { "foxglove_msgs" }),
+                ("Packages/backends/dev.terun.foxglove/Runtime/Utilities/PointCloudQoS.cs", "XyzPackedStrideBytes", new[] { "bytes" }),
                 // 105E-1..5
-                ("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs", "Ros2BridgeHealthDrawer", new[] { "Inspector" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeEditorPrefs.cs", "Ros2BridgeEditorPrefs", new[] { "ros2", "path" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSampleController.cs", "Ros2BridgeSampleController", new[] { "sample" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSamplePointCloud.cs", "Ros2BridgeSamplePointCloud", new[] { "point" }),
-                ("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSampleLaserScan.cs", "Ros2BridgeSampleLaserScan", new[] { "laser" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs", "Ros2BridgeHealthDrawer", new[] { "Inspector" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Editor/Ros2Bridge/Ros2BridgeEditorPrefs.cs", "Ros2BridgeEditorPrefs", new[] { "ros2", "path" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSampleController.cs", "Ros2BridgeSampleController", new[] { "sample" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSamplePointCloud.cs", "Ros2BridgeSamplePointCloud", new[] { "point" }),
+                ("Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSampleLaserScan.cs", "Ros2BridgeSampleLaserScan", new[] { "laser" }),
             };
 
             foreach (var (relPath, memberName, terms) in xmlSummaryTargets)
@@ -63,17 +63,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             // 105C-5, 105D-7, 105D-8: leading group comment or XML doc trivia on enum/field/class.
             AssertMemberCommentTriviaDocumentsTerms(
                 repoRoot,
-                new[] { "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/TerunRos2Qos.cs" },
+                new[] { "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/TerunRos2Qos.cs" },
                 "TerunQosProfile",
                 new[] { "ROS 2", "QoS" });
             AssertMemberCommentTriviaDocumentsTerms(
                 repoRoot,
-                new[] { "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Writer/McapWriter.cs" },
+                new[] { "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Writer/McapWriter.cs" },
                 "OpcodeHeader",
                 new[] { "MCAP", "opcode" });
 
             var mfFiles = Directory.GetFiles(
-                    Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Runtime", "Schemas", "Proto", "Video"),
+                    Path.Combine(repoRoot, "Packages", "backends", "dev.terun.foxglove", "Runtime", "Schemas", "Proto", "Video"),
                     "MediaFoundationH264EncoderSidecar*.cs",
                     SearchOption.AllDirectories)
                 .Select(p => Path.GetRelativePath(repoRoot, p).Replace('\\', '/'))
@@ -122,19 +122,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             // 115H-D1..D7, 115H-E2..E4, 115H-F1..F3
             var xmlTargets = new (string path, string memberName, string[] terms)[]
             {
-                ("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "TerunGenerationModel", new[] { "semantic", "emission", "descriptor" }),
-                ("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "RawObservedTypeName", new[] { "provenance", "debug" }),
-                ("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "EmissionTypeName", new[] { "generated C#" }),
-                ("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "CanonicalType", new[] { "schema", "identity" }),
-                ("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs", "Unity2FoxgloveSchemaEvidenceSettings", new[] { "Project Settings", "Manager" }),
-                ("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/SchemaEvidenceSidecarWriter.cs", "StageSidecar", new[] { "staged", "recording startup" }),
-                ("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs", "TerunSchemaMcapMetadata", new[] { "Terun", "contract", "not", "topic inventory" }),
-                ("Packages/dev.unity2foxglove.sdk/Editor/Manager/McapReplayPreflightDrawer.cs", "McapReplayPreflightDrawer", new[] { "advisory", "Play Mode" }),
-                ("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPoseOwnershipArbiter.cs", "ReplayPoseOwnershipArbiter", new[] { "behavior", "Transform" }),
-                ("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPoseOwnershipArbiter.cs", "OfferPose", new[] { "behavior", "channel", "not topic" }),
-                ("Packages/dev.unity2foxglove.ros2forunity/Runtime/IUnity2FoxgloveRos2Context.cs", "IUnity2FoxgloveRos2Context", new[] { "optional", "package" }),
-                ("Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2FoxgloveRos2ContextFactory.cs", "Unity2FoxgloveRos2ContextFactory", new[] { "facade", "not bundle" }),
-                ("Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2FoxgloveRos2UnavailableContext.cs", "Unity2FoxgloveRos2UnavailableContext", new[] { "not bundled", "facade" }),
+                ("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "TerunGenerationModel", new[] { "semantic", "emission", "descriptor" }),
+                ("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "RawObservedTypeName", new[] { "provenance", "debug" }),
+                ("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "EmissionTypeName", new[] { "generated C#" }),
+                ("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "CanonicalType", new[] { "schema", "identity" }),
+                ("Packages/backends/dev.terun.foxglove/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs", "Unity2FoxgloveSchemaEvidenceSettings", new[] { "Project Settings", "Manager" }),
+                ("Packages/backends/dev.terun.foxglove/Runtime/Core/Recording/SchemaEvidenceSidecarWriter.cs", "StageSidecar", new[] { "staged", "recording startup" }),
+                ("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs", "TerunSchemaMcapMetadata", new[] { "Terun", "contract", "not", "topic inventory" }),
+                ("Packages/backends/dev.terun.foxglove/Editor/Manager/McapReplayPreflightDrawer.cs", "McapReplayPreflightDrawer", new[] { "advisory", "Play Mode" }),
+                ("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayPoseOwnershipArbiter.cs", "ReplayPoseOwnershipArbiter", new[] { "behavior", "Transform" }),
+                ("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayPoseOwnershipArbiter.cs", "OfferPose", new[] { "behavior", "channel", "not topic" }),
+                ("Packages/ros2/dev.terun.ros2.native/Runtime/IUnity2FoxgloveRos2Context.cs", "IUnity2FoxgloveRos2Context", new[] { "optional", "package" }),
+                ("Packages/ros2/dev.terun.ros2.native/Runtime/Unity2FoxgloveRos2ContextFactory.cs", "Unity2FoxgloveRos2ContextFactory", new[] { "facade", "not bundle" }),
+                ("Packages/ros2/dev.terun.ros2.native/Runtime/Unity2FoxgloveRos2UnavailableContext.cs", "Unity2FoxgloveRos2UnavailableContext", new[] { "not bundled", "facade" }),
             };
 
             foreach (var (relPath, memberName, terms) in xmlTargets)
@@ -142,7 +142,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
             // 115H-E1: ReplayController.Enable documents Strict, Warn, Off across ReplayController*.cs.
             var replayFiles = Directory.GetFiles(
-                    Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Runtime", "Core", "Replay"),
+                    Path.Combine(repoRoot, "Packages", "backends", "dev.terun.foxglove", "Runtime", "Core", "Replay"),
                     "ReplayController*.cs",
                     SearchOption.TopDirectoryOnly)
                 .Select(p => Path.GetRelativePath(repoRoot, p).Replace('\\', '/'))
@@ -266,7 +266,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Directory.GetParent(dir)?.FullName;
             }

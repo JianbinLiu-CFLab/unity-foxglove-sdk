@@ -63,7 +63,7 @@ EXIT_TIMEOUT = 124
 REPO_ROOT = os.path.abspath(__file__)
 for _ in range(REPO_ROOT_PARENT_DEPTH):
     REPO_ROOT = os.path.dirname(REPO_ROOT)
-PROJECT = "Packages/dev.unity2foxglove.sdk/Tests/Performance/FoxgloveSdk.Performance.csproj"
+PROJECT = "Packages/backends/dev.terun.foxglove/Tests/Performance/FoxgloveSdk.Performance.csproj"
 OUTPUT_DIR_DEFAULT = "build/performance"
 RESULT_FILE_PREFIX = "phase35_performance"
 

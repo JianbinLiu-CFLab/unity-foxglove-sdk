@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         {
             // Legacy policy migration runs in ISerializationCallbackReceiver.OnAfterDeserialize().
             var migrationRoot = ParseTerunContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
             var managerClass = Assert.Single(
                 migrationRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(),
                 c => c.Identifier.ValueText == "FoxgloveManager");
@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
             // StartServer freezes publish and subscription sessions strictly before _runtime.StartWithSessionSetup.
             var serverRoot = ParseTerunContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var startServer = Assert.Single(
                 serverRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "StartServer");
@@ -60,7 +60,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
             // OnDisable and OnDestroy both end the Terun publish session via teardown orchestration.
             var managerRoot = ParseTerunContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             foreach (var teardownName in new[] { "OnDisable", "OnDestroy" })
             {
                 var teardown = Assert.Single(
@@ -73,7 +73,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
             // NotifyTerunSubscriptionSessionChanged snapshots handlers, isolates per-subscriber exceptions, and avoids ?.Invoke.
             var subSessionRoot = ParseTerunContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionSession.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionSession.cs");
             var notifyMethod = Assert.Single(
                 subSessionRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "NotifyTerunSubscriptionSessionChanged");
@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
             // Generated capture encoding wiring remains emitted by PublishDispatchEmitter.
             var emitterRoot = ParseTerunContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
             var emitterStrings = emitterRoot.DescendantNodes().OfType<InterpolatedStringTextSyntax>()
                 .Select(t => t.TextToken.ValueText)
                 .ToArray();
@@ -114,7 +114,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         {
             // FoxgloveLogHub publishes to external transports before gating FoxgloveLog_PublishToBus on FoxgloveLog_HasBusSubscribers.
             var hubPubRoot = ParseTerunContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
             var transportPublish = Assert.Single(
                 hubPubRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_manager.PublishGeneratedTransports");
@@ -150,7 +150,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
             // PublishDispatchEmitter gates generated bus payload construction behind !bus.HasSubscribers(...).
             var dispatchRoot = ParseTerunContractCSharp(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Dispatch.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Dispatch.cs");
             var emitMethod = Assert.Single(
                 dispatchRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "EmitPublishToBus");

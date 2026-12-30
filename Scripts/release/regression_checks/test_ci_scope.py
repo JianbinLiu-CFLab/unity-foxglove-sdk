@@ -88,7 +88,7 @@ class CiScopeTests(unittest.TestCase):
 
     def test_windows_ros2_native_routing_matches_real_compile_and_runtime_boundaries(self) -> None:
         """Non-ROS2 modules skip windows-ros2-native while every real input triggers it."""
-        sdk = "Packages/dev.unity2foxglove.sdk"
+        sdk = "Packages/backends/dev.terun.foxglove"
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp) / "repo"
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
@@ -124,7 +124,7 @@ class CiScopeTests(unittest.TestCase):
                 f"{sdk}/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs",
                 f"{sdk}/Tests/Unit/TestHelpers/McapRecordReader.cs",
                 f"{sdk}/Tests/Unit/TestHelpers/Decomposed/TerunGenerationDescriptorJsonReader/Part.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
                 "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Node.cs",
                 "Packages/ros2/dev.terun.ros2.interfaces/Runtime/Msg.cs",
                 "Packages/ros2/runtimes/dev.terun.ros2.interfaces.jazzy.win64/Runtime/Foo.dll",
@@ -149,13 +149,13 @@ class CiScopeTests(unittest.TestCase):
                 "docs/guide.md",
                 "Scripts/release/run_ci.py",
                 "Scripts/validation/plan_audit/audit_lib.py",
-                "Packages/dev.unity2foxglove.rerun/README.md",
-                "Packages/dev.unity2foxglove.rerun/Runtime/Core/RerunRuntime.cs",
-                "Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/TransportTests.cs",
+                "Packages/backends/dev.terun.rerun/README.md",
+                "Packages/backends/dev.terun.rerun/Runtime/Core/RerunRuntime.cs",
+                "Packages/backends/dev.terun.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/TransportTests.cs",
                 "Scripts/smoke/ros2/pointcloud2_inbound_topic_switch/PointCloud2InboundTopicSwitchProbe/Host/LiveRos2Facades.cs",
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Bridge.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Bridge.cs",
                 "Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md",
-                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/Gateway.cs",
+                "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/Gateway.cs",
                 "Tools/foxglove-extensions/terun-publish-panel/package.json",
                 "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/Foo.cs",
                 "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Foo.cs",
@@ -184,7 +184,7 @@ class CiScopeTests(unittest.TestCase):
                 repo,
                 {
                     ci_scope.CATALOG_PATH: _catalog_json(),
-                    "Packages/dev.unity2foxglove.sdk/Tests/Unit/OldHelper.cs": "same content\n" * 20,
+                    "Packages/backends/dev.terun.foxglove/Tests/Unit/OldHelper.cs": "same content\n" * 20,
                 },
                 "base",
             )
@@ -233,8 +233,8 @@ class CiScopeTests(unittest.TestCase):
             head_rename = _commit_changes(
                 repo,
                 {
-                    "Packages/dev.unity2foxglove.sdk/Tests/Unit/OldHelper.cs": None,
-                    "Packages/dev.unity2foxglove.sdk/Tests/Unit/RenamedHelper.cs": "same content\n" * 20,
+                    "Packages/backends/dev.terun.foxglove/Tests/Unit/OldHelper.cs": None,
+                    "Packages/backends/dev.terun.foxglove/Tests/Unit/RenamedHelper.cs": "same content\n" * 20,
                 },
             )
             decision_rename, entries = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_rename)
@@ -245,7 +245,7 @@ class CiScopeTests(unittest.TestCase):
             head_folder_meta = _commit_changes(
                 repo,
                 {
-                    "Packages/dev.unity2foxglove.sdk/Tests/Unit/NewFolder.meta": "folder meta\n",
+                    "Packages/backends/dev.terun.foxglove/Tests/Unit/NewFolder.meta": "folder meta\n",
                 },
             )
             decision_folder_meta, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_folder_meta)
@@ -293,12 +293,12 @@ class CiScopeTests(unittest.TestCase):
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
             base = _commit_changes(
                 repo,
-                {"Packages/dev.unity2foxglove.sdk/Runtime/Foo.cs": "v1\n"},
+                {"Packages/backends/dev.terun.foxglove/Runtime/Foo.cs": "v1\n"},
                 "root",
             )
             head = _commit_changes(
                 repo,
-                {"Packages/dev.unity2foxglove.sdk/Runtime/Foo.cs": "v2\n"},
+                {"Packages/backends/dev.terun.foxglove/Runtime/Foo.cs": "v2\n"},
                 "update",
             )
 
@@ -387,8 +387,8 @@ class CiScopeTests(unittest.TestCase):
             "IncludeClientEventManagerSurface",
         )
         queue: list[Path] = [
-            ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
-            ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Directory.Build.props",
+            ROOT / "Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
+            ROOT / "Packages/backends/dev.terun.foxglove/Tests/Unit/Directory.Build.props",
         ]
         visited: set[Path] = set()
         checked_inputs: set[str] = set()
@@ -443,14 +443,14 @@ class CiScopeTests(unittest.TestCase):
                         self.assertTrue(nested.is_file(), f"Missing transitive MSBuild file: {resolved}")
                         queue.append(nested)
         visited_rel = {path.relative_to(ROOT.resolve()).as_posix() for path in visited}
-        self.assertIn("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props", visited_rel)
+        self.assertIn("Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props", visited_rel)
         self.assertTrue(ci_scope.matches_windows_ros2_native("NuGet.config"))
         self.assertGreater(len(checked_inputs), 60)
 
     def test_nested_package_folders_preserve_all_scope_gates(self) -> None:
         """Tiered package folders under Packages/ must trigger the same CI gates as flat folders."""
-        sdk = "Packages/backends/dev.unity2foxglove.sdk"
-        rerun = "Packages/backends/dev.unity2foxglove.rerun"
+        sdk = "Packages/backends/dev.terun.foxglove"
+        rerun = "Packages/backends/dev.terun.rerun"
         runtimes = "Packages/ros2/runtimes"
         cases = (
             ("M", "Packages/backends/dev.example.pkg/Runtime/Feature.cs", dict(unity_required=True)),
@@ -463,7 +463,7 @@ class CiScopeTests(unittest.TestCase):
             ("M", f"{rerun}/Runtime/Core/RerunRuntime.cs", dict(rerun_modes=("rerun-only",), rerun_il2cpp="all")),
             ("M", f"{rerun}/Editor/RerunManagerEditor.cs", dict(rerun_modes=("rerun-only",))),
             ("M", f"{rerun}/README.md", {}),
-            ("M", "Packages/ros2/dev.unity2foxglove.ros2forunity/Runtime/Native/Bridge.cs", dict(windows_ros2_native=True, unity_required=True)),
+            ("M", "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Bridge.cs", dict(windows_ros2_native=True, unity_required=True)),
             ("M", f"{runtimes}/dev.terun.ros2.runtime.humble.win64/Runtime/A.cs", dict(unity_required=True, packaged_typesupport=True, distro_targets="humble")),
             ("M", f"{runtimes}/dev.terun.ros2.interfaces.lyrical.win64/Runtime/A.cs", dict(unity_required=True, packaged_typesupport=True, distro_targets="lyrical")),
             ("M", f"{runtimes}/dev.terun.ros2.runtime.jazzy.win64/Runtime/A.cs", dict(windows_ros2_native=True, unity_required=True, packaged_typesupport=True)),

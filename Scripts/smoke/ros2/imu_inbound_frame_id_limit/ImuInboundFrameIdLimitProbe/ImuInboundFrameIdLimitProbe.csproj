@@ -10,7 +10,7 @@
     <IncludeRos2ForUnityAdapter>true</IncludeRos2ForUnityAdapter>
     <DefineConstants>$(DefineConstants);UNITY2FOXGLOVE_ROS2_FOR_UNITY;UNITY_EDITOR_WIN</DefineConstants>
     <NoWarn>$(NoWarn);CS0067;CS0414;CS0649;CS1998;CS8632</NoWarn>
-    <SdkTestsRoot>$(RepoRoot)Packages\dev.unity2foxglove.sdk\Tests</SdkTestsRoot>
+    <SdkTestsRoot>$(RepoRoot)Packages\backends\dev.terun.foxglove\Tests</SdkTestsRoot>
     <PluginsRoot>$(RepoRoot)Packages\ros2\runtimes\dev.terun.ros2.runtime.$(Distro).win64\Runtime\Ros2ForUnity\Plugins</PluginsRoot>
     <LiveFacadesRoot>$(RepoRoot)Scripts\smoke\ros2\pointcloud2_inbound_topic_switch\PointCloud2InboundTopicSwitchProbe\Host</LiveFacadesRoot>
     <BaseOutputPath>$(RepoRoot)build\smoke\ros2\imu-inbound-frame-id-limit\$(Distro)\bin\</BaseOutputPath>

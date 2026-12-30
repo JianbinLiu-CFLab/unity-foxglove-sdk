@@ -3,8 +3,8 @@
 This source-only sample demonstrates custom Terun DTO transport for
 the selected ROS2 For Unity runtime and its matching static typesupport add-on.
 This is the optional ROS2 Native Provider path. Foxglove WebSocket needs only
-`dev.unity2foxglove.sdk`; the localhost sidecar Bridge instead uses the
-independent `dev.unity2foxglove.ros2bridge` package and is not exercised here.
+`dev.terun.foxglove`; the localhost sidecar Bridge instead uses the
+independent `dev.terun.ros2.bridge` package and is not exercised here.
 
 It contains three independent contracts:
 

@@ -1,12 +1,12 @@
 {
-  "name": "dev.unity2foxglove.ros2forunity",
+  "name": "dev.terun.ros2.native",
   "version": "0.1.0-preview.1",
   "displayName": "Unity2Foxglove ROS2 For Unity",
   "license": "Apache-2.0",
   "description": "Optional ROS2 For Unity adapter package for Unity2Foxglove. Provides facade, source-only adapter sample, docs, and diagnostics while runtime binaries live in separate runtime packages and release artifacts.",
   "unity": "6000.0",
   "dependencies": {
-    "dev.unity2foxglove.sdk": "1.9.8"
+    "dev.terun.foxglove": "1.9.8"
   },
   "samples": [
     {

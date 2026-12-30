@@ -27,7 +27,7 @@ Use layouts to avoid rebuilding panels by hand.
 
 Use this for the Basic sample:
 
-`Packages/dev.unity2foxglove.sdk/Samples~/BasicVisualization/FoxgloveSimpleLayout.json`
+`Packages/backends/dev.terun.foxglove/Samples~/BasicVisualization/FoxgloveSimpleLayout.json`
 
 It focuses on:
 
@@ -40,7 +40,7 @@ It focuses on:
 
 Use this for the Full Demo sample or `Unity2Foxglove` project:
 
-`Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/FoxgloveFullLayout.json`
+`Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/FoxgloveFullLayout.json`
 
 The standalone demo project also keeps a copy at:
 

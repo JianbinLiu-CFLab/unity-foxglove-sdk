@@ -11,7 +11,7 @@ Run from the repository root:
 ```powershell
 python -B Scripts/package/validate_rerun_package.py
 python -B Scripts/package/validate_rerun_package.py --generator check
-dotnet test Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/Unity.RerunSDK.Core.Tests.csproj
+dotnet test Packages/backends/dev.terun.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/Unity.RerunSDK.Core.Tests.csproj
 python -B Scripts/release/run_rerun_integration_validation.py --modes rerun-only --il2cpp all --output build/rerun-integration
 git diff --check
 ```
@@ -38,7 +38,7 @@ Expected pass signals:
 ### Inspector Preflight
 
 1. Select a default `RerunManager` and confirm Preflight is a single line without problems.
-2. Set Recording Directory to a folder under `Packages/dev.unity2foxglove.rerun` and confirm the warning about the package folder appears.
+2. Set Recording Directory to a folder under `Packages/backends/dev.terun.rerun` and confirm the warning about the package folder appears.
 3. Click the reset button and confirm Recording Directory is empty and Recording Prefix is `unity_recording`.
 4. Set Output Mode to `FileAndLive`, enter an invalid Live Endpoint or a non-loopback plaintext `rerun+http://` endpoint, and confirm an endpoint warning appears.
 5. Enter an invalid TLS certificate pin or a pin on a `rerun+http://` endpoint and confirm a certificate-pin warning appears.

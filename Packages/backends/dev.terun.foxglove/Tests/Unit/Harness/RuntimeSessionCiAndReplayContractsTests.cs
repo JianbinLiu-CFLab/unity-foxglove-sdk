@@ -23,15 +23,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class RuntimeSessionCiAndReplayContractsTests
     {
-        private const string CoordConverterPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/CoordinateConverterFloat3.cs";
-        private const string SessionConnectionPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Connection.cs";
-        private const string ClientPublishHandlerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs";
-        private const string SessionServicesPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs";
-        private const string FixedRateSchedulerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Utilities/FixedRatePublishScheduler.cs";
-        private const string TimeUtilPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs";
-        private const string TickCoordinatorPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs";
-        private const string ReplayAdapterPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs";
-        private const string McapReplayEnginePath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs";
+        private const string CoordConverterPath = "Packages/backends/dev.terun.foxglove/Runtime/Sensors/CoordinateConverterFloat3.cs";
+        private const string SessionConnectionPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.Connection.cs";
+        private const string ClientPublishHandlerPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/SessionClientPublishHandler.cs";
+        private const string SessionServicesPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.Services.cs";
+        private const string FixedRateSchedulerPath = "Packages/backends/dev.terun.foxglove/Runtime/Utilities/FixedRatePublishScheduler.cs";
+        private const string TimeUtilPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs";
+        private const string TickCoordinatorPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/TickCoordinator.cs";
+        private const string ReplayAdapterPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs";
+        private const string McapReplayEnginePath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayEngine.cs";
 
         /// <summary>
         /// Verifies Phase 163-35 stateless converter and Phase 163-3 session connection/publish/service contracts.

@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void RecordingReplaySchemaAndManagerStartupContractsHold()
         {
             var recording = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/RecordingController.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Recording/RecordingController.cs");
             Assert.Contains(
                 recording.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "recorder.WriteMetadata"
@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "TerunSchemaMcapMetadata.MetadataName");
 
             var validator = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayFileValidator.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayFileValidator.cs");
             var validateMethod = P42MrSingleMethod(validator, "ValidateReplayFileForLoad");
             Assert.True(P42MrHasExactMods(validateMethod, SyntaxKind.InternalKeyword, SyntaxKind.StaticKeyword));
             Assert.Equal("void", validateMethod.ReturnType.ToString());
@@ -57,7 +57,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && lit.Token.ValueText.Contains("Terun", StringComparison.OrdinalIgnoreCase));
 
             var managerServer = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var startServer = P42MrSingleMethod(managerServer, "StartServer");
             var validateCfg = P42MrFirstCall(startServer, "ValidateTransportConfiguration");
             var ensureRt = P42MrFirstCall(startServer, "EnsureRuntimeCreated");
@@ -73,7 +73,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(setupReplayIf.Statement.DescendantNodes().OfType<ReturnStatementSyntax>(), _ => true);
 
             var manager = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             var ensureRuntimeCreated = P42MrSingleMethod(manager, "EnsureRuntimeCreated");
             Assert.True(P42MrHasExactMods(ensureRuntimeCreated, SyntaxKind.PrivateKeyword));
             Assert.Equal("void", ensureRuntimeCreated.ReturnType.ToString());
@@ -85,7 +85,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && o.ArgumentList.Arguments[0].Expression.ToString() == "transport");
 
             var setup = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
             var setupReplay = P42MrSingleMethod(setup, "SetupReplay");
             Assert.True(P42MrHasExactMods(setupReplay, SyntaxKind.PrivateKeyword));
             Assert.Equal("bool", setupReplay.ReturnType.ToString());
@@ -109,7 +109,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ReplayPendingQueueCursorEndpointAndTransportSecurityContractsHold()
         {
             var pendingQueue = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayPendingQueue.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayPendingQueue.cs");
             var isSortedTrueCount = pendingQueue.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .Count(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
                     && a.Left.ToString() == "_isSorted"
@@ -117,7 +117,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(isSortedTrueCount >= 3);
 
             var cursor = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
             Assert.Contains(
                 cursor.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => P42MrHasExactMods(f, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword, SyntaxKind.ReadOnlyKeyword)
@@ -154,7 +154,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.Type.ElementType.ToString() == "char");
 
             var cert = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveCertificateDistributor.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/Security/FoxgloveCertificateDistributor.cs");
             Assert.Contains(
                 cert.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "TransportHostResolver.ResolveBindAddress"
@@ -180,14 +180,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].ToString() == "ref _rootCaSha256Fingerprint");
 
             var wss = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWssBackend.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/ManagedWssBackend.cs");
             Assert.Contains(
                 wss.DescendantNodes().OfType<ArgumentSyntax>(),
                 a => a.NameColon?.Name.Identifier.ValueText == "enabledSslProtocols"
                     && a.Expression.ToString() == "SslProtocols.None");
 
             var conn = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsConnection.cs");
             Assert.Contains(
                 conn.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.SubtractExpression)
@@ -209,7 +209,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.Identifier.ValueText == "WriteFrame");
 
             var playback = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Clock/PlaybackClock.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/Clock/PlaybackClock.cs");
             var playbackClass = playback.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "PlaybackClock");
             Assert.Contains(
@@ -218,7 +218,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 StringComparison.Ordinal);
 
             var setup = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
             var fallbackWarning = P42MrSingleMethod(setup, "CreateReplayFallbackWarning");
             Assert.Contains(
                 fallbackWarning.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>(),
@@ -251,13 +251,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(warnFallbackCall.SpanStart < restoreInFallback.SpanStart);
 
             var manager = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             Assert.Contains(
                 manager.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Type.ToString() == "bool"
                     && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_replayCursorEndpointLoggedUnavailable"));
             var cursorServer = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.ReplayCursor.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.ReplayCursor.cs");
             foreach (var name in new[] { "StartReplayCursorEndpointIfNeeded", "StopReplayCursorEndpoint" })
             {
                 var method = P42MrSingleMethod(cursorServer, name);
@@ -296,7 +296,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Path.GetDirectoryName(dir);
             }

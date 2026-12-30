@@ -312,7 +312,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                         runtimeId,
                         StringComparison.Ordinal))
                     return false;
-                var conflicts = packageJson["unity2foxgloveConflicts"] as JArray;
+                var conflicts = packageJson["terunConflicts"] as JArray;
                 if (conflicts == null
                     || conflicts.Count == 0
                     || conflicts.Any(token =>

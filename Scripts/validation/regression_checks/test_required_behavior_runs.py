@@ -116,13 +116,13 @@ class RequiredBehaviorRunsTests(unittest.TestCase):
     def test_workflows_invoke_verifier_with_matching_lanes(self) -> None:
         """All three CI workflows must call verify_required_behavior_runs.py for every lane."""
         dotnet = (ROOT / ".github/workflows/dotnet-tests.yml").read_text(encoding="utf-8")
-        sdk_run = 'dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj --logger "trx;LogFileName=unit-tests.trx" --results-directory build/TestResults/Unit'
+        sdk_run = 'dotnet test --no-restore Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj --logger "trx;LogFileName=unit-tests.trx" --results-directory build/TestResults/Unit'
         sdk_verify = "python3 -I -B Scripts/validation/verify_required_behavior_runs.py sdk-xunit build/TestResults/Unit/unit-tests.trx"
         self.assertGreaterEqual(dotnet.find(sdk_run), 0)
         self.assertGreater(dotnet.find(sdk_verify), dotnet.find(sdk_run))
 
         bridge_run = (
-            "dotnet test --no-restore Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/"
+            "dotnet test --no-restore Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/"
             'Unity2Foxglove.Ros2Bridge.UnitTests.csproj --logger "trx;LogFileName=unit-tests-ros2bridge.trx" '
             "--results-directory build/TestResults/Ros2Bridge"
         )

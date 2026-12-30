@@ -10,16 +10,16 @@
 2. 点击 `+` > `Install package from git URL...`，输入：
 
    ```text
-   https://github.com/Brotarbeiter/csharp-terun-sdk.git?path=/Packages/dev.unity2foxglove.rerun
+   https://github.com/Brotarbeiter/csharp-terun-sdk.git?path=/Packages/backends/dev.terun.rerun
    ```
 
    要固定在某个已发布的版本，在末尾加上它的 tag，例如 `#rerun-v0.5.0`。[发布页](https://github.com/Brotarbeiter/csharp-terun-sdk/releases)列出已有的 tag，本包的 tag 以 `rerun-v` 开头。
 
-   如果本机有仓库的副本，也可以用 `Install package from disk...` 选择 `Packages/dev.unity2foxglove.rerun/package.json`。
+   如果本机有仓库的副本，也可以用 `Install package from disk...` 选择 `Packages/backends/dev.terun.rerun/package.json`。
 
 Unity 会同时安装 `com.unity.collections`。
 
-本包不能和 Foxglove SDK（`dev.unity2foxglove.sdk`）装在同一个工程里，见[选哪个包](09_Choosing_a_Package.md)。
+本包不能和 Foxglove SDK（`dev.terun.foxglove`）装在同一个工程里，见[选哪个包](09_Choosing_a_Package.md)。
 
 ## 录制并回放示例场景
 

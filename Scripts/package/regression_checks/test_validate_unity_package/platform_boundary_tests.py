@@ -44,7 +44,7 @@ class PackagePlatformBoundaryTests:
 
     def test_ros2_player_staging_is_atomic_and_matches_player_layout(self) -> None:
         """Build staging must fail for missing metadata and target StreamingAssets."""
-        staging = (ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Editor" / "Ros2ForUnityRuntimePlayerStaging.cs").read_text(encoding="utf-8")
+        staging = (ROOT / "Packages" / "ros2" / "dev.terun.ros2.native" / "Editor" / "Ros2ForUnityRuntimePlayerStaging.cs").read_text(encoding="utf-8")
         self.assertIn("CopyRequired", staging)
         self.assertNotIn("CopyIfPresent(Path.Combine(source, \"metadata_ros2_for_unity.xml\")", staging)
         self.assertIn('PackageInfo.FindForAssetPath("Packages/" + selected.PackageName + "/package.json")', staging)
@@ -98,7 +98,7 @@ class PackagePlatformBoundaryTests:
             self.assertEqual(1, len(matches), name)
             self.assertIn(guard, matches[0].read_text(encoding="utf-8"))
 
-        installer = (ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Editor" / "Ros2ForUnityRuntimeDefineInstaller.cs").read_text(encoding="utf-8")
+        installer = (ROOT / "Packages" / "ros2" / "dev.terun.ros2.native" / "Editor" / "Ros2ForUnityRuntimeDefineInstaller.cs").read_text(encoding="utf-8")
         self.assertIn("activeBuildTarget == BuildTarget.StandaloneWindows64", installer)
         self.assertIn("var enableRuntime = status.HasSelection && isWindowsStandalone;", installer)
         self.assertIn("RemoveSymbol(parts, Ros2ForUnityRuntimeSelection.BaseCompileSymbol)", installer)
@@ -147,7 +147,7 @@ class PackagePlatformBoundaryTests:
 
         native = json.loads(
             (
-                ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Runtime" / "Native"
+                ROOT / "Packages" / "ros2" / "dev.terun.ros2.native" / "Runtime" / "Native"
                 / "Unity2Foxglove.Ros2ForUnity.Native.asmdef"
             ).read_text(encoding="utf-8")
         )
@@ -155,7 +155,7 @@ class PackagePlatformBoundaryTests:
 
         native_editor = json.loads(
             (
-                ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Editor" / "Native"
+                ROOT / "Packages" / "ros2" / "dev.terun.ros2.native" / "Editor" / "Native"
                 / "Unity2Foxglove.Ros2ForUnity.Native.Editor.asmdef"
             ).read_text(encoding="utf-8")
         )
@@ -163,7 +163,7 @@ class PackagePlatformBoundaryTests:
 
     def test_ros2_native_sources_and_typesupport_are_windows_guarded(self) -> None:
         """Asmdef platform constraints own package availability while source guards own feature selection."""
-        native_root = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity"
+        native_root = ROOT / "Packages" / "ros2" / "dev.terun.ros2.native"
         runtime_sources = list((native_root / "Runtime" / "Native").rglob("*.cs"))
         for path in runtime_sources:
             first_guard = next(
@@ -218,7 +218,7 @@ class PackagePlatformBoundaryTests:
         tracked = [
             path
             for path in subprocess.run(
-                ["git", "ls-files", "-z", "--", "Packages/dev.unity2foxglove.remotegateway.win64"],
+                ["git", "ls-files", "-z", "--", "Packages/backends/dev.terun.foxglove.gateway.win64"],
                 cwd=ROOT,
                 check=True,
                 stdout=subprocess.PIPE,
@@ -246,11 +246,11 @@ class PackagePlatformBoundaryTests:
             "Packages/ros2/runtimes/dev.terun.ros2.interfaces.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_fastrtps_c_native.dll",
             "Packages/ros2/runtimes/dev.terun.ros2.interfaces.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_fastrtps_c_native.dll",
             "Packages/ros2/runtimes/dev.terun.ros2.interfaces.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_fastrtps_c_native.dll",
-            "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll",
-            "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll",
+            "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll",
+            "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll",
         })
         runtime_tokens = ("ros2", "ros2cs", "rcl", "rmw_", "fastdds", "fastrtps", "cyclonedds", "foonathan", "rcutils")
-        owned_adapter_analyzer = "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll"
+        owned_adapter_analyzer = "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll"
         tracked = [
             path
             for path in subprocess.run(
@@ -282,7 +282,7 @@ class PackagePlatformBoundaryTests:
             elif suffix in (".dll", ".so", ".dylib") and any(token in lower_name for token in runtime_tokens):
                 offenders.append(normalized)
             elif (
-                normalized.startswith("Packages/dev.unity2foxglove.ros2forunity/")
+                normalized.startswith("Packages/ros2/dev.terun.ros2.native/")
                 and normalized != owned_adapter_analyzer
                 and suffix in (".dll", ".so", ".dylib", ".zip", ".unitypackage")
             ):
@@ -297,14 +297,14 @@ class PackagePlatformBoundaryTests:
             cases = {name: project for name, project, _ in matrix._matrix_cases(Path(temp))}
             core_project = cases["core"]
             manifest = json.loads((core_project / "Packages" / "manifest.json").read_text(encoding="utf-8"))
-            self.assertNotIn("dev.unity2foxglove.ros2forunity", manifest["dependencies"])
+            self.assertNotIn("dev.terun.ros2.native", manifest["dependencies"])
             copied = sorted(
                 path.name
                 for path in (core_project / "Assets" / "Samples" / "Unity2Foxglove SDK").rglob("*.cs")
             )
             expected = sorted(
                 path.name
-                for path in (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Samples~").rglob("*.cs")
+                for path in (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Samples~").rglob("*.cs")
             )
             self.assertEqual(expected, copied)
 
@@ -324,9 +324,9 @@ class PackagePlatformBoundaryTests:
         draco_exts = {".exe", ".lib", ".a", ".so", ".dylib", ".h", ".hpp", ".cc", ".cpp", ".c"}
         approved_draco = "Runtime/Plugins/Windows/x86_64/Unity2FoxgloveDracoNative.dll"
         forbidden_ffmpeg = {
-            "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FfmpegInstallManifest.cs",
-            "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FfmpegInstallLocation.cs",
-            "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FfmpegInstaller.cs",
+            "Packages/backends/dev.terun.foxglove/Editor/Publishers/FfmpegInstallManifest.cs",
+            "Packages/backends/dev.terun.foxglove/Editor/Publishers/FfmpegInstallLocation.cs",
+            "Packages/backends/dev.terun.foxglove/Editor/Publishers/FfmpegInstaller.cs",
         }
         offenders = []
         for path in tracked:

@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase155SinkBoundaryHubOwnershipAndEmitterContracts()
         {
-            var sinkRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/ITerunTopicSink.cs");
+            var sinkRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/ITerunTopicSink.cs");
             var sinkIface = Assert.Single(sinkRoot.DescendantNodes().OfType<InterfaceDeclarationSyntax>(), i => i.Identifier.ValueText == "ITerunTopicSink");
             Assert.True(sinkIface.Modifiers.Any(SyntaxKind.PublicKeyword));
             Assert.Contains(sinkIface.BaseList?.Types ?? default, t => t.Type.ToString() == "IDisposable");
@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && m.ParameterList.Parameters[0].Type?.ToString() == "TerunTopicContract");
             Assert.Contains(sinkRoot.DescendantNodes().OfType<EnumDeclarationSyntax>(), e => e.Identifier.ValueText == "TerunTopicSinkCapabilities");
 
-            var routerRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunTopicSinkRouter.cs");
+            var routerRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunTopicSinkRouter.cs");
             var routerClass = Assert.Single(routerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "TerunTopicSinkRouter");
             Assert.True(routerClass.Modifiers.Any(SyntaxKind.PublicKeyword));
             Assert.True(routerClass.Modifiers.Any(SyntaxKind.SealedKeyword));
@@ -44,13 +44,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(unregister.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_contracts.Remove" && i.ArgumentList.Arguments[0].ToString() == "topic");
 
-            var hubRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
+            var hubRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs");
             Assert.Contains(hubRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "TopicSinkRouter"
                      && p.Modifiers.Any(SyntaxKind.PublicKeyword)
                      && p.ExpressionBody?.Expression.ToString() == "_sinkRouter");
 
-            var hubLifecycle = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
+            var hubLifecycle = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
             Assert.Contains(hubLifecycle.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "TryGetTopicSinkRouter"
                      && m.Modifiers.Any(SyntaxKind.PublicKeyword)
@@ -60,21 +60,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.IsKind(SyntaxKind.AddAssignmentExpression) && a.Left.ToString() == "_sinkRouter.SinkFaulted" && a.Right.ToString() == "OnSinkFaulted");
             Assert.Contains(hubLifecycle.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_sinkRouter.Dispose");
 
-            var hubScan = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/ScanningAndDiagnostics.cs");
+            var hubScan = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/ScanningAndDiagnostics.cs");
             Assert.Contains(hubScan.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_sinkRouter.Unregister" && i.ArgumentList.Arguments[0].ToString() == "contract.Topic");
             var onSinkFaulted = Assert.Single(hubScan.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "OnSinkFaulted");
             Assert.Contains(onSinkFaulted.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Debug.LogException" && i.ArgumentList.Arguments[0].ToString() == "fault.Exception");
 
-            var frameEmitter = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/ClassFrameEmitter.cs");
+            var frameEmitter = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/ClassFrameEmitter.cs");
             Assert.Contains(frameEmitter.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "interfaces.Add"
                      && i.ArgumentList.Arguments.Count == 1
                      && i.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
                      && lit.IsKind(SyntaxKind.StringLiteralExpression)
                      && lit.Token.ValueText == "IFoxgloveTopicSinkSource");
-            var pubEmitter = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Dispatch.cs");
+            var pubEmitter = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Dispatch.cs");
             var pubEmitterTexts = pubEmitter.DescendantNodes().OfType<InterpolatedStringExpressionSyntax>().Select(s => s.ToString()).ToArray();
             Assert.Contains(pubEmitterTexts, s => s.Contains("IFoxgloveTopicSinkSource.FoxgloveLog_PublishToSinks(int topicIndex, TerunTopicSinkRouter router, ulong nowNs)", StringComparison.Ordinal));
             Assert.Contains(pubEmitterTexts, s => s.Contains("if (router == null || !router.HasSinks)", StringComparison.Ordinal));
@@ -89,8 +89,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase164_14PublisherRateCacheWarningKeysAndHubMetadataContracts()
         {
-            var pubBase = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var pubBaseConfiguration = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs");
+            var pubBase = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+            var pubBaseConfiguration = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs");
             var effectiveProp = Assert.Single(pubBaseConfiguration.DescendantNodes().OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "EffectivePublishRateHz");
             Assert.Equal("ResolvePublishRateHz()", effectiveProp.ExpressionBody?.Expression.ToString());
             foreach (var cadenceName in new[] { "ShouldPublishNow", "ShouldPublishNowFixed" })
@@ -125,23 +125,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && i.ArgumentList.Arguments.Count == 1
                      && i.ArgumentList.Arguments[0].ToString() == "attemptedEncoding");
 
-            var hubRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
+            var hubRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs");
             Assert.Contains(hubRoot.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => NormalizeWs(f.Declaration.Type.ToString()) == "Dictionary<IFoxgloveLogSource, SourceState>");
-            var hubScan = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/ScanningAndDiagnostics.cs");
+            var hubScan = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/ScanningAndDiagnostics.cs");
             Assert.Contains(hubScan.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "Topics" && p.Type.ToString() == "FoxgloveLogTopicInfo[]");
             Assert.Contains(hubScan.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "Timers" && p.Type.ToString() == "FixedRatePublishState[]");
 
-            var hubAdd = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/DeferredSourceChanges.cs");
+            var hubAdd = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/DeferredSourceChanges.cs");
             var addSourceNow = Assert.Single(hubAdd.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "AddSourceNow");
             var arrayCreates = addSourceNow.DescendantNodes().OfType<ArrayCreationExpressionSyntax>().Select(a => NormalizeWs(a.Type.ToString())).ToArray();
             Assert.Contains("FoxgloveLogTopicInfo[count]", arrayCreates);
             Assert.Contains("bool[count]", arrayCreates);
             Assert.Contains("FixedRatePublishState[count]", arrayCreates);
 
-            var hubLifecycle = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
+            var hubLifecycle = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
             var update = Assert.Single(hubLifecycle.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Update");
             var monoChecks = update.DescendantNodes().OfType<BinaryExpressionSyntax>()
                 .Count(b => b.IsKind(SyntaxKind.IsExpression) && b.Right.ToString() == "MonoBehaviour")
@@ -149,7 +149,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .Count(p => p.Pattern.ToString().StartsWith("MonoBehaviour", StringComparison.Ordinal));
             Assert.True(monoChecks <= 1, "FoxgloveLogHub.Update must perform at most one direct MonoBehaviour type-test.");
 
-            var hubPub = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
+            var hubPub = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
             var tryScheduled = Assert.Single(hubPub.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryPublishScheduled");
             Assert.Contains(tryScheduled.ParameterList.Parameters,
                 p => p.Type?.ToString() == "FoxgloveLogTopicInfo" && p.Identifier.ValueText == "info");
@@ -161,7 +161,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase164_22HasherReuseCanonicalTypeAndLengthFirstWriteContracts()
         {
-            var metaRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs");
+            var metaRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs");
             var metaFields = metaRoot.DescendantNodes().OfType<FieldDeclarationSyntax>().ToArray();
             var gateField = AssertPrivateStaticReadOnlyField(metaFields, "Sha256Gate", "object");
             Assert.True(
@@ -182,7 +182,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var canonicalShape = Assert.Single(metaRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "CanonicalTopicShape");
             Assert.Contains(canonicalShape.DescendantNodes().OfType<MemberAccessExpressionSyntax>(), ma => ma.ToString() == "field.CanonicalType");
 
-            var modelRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModel/GenerationModel.cs");
+            var modelRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModel/GenerationModel.cs");
             var modelCtor = Assert.Single(modelRoot.DescendantNodes().OfType<ConstructorDeclarationSyntax>(), c => c.Identifier.ValueText == "TerunGenerationModel");
             Assert.Contains(modelCtor.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "Types" && a.Right.ToString() == "CopyTypes(types)");
@@ -200,7 +200,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 o => o.Type.ToString() == "TerunGenerationType");
             Assert.Contains(copyTypes.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => StructuralInvokedName(i) == "AsReadOnly");
 
-            var typeRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModel/GenerationType.cs");
+            var typeRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModel/GenerationType.cs");
             var typeCtor = Assert.Single(typeRoot.DescendantNodes().OfType<ConstructorDeclarationSyntax>(), c => c.Identifier.ValueText == "TerunGenerationType");
             var membersAssign = Assert.Single(typeCtor.DescendantNodes().OfType<AssignmentExpressionSyntax>(), a => a.Left.ToString() == "Members");
             var asReadOnlyCall = Assert.IsType<InvocationExpressionSyntax>(membersAssign.Right);
@@ -216,11 +216,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var orderByTopic = Assert.IsType<InvocationExpressionSyntax>(Assert.IsType<MemberAccessExpressionSyntax>(thenByMember.Expression).Expression);
             Assert.True(IsOrderedMemberSelectorCall(orderByTopic, "OrderBy", "Topic", "StringComparer.Ordinal"));
 
-            var memberRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModel/GenerationMember.cs");
+            var memberRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModel/GenerationMember.cs");
             var toTopicMember = Assert.Single(memberRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ToTopicMember");
             Assert.Contains(toTopicMember.DescendantNodes().OfType<ArgumentSyntax>(), a => a.Expression.ToString() == "CanonicalType");
 
-            var emitterRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs");
+            var emitterRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs");
             var topicMemberClass = Assert.Single(emitterRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "TopicMember");
             var canonicalField = Assert.Single(
                 topicMemberClass.Members.OfType<FieldDeclarationSyntax>(),
@@ -230,7 +230,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(canonicalField.Modifiers.Any(SyntaxKind.ReadOnlyKeyword), "TopicMember.CanonicalType must be readonly.");
             Assert.False(canonicalField.Modifiers.Any(SyntaxKind.StaticKeyword), "TopicMember.CanonicalType must be an instance field.");
 
-            var codegenRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+            var codegenRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             var writeIfChanged = Assert.Single(codegenRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "WriteSourceFileIfChanged");
             Assert.Contains(writeIfChanged.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "existing"
@@ -249,7 +249,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase164_4AssetPoolParameterScratchAndServiceDrainContracts()
         {
-            var assetRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
+            var assetRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
             var tryResolve = Assert.Single(assetRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "TryResolve" && m.ParameterList.Parameters.Count == 5);
             Assert.Contains(tryResolve.ParameterList.Parameters,
@@ -260,7 +260,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(tryRead.DescendantNodes().OfType<FinallyClauseSyntax>(),
                 fin => fin.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => i.Expression.ToString() == "ArrayPool<byte>.Shared.Return"));
 
-            var storeRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/FoxgloveParameterStore.cs");
+            var storeRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Registries/FoxgloveParameterStore.cs");
             var normalize = Assert.Single(storeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryNormalizeValueForType");
             Assert.Contains(normalize.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "value.DeepClone");
             Assert.Contains(normalize.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "item.DeepClone");
@@ -270,18 +270,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && m.ParameterList.Parameters[0].Type?.ToString() == "IReadOnlyList<string>");
             Assert.DoesNotContain(getWireList.DescendantNodes().OfType<IdentifierNameSyntax>(), i => i.Identifier.ValueText == "requestedNames");
 
-            var sessionRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
+            var sessionRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs");
             var sessionFields = sessionRoot.DescendantNodes().OfType<FieldDeclarationSyntax>().ToArray();
             Assert.Contains(sessionFields, f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_parameterBroadcastSeen"));
             Assert.Contains(sessionFields, f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_parameterBroadcastNames"));
 
-            var paramRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Parameters.cs");
+            var paramRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.Parameters.cs");
             var setParams = Assert.Single(paramRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "HandleSetParameters");
             Assert.Contains(setParams.DescendantNodes().OfType<IdentifierNameSyntax>(), i => i.Identifier.ValueText == "requestedNames");
             var broadcastParams = Assert.Single(paramRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "BroadcastParameterValues");
             Assert.Contains(broadcastParams.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_parameterBroadcastSeen.Clear");
 
-            var graphRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ConnectionGraphRegistry.cs");
+            var graphRoot = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Registries/ConnectionGraphRegistry.cs");
             var copySubs = Assert.Single(graphRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "CopySubscribersTo"
                      && m.Modifiers.Any(SyntaxKind.PublicKeyword)
@@ -289,14 +289,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && m.ParameterList.Parameters.Count == 1
                      && m.ParameterList.Parameters[0].Type?.ToString() == "List<uint>");
             Assert.Contains(copySubs.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "destination.Clear");
-            var graphHandler = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
+            var graphHandler = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/SessionGraphHandler.cs");
             Assert.Contains(graphHandler.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_subscriberScratch"));
             var graphBroadcast = Assert.Single(graphHandler.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "BroadcastUpdate");
             Assert.Contains(graphBroadcast.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_graph.CopySubscribersTo" && i.ArgumentList.Arguments[0].ToString() == "_subscriberScratch");
 
-            var svcRegistry = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
+            var svcRegistry = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             Assert.Contains(svcRegistry.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "CopyPendingCallsTo"
                      && m.Modifiers.Any(SyntaxKind.PublicKeyword)
@@ -309,7 +309,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && m.ReturnType.ToString() == "void"
                      && m.ParameterList.Parameters.Count == 1
                      && m.ParameterList.Parameters[0].Type?.ToString() == "List<FoxgloveServiceCall>");
-            var svcSession = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs");
+            var svcSession = ParseStructuralCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.Services.cs");
             Assert.Contains(svcSession.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_services.CopyPendingCallsToInternal" && i.ArgumentList.Arguments[0].ToString() == "_pendingServiceCallsScratch");
             Assert.Contains(svcSession.DescendantNodes().OfType<InvocationExpressionSyntax>(),

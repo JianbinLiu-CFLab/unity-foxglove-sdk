@@ -57,7 +57,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
                 File.ReadAllText(Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2forunity",
+                    "ros2",
+                    "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
                     "Terun",
@@ -70,7 +71,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
                 File.ReadAllText(Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2forunity",
+                    "ros2",
+                    "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
                     "Terun",
@@ -106,7 +108,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
                 File.ReadAllText(Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2forunity",
+                    "ros2",
+                    "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
                     "Terun",
@@ -178,7 +181,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
                 Path.Combine(
                     root,
                     "Packages",
-                    "dev.unity2foxglove.ros2forunity"),
+                    "ros2",
+                    "dev.terun.ros2.native"),
                 "*.asmdef",
                 SearchOption.AllDirectories);
 
@@ -197,7 +201,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
         [Fact]
         public void R2fuOwnsAnIndependentControlledAnalyzer()
         {
-            const string generatorRoot = "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/";
+            const string generatorRoot = "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/";
             var project = StructuredConfigContract.LoadXmlDocument(generatorRoot + "TerunR2fuSourceGenerator.csproj");
             var constants = project.Descendants("DefineConstants").SelectMany(item => item.Value.Split(';')).ToArray();
             var compiled = StructuredConfigContract.ExtractMsBuildCompileItems(project)

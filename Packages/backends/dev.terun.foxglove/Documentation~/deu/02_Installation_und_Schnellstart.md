@@ -40,7 +40,7 @@ Verwende diesen Weg, wenn das Repository bereits lokal geklont wurde.
 1. Unity öffnen.
 2. **Window > Package Manager** öffnen.
 3. **+ > Add package from disk...** auswählen.
-4. `Packages/dev.unity2foxglove.sdk/package.json` auswählen.
+4. `Packages/backends/dev.terun.foxglove/package.json` auswählen.
 
 ![select-package-json](../Pictures/01/select-package-json.png)
 <figcaption>Abbildung 4: package.json auswählen</figcaption>
@@ -57,7 +57,7 @@ Diese Methode wird für normale Nutzung nicht empfohlen. Unity kann relative `fi
 ```json
 {
   "dependencies": {
-    "dev.unity2foxglove.sdk": "file:../../Packages/dev.unity2foxglove.sdk"
+    "dev.terun.foxglove": "file:../../Packages/backends/dev.terun.foxglove"
   }
 }
 ```

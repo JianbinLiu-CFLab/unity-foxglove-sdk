@@ -50,7 +50,7 @@ Purpose:
 - Change nothing when one of the files cannot be changed.
 - Avoid git commits, tags, GitHub releases, or DOI changes. Those remain manual release steps.
 
-Check the current version in `Packages/dev.unity2foxglove.sdk/package.json`, then preview the intended next release. The script accepts an earlier version if you supply one, except for the Rerun package.
+Check the current version in `Packages/backends/dev.terun.foxglove/package.json`, then preview the intended next release. The script accepts an earlier version if you supply one, except for the Rerun package.
 
 ```bash
 read -r -p 'Next release version (MAJOR.MINOR.PATCH): ' next_version
@@ -190,7 +190,7 @@ After cloning, run `python Scripts/setup/restore_third_party.py --restore`.
 Purpose:
 
 - Read the local official Foxglove ROS 2 `.msg` snapshot from `third-party/foxglove-sdk/schemas/ros2`.
-- Generate the package runtime catalog at `Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/FoxgloveRos2MsgSchemaCatalog.cs`.
+- Generate the package runtime catalog at `Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/FoxgloveRos2MsgSchemaCatalog.cs`.
 - Embed merged `.msg` schema text with deterministic source counts and SHA-256 provenance.
 
 Basic usage:
@@ -434,24 +434,24 @@ Maintainer-only automated acceptance helpers for the optional ROS2 For Unity sam
 
 ```text
 python Scripts\smoke\ros2\phase128_rviz2_acceptance.py
-python Scripts\smoke\ros2\phase128_rviz2_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 Standard Visualization Acceptance\rviz2_tf_laserscan.rviz"
-python Scripts\smoke\ros2\launch_phase128_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 Standard Visualization Acceptance\rviz2_tf_laserscan.rviz"
+python Scripts\smoke\ros2\phase128_rviz2_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\ros2\dev.terun.ros2.native\Samples~\RViz2 Standard Visualization Acceptance\rviz2_tf_laserscan.rviz"
+python Scripts\smoke\ros2\launch_phase128_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\ros2\dev.terun.ros2.native\Samples~\RViz2 Standard Visualization Acceptance\rviz2_tf_laserscan.rviz"
 ```
 
 ### RViz2 PointCloud2 Acceptance (`/tf`, `/points`)
 
 ```text
 python Scripts\smoke\ros2\phase129_pointcloud2_acceptance.py
-python Scripts\smoke\ros2\phase129_pointcloud2_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 PointCloud2 Acceptance\rviz2_pointcloud2.rviz"
-python Scripts\smoke\ros2\launch_phase129_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 PointCloud2 Acceptance\rviz2_pointcloud2.rviz"
+python Scripts\smoke\ros2\phase129_pointcloud2_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\ros2\dev.terun.ros2.native\Samples~\RViz2 PointCloud2 Acceptance\rviz2_pointcloud2.rviz"
+python Scripts\smoke\ros2\launch_phase129_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\ros2\dev.terun.ros2.native\Samples~\RViz2 PointCloud2 Acceptance\rviz2_pointcloud2.rviz"
 ```
 
 ### RViz2 MarkerArray Acceptance (`/tf`, `/markers`)
 
 ```text
 python Scripts\smoke\ros2\phase130_markerarray_acceptance.py
-python Scripts\smoke\ros2\phase130_markerarray_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 MarkerArray Acceptance\rviz2_markerarray.rviz"
-python Scripts\smoke\ros2\launch_phase130_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 MarkerArray Acceptance\rviz2_markerarray.rviz"
+python Scripts\smoke\ros2\phase130_markerarray_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\ros2\dev.terun.ros2.native\Samples~\RViz2 MarkerArray Acceptance\rviz2_markerarray.rviz"
+python Scripts\smoke\ros2\launch_phase130_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\ros2\dev.terun.ros2.native\Samples~\RViz2 MarkerArray Acceptance\rviz2_markerarray.rviz"
 ```
 
 ### RViz2 Standard Visualization v1 (`/tf`, `/scan`, `/points`, `/markers`)
@@ -460,7 +460,7 @@ The helper launches RViz2 first, prints timestamped RViz2 startup diagnostics, a
 
 ```text
 python Scripts\smoke\ros2\phase131_standard_visualization_acceptance.py
-python Scripts\smoke\ros2\phase131_standard_visualization_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 Standard Visualization v1\rviz2_standard_visualization.rviz"
+python Scripts\smoke\ros2\phase131_standard_visualization_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\ros2\dev.terun.ros2.native\Samples~\RViz2 Standard Visualization v1\rviz2_standard_visualization.rviz"
 python Scripts\smoke\ros2\launch_phase131_rviz2.py
 ```
 

@@ -338,7 +338,7 @@ namespace Demo
             MetadataReference coreReference)
         {
             var nativeRoot =
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/";
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/";
             var trees = new[]
                 {
                     "ITerunRos2SubscriptionSource.cs",
@@ -354,7 +354,7 @@ namespace Demo
                 {
                     CSharpSyntaxTree.ParseText(
                         Text(
-                            "Packages/dev.unity2foxglove.ros2forunity/"
+                            "Packages/ros2/dev.terun.ros2.native/"
                             + "Runtime/TerunRos2Qos.cs"),
                         parseOptions),
                     CSharpSyntaxTree.ParseText(
@@ -393,7 +393,7 @@ namespace Demo
         private static MetadataReference BuildCoreAttributeAssemblyReference()
         {
             var attributeRoot = Path.Combine(
-                FindRepoRoot(), "Packages", "dev.unity2foxglove.sdk", "Runtime", "Components", "Attributes");
+                FindRepoRoot(), "Packages", "backends", "dev.terun.foxglove", "Runtime", "Components", "Attributes");
             var trees = new[]
                 {
                     "TerunAttribute.cs",

@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
     [Trait("Domain", "Architecture")]
     public sealed partial class RemoteGatewayBindingShapeTests
     {
-        private const string RuntimeRoot = "Packages/dev.unity2foxglove.remotegateway.win64/Runtime";
+        private const string RuntimeRoot = "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime";
 
         [Fact]
         public void QosProfileDeclaresExactlyOneByteReliabilityField()

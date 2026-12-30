@@ -33,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Fact]
         public void TerunManagerSearchResetsCooldownFromNamedInterval()
         {
-            var path = Path.Combine(LocateTerunRepoRoot(), "Packages", "dev.unity2foxglove.sdk",
+            var path = Path.Combine(LocateTerunRepoRoot(), "Packages", "backends", "dev.terun.foxglove",
                 "Runtime", "Components", "Terun", "Decomposed", "FoxgloveLogHub", "LifecycleAndRegistration.cs");
             var root = CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetRoot();
             var resolve = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -316,7 +316,7 @@ namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System
 
             // 115F-D2: confirm FoxgloveLogSourceGenerator has no legacy EmitClass(spc, grp.ToArray()) invocation in Roslyn AST.
             var repoRoot = LocateTerunRepoRoot();
-            var genDir = Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Editor", "SourceGenerators", "src");
+            var genDir = Path.Combine(repoRoot, "Packages", "backends", "dev.terun.foxglove", "Editor", "SourceGenerators", "src");
             foreach (var csFile in Directory.GetFiles(genDir, "FoxgloveLogSourceGenerator*.cs", SearchOption.TopDirectoryOnly))
             {
                 var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(csFile));
@@ -511,7 +511,7 @@ namespace Unity.FoxgloveSDK.Components
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Directory.GetParent(dir)?.FullName;
             }

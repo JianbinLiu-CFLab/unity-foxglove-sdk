@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void CameraTeardownDefersOnlyItsOwnPendingReadbacks(string name, bool legacy)
         {
             var root = SyntaxFactory.ParseCompilationUnit(File.ReadAllText(Path.Combine(TestSources.RepoRoot,
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers", name + ".cs")));
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers", name + ".cs")));
             Assert.DoesNotContain(root.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 access => access.Name.Identifier.ValueText == "WaitAllRequests");
             var methods = root.DescendantNodes().OfType<MethodDeclarationSyntax>().ToArray();

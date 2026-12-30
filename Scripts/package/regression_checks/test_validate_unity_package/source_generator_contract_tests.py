@@ -101,9 +101,9 @@ public void PhysicalAndRoslynProviderEmittersStayEquivalent() { }
         """Provider analyzers must not compile core trees or carry runtime codec dependencies."""
         projects = (
             ROOT
-            / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/TerunR2fuSourceGenerator.csproj",
+            / "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/TerunR2fuSourceGenerator.csproj",
             ROOT
-            / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/TerunBridgeSourceGenerator.csproj",
+            / "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/TerunBridgeSourceGenerator.csproj",
         )
         for project in projects:
             package_root = project.parents[2].resolve()

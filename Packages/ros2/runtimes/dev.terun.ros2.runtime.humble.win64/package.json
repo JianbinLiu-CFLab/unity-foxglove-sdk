@@ -13,7 +13,7 @@
     "humble",
     "win64"
   ],
-  "unity2foxgloveConflicts": [
+  "terunConflicts": [
     "dev.terun.ros2.runtime.jazzy.win64",
     "dev.terun.ros2.runtime.lyrical.win64"
   ],

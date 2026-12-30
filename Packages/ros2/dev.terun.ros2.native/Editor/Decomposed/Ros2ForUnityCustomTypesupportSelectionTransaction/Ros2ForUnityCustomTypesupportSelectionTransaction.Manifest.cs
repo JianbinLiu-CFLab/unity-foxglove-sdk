@@ -33,7 +33,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         private static void AddDependency(JObject dependencies, string packageId, string reference)
         {
             var anchor = dependencies.Property(OptionalFacadePackageId)
-                         ?? dependencies.Property("dev.unity2foxglove.sdk")
+                         ?? dependencies.Property("dev.terun.foxglove")
                          ?? dependencies.Properties().FirstOrDefault();
             if (anchor == null)
             {

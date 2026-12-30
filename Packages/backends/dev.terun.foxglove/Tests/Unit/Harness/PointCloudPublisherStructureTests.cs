@@ -30,11 +30,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void PointCloudPublisherIsSplitIntoFocusedPartials()
         {
-            var core = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var core = Text("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
 
             foreach (var file in ExpectedPartials)
             {
-                var relativePath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/" + file;
+                var relativePath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/" + file;
                 Assert.True(File.Exists(PathOf(relativePath)), relativePath + " should exist.");
                 var source = Text(relativePath);
                 var root = CSharpSyntaxTree.ParseText(source).GetRoot();
@@ -79,6 +79,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static bool LooksLikeRepoRoot(string path)
             => File.Exists(Path.Combine(path, "README.md"))
                && Directory.Exists(Path.Combine(path, "Unity2Foxglove"))
-               && File.Exists(Path.Combine(path, "Packages", "dev.unity2foxglove.sdk", "package.json"));
+               && File.Exists(Path.Combine(path, "Packages", "backends", "dev.terun.foxglove", "package.json"));
     }
 }

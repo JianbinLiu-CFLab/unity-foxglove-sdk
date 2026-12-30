@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "17fc483055e908feeccc214188123a0c7b574d78c5dba628dd1c6e2e26a3f4bc";
 
         private const string TestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
+            "Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props";
 
         private static readonly string[] EditorR2fuWinSymbols =
         {
@@ -156,7 +156,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "handle_health_ping must not call create_generic_publisher");
 
             var providerDrawer = ParseSyntax(
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/Ros2BridgeProviderDrawer.cs",
                 EditorSymbols);
             var healthField = FindFieldVar(providerDrawer, "_healthDrawer");
             var healthDecl = (FieldDeclarationSyntax)healthField.Parent.Parent;
@@ -171,7 +171,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "providerObject");
 
             var healthDrawer = ParseSyntax(
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs",
                 EditorSymbols);
             var healthLiterals = CollectStringLiterals(healthDrawer);
             Assert.Contains("ROS2 Bridge Health", healthLiterals);
@@ -188,13 +188,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && lambda.Parameter.Identifier.ValueText == "progress");
 
             var editorPrefs = ParseSyntax(
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeEditorPrefs.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/Ros2Bridge/Ros2BridgeEditorPrefs.cs",
                 EditorSymbols);
             Assert.Contains(editorPrefs.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "EditorPrefs");
 
             var healthOptions = ParseSyntax(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthOptions.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthOptions.cs",
                 Array.Empty<string>());
             var progressProp = healthOptions.DescendantNodes().OfType<PropertyDeclarationSyntax>()
                 .First(p => p.Identifier.ValueText == "Progress");
@@ -216,9 +216,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertPinnedScriptHash();
 
             var coreFiles = CollectCSharpFiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/ClassFrameEmitter.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Transport/TerunTransportContributions.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/ClassFrameEmitter.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/TerunTransportContributions.cs");
             var coreRoots = coreFiles.Select(f => ParseSyntax(f, Array.Empty<string>())).ToList();
 
             Assert.Contains(coreRoots.SelectMany(r => r.DescendantNodes().OfType<ClassDeclarationSyntax>()),
@@ -247,11 +247,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var bridgeEmitterFiles = CollectCSharpFiles(
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/Ros2CustomCdrEmitter.cs",
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/Ros2CustomCdrEmitter.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs");
             var bridgeDir = Path.Combine(
                 FindRepoRootDirectory(),
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter".Replace('/', Path.DirectorySeparatorChar));
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter".Replace('/', Path.DirectorySeparatorChar));
             foreach (var extra in Directory.EnumerateFiles(bridgeDir, "*.cs", SearchOption.AllDirectories)
                          .OrderBy(p => p, StringComparer.Ordinal))
             {
@@ -276,7 +276,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var providerSession = ParseSyntax(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Session.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Session.cs",
                 new[] { "UNITY_5_3_OR_NEWER" });
             Assert.Contains(providerSession.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => !f.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))
@@ -318,7 +318,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void TerunSchemaInfoGenerationAndDriftGateContractsHold()
         {
             var codegen = ParseSyntax(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs",
                 EditorSymbols);
             Assert.Contains(codegen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "TerunSchemaInfoWriter.WriteGeneratedInfoFilesWithResult");
@@ -326,7 +326,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(FindDeclaredMethod(codegen, "GenerateManifestAndSchemaInfoFilesOnly"));
 
             var playModeHook = ParseSyntax(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestPlayModeHook.cs",
                 EditorSymbols);
             var onPlayMode = FindDeclaredMethod(playModeHook, "OnPlayModeStateChanged");
             Assert.Contains(onPlayMode.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -359,7 +359,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "ImportAssetOptions.ForceSynchronousImport");
 
             var preprocess = ParseSyntax(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunBuildPreprocess.cs",
                 EditorSymbols);
             var onPreprocess = FindDeclaredMethod(preprocess, "OnPreprocessBuild");
             var generateCall = onPreprocess.DescendantNodes().OfType<InvocationExpressionSyntax>()
@@ -369,7 +369,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(generateCall.SpanStart < verifyCall.SpanStart);
 
             var registry = ParseSyntax(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs",
                 R2fuSymbols);
             var resetMethod = FindDeclaredMethod(registry, "ResetForRuntimeLoad");
             Assert.Contains(resetMethod.AttributeLists.SelectMany(al => al.Attributes),
@@ -655,7 +655,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var current = new DirectoryInfo(AppContext.BaseDirectory);
             while (current != null)
             {
-                if (File.Exists(Path.Combine(current.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(current.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return current.FullName;
                 current = current.Parent;
             }

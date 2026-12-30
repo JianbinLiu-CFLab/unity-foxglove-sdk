@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var rel in new[]
             {
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/Ros2StandardCameraSampleSource.cs",
+                "Packages/ros2/dev.terun.ros2.native/Samples~/ROS2 Standard Message Expansion/Ros2StandardCameraSampleSource.cs",
                 "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/ROS2 Standard Message Expansion/Ros2StandardCameraSampleSource.cs",
             })
             {
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var binding = ParseTree(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs",
                 "UNITY_5_3_OR_NEWER",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var bindingComments = GatherCommentTrivia(binding);
@@ -86,7 +86,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ServeCiGuardAndPerformanceScopeMetadataContractsHold()
         {
-            var perfResult = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceResult.cs");
+            var perfResult = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceResult.cs");
             Assert.Contains(perfResult.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
                     && p.Type.ToString() == "string"
@@ -96,18 +96,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && p.Type.ToString() == "string"
                     && p.Identifier.ValueText == "calibratedOn");
 
-            var perfRunner = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs");
+            var perfRunner = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.cs");
             var defaultScope = FindFieldDeclarator(perfRunner, "DefaultTransportScope");
             Assert.NotNull(defaultScope.Initializer);
             Assert.Contains("FakePerformanceTransport serialization/dispatch path only", ExtractString(defaultScope.Initializer.Value), StringComparison.Ordinal);
 
-            var perfProgram = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Performance/Program.cs");
+            var perfProgram = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Performance/Program.cs");
             Assert.Contains(GatherStringValues(perfProgram),
                 s => s.IndexOf("Performance transport:", StringComparison.Ordinal) >= 0);
             Assert.Contains(perfProgram.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "thresholdCalibratedOn");
 
-            var thresholdsText = File.ReadAllText(ResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Performance/performance-thresholds.json"));
+            var thresholdsText = File.ReadAllText(ResolveFile("Packages/backends/dev.terun.foxglove/Tests/Performance/performance-thresholds.json"));
             using (var doc = JsonDocument.Parse(thresholdsText))
             {
                 var scope = doc.RootElement.GetProperty("transportScope").GetString();
@@ -116,7 +116,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.False(string.IsNullOrWhiteSpace(calibrated));
             }
 
-            var perfCsproj = XDocument.Load(ResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Performance/FoxgloveSdk.Performance.csproj"));
+            var perfCsproj = XDocument.Load(ResolveFile("Packages/backends/dev.terun.foxglove/Tests/Performance/FoxgloveSdk.Performance.csproj"));
             Assert.Contains(
                 perfCsproj.Descendants().Where(e => e.Name.LocalName == "Compile").Select(e => (string)e.Attribute("Include")),
                 inc => inc != null && inc.Replace('\\', '/').EndsWith("UnityEngineMathTypes.cs", StringComparison.Ordinal));
@@ -129,7 +129,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CombinedReflectionScanAndGeneratorFreshnessContractsHold()
         {
-            var codeGen = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+            var codeGen = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             var generate = codeGen.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "GenerateSourceFiles"
                     && m.ParameterList.Parameters.Count == 2);
@@ -148,7 +148,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(generate.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "terunTypes" && a.Right.ToString() == "editorScan.TerunTypes");
 
-            var scanner = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
+            var scanner = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunAssemblyScanner.cs");
             var combined = FindMethod(scanner, "ScanTerunMembersAndServices");
             Assert.Contains(combined.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "VisitLoadedTerunComponentTypes"
@@ -170,7 +170,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(sharedVisit.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "ReflectionTypeLoadException");
 
-            var emitter = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
+            var emitter = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
             var payloadExpr = FindMethod(emitter, "PayloadExpr");
             Assert.Contains(payloadExpr.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "fields[j].JsonFieldName");
@@ -189,7 +189,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CursorEndpointPreencodedResponseAndCorsCacheContractsHold()
         {
-            var endpoint = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
+            var endpoint = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
             foreach (var name in new[] { "AcceptedCursorResponseBytes", "DuplicateCursorResponseBytes" })
             {
                 var field = FindFieldDeclarator(endpoint, name);

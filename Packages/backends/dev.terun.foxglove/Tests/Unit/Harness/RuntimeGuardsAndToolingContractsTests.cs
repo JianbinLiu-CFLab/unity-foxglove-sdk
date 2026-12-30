@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ReplayCacheCoordinateCameraCleanupAdapterAndInboundContractsHold()
         {
             var replayCacheRoot = RuntimeGuardParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPropertyCache.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayPropertyCache.cs",
                 "UNITY_5_3_OR_NEWER");
             var resetMethod = RuntimeGuardFindMethod(replayCacheRoot, "ResetForSubsystemRegistration");
             Assert.True(resetMethod.AttributeLists.SelectMany(a => a.Attributes).Any(a =>
@@ -33,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(RuntimeGuardHasInvocation(resetMethod, "Cache.Clear"));
 
             var coordRoot = RuntimeGuardParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/CoordinateConverterFloat3.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Sensors/CoordinateConverterFloat3.cs",
                 "UNITY_5_3_OR_NEWER");
             var rigid = coordRoot.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(m =>
                 m.Identifier.ValueText == "RigidWorldToLocal"
@@ -49,7 +49,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         .Any(ma => ma.ToString() == "transform.lossyScale"))));
 
             var camBaseRoot = RuntimeGuardParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraBindingBase.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraBindingBase.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             Assert.True(camBaseRoot.DescendantNodes().OfType<CatchClauseSyntax>().Any(cc =>
                 cc.Declaration != null
@@ -59,14 +59,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     lit.IsKind(SyntaxKind.StringLiteralExpression)
                     && lit.Token.ValueText.Contains("ROS2 Camera node cleanup failed", StringComparison.Ordinal))));
 
-            var authRoot = RuntimeGuardParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunInboundAuthorization.cs");
+            var authRoot = RuntimeGuardParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInboundAuthorization.cs");
             Assert.True(authRoot.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
                 m.Identifier.ValueText == "IsRemoteInboundPolicyMet"
                 && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PublicKeyword))
                 && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword))));
             Assert.True(RuntimeGuardHasInvocation(authRoot, "ManagedWebSocketOptions.FixedTimeEqualsUtf8", "sharedToken", "incomingToken"));
 
-            var inboundRoot = RuntimeGuardParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
+            var inboundRoot = RuntimeGuardParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
             Assert.True(inboundRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
                 inv.Expression is MemberAccessExpressionSyntax ma
                 && ma.Expression is IdentifierNameSyntax id
@@ -143,13 +143,13 @@ print('OK')
 ";
             RuntimeGuardRunPythonProbe(probe);
 
-            var readbackRoot = RuntimeGuardParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraReadbackTiming.cs");
+            var readbackRoot = RuntimeGuardParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraReadbackTiming.cs");
             Assert.True(readbackRoot.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a =>
                 a.IsKind(SyntaxKind.SimpleAssignmentExpression)
                 && a.Left.ToString() == "_nextSlot"
                 && a.Right.ToString() == "(_nextSlot + 1) % _requestKeys.Length"));
 
-            var pcStateRoot = RuntimeGuardParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishState.cs");
+            var pcStateRoot = RuntimeGuardParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudPublishState.cs");
             var warnedField = pcStateRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_warnedTransformFallbackSuppressed"));
             Assert.True(warnedField.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword)));
@@ -171,7 +171,7 @@ print('OK')
         [Fact]
         public void ProfilerCameraHealthBridgeAndBuilderContractsHold()
         {
-            var profilerRoot = RuntimeGuardParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Profiling/UnityProfilerAdapter.cs");
+            var profilerRoot = RuntimeGuardParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Profiling/UnityProfilerAdapter.cs");
             Assert.Contains("must be disposed on the same thread", RuntimeGuardGatherComments(profilerRoot), StringComparison.Ordinal);
             var threadIdField = profilerRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_threadId"));
@@ -190,7 +190,7 @@ print('OK')
                 && inv.ArgumentList.Arguments[0].Expression.ToString() == "_threadId == Environment.CurrentManagedThreadId"));
 
             var bridgeRoot = RuntimeGuardParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var refresh = RuntimeGuardFindMethod(bridgeRoot, "RefreshBindings");
             var refreshComments = RuntimeGuardGatherComments(refresh);

@@ -41,8 +41,8 @@ if len(EXPECTED_ARTIFACT_SHA256) != 64:
 
 PACKAGE_NAME = "dev.terun.ros2.runtime.lyrical.win64"
 PACKAGE = ROOT / "Packages" / "ros2" / "runtimes" / PACKAGE_NAME
-ADAPTER_PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity"
-CORE_PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.sdk"
+ADAPTER_PACKAGE = ROOT / "Packages" / "ros2" / "dev.terun.ros2.native"
+CORE_PACKAGE = ROOT / "Packages" / "backends" / "dev.terun.foxglove"
 RUNTIME_ROOT = PACKAGE / "Runtime" / "Ros2ForUnity"
 PLUGIN_ROOT = RUNTIME_ROOT / "Plugins" / "Windows" / "x86_64"
 MANIFEST = PACKAGE / "RuntimeSupport" / "runtime-manifest.json"

@@ -24,7 +24,8 @@ namespace Unity.FoxgloveSDK.UnitTests
             var schemaPath = Path.Combine(
                 repoRoot,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Schemas",
                 "Json",
@@ -40,7 +41,7 @@ namespace Unity.FoxgloveSDK.UnitTests
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null)
             {
-                if (Directory.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.sdk"))
+                if (Directory.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove"))
                     && (Directory.Exists(Path.Combine(dir.FullName, ".git"))
                         || File.Exists(Path.Combine(dir.FullName, ".git"))))
                     return dir.FullName;

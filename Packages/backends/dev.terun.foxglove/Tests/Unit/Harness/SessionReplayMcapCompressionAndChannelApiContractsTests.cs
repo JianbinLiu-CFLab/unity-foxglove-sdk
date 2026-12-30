@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class SessionReplayMcapCompressionAndChannelApiContractsTests
     {
-        private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
+        private const string CoreRoot = "Packages/backends/dev.terun.foxglove";
 
         /// <summary>
         /// Verifies Phase140_1/2/5/7 session connection, time broadcaster, replay object adapter,

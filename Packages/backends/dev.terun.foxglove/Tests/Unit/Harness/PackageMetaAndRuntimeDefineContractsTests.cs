@@ -44,7 +44,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Ros2ForUnityDefinesDocsAndContextCommentsHold()
         {
-            using (var asmdef = JsonDocument.Parse(PkgMetaDefineReadText("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef")))
+            using (var asmdef = JsonDocument.Parse(PkgMetaDefineReadText("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef")))
             {
                 var defines = asmdef.RootElement.GetProperty("defineConstraints").EnumerateArray().Select(d => d.GetString()).ToArray();
                 Assert.True(defines.Any(d => string.Equals(d, "UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal)));
@@ -52,7 +52,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.True(refs.Any(r => string.Equals(r, "Unity2Foxglove.Ros2ForUnity.Runtime", StringComparison.Ordinal)));
             }
 
-            var installerRoot = PkgMetaDefineParse("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeDefineInstaller.cs", "UNITY_EDITOR");
+            var installerRoot = PkgMetaDefineParse("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeDefineInstaller.cs", "UNITY_EDITOR");
             Assert.True(installerRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "Ros2ForUnityRuntimeSelection.GetStatus"
                     && inv.ArgumentList.Arguments.Count == 0));
@@ -62,29 +62,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && inv.ArgumentList.Arguments[0].ToString() == "parts"
                 && inv.ArgumentList.Arguments[1].ToString() == "Ros2ForUnityRuntimeSelection.BaseCompileSymbol"));
 
-            var discoveryRoot = PkgMetaDefineParse("Packages/dev.unity2foxglove.ros2forunity/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Discovery.cs", "UNITY_EDITOR");
+            var discoveryRoot = PkgMetaDefineParse("Packages/ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Discovery.cs", "UNITY_EDITOR");
             Assert.NotNull(PkgMetaDefineFindMethod(discoveryRoot, "DiscoverCandidateRuntimes"));
-            var selectionRoot = PkgMetaDefineParse("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs", "UNITY_EDITOR");
+            var selectionRoot = PkgMetaDefineParse("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs", "UNITY_EDITOR");
             Assert.NotNull(PkgMetaDefineFindMethod(selectionRoot, "SwitchActiveRuntimePackage"));
 
-            var ifaceRoot = PkgMetaDefineParse("Packages/dev.unity2foxglove.ros2forunity/Runtime/IUnity2FoxgloveRos2Context.cs");
+            var ifaceRoot = PkgMetaDefineParse("Packages/ros2/dev.terun.ros2.native/Runtime/IUnity2FoxgloveRos2Context.cs");
             Assert.Contains("Null or whitespace node names must be normalized", PkgMetaDefineGatherComments(ifaceRoot), StringComparison.Ordinal);
 
-            var unavailableRoot = PkgMetaDefineParse("Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2FoxgloveRos2UnavailableContext.cs");
+            var unavailableRoot = PkgMetaDefineParse("Packages/ros2/dev.terun.ros2.native/Runtime/Unity2FoxgloveRos2UnavailableContext.cs");
             Assert.Contains("Unavailable subscriptions preserve the topic but intentionally do not invoke callbacks", PkgMetaDefineGatherComments(unavailableRoot), StringComparison.Ordinal);
         }
 
         [Fact]
         public void GeneratedProtoAsmdefMetaAndEditorContractsHold()
         {
-            using (var protoAsmdef = JsonDocument.Parse(PkgMetaDefineReadText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Unity.FoxgloveSDK.Proto.asmdef")))
+            using (var protoAsmdef = JsonDocument.Parse(PkgMetaDefineReadText("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Unity.FoxgloveSDK.Proto.asmdef")))
             {
                 var refs = protoAsmdef.RootElement.GetProperty("references").EnumerateArray().Select(r => r.GetString()).ToArray();
                 Assert.Contains("Unity.FoxgloveSDK", refs);
                 Assert.Contains("Unity.FoxgloveSDK.Proto.Generated", refs);
             }
 
-            var ros2GenRoot = PkgMetaDefineParse("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrGeneratedDeserializers.g.cs");
+            var ros2GenRoot = PkgMetaDefineParse("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrGeneratedDeserializers.g.cs");
             Assert.True(ros2GenRoot.DescendantNodes().OfType<AliasQualifiedNameSyntax>()
                 .Any(a => a.Alias.Identifier.ValueText == "global"
                     && a.Name.Identifier.ValueText == "Foxglove"
@@ -92,27 +92,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var metaRel in new[]
                      {
-                         "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/McapRos2CdrTypedDecoderFactory.cs.meta",
-                         "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs.meta"
+                         "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/McapRos2CdrTypedDecoderFactory.cs.meta",
+                         "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs.meta"
                      })
             {
                 var lines = PkgMetaDefineReadText(metaRel).Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
                 Assert.True(lines.Any(l => string.Equals(l, "MonoImporter:", StringComparison.Ordinal)));
             }
 
-            var managerRoot = PkgMetaDefineParse("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+            var managerRoot = PkgMetaDefineParse("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             var onDisable = PkgMetaDefineFindMethod(managerRoot, "OnDisable");
             Assert.True(onDisable.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "_mcapReplayPreflight.Dispose"
                     && inv.ArgumentList.Arguments.Count == 0));
 
-            using (var editorAsmdef = JsonDocument.Parse(PkgMetaDefineReadText("Packages/dev.unity2foxglove.sdk/Editor/Unity.FoxgloveSDK.Editor.asmdef")))
+            using (var editorAsmdef = JsonDocument.Parse(PkgMetaDefineReadText("Packages/backends/dev.terun.foxglove/Editor/Unity.FoxgloveSDK.Editor.asmdef")))
             {
                 var refs = editorAsmdef.RootElement.GetProperty("references").EnumerateArray().Select(r => r.GetString()).ToArray();
                 Assert.Contains("Unity.FoxgloveSDK.Proto.Generated", refs);
             }
 
-            var camEditorRoot = PkgMetaDefineParse("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
+            var camEditorRoot = PkgMetaDefineParse("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             Assert.True(camEditorRoot.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
                 lit.IsKind(SyntaxKind.StringLiteralExpression)
                 && lit.Token.ValueText == "Provider Payload"));

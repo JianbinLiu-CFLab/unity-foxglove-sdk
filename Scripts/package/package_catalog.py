@@ -22,13 +22,13 @@ class PackageEntry:
 PACKAGES = {
     entry.package_id: entry
     for entry in (
-        PackageEntry("dev.unity2foxglove.sdk", "backends", "Packages/dev.unity2foxglove.sdk"),
+        PackageEntry("dev.terun.foxglove", "backends", "Packages/backends/dev.terun.foxglove"),
         PackageEntry(
-            "dev.unity2foxglove.remotegateway.win64", "backends", "Packages/dev.unity2foxglove.remotegateway.win64"
+            "dev.terun.foxglove.gateway.win64", "backends", "Packages/backends/dev.terun.foxglove.gateway.win64"
         ),
-        PackageEntry("dev.unity2foxglove.rerun", "backends", "Packages/dev.unity2foxglove.rerun"),
-        PackageEntry("dev.unity2foxglove.ros2bridge", "ros2", "Packages/dev.unity2foxglove.ros2bridge"),
-        PackageEntry("dev.unity2foxglove.ros2forunity", "ros2", "Packages/dev.unity2foxglove.ros2forunity"),
+        PackageEntry("dev.terun.rerun", "backends", "Packages/backends/dev.terun.rerun"),
+        PackageEntry("dev.terun.ros2.bridge", "ros2", "Packages/ros2/dev.terun.ros2.bridge"),
+        PackageEntry("dev.terun.ros2.native", "ros2", "Packages/ros2/dev.terun.ros2.native"),
         PackageEntry("dev.terun.ros2.interfaces", "ros2", "Packages/ros2/dev.terun.ros2.interfaces"),
         *(
             PackageEntry(package_id, "ros2/runtimes", f"Packages/ros2/runtimes/{package_id}")

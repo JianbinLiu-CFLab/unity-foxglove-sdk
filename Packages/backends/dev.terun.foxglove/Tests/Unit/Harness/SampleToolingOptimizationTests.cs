@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void AssetsAndPackageDemosUseParameterChangeEventsForScale()
         {
             VerifyScaleEventShape(TestSources.Text("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs"));
-            VerifyScaleEventShape(TestSources.Text("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs"));
+            VerifyScaleEventShape(TestSources.Text("Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs"));
         }
 
         private static void VerifyScaleEventShape(string source)
@@ -160,7 +160,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var catalog = TestSources.Text("Scripts/schema/generate_ros2_msg_schema_catalog.py");
             var generate = TestSources.Slice(catalog, "def generate(input_dir: Path, output: Path) -> str:", "    entries = ");
             var openh264 = TestSources.Text("Scripts/native/openh264_probe/openh264_probe_encoder.cpp");
-            var packageOpenh264 = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/openh264_probe_encoder.cpp");
+            var packageOpenh264 = TestSources.Text("Packages/backends/dev.terun.foxglove/Editor/Native/OpenH264/openh264_probe_encoder.cpp");
 
             Assert.Equal(1, TestSources.Count(generate, "path.read_bytes()"));
             Assert.Equal(openh264, packageOpenh264);

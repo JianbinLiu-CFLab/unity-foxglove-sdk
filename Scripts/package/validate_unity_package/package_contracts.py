@@ -9,20 +9,20 @@ from Scripts.package.package_catalog import resolve_package_dir
 def _package_matrix_specs() -> tuple[tuple[str, str, Path, str, dict[str, str]], ...]:
     """Resolve package roots from patchable module globals."""
     return (
-        ("sdk", "dev.unity2foxglove.sdk", PACKAGE, "1.9.8", {
+        ("sdk", "dev.terun.foxglove", PACKAGE, "1.9.8", {
             "com.unity.nuget.newtonsoft-json": "3.2.1",
             "com.unity.burst": "1.8.18",
             "com.unity.collections": "2.5.7",
             "com.unity.mathematics": "1.3.2",
         }),
-        ("r2fu", "dev.unity2foxglove.ros2forunity", ROS2_FOR_UNITY_PACKAGE, "0.1.0-preview.1", {
-            "dev.unity2foxglove.sdk": "1.9.8",
+        ("r2fu", "dev.terun.ros2.native", ROS2_FOR_UNITY_PACKAGE, "0.1.0-preview.1", {
+            "dev.terun.foxglove": "1.9.8",
         }),
-        ("bridge", "dev.unity2foxglove.ros2bridge", ROS2_BRIDGE_PACKAGE, "0.1.0-preview.1", {
-            "dev.unity2foxglove.sdk": "1.9.8",
+        ("bridge", "dev.terun.ros2.bridge", ROS2_BRIDGE_PACKAGE, "0.1.0-preview.1", {
+            "dev.terun.foxglove": "1.9.8",
         }),
-        ("remote_gateway", "dev.unity2foxglove.remotegateway.win64", REMOTE_GATEWAY_PACKAGE, "0.1.0-preview.1", {
-            "dev.unity2foxglove.sdk": "1.9.8",
+        ("remote_gateway", "dev.terun.foxglove.gateway.win64", REMOTE_GATEWAY_PACKAGE, "0.1.0-preview.1", {
+            "dev.terun.foxglove": "1.9.8",
         }),
     )
 
@@ -143,7 +143,7 @@ def check_ros2_bridge_package(results: list[CheckResult]) -> None:
     add(
         results,
         "ROS2 Bridge package identity",
-        data.get("name") == "dev.unity2foxglove.ros2bridge"
+        data.get("name") == "dev.terun.ros2.bridge"
         and data.get("version") == "0.1.0-preview.1",
         f"name={data.get('name')}, version={data.get('version')}",
     )
@@ -151,7 +151,7 @@ def check_ros2_bridge_package(results: list[CheckResult]) -> None:
         results,
         "ROS2 Bridge dependency boundary",
         isinstance(dependencies, dict)
-        and set(dependencies) == {"dev.unity2foxglove.sdk"},
+        and set(dependencies) == {"dev.terun.foxglove"},
         f"dependencies={sorted(dependencies) if isinstance(dependencies, dict) else 'n/a'}",
     )
     add(
@@ -217,7 +217,7 @@ def check_ros2_bridge_package(results: list[CheckResult]) -> None:
 def check_package_identity(results: list[CheckResult], data: dict) -> None:
     """Validate package identity fields and sample declarations."""
     expected = {
-        "name": "dev.unity2foxglove.sdk",
+        "name": "dev.terun.foxglove",
         "displayName": "Unity2Foxglove SDK",
         "license": "Apache-2.0",
     }
@@ -273,7 +273,7 @@ def check_dependent_package_versions(results: list[CheckResult], sdk_data: dict)
 
     dependency = (
         gateway_data.get("dependencies", {})
-        .get("dev.unity2foxglove.sdk")
+        .get("dev.terun.foxglove")
     )
     add(
         results,
@@ -301,14 +301,14 @@ def check_consumer_lockfile_sdk_version(results: list[CheckResult], sdk_data: di
         return
 
     expected_packages = (
-        "dev.unity2foxglove.ros2bridge",
-        "dev.unity2foxglove.ros2forunity",
+        "dev.terun.ros2.bridge",
+        "dev.terun.ros2.native",
     )
     offenders: list[str] = []
     for package_name in expected_packages:
         package_data = dependencies.get(package_name)
         package_dependencies = package_data.get("dependencies") if isinstance(package_data, dict) else None
-        actual = package_dependencies.get("dev.unity2foxglove.sdk") if isinstance(package_dependencies, dict) else None
+        actual = package_dependencies.get("dev.terun.foxglove") if isinstance(package_dependencies, dict) else None
         if actual != sdk_version:
             offenders.append(f"{package_name}={actual!r}")
 
@@ -350,7 +350,7 @@ def check_optional_package_boundaries(results: list[CheckResult]) -> None:
     for manifest, data in runtime_data:
         name = data.get("name")
         expected = sorted(item for item in runtime_names if item != name)
-        actual = data.get("unity2foxgloveConflicts")
+        actual = data.get("terunConflicts")
         actual_conflicts = sorted(actual) if isinstance(actual, list) else []
         if actual_conflicts != expected:
             offenders.append(f"{rel(manifest)} expected conflicts {expected!r}")
@@ -380,7 +380,7 @@ def check_optional_package_boundaries(results: list[CheckResult]) -> None:
     for manifest, data in addon_data:
         name = data.get("name")
         expected = sorted(item for item in addon_names if item != name)
-        actual = data.get("unity2foxgloveConflicts")
+        actual = data.get("terunConflicts")
         actual_conflicts = sorted(actual) if isinstance(actual, list) else []
         if actual_conflicts != expected:
             addon_offenders.append(f"{rel(manifest)} expected conflicts {expected!r}")

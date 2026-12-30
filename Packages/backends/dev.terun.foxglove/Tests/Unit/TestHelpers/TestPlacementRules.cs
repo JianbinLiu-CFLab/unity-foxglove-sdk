@@ -22,8 +22,8 @@ namespace Unity.FoxgloveSDK.UnitTests.TestHelpers
     /// </summary>
     internal static class TestPlacementRules
     {
-        internal const string SdkUnitRoot = "Packages/dev.unity2foxglove.sdk/Tests/Unit/";
-        internal const string BridgeUnitRoot = "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/";
+        internal const string SdkUnitRoot = "Packages/backends/dev.terun.foxglove/Tests/Unit/";
+        internal const string BridgeUnitRoot = "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/";
         private const string GuideHint = "See CONTRIBUTING.md (## Testing).";
 
         private static readonly HashSet<string> SdkNonTestDirectories = new HashSet<string>(StringComparer.Ordinal)

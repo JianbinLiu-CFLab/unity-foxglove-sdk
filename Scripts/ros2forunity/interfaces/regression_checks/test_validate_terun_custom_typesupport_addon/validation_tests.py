@@ -99,7 +99,7 @@ class CustomTypesupportAddonValidationTests(unittest.TestCase):
         """Verify package conflicts runtime abi and ros2cs mvid drift fail closed."""
         with self.subTest("conflict omission"), self._fixture() as fixture:
             package = fixture.package_json()
-            package["unity2foxgloveConflicts"] = []
+            package["terunConflicts"] = []
             fixture.write_json("package.json", package)
             fixture.refresh_inventory()
             self._assert_invalid(fixture)

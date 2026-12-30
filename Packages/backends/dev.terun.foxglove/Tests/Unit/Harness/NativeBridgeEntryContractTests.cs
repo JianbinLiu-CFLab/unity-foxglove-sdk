@@ -125,7 +125,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         private static string NativeSourceDirectory
-            => Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native");
+            => Path.Combine(TestSources.RepoRoot, "Packages/ros2/dev.terun.ros2.native/Runtime/Native");
 
         private static ClassDeclarationSyntax ParseNativeBridgeType(string name, string owner = null)
         {

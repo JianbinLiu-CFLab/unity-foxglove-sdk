@@ -24,16 +24,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string BuilderCiTestModule = "Scripts.smoke.ros2.regression_checks.test_r2fu_builder_and_ci_contracts";
         private const string BuilderCiTestSha256 = "8336839b0f2488715b4863ab09bed41e15ade2347fc89e4ad4f95413c7e8d1fc";
 
-        private const string SelectorPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs";
-        private const string InspectorPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs";
-        private const string CapabilityPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeCapabilityModel.cs";
-        private const string GuardPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs";
+        private const string SelectorPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs";
+        private const string InspectorPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelectorInspector.cs";
+        private const string CapabilityPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeCapabilityModel.cs";
+        private const string GuardPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimePlayModeGuard.cs";
         private const string LyricalRuntimePath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
         private const string LyricalComponentPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs";
         private const string JazzyRuntimePath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
         private const string JazzyComponentPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs";
         private const string JazzyCorePath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs";
-        private const string CsprojPath = "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
+        private const string CsprojPath = "Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props";
 
         private static readonly string[] EditorSymbols = { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };
         private static readonly string[] StandaloneSymbols = { "UNITY_STANDALONE_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };
@@ -269,13 +269,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase163_20BridgeAndR2fuBoundaryContracts()
         {
-            var tcp = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeTcpClient.cs");
-            var shell = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
+            var tcp = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTcpClient.cs");
+            var shell = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
             var selector = ParseCSharp(SelectorPath, EditorSymbols);
             var inspector = ParseCSharp(InspectorPath, EditorSymbols);
             var guard = ParseCSharp(GuardPath, EditorSymbols);
-            var helper = ParseCSharp("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/PhaseRos2ForUnityValidationHelpers.cs");
-            var frame = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
+            var helper = ParseCSharp("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/PhaseRos2ForUnityValidationHelpers.cs");
+            var frame = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
 
             var connectCall = tcp.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => i.Expression.ToString() == "task.Wait" && i.ArgumentList.Arguments.Any(a => a.ToString() == "timeoutMs"));
@@ -369,10 +369,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var selector = ParseCSharp(SelectorPath, EditorSymbols);
             var inspector = ParseCSharp(InspectorPath, EditorSymbols);
             var guard = ParseCSharp(GuardPath, EditorSymbols);
-            var provider = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs", EditorSymbols);
-            var setupDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs", EditorSymbols);
-            var providerDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs", EditorSymbols);
-            var managerPublish = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs", EditorSymbols);
+            var provider = ParseCSharp("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2TransportProvider.cs", EditorSymbols);
+            var setupDrawer = ParseCSharp("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityManagerSetupDrawer.cs", EditorSymbols);
+            var providerDrawer = ParseCSharp("Packages/ros2/dev.terun.ros2.native/Editor/Native/TerunR2fuProviderDrawer.cs", EditorSymbols);
+            var managerPublish = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.PublishData.cs", EditorSymbols);
 
             var writeAtomic = GetMethod(selector, "WriteManifestAtomically");
             Assert.Contains(writeAtomic.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -492,7 +492,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(setupDrawer.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Type.GetType");
 
-            var asmdefPath = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.ros2forunity/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef".Replace('/', Path.DirectorySeparatorChar));
+            var asmdefPath = Path.Combine(TestSources.RepoRoot, "Packages/ros2/dev.terun.ros2.native/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef".Replace('/', Path.DirectorySeparatorChar));
             var asmdef = JObject.Parse(File.ReadAllText(asmdefPath));
             Assert.Equal("Unity2Foxglove.Ros2ForUnity.Editor", (string)asmdef["name"]);
             Assert.Contains(asmdef["references"] ?? new JArray(), t => (string)t == "Unity.FoxgloveSDK.Editor");

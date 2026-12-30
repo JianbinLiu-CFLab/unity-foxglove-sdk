@@ -49,7 +49,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("\"no_bare_subprocess_ros2\": true", pyReport, StringComparison.Ordinal);
 
             var readme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/README.md");
+                "Packages/ros2/dev.terun.ros2.native/Samples~/ROS2 Standard Message Expansion/README.md");
             var readmeLines = B3R1AllDocLines(readme);
             foreach (var expected in new[]
             {
@@ -101,14 +101,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase134HardeningBoundariesLedgerAndDocsContractsHold()
         {
             var shippedRows = B3R1LoadAnalyzerReleaseRows(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
+                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
             Assert.Contains(shippedRows, row =>
                 string.Equals(row.RuleId, "TERUN008", StringComparison.Ordinal)
                 && string.Equals(row.Category, "Terun", StringComparison.Ordinal)
                 && string.Equals(row.Severity, "Error", StringComparison.Ordinal));
 
             var schemaInfoWriterRoots = B3R1ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunSchemaInfoWriter.cs");
             foreach (var root in schemaInfoWriterRoots)
             {
                 var zeroLiteralReturns = root.DescendantNodes()
@@ -121,7 +121,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var managerRoots = B3R1ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs",
                 B3R1FoxgloveManagerSiblings);
             foreach (var root in managerRoots)
             {
@@ -135,12 +135,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var warningStateRoots = B3R1ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/WarningDebounceState.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/WarningDebounceState.cs");
             B3R1AssertNoSymbolOrLiteralContaining(warningStateRoots, "Ros2Bridge", StringComparison.Ordinal);
             B3R1AssertNoSymbolOrLiteralContaining(warningStateRoots, "ROS2", StringComparison.Ordinal);
 
             var runtimeRoots = B3R1ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs",
                 B3R1FoxgloveRuntimeSiblings);
             RoslynNegativeContractAssert.AssertNoUsingDirective(runtimeRoots, "System.Linq");
 
@@ -151,19 +151,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B3R1AssertContainsLine(changelogLines, "[Foxglove][Warning]", StringComparison.Ordinal);
 
             var certGenRoots = B3R1ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
             B3R1AssertNoSyncProcessStreamReadToEnd(certGenRoots);
 
             var openH264Readme = MarkdownContractDocument.LoadRepositoryFile("Scripts/native/openh264_probe/README.md");
             var openH264ReadmeLines = B3R1AllDocLines(openH264Readme);
             B3R1AssertContainsLine(openH264ReadmeLines,
-                @"Packages\dev.unity2foxglove.sdk\Editor\Native\OpenH264\v2.6.0\include\wels",
+                @"Packages\backends\dev.terun.foxglove\Editor\Native\OpenH264\v2.6.0\include\wels",
                 StringComparison.Ordinal);
             B3R1AssertContainsLine(openH264ReadmeLines, "non-Windows", StringComparison.Ordinal);
             B3R1AssertContainsLine(openH264ReadmeLines, "OpenH264 2.6.0", StringComparison.Ordinal);
 
             var provenanceDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/v2.6.0/HEADER_PROVENANCE.md");
+                "Packages/backends/dev.terun.foxglove/Editor/Native/OpenH264/v2.6.0/HEADER_PROVENANCE.md");
             var provenanceLines = B3R1AllDocLines(provenanceDoc);
             B3R1AssertContainsLine(provenanceLines,
                 "21f29b20c24f7c7946f2e243d0bc2532fb3542f6c28af338209477e70d9036c9",
@@ -173,11 +173,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 StringComparison.Ordinal);
 
             var schemaSettingsRoots = B3R1ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs");
             B3R1AssertNoApplyModifiedPropertiesWithoutUndo(schemaSettingsRoots);
 
             var r2fuReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/README.md");
+                "Packages/ros2/dev.terun.ros2.native/README.md");
             var r2fuReadmeLines = B3R1AllDocLines(r2fuReadme);
             B3R1AssertContainsLine(r2fuReadmeLines, "manifest.json", StringComparison.Ordinal);
             B3R1AssertContainsLine(r2fuReadmeLines, "Standalone build target", StringComparison.Ordinal);
@@ -185,13 +185,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B3R1AssertContainsLine(r2fuReadmeLines, "Per-distro runtime symbols are not compile gates", StringComparison.Ordinal);
 
             var assetRegistryRoots = B3R1ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
             RoslynNegativeContractAssert.AssertNoMemberAccess(assetRegistryRoots, "ReadAllBytes",
                 node => node is MemberAccessExpressionSyntax ma
                         && string.Equals(B3R1ExtractTerminalIdentifier(ma.Expression), "File", StringComparison.Ordinal));
 
             var serviceRegistryRoots = B3R1ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             foreach (var root in serviceRegistryRoots)
             {
                 var splitRegisterCalls = root.DescendantNodes()
@@ -207,7 +207,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var architectureDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/10_Architecture.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/10_Architecture.md");
             var architectureLines = B3R1AllDocLines(architectureDoc);
             B3R1AssertContainsLine(architectureLines, "all-or-nothing", StringComparison.OrdinalIgnoreCase);
             B3R1AssertContainsLine(architectureLines, "subscribe", StringComparison.OrdinalIgnoreCase);
@@ -222,18 +222,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase138LPointCloudBridgeDocsAndRegistryContractsHold()
         {
             var bridgeRoots = B3R1ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
                 B3R1PackedPointCloudBridgeSiblings);
             B3R1AssertNoSymbolOrLiteralContaining(bridgeRoots, "VirtualLidarPointCloud2Sample", StringComparison.Ordinal);
 
             var publisherRoots = B3R1ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs",
                 B3R1PointCloudPublisherSiblings);
             B3R1AssertNoSymbolOrLiteralContaining(publisherRoots, "tf2_msgs", StringComparison.Ordinal);
             B3R1AssertNoSymbolOrLiteralContaining(publisherRoots, "EnsurePackedPointCloudTfAnchorInitialized", StringComparison.Ordinal);
 
             var builderRoots = B3R1ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2MessageBuilder.cs");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPointCloud2MessageBuilder.cs");
             foreach (var root in builderRoots)
             {
                 var frameBuildOverloads = root.DescendantNodes()
@@ -246,7 +246,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var r2fuReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/README.md");
+                "Packages/ros2/dev.terun.ros2.native/README.md");
             var r2fuLines = B3R1AllDocLines(r2fuReadme);
             foreach (var token in new[]
             {
@@ -264,7 +264,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var sampleReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Virtual LiDAR PointCloud2 Digital Twin/README.md");
+                "Packages/ros2/dev.terun.ros2.native/Samples~/Virtual LiDAR PointCloud2 Digital Twin/README.md");
             var sampleLines = B3R1AllDocLines(sampleReadme);
             foreach (var token in new[]
             {

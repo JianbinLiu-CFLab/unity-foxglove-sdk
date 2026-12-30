@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         {
             var root = FindRepoRoot();
             Assert.True(root != null, "Repo root found for package link.xml preservation contract");
-            var path = Path.Combine(root, "Packages", "dev.unity2foxglove.sdk", "Runtime", "link.xml");
+            var path = Path.Combine(root, "Packages", "backends", "dev.terun.foxglove", "Runtime", "link.xml");
             Assert.True(File.Exists(path), $"Package link.xml preservation contract exists at {path}");
 
             var preserved = XDocument.Load(path).Root.Elements("assembly")
@@ -35,7 +35,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         private static string FindRepoRoot()
         {
             var dir = AppContext.BaseDirectory;
-            while (dir != null && !File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+            while (dir != null && !File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                 dir = Path.GetDirectoryName(dir);
             return dir;
         }

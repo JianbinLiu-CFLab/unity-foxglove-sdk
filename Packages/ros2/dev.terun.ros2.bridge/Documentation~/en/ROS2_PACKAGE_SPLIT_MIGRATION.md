@@ -1,17 +1,17 @@
 # ROS2 package split migration
 
 The ROS-free core package split intentionally removes ROS-specific API and serialized state from
-`dev.unity2foxglove.sdk`. There is no compatibility facade or reader for the
+`dev.terun.foxglove`. There is no compatibility facade or reader for the
 ROS-specific Manager and Publisher fields listed as removed below. Back up
 external scenes and prefabs, update scripts, install the intended optional
 Provider packages, then configure each Manager again.
 
 ## Package replacement
 
-- Keep `dev.unity2foxglove.sdk` for Foxglove WebSocket, MCAP, replay, and
+- Keep `dev.terun.foxglove` for Foxglove WebSocket, MCAP, replay, and
   transport-neutral Terun.
-- Add `dev.unity2foxglove.ros2bridge` for the loopback U2R2 sidecar.
-- Add `dev.unity2foxglove.ros2forunity` plus exactly one matching runtime for
+- Add `dev.terun.ros2.bridge` for the loopback U2R2 sidecar.
+- Add `dev.terun.ros2.native` plus exactly one matching runtime for
   direct native ROS2. Bridge and R2FU do not depend on each other.
 
 Moved Bridge runtime, CDR, schema, diagnostics, Editor, analyzer, sample, and
@@ -22,7 +22,7 @@ package namespaces.
 The R2FU project setting `_initialRosPackageName` is relocated rather than
 discarded. Its owning type keeps the exact
 `ProjectSettings/TerunRos2InterfacePackageSettings.asset` `FilePath` and the
-same serialized field name inside `dev.unity2foxglove.ros2forunity`; it is read
+same serialized field name inside `dev.terun.ros2.native`; it is read
 only when that optional package is installed.
 
 ## Declaration API removed from the core SDK

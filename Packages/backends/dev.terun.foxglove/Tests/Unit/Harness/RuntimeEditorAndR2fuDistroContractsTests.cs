@@ -23,18 +23,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class RuntimeEditorAndR2fuDistroContractsTests
     {
-        private const string ManagerEditorPath = "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs";
-        private const string ManagerEditorMcapPath = "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs";
-        private const string ManagerEditorDiagnosticsPath = "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs";
-        private const string McapPreflightDrawerPath = "Packages/dev.unity2foxglove.sdk/Editor/Manager/McapReplayPreflightDrawer.cs";
-        private const string CameraEditorPath = "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs";
+        private const string ManagerEditorPath = "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs";
+        private const string ManagerEditorMcapPath = "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Mcap.cs";
+        private const string ManagerEditorDiagnosticsPath = "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs";
+        private const string McapPreflightDrawerPath = "Packages/backends/dev.terun.foxglove/Editor/Manager/McapReplayPreflightDrawer.cs";
+        private const string CameraEditorPath = "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs";
         private const string ZenohPlaySetupPath = "Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs";
         private const string R2fuSettingsJsonPath = "Unity2Foxglove/ProjectSettings/Unity2FoxgloveRos2ForUnitySettings.json";
-        private const string R2fuSelectionPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs";
-        private const string R2fuCapabilitiesPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeCapabilityModel.cs";
-        private const string R2fuInspectorPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs";
-        private const string R2fuSetupDrawerPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs";
-        private const string CustomPublisherBindingPath = "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs";
+        private const string R2fuSelectionPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs";
+        private const string R2fuCapabilitiesPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeCapabilityModel.cs";
+        private const string R2fuInspectorPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelectorInspector.cs";
+        private const string R2fuSetupDrawerPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityManagerSetupDrawer.cs";
+        private const string CustomPublisherBindingPath = "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs";
         private const string HumbleRos2ForUnityPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
         private const string JazzyRos2ForUnityPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
         private const string LyricalRos2ForUnityPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";

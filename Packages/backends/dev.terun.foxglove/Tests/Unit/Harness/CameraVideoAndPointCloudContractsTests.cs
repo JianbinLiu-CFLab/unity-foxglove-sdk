@@ -20,17 +20,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void MediaFoundationAndH265CameraVideoContractsHold()
         {
             var session = P42CvParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
             var factory = P42CvParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarOptionsFactory.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/CameraVideoSidecarOptionsFactory.cs");
             var pipeline = P42CvParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
             var outputMode = P42CvParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraOutputMode.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraOutputMode.cs");
             var editorMain = P42CvParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             var editorSections = P42CvParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs");
 
             var sessionClass = session.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "CameraVideoSidecarSession");
@@ -125,7 +125,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(videoLiterals, s => s == "Reveal Folder");
 
             var mfLifecycle = P42CvParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.NativeLifecycle.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.NativeLifecycle.cs");
             var configureEncoder = P42CvSingleMethod(mfLifecycle, "ConfigureEncoder");
             var configureLowLatency = P42CvFirstCall(configureEncoder, "ConfigureLowLatencyEncoderOptions");
             Assert.Single(configureLowLatency.ArgumentList.Arguments);
@@ -140,7 +140,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void CompressedVideoAndPointCloudPublisherContractsHold()
         {
             var compressed = P42CvParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
             var compressedClass = compressed.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "FoxgloveCompressedVideoCameraPublisher");
 
@@ -182,7 +182,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         || i.ArgumentList.Arguments[1].Expression.ToString() == "timestampNs"));
 
             var pc = P42CvParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var pcClass = pc.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "FoxglovePointCloudPublisher");
 
@@ -224,7 +224,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "frame");
 
             var slot = P42CvParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPendingFrameSlot.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudPendingFrameSlot.cs");
             var slotSetFrame = P42CvSingleMethod(slot, "SetFrame");
             Assert.Contains(
                 slotSetFrame.DescendantNodes().OfType<BinaryExpressionSyntax>(),
@@ -258,7 +258,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Path.GetDirectoryName(dir);
             }

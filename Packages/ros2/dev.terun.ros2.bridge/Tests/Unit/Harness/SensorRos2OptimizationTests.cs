@@ -171,14 +171,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void DecomposedSourceReaderFailsClosedWithoutACompleteMarker()
         {
             var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/TestSources.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Harness/TestSources.cs");
 
             Assert.False(string.IsNullOrEmpty(source));
         }
 
         private static string Ros2BridgeConnectionSource()
         {
-            var root = "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/";
+            var root = "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/";
             var parts = new[]
             {
                 root + "Ros2BridgeConnection.cs",

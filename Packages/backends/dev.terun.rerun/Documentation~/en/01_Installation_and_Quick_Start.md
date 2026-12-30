@@ -10,16 +10,16 @@ You need Unity 6000.0 or later on Windows, and the Rerun Viewer: `pip install re
 2. Click `+` > `Install package from git URL...` and enter:
 
    ```text
-   https://github.com/Brotarbeiter/csharp-terun-sdk.git?path=/Packages/dev.unity2foxglove.rerun
+   https://github.com/Brotarbeiter/csharp-terun-sdk.git?path=/Packages/backends/dev.terun.rerun
    ```
 
    To keep a released version, add its tag at the end, for example `#rerun-v0.5.0`. The [releases page](https://github.com/Brotarbeiter/csharp-terun-sdk/releases) lists the tags that exist; tags of this package start with `rerun-v`.
 
-   With a copy of the repository on your disk, use `Install package from disk...` instead and select `Packages/dev.unity2foxglove.rerun/package.json`.
+   With a copy of the repository on your disk, use `Install package from disk...` instead and select `Packages/backends/dev.terun.rerun/package.json`.
 
 Unity also installs `com.unity.collections`.
 
-Do not install this package in the same project as the Foxglove SDK (`dev.unity2foxglove.sdk`). See [Choosing a package](14_Choosing_a_Package.md).
+Do not install this package in the same project as the Foxglove SDK (`dev.terun.foxglove`). See [Choosing a package](14_Choosing_a_Package.md).
 
 ## Record and Replay the Sample Scene
 

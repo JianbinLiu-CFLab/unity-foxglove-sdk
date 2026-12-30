@@ -153,8 +153,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             var root = ReadManifestJson(manifest, "Unity package manifest");
             var dependencies = root["dependencies"] as JObject
                 ?? throw new InvalidOperationException("Unity package manifest is missing a dependencies object.");
-            var anchor = dependencies.Property("dev.unity2foxglove.ros2forunity")
-                         ?? dependencies.Property("dev.unity2foxglove.sdk")
+            var anchor = dependencies.Property("dev.terun.ros2.native")
+                         ?? dependencies.Property("dev.terun.foxglove")
                          ?? dependencies.Properties().FirstOrDefault();
             if (anchor == null)
                 throw new InvalidOperationException("Unity package manifest dependencies object is empty; cannot anchor the ROS2 For Unity runtime package.");

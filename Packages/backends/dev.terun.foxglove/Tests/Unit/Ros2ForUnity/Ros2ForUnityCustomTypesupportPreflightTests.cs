@@ -378,7 +378,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                         ["unity2foxgloveTerunCustomTypesupportAddOn"] = true,
                         ["dependencies"] = new JObject
                         {
-                            ["dev.unity2foxglove.ros2forunity"] = "0.1.0-preview.1"
+                            ["dev.terun.ros2.native"] = "0.1.0-preview.1"
                         }
                     }.ToString(Formatting.Indented));
                 var typeMap = new JArray();

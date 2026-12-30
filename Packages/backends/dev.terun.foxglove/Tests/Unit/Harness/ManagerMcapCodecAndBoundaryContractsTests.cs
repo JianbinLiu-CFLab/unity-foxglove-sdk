@@ -22,16 +22,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManagerBoundaryEncodingAssetAndMcapReaderContractsHold()
         {
-            var jpegPipe = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs");
+            var jpegPipe = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs");
             Assert.True(jpegPipe.DescendantNodes().OfType<LockStatementSyntax>()
                 .Count(l => l.Expression.ToString() == "_queueGate") >= 4);
 
-            var clientEvts = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
+            var clientEvts = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
             Assert.Contains(
                 clientEvts.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "evt.Encoding");
 
-            var inputHub = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveInputHub.cs");
+            var inputHub = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveInputHub.cs");
             var onClientMsg = inputHub.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "OnClientMessage");
             var onClientParams = onClientMsg.ParameterList.Parameters;
@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 onClientMsg.DescendantNodes().OfType<ArgumentSyntax>(),
                 a => a.Expression.ToString() == "encoding");
 
-            var testLogGen = P45McParse("Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
+            var testLogGen = P45McParse("Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
             Assert.Contains(
                 testLogGen.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "/phase185/messagepack/full-duplex");
@@ -52,7 +52,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 testLogGen.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "TerunEncoding.MessagePack");
 
-            var paramStore = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/FoxgloveParameterStore.cs");
+            var paramStore = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Registries/FoxgloveParameterStore.cs");
             var getWireEnum = paramStore.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "GetWireParameters"
                     && m.ParameterList.Parameters.Count == 1
@@ -69,7 +69,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 getWireList.DescendantNodes().OfType<LockStatementSyntax>(),
                 l => l.Expression.ToString() == "_lock");
 
-            var recDecoder = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapRecordDecoder.cs");
+            var recDecoder = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapRecordDecoder.cs");
             Assert.Contains(
                 recDecoder.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 o => o.Type.ToString() == "ArraySegment<byte>"
@@ -79,7 +79,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && o.ArgumentList.Arguments[1].Expression.ToString() == "off"
                     && o.ArgumentList.Arguments[2].Expression.ToString() == "(int)compSize");
 
-            var streaming = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapStreamingReader.cs");
+            var streaming = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapStreamingReader.cs");
             Assert.Contains(
                 streaming.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
@@ -87,12 +87,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && f.Declaration.Type.ToString() == "byte[]"
                     && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_recordHeaderBuffer"));
 
-            var indexed = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapIndexedReader.cs");
+            var indexed = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapIndexedReader.cs");
             Assert.Contains(
                 indexed.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString().EndsWith("VisitSequentialMessages", StringComparison.Ordinal));
 
-            var dataLoader = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
+            var dataLoader = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
             var getBackfill = dataLoader.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "GetBackfill");
             Assert.Contains(
@@ -102,7 +102,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 getBackfill.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "StartTimeNs" && a.Right.ToString() == "0");
 
-            var assetReg = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
+            var assetReg = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
             Assert.Contains(
                 assetReg.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "FileSystemPathComparison");
@@ -120,7 +120,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "normalizedRoot"
                     && i.ArgumentList.Arguments[2].Expression.ToString() == "comparison");
 
-            var mgrEditorTrees = P45McParseWithPartials("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+            var mgrEditorTrees = P45McParseWithPartials("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             var longFieldCalls = mgrEditorTrees.SelectMany(t => t.DescendantNodes().OfType<InvocationExpressionSyntax>())
                 .Where(i => i.Expression.ToString() == "EditorGUILayout.LongField" && i.ArgumentList.Arguments.Count == 2)
                 .ToList();
@@ -131,7 +131,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax l && l.Token.ValueText == "Dropped Data Frames"
                 && i.ArgumentList.Arguments[1].Expression.ToString() == "stats.TotalDroppedDataFrames");
 
-            var mgrServerText = File.ReadAllText(P45McPath("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs"));
+            var mgrServerText = File.ReadAllText(P45McPath("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs"));
             var mgrServerCheck = P45McCheckEnableMessageEncodingCalls(mgrServerText);
             Assert.True(mgrServerCheck.MinCallsPerProfile > 0);
             Assert.Empty(mgrServerCheck.DisallowedCalls);
@@ -141,7 +141,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "#if UNITY_5_3_OR_NEWER && UNITY_STANDALONE_WIN && !UNITY_EDITOR\nclass C { void M() { _runtime.EnableMessageEncoding(\"custom\"); } }\n#endif").DisallowedCalls);
 
             var bridgeCodecs = P45McParse(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeMcapCodecs.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeMcapCodecs.cs");
             Assert.Contains(
                 bridgeCodecs.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "runtime.EnableMessageEncoding"
@@ -149,20 +149,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "MessageEncoding");
 
             var mgrProviders = P45McParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var demandProp = mgrProviders.DescendantNodes().OfType<PropertyDeclarationSyntax>()
                 .Single(p => p.Identifier.ValueText == "HasOrdinaryTransportDemand");
             Assert.DoesNotContain(
                 demandProp.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "IsRunning");
 
-            var mgrMain = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+            var mgrMain = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             Assert.Contains(
                 mgrMain.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_defaultPublisherEncoding"
                     && v.Initializer?.Value.ToString() == "GlobalEncoding.Protobuf"));
 
-            var pubBase = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+            var pubBase = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             Assert.Contains(
                 pubBase.DescendantNodes().OfType<ConditionalExpressionSyntax>(),
                 c => c.Condition.ToString() == "_manager != null"
@@ -182,18 +182,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(winIf);
 
             var rtAsmdef = JObject.Parse(File.ReadAllText(P45McPath(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2Foxglove.Ros2ForUnity.asmdef")));
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Unity2Foxglove.Ros2ForUnity.asmdef")));
             var edAsmdef = JObject.Parse(File.ReadAllText(P45McPath(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef")));
+                "Packages/ros2/dev.terun.ros2.native/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef")));
             Assert.Equal(true, (bool?)rtAsmdef["autoReferenced"]);
             Assert.Equal(true, (bool?)edAsmdef["autoReferenced"]);
-            var r2fuReadmeLines = File.ReadLines(P45McPath("Packages/dev.unity2foxglove.ros2forunity/README.md")).ToList();
+            var r2fuReadmeLines = File.ReadLines(P45McPath("Packages/ros2/dev.terun.ros2.native/README.md")).ToList();
             Assert.Contains(r2fuReadmeLines, l => l.IndexOf("autoReferenced=true", StringComparison.Ordinal) >= 0);
             Assert.Contains(r2fuReadmeLines, l => l.IndexOf("predefined project assemblies", StringComparison.Ordinal) >= 0);
 
             var r2fuCtx = CSharpSyntaxTree.ParseText(
                 File.ReadAllText(P45McPath(
-                    "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityExternalContext.cs")),
+                    "Packages/ros2/dev.terun.ros2.native/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityExternalContext.cs")),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN")).GetCompilationUnitRoot();
             foreach (var propName in new[] { "IsAvailable", "Status", "StatusMessage" })
             {
@@ -206,7 +206,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var pc2Builder = P45McParse(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs");
             var serializeMethods = pc2Builder.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Where(m => m.Identifier.ValueText == "Serialize" || m.Identifier.ValueText == "SerializeOwned")
                 .ToList();
@@ -218,7 +218,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     i => i.Expression.ToString().EndsWith("EnsureLittleEndianRuntime", StringComparison.Ordinal)));
 
             var pcEditor = CSharpSyntaxTree.ParseText(
-                File.ReadAllText(P45McPath("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs")),
+                File.ReadAllText(P45McPath("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs")),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR")).GetCompilationUnitRoot();
             var onEnable = pcEditor.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "OnEnable");
@@ -228,7 +228,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Count(i => i.Expression.ToString() == "serializedObject.FindProperty");
             Assert.True(allFindProps > 0 && allFindProps == onEnableFindProps);
 
-            var overlay = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveDebugOverlay.cs");
+            var overlay = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveDebugOverlay.cs");
             Assert.Contains(
                 overlay.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString().EndsWith("PublishJson", StringComparison.Ordinal)
@@ -238,7 +238,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[2].Expression.ToString() == "envelope"
                     && i.ArgumentList.Arguments[3].Expression.ToString() == "timestamp");
 
-            var mgrSetup = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
+            var mgrSetup = P45McParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
             var pubSidecar = mgrSetup.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "PublishPendingRecordingSidecar");
             Assert.True(pubSidecar.Modifiers.Any(SyntaxKind.PrivateKeyword) && pubSidecar.ReturnType.ToString() == "bool");
@@ -467,7 +467,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null)
             {
-                if (File.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir.FullName;
                 dir = dir.Parent;
             }

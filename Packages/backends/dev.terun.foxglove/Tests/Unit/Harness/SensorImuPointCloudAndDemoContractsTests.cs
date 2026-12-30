@@ -71,7 +71,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 line => line.IndexOf("/unity/sensor/camera/camera_info", StringComparison.Ordinal) >= 0);
 
             var camMsgBuilder = CSharpSyntaxTree.ParseText(
-                File.ReadAllText(P43SpPath("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraMessageBuilder.cs")),
+                File.ReadAllText(P43SpPath("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraMessageBuilder.cs")),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetCompilationUnitRoot();
             var copySingle = camMsgBuilder.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Copy" && m.ParameterList.Parameters.Count == 1);
@@ -85,7 +85,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 s => s.Condition.ToString() == "source == null || destination == null");
 
             var r2fuProvider = CSharpSyntaxTree.ParseText(
-                File.ReadAllText(P43SpPath("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs")),
+                File.ReadAllText(P43SpPath("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2TransportProvider.cs")),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetCompilationUnitRoot();
             Assert.Contains(
                 r2fuProvider.DescendantNodes().OfType<LiteralExpressionSyntax>(),
@@ -96,7 +96,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.ToString() == "TerunTransportPublishResult.Rejected");
 
             var r2fuBinding = CSharpSyntaxTree.ParseText(
-                File.ReadAllText(P43SpPath("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs")),
+                File.ReadAllText(P43SpPath("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs")),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetCompilationUnitRoot();
             var mappedNullIf = r2fuBinding.DescendantNodes().OfType<IfStatementSyntax>()
                 .Single(s => s.Condition.ToString() == "ReferenceEquals(mapped, null)");
@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 r => r.Expression?.IsKind(SyntaxKind.FalseLiteralExpression) == true);
 
             var pcPacked = P43SpParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
             var publishCompleted = pcPacked.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "PublishCompletedPackedPointCloudPayload");
             Assert.Contains(
@@ -118,7 +118,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ImuSerializerQueueAndPointCloudBudgetVoxelContractsHold()
         {
             var imuBuilder = P43SpParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs");
             Assert.Contains(
                 imuBuilder.DescendantNodes().OfType<ArrayCreationExpressionSyntax>(),
                 a => a.Type.ElementType.ToString() == "byte"
@@ -128,7 +128,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString().EndsWith("CheckNoSpaceLeft", StringComparison.Ordinal));
 
             var virtualImu = P43SpParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Imu/VirtualImu.cs");
             Assert.Contains(
                 virtualImu.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "ImuMessageBuilder.Serialize");
@@ -143,7 +143,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.ToString() == "ImuSampleQueue.MinCapacity");
 
             var imuQueue = P43SpParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/ImuSampleQueue.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Imu/ImuSampleQueue.cs");
             Assert.Contains(
                 imuQueue.DescendantNodes().OfType<StructDeclarationSyntax>(),
                 s => s.Identifier.ValueText == "ImuSample"
@@ -159,11 +159,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && v.Initializer?.Value.ToString() == "8"));
 
             var pcMain = P43SpParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var pcRaw = P43SpParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Raw.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Raw.cs");
             var pcReducer = P43SpParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs");
 
             var pcFields = pcMain.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .SelectMany(f => f.Declaration.Variables)
@@ -213,18 +213,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "frame");
 
             var pcBuilder = P43SpParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs");
             Assert.Contains(
                 pcBuilder.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "MaxPackedDataBytes");
             var packedBuilder = P43SpParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
             Assert.Contains(
                 packedBuilder.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "ValidatePackedDataBudget");
 
             var mgrPub = P43SpParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             var registerCall = mgrPub.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Where(i => i.Expression.ToString() == "_runtime.RegisterSchemaChannel")
                 .OrderBy(i => i.SpanStart)
@@ -252,7 +252,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Path.GetDirectoryName(dir);
             }

@@ -268,7 +268,8 @@ namespace Phase190
                     File.ReadAllText(Path.Combine(
                         root,
                         "Packages",
-                        "dev.unity2foxglove.sdk",
+                        "backends",
+                        "dev.terun.foxglove",
                         "Tests",
                         "AdapterCompileStubs",
                         "FoxgloveLogHubCompileStubs.cs")),

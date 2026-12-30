@@ -33,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TerunMessagePackArtifactsAndCustomInterfaceContractsHold()
         {
-            var generatedRoot = P47FxParseSingle("Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
+            var generatedRoot = P47FxParseSingle("Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
             Assert.Contains(generatedRoot.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "/phase185/messagepack/full-duplex");
             Assert.Contains(generatedRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
@@ -43,14 +43,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(generatedRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "__TerunFlushMessagePackTransactions");
 
-            var manifestWriter = P47FxParseSingle("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestWriter.cs");
+            var manifestWriter = P47FxParseSingle("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestWriter.cs");
             var manifestField = manifestWriter.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Single(v => v.Identifier.ValueText == "ManifestJsonFileName");
             Assert.Equal("terun.manifest.json",
                 Assert.IsType<LiteralExpressionSyntax>(manifestField.Initializer?.Value).Token.ValueText);
 
             var editorAsmdef = JObject.Parse(File.ReadAllText(P47FxResolveFile(
-                "Packages/dev.unity2foxglove.sdk/Editor/Unity.FoxgloveSDK.Editor.asmdef")));
+                "Packages/backends/dev.terun.foxglove/Editor/Unity.FoxgloveSDK.Editor.asmdef")));
             Assert.Equal("Unity.FoxgloveSDK.Editor", editorAsmdef["name"]?.Value<string>());
 
             const string syncProbe = @"
@@ -64,13 +64,13 @@ print('OK')
             P47FxAssertPythonProbe(syncProbe, "sync_full_demo.py AST contract");
 
             var r2fuDiag = P47FxParseSingle(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/TerunR2fuDiagnostics.cs");
+                "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/TerunR2fuDiagnostics.cs");
             var diagLiterals = r2fuDiag.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
                 .Select(l => l.Token.ValueText)
                 .ToHashSet(StringComparer.Ordinal);
             var r2fuLedgerEntries = File.ReadLines(P47FxResolveFile(
-                    "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md"))
+                    "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md"))
                 .Select(line => line.Split('|'))
                 .Where(parts => parts.Length >= 2)
                 .Select(parts => (Id: parts[0].Trim(), Category: parts[1].Trim()))

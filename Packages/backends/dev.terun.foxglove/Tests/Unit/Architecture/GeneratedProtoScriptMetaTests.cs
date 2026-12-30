@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         [Fact]
         public void GeneratedProtoScriptsHaveUnityMonoImporterMetas()
         {
-            var root = PathOf("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Generated");
+            var root = PathOf("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Generated");
             var metas = Directory.GetFiles(root, "*.cs.meta", SearchOption.AllDirectories)
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToArray();
@@ -68,9 +68,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             var metas = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionPlaybackHandler.cs.meta",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs.meta",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs.meta",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/SessionPlaybackHandler.cs.meta",
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs.meta",
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs.meta",
                 "Unity2Foxglove/Assets/Editor/FoxgloveBuild.cs.meta"
             };
 
@@ -85,10 +85,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         [Fact]
         public void Ros2CdrGeneratedCodeLivesInLeafAssemblyOutsideRuntimeAndProtoCycles()
         {
-            var protoGeneratedAsmdefPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Generated/Unity.FoxgloveSDK.Proto.Generated.asmdef";
+            var protoGeneratedAsmdefPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Generated/Unity.FoxgloveSDK.Proto.Generated.asmdef";
             var protoGeneratedAsmdef = Text(protoGeneratedAsmdefPath);
             var protoGeneratedAsmdefMeta = Text(protoGeneratedAsmdefPath + ".meta");
-            var generatedAsmdefPath = "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Unity2Foxglove.Ros2Bridge.Generated.asmdef";
+            var generatedAsmdefPath = "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Unity2Foxglove.Ros2Bridge.Generated.asmdef";
             var generatedAsmdefMetaPath = generatedAsmdefPath + ".meta";
             var generatedAsmdef = Text(generatedAsmdefPath);
             var generatedAsmdefMeta = Text(generatedAsmdefMetaPath);
@@ -107,17 +107,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 forbiddenReferences: new[] { "Unity.FoxgloveSDK.Proto" },
                 requireEmptyReferences: false);
             Assert.True(HasTopLevelYamlKey(generatedAsmdefMeta, "AssemblyDefinitionImporter:"));
-            Assert.True(File.Exists(PathOf("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/McapRos2CdrTypedDecoderFactory.cs")));
-            Assert.True(File.Exists(PathOf("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs")));
-            Assert.False(File.Exists(PathOf("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Generated/Messages/Unity.FoxgloveSDK.Proto.Messages.asmdef")));
-            Assert.False(File.Exists(PathOf("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/DataLoader/McapRos2CdrTypedDecoderFactory.cs")));
-            Assert.False(File.Exists(PathOf("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Ros2Bridge/Ros2BridgePublisher.cs")));
+            Assert.True(File.Exists(PathOf("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/McapRos2CdrTypedDecoderFactory.cs")));
+            Assert.True(File.Exists(PathOf("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs")));
+            Assert.False(File.Exists(PathOf("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Generated/Messages/Unity.FoxgloveSDK.Proto.Messages.asmdef")));
+            Assert.False(File.Exists(PathOf("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/DataLoader/McapRos2CdrTypedDecoderFactory.cs")));
+            Assert.False(File.Exists(PathOf("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Ros2Bridge/Ros2BridgePublisher.cs")));
         }
 
         [Fact]
         public void FoxgloveManagerEditorPartialClassHasOneUnityLifecycleOwner()
         {
-            var dir = PathOf("Packages/dev.unity2foxglove.sdk/Editor/Manager");
+            var dir = PathOf("Packages/backends/dev.terun.foxglove/Editor/Manager");
             var files = Directory.GetFiles(dir, "FoxgloveManagerEditor*.cs", SearchOption.TopDirectoryOnly)
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToArray();
@@ -126,7 +126,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 .Select(Relative)
                 .ToArray();
 
-            Assert.Equal(new[] { "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs" }, onDisableOwners);
+            Assert.Equal(new[] { "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs" }, onDisableOwners);
         }
 
         private static string PathOf(string relativePath)
@@ -136,7 +136,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             if (string.Equals(
                     relativePath,
-                    "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
                     StringComparison.Ordinal))
                 return Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(relativePath);
 

@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class PointCloudAndMazeDemoContractTests
     {
         private static readonly string PublishersDir =
-            Path.Combine("Packages", "dev.unity2foxglove.sdk", "Runtime", "Schemas", "Proto", "Publishers");
+            Path.Combine("Packages", "backends", "dev.terun.foxglove", "Runtime", "Schemas", "Proto", "Publishers");
 
         [Fact]
         public void PointCloudPublisherQosOrderAndDemandPreflightContracts()
@@ -179,9 +179,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void MazeDemoBuilderAndBootstrapSensorUnitExtrinsicAndProfileContracts()
         {
-            var editorPath = Path.Combine("Packages", "dev.unity2foxglove.sdk", "Samples~", "Virtual LiDAR Maze Demo", "Editor", "VirtualLidarMazeDemoSceneBuilder.cs");
-            var bootstrapPath = Path.Combine("Packages", "dev.unity2foxglove.sdk", "Samples~", "Virtual LiDAR Maze Demo", "VirtualLidarMazeDemoBootstrap.cs");
-            var vehiclePath = Path.Combine("Packages", "dev.unity2foxglove.sdk", "Samples~", "Virtual LiDAR Maze Demo", "LidarMazeVehicleController.cs");
+            var editorPath = Path.Combine("Packages", "backends", "dev.terun.foxglove", "Samples~", "Virtual LiDAR Maze Demo", "Editor", "VirtualLidarMazeDemoSceneBuilder.cs");
+            var bootstrapPath = Path.Combine("Packages", "backends", "dev.terun.foxglove", "Samples~", "Virtual LiDAR Maze Demo", "VirtualLidarMazeDemoBootstrap.cs");
+            var vehiclePath = Path.Combine("Packages", "backends", "dev.terun.foxglove", "Samples~", "Virtual LiDAR Maze Demo", "LidarMazeVehicleController.cs");
             var importedSamplesRoot = Path.Combine(TestSources.RepoRoot, "Unity2Foxglove", "Assets", "Samples", "Unity2Foxglove SDK");
             var importedVersionDir = Assert.Single(
                 Directory.GetDirectories(importedSamplesRoot),

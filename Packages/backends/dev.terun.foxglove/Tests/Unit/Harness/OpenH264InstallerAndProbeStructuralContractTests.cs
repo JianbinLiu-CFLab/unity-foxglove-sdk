@@ -23,11 +23,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void OpenH264InstallerAndCameraEditorContracts()
         {
-            var manifestRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryManifest.cs");
+            var manifestRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryManifest.cs");
             AssertConstStringValue(manifestRoot, "CompressedAssetSha256", CompressedSha256);
             AssertConstStringValue(manifestRoot, "DllSha256", DllSha256);
 
-            var installerRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
+            var installerRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
             var installMethod = installerRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .FirstOrDefault(m => m.Identifier.ValueText == "Install" && m.ParameterList.Parameters.Count == 2);
             Assert.NotNull(installMethod);
@@ -85,17 +85,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "compressedDownloadName"
                     && inv.ArgumentList.Arguments[1].Expression is IdentifierNameSyntax id && id.Identifier.ValueText == "_");
 
-            var downloadPart = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/Decomposed/OpenH264OfficialBinaryInstaller/Download.cs");
+            var downloadPart = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/Decomposed/OpenH264OfficialBinaryInstaller/Download.cs");
             Assert.Contains(downloadPart.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "FoxgloveEditorProcessRunner.Run");
             Assert.Contains(downloadPart.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 oc => oc.Type.ToString() == "HttpClient");
 
-            var helperPart = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/Decomposed/OpenH264OfficialBinaryInstaller/Helper.cs");
+            var helperPart = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/Decomposed/OpenH264OfficialBinaryInstaller/Helper.cs");
             Assert.Contains(GetStringLiterals(helperPart),
                 s => s.Contains("Could not delete temporary OpenH264 installer file", StringComparison.Ordinal));
 
-            var execCheck = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264ExecutableCheck.cs");
+            var execCheck = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264ExecutableCheck.cs");
             var stdoutVar = execCheck.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .FirstOrDefault(v => v.Identifier.ValueText == "stdoutTask"
                     && v.Initializer?.Value is InvocationExpressionSyntax inv
@@ -107,10 +107,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(stdoutVar!.SpanStart < waitCall!.SpanStart,
                 "stdoutTask drain must start before waiting for process exit.");
 
-            var editorMain = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            var editorPaths = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Paths.cs");
-            var editorSections = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs");
-            var editorWindows = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Windows.cs");
+            var editorMain = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
+            var editorPaths = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Paths.cs");
+            var editorSections = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs");
+            var editorWindows = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Windows.cs");
 
             Assert.Contains(editorWindows.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "EditorGUILayout.LabelField"
@@ -166,7 +166,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "current");
 
-            var replayDrawer = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/McapReplayPreflightDrawer.cs");
+            var replayDrawer = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/McapReplayPreflightDrawer.cs");
             Assert.Contains(replayDrawer.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "seen"
                     && v.Initializer?.Value is ObjectCreationExpressionSyntax oc

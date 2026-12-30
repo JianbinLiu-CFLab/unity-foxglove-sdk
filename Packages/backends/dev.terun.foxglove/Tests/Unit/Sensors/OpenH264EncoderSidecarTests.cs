@@ -299,7 +299,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 stream.ToArray());
 
             var source = Read(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs");
             Assert.Equal(1, CountOccurrences(source, "var protocolHeader = new byte[OpenH264AllocationPolicy.ProtocolHeaderBytes];"));
             var writer = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(source, "private async Task RunStdinWriter");
             Assert.Equal(1, CountOccurrences(writer, "new byte[OpenH264AllocationPolicy.ProtocolHeaderBytes]"));

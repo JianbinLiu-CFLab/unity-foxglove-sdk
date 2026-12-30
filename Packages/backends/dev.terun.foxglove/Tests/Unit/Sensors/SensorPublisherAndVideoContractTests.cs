@@ -76,7 +76,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         {
             var repoRoot = LocateSensorsRepoRoot();
             var publishersDir = Path.Combine(
-                repoRoot, "Packages", "dev.unity2foxglove.sdk", "Runtime", "Schemas", "Proto", "Publishers");
+                repoRoot, "Packages", "backends", "dev.terun.foxglove", "Runtime", "Schemas", "Proto", "Publishers");
 
             // 100B-1/2/3: PointCloud publisher keeps PointCloudPublishState demand caching and protected virtual PublishPreparedFrame.
             var pcFiles = Directory.GetFiles(publishersDir, "FoxglovePointCloudPublisher*.cs", SearchOption.TopDirectoryOnly);
@@ -446,7 +446,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Directory.GetParent(dir)?.FullName;
             }

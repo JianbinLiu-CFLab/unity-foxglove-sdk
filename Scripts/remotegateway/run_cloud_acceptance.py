@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BUILD_SCRIPT = ROOT / "Scripts" / "remotegateway" / "build_foxglove_c_win64.py"
 DEFAULT_PROJECT = ROOT / "Unity2Foxglove"
-PLUGIN_DIR = ROOT / "Packages" / "dev.unity2foxglove.remotegateway.win64" / "Runtime" / "Plugins" / "Windows" / "x86_64"
+PLUGIN_DIR = ROOT / "Packages" / "backends" / "dev.terun.foxglove.gateway.win64" / "Runtime" / "Plugins" / "Windows" / "x86_64"
 PACKAGE_MANIFEST_NAME = "foxglove-gateway-native-artifact.json"
 TOKEN_ENV = "FOXGLOVE_DEVICE_TOKEN"
 EXPECTED_START_LOG = "[Foxglove] Remote gateway started. Publishing to Foxglove Cloud."

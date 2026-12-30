@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[6]
-assert (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "package.json").exists(), (
+assert (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "package.json").exists(), (
     f"Repo root resolution failed: {ROOT}"
 )
 BUILDER_PATH = ROOT / "Scripts" / "ros2forunity" / "windows" / "humble" / "build_r2fu_runtime_package.py"

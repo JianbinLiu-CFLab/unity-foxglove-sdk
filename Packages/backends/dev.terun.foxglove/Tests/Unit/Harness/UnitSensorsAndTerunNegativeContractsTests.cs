@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         internal static void EnforceDracoEncoderPooledXyzContract()
         {
             var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
             Assert.NotEmpty(roots);
             foreach (var root in roots)
             {
@@ -57,7 +57,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             EnforceDracoEncoderPooledXyzContract();
 
             var dracoPubRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
             foreach (var root in dracoPubRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<BinaryExpressionSyntax>(), bin =>
@@ -68,7 +68,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var packedPoolRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
             var evictMethods = packedPoolRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "EvictNonPreferredBuffersFor"))
                 .ToArray();
@@ -84,7 +84,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var packedBuilderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 packedBuilderRoots,
                 "Resize",
@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(inv.ArgumentList.Arguments[1].ToString(), "offset", StringComparison.Ordinal));
 
             var schedulerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
             foreach (var root in schedulerRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<ArrayCreationExpressionSyntax>(), arr =>
@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var lidarRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidar.cs");
             foreach (var root in lidarRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<ArrayCreationExpressionSyntax>(), arr =>
@@ -125,7 +125,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var bgPipelineRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Utilities/BackgroundEncodePipeline.cs");
             var runWorkerMethods = bgPipelineRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "RunWorker"))
                 .ToArray();
@@ -144,7 +144,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var pcPipelineRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 pcPipelineRoots,
                 "_logWarning",
@@ -155,7 +155,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                                 && string.Equals(id.Identifier.ValueText, "_droppedCompletedWarning", StringComparison.Ordinal))));
 
             var pcPubRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             foreach (var root in pcPubRoots)
             {
                 var packedCreations = root.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()
@@ -182,7 +182,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void CameraAndLidarRuntimeReviewNegativeContractsHold()
         {
             var camPubRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             foreach (var root in camPubRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<BinaryExpressionSyntax>(), bin =>
@@ -192,11 +192,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var capResRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(capResRoots, "_sourceCameraResolved");
 
             var camInfoRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
             RoslynNegativeContractAssert.AssertNoMemberAccess(
                 camInfoRoots,
                 "orthographicSize",
@@ -210,7 +210,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var lidarRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidar.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(lidarRoots, "_activeConfiguration");
             foreach (var root in lidarRoots)
             {
@@ -237,7 +237,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void TerunLegacyRemovalCompileSurfaceAndCodegenContractsHold()
         {
             var inboundRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
             foreach (var root in inboundRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<PropertyDeclarationSyntax>(), p =>
@@ -256,7 +256,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var projPath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props",
+                         "Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props",
                      })
             {
                 var items = StructuredConfigContract.ExtractMsBuildCompileItems(
@@ -268,7 +268,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var manifestBuilderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunManifest/TerunManifestBuilder.cs");
             foreach (var root in manifestBuilderRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<VariableDeclaratorSyntax>(), v =>
@@ -289,7 +289,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         internal static void EnforceTerunCodeGeneratorDecompositionContract()
         {
             var codegenRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             foreach (var root in codegenRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<ClassDeclarationSyntax>(), c =>
@@ -307,7 +307,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         internal static void EnforceTerunAssemblyScannerTraversalContract()
         {
             var scannerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunAssemblyScanner.cs");
             var scanTargets = scannerRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "ScanTerunMembersAndServices")
                     .Concat(RoslynNegativeContractAssert.FindMethodsByName(r, "ScanTerunMembers")))
@@ -322,7 +322,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         internal static void EnforceTerunEncodingEditorLabelsContract()
         {
             var encodingLabelsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunEncodingEditorLabels.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunEncodingEditorLabels.cs");
             var drawMethods = encodingLabelsRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "DrawTerunEncoding"))
                 .ToArray();
@@ -416,7 +416,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .NormalizeWhitespace()
                 .ToFullString();
             var migrationPath = RoslynNegativeContractAssert.ResolveRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
             var migrationTree = CSharpSyntaxTree.ParseText(File.ReadAllText(migrationPath), CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp9));
             var supportTree = CSharpSyntaxTree.ParseText(@"
 using System;

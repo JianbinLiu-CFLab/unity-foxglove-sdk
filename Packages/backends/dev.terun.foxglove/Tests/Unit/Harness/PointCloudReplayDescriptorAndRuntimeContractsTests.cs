@@ -46,7 +46,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(buildFrame.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "frame.Points.Capacity");
 
-            var diag = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
+            var diag = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
             Assert.Contains(diag.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .SelectMany(f => f.Declaration.Variables),
                 v => v.Identifier.ValueText == "_transportClientLabelCache");
@@ -57,11 +57,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "c");
 
-            var replayBehavior = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayChannelBehavior.cs");
+            var replayBehavior = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayChannelBehavior.cs");
             Assert.Contains(replayBehavior.DescendantNodes().OfType<CatchClauseSyntax>(),
                 c => c.Declaration?.Type.ToString() == "JsonException");
 
-            var trace = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/FoxgloveReplayTrace.cs", "UNITY_5_3_OR_NEWER");
+            var trace = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/FoxgloveReplayTrace.cs", "UNITY_5_3_OR_NEWER");
             Assert.Contains(trace.DescendantTrivia(descendIntoTrivia: true)
                 .Select(t => t.GetStructure()).OfType<IfDirectiveTriviaSyntax>(),
                 d => SyntaxFactory.AreEquivalent(d.Condition, SyntaxFactory.ParseExpression("UNITY_5_3_OR_NEWER")));
@@ -79,7 +79,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(reset.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => SyntaxFactory.AreEquivalent(i, SyntaxFactory.ParseExpression("Interlocked.Exchange(ref _lines, 0)")));
 
-            var installLoc = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264InstallLocation.cs");
+            var installLoc = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264InstallLocation.cs");
             var memberTexts = installLoc.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Select(m => m.ToString()).ToArray();
             foreach (var expected in new[]
             {
@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void DescriptorSmokeNamingAndRuntimeSelectionContractsHold()
         {
-            var reader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs");
+            var reader = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs");
             Assert.Contains(reader.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.AsExpression)
                     && SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("typeToken as JObject")));
@@ -137,28 +137,28 @@ print('OK')
             Assert.True(exitCode == 0 && stdout.Trim().EndsWith("OK", StringComparison.Ordinal),
                 $"MCAP inspect Python AST probe failed (exit={exitCode}): stdout={stdout} stderr={stderr}");
 
-            var repoReaders = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/RepositoryReaders.cs");
+            var repoReaders = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/RepositoryReaders.cs");
             FindMethod(repoReaders, "FindRequiredRepoRoot");
 
-            var locator = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TestRepoRootLocator.cs");
+            var locator = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/TestRepoRootLocator.cs");
             Assert.Contains(GatherStringLiterals(locator), s => s == "Unity2Foxglove");
             Assert.Contains(locator.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Path.Combine"
                     && i.ArgumentList.Arguments.Count == 4
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "\"Packages\""
-                    && i.ArgumentList.Arguments[2].Expression.ToString() == "\"dev.unity2foxglove.sdk\""
+                    && i.ArgumentList.Arguments[2].Expression.ToString() == "\"dev.terun.foxglove\""
                     && i.ArgumentList.Arguments[3].Expression.ToString() == "\"package.json\"");
 
-            Assert.True(File.Exists(ResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TestRepoRootLocator.cs")));
+            Assert.True(File.Exists(ResolveFile("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/TestRepoRootLocator.cs")));
 
-            var selection = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs", "UNITY_EDITOR");
+            var selection = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs", "UNITY_EDITOR");
             Assert.Contains(selection.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.GreaterThanExpression)
                     && SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("activePackages.Length > 1")));
             Assert.Contains(GatherStringLiterals(selection),
                 s => s.Contains("Multiple ROS2 For Unity runtime packages are resolved in the Unity manifest", StringComparison.Ordinal));
 
-            var sessionComm = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/Decomposed/Ros2ForUnityRuntimeSelection/SessionAndCommunication.cs", "UNITY_EDITOR");
+            var sessionComm = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityRuntimeSelection/SessionAndCommunication.cs", "UNITY_EDITOR");
             FindMethod(sessionComm, "BindActiveRuntimeForPlayMode");
         }
 

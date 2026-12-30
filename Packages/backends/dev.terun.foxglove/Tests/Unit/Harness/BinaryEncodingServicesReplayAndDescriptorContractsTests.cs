@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void BinaryEncodingServiceRegistryAndPriorityContractsHold()
         {
-            var bin = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs");
+            var bin = P43BeParse("Packages/backends/dev.terun.foxglove/Runtime/Protocol/BinaryEncoding.cs");
             var binFields = bin.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .SelectMany(f => f.Declaration.Variables)
                 .Select(v => v.Identifier.ValueText)
@@ -71,7 +71,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(capGuard.SpanStart < idLenCast.SpanStart);
             Assert.True(maxIntGuard.SpanStart < idLenCast.SpanStart);
 
-            var svcRegistry = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
+            var svcRegistry = P43BeParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             Assert.Contains(
                 svcRegistry.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_pendingCountByClient"));
@@ -88,12 +88,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 svcRegistry.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "JsonPayload" && a.Right.ToString() == "jsonPayload?.DeepClone()");
 
-            var svcCall = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceCall.cs");
+            var svcCall = P43BeParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Services/FoxgloveServiceCall.cs");
             Assert.Contains(
                 svcCall.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "JsonPayload");
 
-            var sessSvc = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs");
+            var sessSvc = P43BeParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.Services.cs");
             var handleSvc = P43BeSingleMethod(sessSvc, "HandleServiceCallRequest");
             Assert.Contains(
                 handleSvc.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
@@ -105,12 +105,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 drainSvc.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "call.JsonPayload");
 
-            var iTransport = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Abstractions/IFoxgloveTransport.cs");
+            var iTransport = P43BeParse("Packages/backends/dev.terun.foxglove/Runtime/Transport/Abstractions/IFoxgloveTransport.cs");
             Assert.Contains(
                 iTransport.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "BroadcastDataBinary");
             var wsBackend = P43BeParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/Decomposed/ManagedWsBackend/ManagedWsBackend.LifecycleAndMessaging.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/Decomposed/ManagedWsBackend/ManagedWsBackend.LifecycleAndMessaging.cs");
             var bcastControl = P43BeSingleMethod(wsBackend, "BroadcastBinary");
             Assert.Contains(
                 bcastControl.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
@@ -120,12 +120,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 bcastData.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "FramePriority.Data");
 
-            var scheduler = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/FixedRatePublishScheduler.cs");
+            var scheduler = P43BeParse("Packages/backends/dev.terun.foxglove/Runtime/Utilities/FixedRatePublishScheduler.cs");
             Assert.Contains(
                 scheduler.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.NotEqualsExpression) && b.ToString() == "state.LastRateHz != rateHz");
 
-            var timeUtil = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs");
+            var timeUtil = P43BeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs");
             Assert.Contains(
                 timeUtil.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => P43BeHasExactMods(f, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword)
@@ -137,7 +137,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count >= 1
                     && i.ArgumentList.Arguments[0].ToString() == "ref LastUnixNs");
 
-            var tickCoord = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
+            var tickCoord = P43BeParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/TickCoordinator.cs");
             var consumeSnap = P43BeSingleMethod(tickCoord, "TryConsumeReplaySceneSnapshot");
             Assert.True(P43BeHasExactMods(consumeSnap, SyntaxKind.PrivateKeyword));
             Assert.Equal("bool", consumeSnap.ReturnType.ToString());
@@ -149,17 +149,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].ToString() == "out var sceneSnapshotTimeNs");
 
-            var orderPolicy = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/CameraJpegPublishOrderPolicy.cs");
+            var orderPolicy = P43BeParse("Packages/backends/dev.terun.foxglove/Runtime/Utilities/CameraJpegPublishOrderPolicy.cs");
             var policyTrivia = string.Concat(orderPolicy.DescendantTrivia().Select(t => t.ToFullString()));
             Assert.Contains("Equal timestamps are treated", policyTrivia, StringComparison.Ordinal);
 
-            var pcQos = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/PointCloudQoS.cs");
+            var pcQos = P43BeParse("Packages/backends/dev.terun.foxglove/Runtime/Utilities/PointCloudQoS.cs");
             var computeStride = P43BeSingleMethod(pcQos, "ComputePackedStride");
             var allFieldsIf = computeStride.DescendantNodes().OfType<IfStatementSyntax>()
                 .Single(s => s.Condition.ToString() == "hasIntensity && hasReflectivity && hasRing && hasTimeOffset");
             Assert.Contains(allFieldsIf.Statement.DescendantNodesAndSelf().OfType<BreakStatementSyntax>(), _ => true);
 
-            var crc = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/Crc32Helper.cs");
+            var crc = P43BeParse("Packages/backends/dev.terun.foxglove/Runtime/Utilities/Crc32Helper.cs");
             var streamCompute = crc.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Compute" && m.ParameterList.Parameters.Count == 2);
             Assert.Contains(
@@ -177,7 +177,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "remaining");
 
             var pubBase = P43BeParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var onEnable = P43BeSingleMethod(pubBase, "OnEnable");
             Assert.Contains(
                 onEnable.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
@@ -187,7 +187,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ReplaySnapshotCacheAndProtobufDescriptorContractsHold()
         {
-            var propCache = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPropertyCache.cs");
+            var propCache = P43BeParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayPropertyCache.cs");
             Assert.Contains(
                 propCache.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Type.ToString() == "ConcurrentDictionary<PropertyCacheKey, PropertyCacheEntry>");
@@ -199,19 +199,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count >= 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "key");
 
-            var readerIdx = P43BeParse("Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapReaderIndexingTests.cs");
+            var readerIdx = P43BeParse("Packages/backends/dev.terun.foxglove/Tests/Unit/Mcap/McapReaderIndexingTests.cs");
             Assert.Contains(
                 readerIdx.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => P43BeHasExactMods(f, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword, SyntaxKind.ReadOnlyKeyword)
                     && f.Declaration.Type.ToString() == "byte[]"
                     && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "SimpleFiveMessageMcap"));
             var readerIdxHelper = P43BeParse(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/McapReaderIndexingTests/CreateSimpleMessageMcap.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Decomposed/Mcap/McapReaderIndexingTests/CreateSimpleMessageMcap.cs");
             var createSimple = P43BeSingleMethod(readerIdxHelper, "CreateSimpleMessageMcapBytes");
             Assert.Single(createSimple.ParameterList.Parameters);
             Assert.Equal("int", createSimple.ParameterList.Parameters[0].Type?.ToString());
 
-            var tempHelper = P43BeParse("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TempMcapHelper.cs");
+            var tempHelper = P43BeParse("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/TempMcapHelper.cs");
             Assert.Contains(
                 tempHelper.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => P43BeHasExactMods(f, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword, SyntaxKind.ReadOnlyKeyword)
@@ -223,7 +223,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "_paths.Clear");
 
             var schemas = P43BeParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Generated/Descriptors/FoxgloveSchemas.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Generated/Descriptors/FoxgloveSchemas.cs");
             Assert.Contains(
                 schemas.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => P43BeHasExactMods(f, SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword, SyntaxKind.ReadOnlyKeyword)
@@ -232,7 +232,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && (v.Initializer?.Value.ToString().StartsWith("System.Convert.FromBase64String", StringComparison.Ordinal) ?? false)));
 
             var protoReg = P43BeParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs");
             var regAll = P43BeSingleMethod(protoReg, "RegisterAll");
             Assert.Contains(
                 regAll.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
@@ -261,7 +261,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[3].Expression.ToString() == "neededFiles");
 
             var manifestBuilder = P43BeParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
             var buildProtoSec = P43BeSingleMethod(manifestBuilder, "BuildProtobufRegistrySection");
             Assert.Contains(
                 buildProtoSec.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
@@ -296,7 +296,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Path.GetDirectoryName(dir);
             }

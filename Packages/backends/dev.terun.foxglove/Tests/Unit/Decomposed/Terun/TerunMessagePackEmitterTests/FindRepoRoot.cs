@@ -38,7 +38,8 @@ public sealed partial class TerunMessagePackEmitterTests
                     && Directory.Exists(Path.Combine(
                         directory.FullName,
                         "Packages",
-                        "dev.unity2foxglove.sdk")))
+                        "backends",
+                        "dev.terun.foxglove")))
                 {
                     return directory.FullName;
                 }

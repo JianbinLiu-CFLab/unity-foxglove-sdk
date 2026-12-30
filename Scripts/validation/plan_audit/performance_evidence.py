@@ -19,8 +19,8 @@ TOPIC = "performance_evidence"
 OUTPUT = audit_lib.BUILD_ROOT / TOPIC
 PLAN = audit_lib.ROOT / "Plan" / "199_PHASE199_PERFORMANCE_EVIDENCE_AND_CI_PLAN.md"
 WORKFLOW = audit_lib.ROOT / ".github" / "workflows" / "performance.yml"
-THRESHOLDS = audit_lib.ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Performance" / "performance-thresholds.ci.json"
-GUIDE = audit_lib.ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Documentation~" / "en" / "07_Terun_Zero_Code_Publishing.md"
+THRESHOLDS = audit_lib.ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Performance" / "performance-thresholds.ci.json"
+GUIDE = audit_lib.ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Documentation~" / "en" / "07_Terun_Zero_Code_Publishing.md"
 RESEARCH = audit_lib.ROOT / "docs" / "research-shared-emitter-architecture.md"
 
 
@@ -244,16 +244,16 @@ def _workflow_contract(text: str) -> bool:
     required = (
         "workflow_dispatch:",
         "pull_request:",
-        "Packages/dev.unity2foxglove.sdk/Runtime/Transport/**",
-        "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/**",
-        "Packages/dev.unity2foxglove.sdk/Runtime/Core/**",
-        "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/**",
-        "Packages/dev.unity2foxglove.sdk/Runtime/Protocol/**",
-        "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/**",
-        "Packages/dev.unity2foxglove.sdk/Runtime/IO/**",
-        "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/**",
-        "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/**",
-        "Packages/dev.unity2foxglove.sdk/Tests/Performance/**",
+        "Packages/backends/dev.terun.foxglove/Runtime/Transport/**",
+        "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/**",
+        "Packages/backends/dev.terun.foxglove/Runtime/Core/**",
+        "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/**",
+        "Packages/backends/dev.terun.foxglove/Runtime/Protocol/**",
+        "Packages/backends/dev.terun.foxglove/Runtime/Schemas/**",
+        "Packages/backends/dev.terun.foxglove/Runtime/IO/**",
+        "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/**",
+        "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/**",
+        "Packages/backends/dev.terun.foxglove/Tests/Performance/**",
         "Scripts/performance/**",
         ".github/workflows/performance.yml",
         "--quick",

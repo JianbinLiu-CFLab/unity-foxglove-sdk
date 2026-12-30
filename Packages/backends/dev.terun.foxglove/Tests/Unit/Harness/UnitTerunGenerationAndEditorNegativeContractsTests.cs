@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         internal static void EnforceInputHubDispatchNoEnableTerunInbound()
         {
             var hubRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveInputHub.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveInputHub.cs");
             var dispatchMethods = hubRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "OnClientMessage"))
                 .ToArray();
@@ -116,7 +116,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         internal static void EnforceManagerCatalogSnapshotNoLegacyPolicyReads()
         {
             var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionCatalog.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionCatalog.cs");
             var handlers = roots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "HandleTerunSubscriptionCatalogRequest"))
                 .ToArray();
@@ -142,7 +142,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             EnforceInputHubDispatchNoEnableTerunInbound();
 
             var routerRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunInputRouter.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInputRouter.cs");
             var dispatchMethods = routerRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "Dispatch"))
                 .Where(m => m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PublicKeyword)))
@@ -162,7 +162,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void TerunGenerationHostNegativeContractsHold()
         {
             var generatorRoots = U1FgeParseWithDecomposedDirectoryAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs");
             var candidateMethods = generatorRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "IsTerunCandidate"))
                 .ToArray();
@@ -201,7 +201,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoInvocation(serviceMethods, "GroupBy");
 
             var modelRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Models.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Models.cs");
             var toRoslynMethods = modelRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "ToRoslynMembers"))
                 .ToArray();
@@ -213,7 +213,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoInvocation(toRoslynMethods, "ToList");
 
             var descriptorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/TerunDescriptorCarrierEmitter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/TerunDescriptorCarrierEmitter.cs");
             var chunkedMethods = descriptorRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "ChunkedDescriptorCarrierSource"))
                 .ToArray();
@@ -227,7 +227,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(chunkedLiterals, s => Regex.IsMatch(s, @"public static string DescriptorJson => string\.Concat\(", RegexOptions.CultureInvariant));
 
             var codegenRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 codegenRoots,
                 "GetTypesDerivedFrom",
@@ -242,7 +242,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression is MemberAccessExpressionSyntax m && string.Equals(m.Expression.ToString(), "diagnostics", StringComparison.Ordinal));
 
             var scannerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunAssemblyScanner.cs");
             var scanMembers = scannerRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "ScanTerunMembers"))
                 .ToArray();
@@ -260,10 +260,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var cameraEditorRoots = U1FgeParseAllAcrossProfiles(new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Paths.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Windows.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Paths.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Windows.cs",
             });
             var cameraOnInspector = cameraEditorRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "OnInspectorGUI"))
@@ -293,7 +293,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var baseEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxglovePublisherBaseEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxglovePublisherBaseEditor.cs");
             var baseOnInspector = baseEditorRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "OnInspectorGUI"))
                 .ToArray();
@@ -303,7 +303,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoObjectCreation(baseOnInspector, "GUIContent");
 
             var managerEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             var drawTransport = managerEditorRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "DrawTransportModeProperty"))
                 .ToArray();
@@ -322,7 +322,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 forbiddenModifiers: new[] { SyntaxKind.StaticKeyword });
 
             var mcapEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 mcapEditorRoots,
                 "RecordObject",
@@ -340,7 +340,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "target", StringComparison.Ordinal));
 
             var execCheckRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264ExecutableCheck.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264ExecutableCheck.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 execCheckRoots,
                 "WaitForExit",
@@ -369,7 +369,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoObjectCreation(checkRosSupport, "List<string>");
 
             var pathsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs");
             var projectRootProps = pathsRoots
                 .SelectMany(r => r.DescendantNodes().OfType<PropertyDeclarationSyntax>())
                 .Where(p => string.Equals(p.Identifier.ValueText, "ProjectRoot", StringComparison.Ordinal))
@@ -385,7 +385,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression is MemberAccessExpressionSyntax m && string.Equals(m.Expression.ToString(), "Directory", StringComparison.Ordinal));
 
             var manifestBuilderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
             var buildTerun = manifestBuilderRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "BuildTerunSection"))
                 .ToArray();
@@ -407,7 +407,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var hasherRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestHasher.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunManifest/TerunManifestHasher.cs");
             foreach (var root in hasherRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<GenericNameSyntax>(), g =>
@@ -424,7 +424,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Ros2ForUnityPackageAndReadmeContractsHold()
         {
             using (var asmdefDoc = StructuredConfigContract.LoadJsonDocument(
-                       "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"))
+                       "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"))
             {
                 var constraints = asmdefDoc.RootElement.GetProperty("defineConstraints")
                     .EnumerateArray()
@@ -437,11 +437,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var installerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeDefineInstaller.cs");
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeDefineInstaller.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(installerRoots, "RuntimeCompileSymbols");
 
             var selectionRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs");
             foreach (var root in selectionRoots)
             {
                 Assert.DoesNotContain(
@@ -450,7 +450,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     t => t.ValueText.Contains("ProjectSettings/Unity2FoxgloveRos2ForUnitySettings.json", StringComparison.Ordinal));
             }
 
-            var readme = MarkdownContractDocument.LoadRepositoryFile("Packages/dev.unity2foxglove.ros2forunity/README.md");
+            var readme = MarkdownContractDocument.LoadRepositoryFile("Packages/ros2/dev.terun.ros2.native/README.md");
             Assert.DoesNotContain(readme.ProseLines, l =>
                 Regex.IsMatch(l, "set the symbol manually for external imports", RegexOptions.CultureInvariant)
                 || Regex.IsMatch(l, @"For an external, non-package ROS2 For Unity import, add that symbol manually\.", RegexOptions.CultureInvariant));

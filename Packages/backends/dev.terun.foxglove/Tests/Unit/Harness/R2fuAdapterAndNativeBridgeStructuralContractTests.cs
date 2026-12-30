@@ -17,7 +17,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     public sealed class R2fuAdapterAndNativeBridgeStructuralContractTests
     {
-        private const string OptionalPackage = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string OptionalPackage = "Packages/ros2/dev.terun.ros2.native";
         private const string SamplePath = OptionalPackage + "/Samples~/ROS2 For Unity External Adapter";
         private const string NativeDir = OptionalPackage + "/Runtime/Native";
 

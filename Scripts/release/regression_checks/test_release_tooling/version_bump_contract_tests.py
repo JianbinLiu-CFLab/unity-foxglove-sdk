@@ -44,17 +44,17 @@ class VersionBumpContractTests(unittest.TestCase):
             "CHANGELOG.md",
             "CITATION.cff",
             "README.md",
-            "Packages/dev.unity2foxglove.sdk/package.json",
-            "Packages/dev.unity2foxglove.sdk/README.md",
-            "Packages/dev.unity2foxglove.sdk/Documentation~/deu/02_Installation_und_Schnellstart.md",
-            "Packages/dev.unity2foxglove.sdk/Documentation~/en/02_Installation_and_Quick_Start.md",
-            "Packages/dev.unity2foxglove.sdk/Documentation~/zh/02_安装与快速上手.md",
-            "Packages/dev.unity2foxglove.remotegateway.win64/package.json",
-            "Packages/dev.unity2foxglove.ros2bridge/package.json",
-            "Packages/dev.unity2foxglove.ros2forunity/package.json",
-            "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
-            "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
-            "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamFClosureTests.cs",
+            "Packages/backends/dev.terun.foxglove/package.json",
+            "Packages/backends/dev.terun.foxglove/README.md",
+            "Packages/backends/dev.terun.foxglove/Documentation~/deu/02_Installation_und_Schnellstart.md",
+            "Packages/backends/dev.terun.foxglove/Documentation~/en/02_Installation_and_Quick_Start.md",
+            "Packages/backends/dev.terun.foxglove/Documentation~/zh/02_安装与快速上手.md",
+            "Packages/backends/dev.terun.foxglove.gateway.win64/package.json",
+            "Packages/ros2/dev.terun.ros2.bridge/package.json",
+            "Packages/ros2/dev.terun.ros2.native/package.json",
+            "Packages/backends/dev.terun.foxglove/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
+            "Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
+            "Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/WorkstreamFClosureTests.cs",
             "Scripts/package/regression_checks/test_validate_phase186_package_matrix/cross_package_boundary_tests.py",
             "Scripts/package/regression_checks/test_validate_phase186_package_matrix/package_manifest_tests.py",
             "Scripts/package/regression_checks/test_validate_unity_package/package_structure_tests.py",
@@ -160,7 +160,7 @@ class VersionBumpContractTests(unittest.TestCase):
 
     def test_update_install_doc_urls_pins_unpinned_and_updates_existing_tags(self) -> None:
         """Root README and EN/ZH/DE install docs pin and rotate #vX.Y.Z Git URLs."""
-        base_url = "https://github.com/Brotarbeiter/csharp-terun-sdk.git?path=/Packages/dev.unity2foxglove.sdk"
+        base_url = "https://github.com/Brotarbeiter/csharp-terun-sdk.git?path=/Packages/backends/dev.terun.foxglove"
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             doc_paths = [root / rel for rel in self.bump_module.SDK_INSTALL_URL_DOC_PATHS]

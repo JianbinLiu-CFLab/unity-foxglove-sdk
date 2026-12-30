@@ -77,21 +77,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void CameraInspectorExposesSlowStageThresholdUnderDiagnostics()
         {
-            Assert.NotEmpty(Text("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs"));
+            Assert.NotEmpty(Text("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs"));
         }
 
         [Fact]
         public void CameraSourceCaptureGateDefaultsToBoundedVisualizationRate()
         {
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs")
+            var publisher = Text("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var publisherDiagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs")
+            var publisherDiagnostics = Text("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var cameraDiagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs")
+            var cameraDiagnostics = Text("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var editor = Text("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs")
+            var editor = Text("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var gatePath = PathOf("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/CameraCaptureRateGate.cs");
+            var gatePath = PathOf("Packages/backends/dev.terun.foxglove/Runtime/Utilities/CameraCaptureRateGate.cs");
 
             Assert.True(
                 File.Exists(gatePath),
@@ -235,13 +235,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void CameraMainLoopHealthGateRequiresStableFramesBeforeRender()
         {
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs")
+            var publisher = Text("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var jpeg = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs")
+            var jpeg = Text("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var diagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs")
+            var diagnostics = Text("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var editor = Text("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs")
+            var editor = Text("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs")
                 .Replace("\r\n", "\n", StringComparison.Ordinal);
 
             var stableFramesRemaining = 0;
@@ -278,7 +278,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         private static string Text(string relativePath)
             => string.Equals(
                     relativePath,
-                    "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
                     StringComparison.Ordinal)
                 ? Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(relativePath)
                 : File.ReadAllText(PathOf(relativePath));

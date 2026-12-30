@@ -21,8 +21,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_and_rviz_v1_script_contracts.py";
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts";
         private const string ScriptContractTestSha256 = "f7bf65aa7df5e7790159a640255f490d97b540e40e05c95719083b1d1b3ad132";
-        private const string FullDemoScripts = "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts";
-        private const string BridgeSampleScripts = "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts";
+        private const string FullDemoScripts = "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scripts";
+        private const string BridgeSampleScripts = "Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/Scripts";
 
         [Fact]
         public void Phase134_23SampleScriptBoundaryContracts()
@@ -139,7 +139,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(GetMethod(mouseClass, "Update").DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "cam" && v.Initializer?.Value.ToString() == "_camera");
 
-            var mgrServices = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Services.cs");
+            var mgrServices = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Services.cs");
             var handlerMethod = Assert.Single(mgrServices.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "RegisterService"
                      && m.ParameterList.Parameters.Any(p => p.Identifier.ValueText == "handler"

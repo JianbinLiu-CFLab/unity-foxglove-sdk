@@ -83,10 +83,10 @@ namespace Unity.FoxgloveSDK.UnitTests.TerunService
         {
             var productionSources = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/TerunService/FoxgloveServiceHub.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/TerunService/FoxgloveServiceHub.Registration.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/TerunService/FoxgloveGeneratedServiceDescriptor.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/TerunService/IFoxgloveServiceSource.cs"
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/TerunService/FoxgloveServiceHub.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/TerunService/FoxgloveServiceHub.Registration.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/TerunService/FoxgloveGeneratedServiceDescriptor.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/TerunService/IFoxgloveServiceSource.cs"
             }.Select(path => CSharpSyntaxTree.ParseText(
                 TestSources.Text(path),
                 ParseOptions,

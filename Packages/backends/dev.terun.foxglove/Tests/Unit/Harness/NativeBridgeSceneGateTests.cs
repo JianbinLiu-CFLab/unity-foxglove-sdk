@@ -17,7 +17,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SceneAndEditorEventsControlColdStartAndHotShutdown()
         {
             var path = Path.Combine(TestSources.RepoRoot,
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs");
             var options = CSharpParseOptions.Default.WithPreprocessorSymbols(
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN", "UNITY_EDITOR");
             var assembly = CSharpCompilation.Create("SceneGate_" + Guid.NewGuid().ToString("N"),

@@ -29,17 +29,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void SlowStageAndVideoDiagnosticsContractsHold()
         {
-            var publisher = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
+            var publisher = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             VerifySerializedField(publisher, "_cameraSlowStageThresholdMs", "float", "Min(1f)", "50f");
 
-            var publisherDiagnostics = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs");
+            var publisherDiagnostics = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs");
             var emitSlow = FindMethod(publisherDiagnostics, "EmitCameraSlowStageIfNeeded");
             Assert.Contains(emitSlow.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "_cameraSlowStageThresholdMs");
             Assert.Contains(emitSlow.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "LogOption.NoStacktrace");
 
-            var cameraDiagnostics = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
+            var cameraDiagnostics = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
             var tryBuild = FindMethod(cameraDiagnostics, "TryBuildCameraSlowStageMessage");
             FindMethod(cameraDiagnostics, "RecordReadbackScheduled");
             FindMethod(cameraDiagnostics, "RecordCompletedJpegDrain");
@@ -50,7 +50,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                     && l.Token.ValueText.Contains("[Foxglove][CameraSlow]", StringComparison.Ordinal));
             Assert.True(guardIf.SpanStart < slowLog.SpanStart);
 
-            var video = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs");
+            var video = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs");
             var emitVideo = FindMethod(video, "EmitVideoDiagnosticsIfNeeded");
             Assert.Contains(emitVideo.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_diagnostics.LogVideoIfNeeded");
@@ -65,7 +65,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void FrameStallAndHealthSkipDiagnosticsContractsHold()
         {
-            var managerDiagnostics = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs");
+            var managerDiagnostics = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs");
             Assert.Contains(managerDiagnostics.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "CameraTimingDiagnostics.LastSnapshotOrDefault");
             var managerLiterals = GatherStringText(managerDiagnostics);
@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 Assert.Contains(managerLiterals, s => s.Contains(label, StringComparison.Ordinal));
             }
 
-            var diagnostics = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
+            var diagnostics = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
             Assert.Contains(diagnostics.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "CameraTimingDiagnostics.Publish");
             Assert.Contains(diagnostics.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -103,7 +103,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void CameraSourceRateAndEditorDiagnosticsContractsHold()
         {
-            var publisher = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
+            var publisher = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             var defaultConst = VerifyConstField(publisher, "DefaultMaxCaptureRateHz", "float", "10f");
             Assert.NotNull(defaultConst);
             VerifySerializedField(publisher, "_maxCaptureRateHz", "float", "Min(0f)", "DefaultMaxCaptureRateHz");
@@ -113,16 +113,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var renderCall = FindCall(lateUpdate, "_captureResources.CaptureCamera.Render");
             Assert.True(rateGateCall.SpanStart < renderCall.SpanStart);
 
-            var publisherDiagnostics = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs");
+            var publisherDiagnostics = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs");
             var allowRate = FindMethod(publisherDiagnostics, "AllowCameraCaptureBySourceRate");
             Assert.Contains(allowRate.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "CameraCaptureRateGate.ShouldCapture");
 
-            var cameraDiagnostics = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
+            var cameraDiagnostics = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
             FindMethod(cameraDiagnostics, "RecordRateSkip");
             Assert.Contains(GatherStringText(cameraDiagnostics), s => s.Contains("rateSkip=", StringComparison.Ordinal));
 
-            var editor = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
+            var editor = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             VerifyInstanceField(editor, "_cameraSlowStageThresholdMs", "SerializedProperty", SyntaxKind.PrivateKeyword);
             VerifyInstanceField(editor, "_maxCaptureRateHz", "SerializedProperty", SyntaxKind.PrivateKeyword);
             Assert.Contains(editor.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
@@ -131,7 +131,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                     && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("serializedObject.FindProperty(\"_cameraSlowStageThresholdMs\")")));
             Assert.Contains(GatherStringText(editor), s => s == "Max Capture Rate Hz");
 
-            var sections = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs");
+            var sections = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs");
             var drawJpeg = FindMethod(sections, "DrawJpegSection");
             var logToggle = drawJpeg.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .First(l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "Log Camera Diagnostics");
@@ -147,7 +147,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void CameraPipelineAndMainLoopHealthGateContractsHold()
         {
-            var publisher = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
+            var publisher = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             VerifySerializedField(publisher, "_requireIdleJpegPipeline", "bool", null, "true");
             VerifySerializedField(publisher, "_pipelineCooldownThresholdMs", "float", "Min(0f)", "50f");
             VerifySerializedField(publisher, "_pipelineCooldownMs", "float", "Min(0f)", "1000f");
@@ -162,7 +162,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.True(mainLoopCall.SpanStart < renderCall.SpanStart);
             FindCall(lateUpdate, "RecordPipelineCooldownIfNeeded", "renderMs");
 
-            var jpeg = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
+            var jpeg = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
             var pipelineMethod = FindMethod(jpeg, "AllowJpegCaptureByPipelineHealth");
             Assert.Contains(pipelineMethod.DescendantNodes().OfType<ArgumentSyntax>(),
                 a => a.NameColon?.Name.Identifier.ValueText == "requireIdlePipeline"
@@ -177,14 +177,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains(mainLoopMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "CameraFrameHealthGatePolicy.ShouldCapture");
 
-            var diagnostics = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
+            var diagnostics = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
             FindMethod(diagnostics, "RecordPipelineCooldownSkip");
             FindMethod(diagnostics, "RecordMainLoopCooldownSkip");
             var diagLiterals = GatherStringText(diagnostics);
             Assert.Contains(diagLiterals, s => s.Contains("cooldownSkip=", StringComparison.Ordinal));
             Assert.Contains(diagLiterals, s => s.Contains("mainLoopSkip=", StringComparison.Ordinal));
 
-            var sections = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs");
+            var sections = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs");
             var sectionLiterals = GatherStringText(sections);
             foreach (var label in new[]
             {

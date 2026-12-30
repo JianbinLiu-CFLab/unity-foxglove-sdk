@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void TerunTypeIdentityProjectAndFixtureContractsHold()
         {
             var memberRoot = P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModel/GenerationMember.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModel/GenerationMember.cs");
             foreach (var fieldName in new[] { "EmissionTypeName", "RawObservedTypeName" })
             {
                 var field = memberRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("EmissionTypeName", topicMemberCreation.ArgumentList.Arguments[1].Expression.ToString());
 
             var comparerRoot = P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparer.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparer.cs");
             Assert.Contains(
                 comparerRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "CompareSemantic"
@@ -47,10 +47,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[3].Expression.ToString() == "right.EmissionTypeName");
 
             Assert.True(File.Exists(P41GenPath(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs")));
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs")));
 
             var fixtureRoot = P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture.cs",
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture.cs",
                 "TERUN_FIXTURE_EXTRA");
             var fixtureClass = fixtureRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "TerunGenerationModelFixture");
@@ -74,7 +74,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void TerunValidatorWriterAndDocCommentContractsHold()
         {
             var codeGen = P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             var validateModel = P41GenSingleMethod(codeGen, "ValidateGenerationModel");
             var callValidate = validateModel.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "TerunGenerationModelValidator.Validate"
@@ -92,7 +92,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(errorCheck.SpanStart < throwError.SpanStart);
 
             var rulesRoot = P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs");
             foreach (var expectedMessage in new[]
             {
                 "Terun topic is required.",
@@ -112,7 +112,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var writerRoot = P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorJsonWriter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorJsonWriter.cs");
             var writeFloat = P41GenSingleMethod(writerRoot, "WriteFloat");
             Assert.Contains(
                 writeFloat.DescendantNodes().OfType<ThrowStatementSyntax>(),
@@ -120,13 +120,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && oc.Type.ToString() == "InvalidOperationException");
 
             var constantsComments = P41GenComments(P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorConstants.cs"));
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorConstants.cs"));
             Assert.Contains("format version", constantsComments, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("not the package", constantsComments, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("backward-incompatible", constantsComments, StringComparison.OrdinalIgnoreCase);
 
             var idRoot = P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/IdentifierUtils.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/IdentifierUtils.cs");
             var sanitizeFileStem = idRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => P41GenComments(m).Contains("File stems are not C# identifiers", StringComparison.Ordinal));
             Assert.Contains(
@@ -134,7 +134,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 r => r.Expression?.ToString() == "sb.ToString()");
 
             var normalizerComments = P41GenComments(P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunCanonicalTypeNormalizer.cs"));
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunCanonicalTypeNormalizer.cs"));
             Assert.Contains("first comma separates the inner type name", normalizerComments, StringComparison.Ordinal);
             Assert.Contains("without an assembly-qualified inner type", normalizerComments, StringComparison.Ordinal);
         }
@@ -143,13 +143,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void TerunReconcilerSchemaInfoAndBuildPreprocessContractsHold()
         {
             var codeGen = P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             Assert.Contains(
                 codeGen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "TerunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles");
 
             var schemaWriter = P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunSchemaInfoWriter.cs");
             var replaceFile = P41GenSingleMethod(schemaWriter, "ReplaceFile");
             Assert.Contains(
                 replaceFile.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -175,7 +175,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(verifyDecl.SpanStart < writeDecl.SpanStart);
 
             var buildPreprocess = P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunBuildPreprocess.cs");
             Assert.Contains(
                 buildPreprocess.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "AssetDatabase.Refresh"
@@ -221,7 +221,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
             {
-                if (File.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir.FullName;
             }
 

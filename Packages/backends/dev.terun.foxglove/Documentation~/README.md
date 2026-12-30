@@ -32,9 +32,9 @@ If you only want to run the ready-made demo project, start with `Unity2Foxglove/
 
 ## Related Entry Points
 
-- Package root: `Packages/dev.unity2foxglove.sdk`
-- Basic sample: `Packages/dev.unity2foxglove.sdk/Samples~/BasicVisualization`
-- Full demo sample: `Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization`
-- ROS2 Bridge sample: `Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample`
+- Package root: `Packages/backends/dev.terun.foxglove`
+- Basic sample: `Packages/backends/dev.terun.foxglove/Samples~/BasicVisualization`
+- Full demo sample: `Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization`
+- ROS2 Bridge sample: `Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample`
 - Standalone demo project: `Unity2Foxglove`
 - Repository build scripts: `Scripts`

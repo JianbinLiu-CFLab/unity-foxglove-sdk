@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class McapConformanceReplayAndTransportSecurityClosureContractsTests
     {
-        private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
+        private const string CoreRoot = "Packages/backends/dev.terun.foxglove";
 
         /// <summary>
         /// Verifies legacy Phase120/120B/121 conformance wiring, DataLoader backfill bounds,

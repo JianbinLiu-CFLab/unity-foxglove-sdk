@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SchemaPathsAndPlayModePreprocessContracts()
         {
-            var paths = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs");
+            var paths = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs");
             Assert.Contains(paths.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "Application.dataPath");
             Assert.Contains(GetStringLiterals(paths),
@@ -38,7 +38,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "fullCandidate"
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "assetsRoot");
 
-            var preprocess = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
+            var preprocess = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunBuildPreprocess.cs");
             Assert.Contains(preprocess.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "Unity2FoxgloveSchemaManifestGenerator.GenerateArtifacts");
             Assert.Contains(preprocess.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -46,7 +46,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "ImportAssetOptions.ForceSynchronousImport");
 
-            var playMode = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs");
+            var playMode = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestPlayModeHook.cs");
             Assert.Contains(playMode.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "Unity2FoxgloveSchemaManifestGenerator.GenerateArtifacts"
                     && inv.ArgumentList.Arguments.Count == 1
@@ -74,7 +74,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void DataLoaderPerformanceHarnessContracts()
         {
-            var result = ParseCSharp("Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceResult.cs");
+            var result = ParseCSharp("Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceResult.cs");
             var propNames = result.DescendantNodes().OfType<PropertyDeclarationSyntax>()
                 .Select(p => p.Identifier.ValueText)
                 .ToHashSet(StringComparer.Ordinal);
@@ -91,10 +91,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var runnerFiles = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Performance/Decomposed/PerformanceRunner/ResolveElapsedMilliseconds.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Performance/Decomposed/PerformanceRunner/RunMcapDataLoaderInitializeIndexed.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Performance/Decomposed/PerformanceRunner/RunMcapRecord.cs"
+                "Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.cs",
+                "Packages/backends/dev.terun.foxglove/Tests/Performance/Decomposed/PerformanceRunner/ResolveElapsedMilliseconds.cs",
+                "Packages/backends/dev.terun.foxglove/Tests/Performance/Decomposed/PerformanceRunner/RunMcapDataLoaderInitializeIndexed.cs",
+                "Packages/backends/dev.terun.foxglove/Tests/Performance/Decomposed/PerformanceRunner/RunMcapRecord.cs"
             }.Select(path => ParseCSharp(path)).ToList();
 
             var runnerStrings = runnerFiles.SelectMany(r => GetStringLiterals(r)).ToHashSet(StringComparer.Ordinal);
@@ -153,7 +153,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToHashSet(StringComparer.Ordinal);
             Assert.DoesNotContain("_activeThresholds", runnerIdentifiers);
 
-            var program = ParseCSharp("Packages/dev.unity2foxglove.sdk/Tests/Performance/Program.cs");
+            var program = ParseCSharp("Packages/backends/dev.terun.foxglove/Tests/Performance/Program.cs");
             var programStrings = GetStringLiterals(program).ToList();
             Assert.Contains(programStrings, s => s == "--thresholds");
             Assert.Contains(programStrings, s => s == "--threshold-self-test");
@@ -161,7 +161,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(program.DescendantNodes().OfType<InterpolatedStringTextSyntax>(),
                 t => t.TextToken.ValueText.Contains("could not be loaded; using built-in", StringComparison.Ordinal));
 
-            var thresholdsPath = Path.Combine(TestSources.RepoRoot, "Packages", "dev.unity2foxglove.sdk", "Tests", "Performance", "performance-thresholds.json");
+            var thresholdsPath = Path.Combine(TestSources.RepoRoot, "Packages", "backends", "dev.terun.foxglove", "Tests", "Performance", "performance-thresholds.json");
             var obj = JObject.Parse(File.ReadAllText(thresholdsPath, Encoding.UTF8));
             var defaults = Assert.IsType<JObject>(obj["defaults"]);
             Assert.IsType<JObject>(obj["scenarios"]);

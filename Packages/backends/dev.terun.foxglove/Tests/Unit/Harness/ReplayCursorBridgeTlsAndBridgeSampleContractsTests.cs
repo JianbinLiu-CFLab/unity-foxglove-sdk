@@ -26,8 +26,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class ReplayCursorBridgeTlsAndBridgeSampleContractsTests
     {
-        private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
-        private const string BridgeRoot = "Packages/dev.unity2foxglove.ros2bridge";
+        private const string CoreRoot = "Packages/backends/dev.terun.foxglove";
+        private const string BridgeRoot = "Packages/ros2/dev.terun.ros2.bridge";
 
         /// <summary>
         /// Verifies Phase139D cursor-bridge extension scaffold/TypeScript/smoke/Inspector/registry
@@ -226,7 +226,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var samplesDocLines = R2RcbAllDocLines(MarkdownContractDocument.LoadRepositoryFile(
                 CoreRoot + "/Documentation~/en/03_Samples_and_Demo_Project.md"));
-            Assert.Contains(samplesDocLines, l => l.IndexOf("dev.unity2foxglove.ros2bridge", StringComparison.Ordinal) >= 0);
+            Assert.Contains(samplesDocLines, l => l.IndexOf("dev.terun.ros2.bridge", StringComparison.Ordinal) >= 0);
             Assert.Contains(samplesDocLines, l => l.IndexOf("companion package", StringComparison.OrdinalIgnoreCase) >= 0);
 
             var sidecarReadmeLines = R2RcbAllDocLines(MarkdownContractDocument.LoadRepositoryFile(
@@ -248,7 +248,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "ROS-specific setup and sample guides are shipped by the relevant companion package.",
                 StringComparison.Ordinal) >= 0);
             Assert.Contains(docsIndexLines, l => l.IndexOf(
-                "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample",
+                "Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample",
                 StringComparison.Ordinal) >= 0);
         }
 

@@ -23,12 +23,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_rviz_and_r2fu_script_contracts";
         private const string ScriptContractTestSha256 = "12faf95d5edffc1bbae6e9fdf2c7ae3a0d4dca747485cde6f29f815ffbce1eee";
         private const string RuntimeScripts = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts";
-        private const string SamplePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter";
+        private const string SamplePath = "Packages/ros2/dev.terun.ros2.native/Samples~/ROS2 For Unity External Adapter";
 
         [Fact]
         public void Phase111FAdapterAndManualAcceptanceLifecycleContracts()
         {
-            var shellRoot = ParseR2fuCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
+            var shellRoot = ParseR2fuCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
             Assert.Contains(shellRoot.DescendantNodes().OfType<IfStatementSyntax>(),
                 s => s.Condition is BinaryExpressionSyntax b
                      && b.IsKind(SyntaxKind.LogicalOrExpression)

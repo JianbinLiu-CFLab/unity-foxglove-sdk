@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TerunCodegenBuildHookAndScannerContractsHold()
         {
-            var codegenRoot = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+            var codegenRoot = CodegenSurfaceParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             Assert.True(codegenRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "WriteSourceFileIfChanged"));
             var genManifest = codegenRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -32,16 +32,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("schema info", genManifestDoc, StringComparison.Ordinal);
             Assert.Contains("generation descriptor", genManifestDoc, StringComparison.Ordinal);
 
-            var buildRoot = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
+            var buildRoot = CodegenSurfaceParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunBuildPreprocess.cs");
             Assert.True(buildRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "WriteTextIfChanged"));
 
-            var hookRoot = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs");
+            var hookRoot = CodegenSurfaceParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestPlayModeHook.cs");
             var hookComments = CodegenSurfaceGatherComments(hookRoot);
             Assert.Contains("artifact set", hookComments, StringComparison.Ordinal);
             Assert.Contains("next Play attempt", hookComments, StringComparison.Ordinal);
 
-            var scannerRoot = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
+            var scannerRoot = CodegenSurfaceParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunAssemblyScanner.cs");
             Assert.True(scannerRoot.DescendantNodes().OfType<CatchClauseSyntax>().Any(cc =>
                 cc.Declaration != null
                 && cc.Declaration.Type.ToString() == "ReflectionTypeLoadException"
@@ -55,10 +55,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void MessagePackCompileSurfaceLinksMaintainedFiles()
         {
-            var propsIncludes = CodegenSurfaceReadCompileIncludes("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props");
+            var propsIncludes = CodegenSurfaceReadCompileIncludes("Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props");
 
             Assert.Contains(propsIncludes, p => p.EndsWith("Editor/Terun/TerunReflectionTypeShapeBuilder.cs", StringComparison.Ordinal));
-            Assert.True(File.Exists(Path.Combine(CodegenSurfaceRepoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs")));
+            Assert.True(File.Exists(Path.Combine(CodegenSurfaceRepoRoot, "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs")));
 
             foreach (var name in new[]
                      {
@@ -74,7 +74,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TerunEncodingInspectorMapsExplicitEnumValues()
         {
-            var root = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunEncodingEditorLabels.cs");
+            var root = CodegenSurfaceParse("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunEncodingEditorLabels.cs");
             var draw = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "DrawTerunEncoding");
 

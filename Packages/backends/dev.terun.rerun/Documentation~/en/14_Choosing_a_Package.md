@@ -4,7 +4,7 @@ This repository contains two independent products. Each Unity project uses one o
 
 | | Rerun package | Foxglove SDK |
 | --- | --- | --- |
-| Package | `dev.unity2foxglove.rerun` | `dev.unity2foxglove.sdk` |
+| Package | `dev.terun.rerun` | `dev.terun.foxglove` |
 | Viewer | Rerun Viewer | Foxglove |
 | Recordings | `.rrd` | `.mcap` |
 | Replay in Unity | Poses and boxes | Poses and more, see its manual |
@@ -12,7 +12,7 @@ This repository contains two independent products. Each Unity project uses one o
 | Fields of a class | `[Terun]` | `[Terun]` |
 | Commands from the viewer to Unity | No. A local control page for demos only | Parameters, services and publishing |
 | Virtual lidar and IMU sensors | No. A script provides the data | Yes |
-| ROS 2 | No | With `dev.unity2foxglove.ros2bridge` or `dev.unity2foxglove.ros2forunity` |
+| ROS 2 | No | With `dev.terun.ros2.bridge` or `dev.terun.ros2.native` |
 
 Choose by the viewer that your team uses. Choose the Foxglove SDK if you need ROS 2 or want to change values in Unity from the viewer.
 

@@ -66,7 +66,7 @@ namespace Probe
         {
             var paths = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
+                "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
                 "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.8/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
             };
 
@@ -89,7 +89,7 @@ namespace Probe
             var live = TestSources.Text(
                 "Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs");
             var package = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs");
+                "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs");
 
             Assert.Equal(live, package);
         }
@@ -98,7 +98,7 @@ namespace Probe
         public void ManifestFirstPublishMoveParticipatesInRetryBoundary()
         {
             var root = CSharpSyntaxTree.ParseText(TestSources.Text(
-                    "Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestWriter.cs"))
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestWriter.cs"))
                 .GetCompilationUnitRoot();
             var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(candidate => candidate.Identifier.ValueText == "ReplaceFile");

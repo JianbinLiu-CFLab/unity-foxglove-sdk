@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var liveScene = TestSources.Text("Unity2Foxglove/Assets/Scenes/SampleScene.unity");
             var packageScene = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity");
+                "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity");
 
             foreach (var scene in new[] { liveScene, packageScene })
             {
@@ -68,7 +68,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var liveScene = TestSources.Text("Unity2Foxglove/Assets/Scenes/SampleScene.unity");
             var packageScene = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity");
+                "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity");
 
             foreach (var scene in new[] { liveScene, packageScene })
                 Assert.NotEmpty(scene);
@@ -78,7 +78,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void DotNetTestSourcesHaveAnExplicitDisabledUnityAssemblyBoundary()
         {
             var asmdef = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unity.FoxgloveSDK.DotNetTests.asmdef");
+                "Packages/backends/dev.terun.foxglove/Tests/Unity.FoxgloveSDK.DotNetTests.asmdef");
 
             Assert.NotEmpty(asmdef);
         }
@@ -104,10 +104,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityStringSmoke.cs");
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs");
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");
-            VerifyRunInBackgroundRestore("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs");
-            VerifyRunInBackgroundRestore("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 PointCloud2 Acceptance/Rviz2PointCloud2Sample.cs");
-            VerifyRunInBackgroundRestore("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArraySample.cs");
-            VerifyRunInBackgroundRestore("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/Ros2StandardMessagesSample.cs");
+            VerifyRunInBackgroundRestore("Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs");
+            VerifyRunInBackgroundRestore("Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 PointCloud2 Acceptance/Rviz2PointCloud2Sample.cs");
+            VerifyRunInBackgroundRestore("Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArraySample.cs");
+            VerifyRunInBackgroundRestore("Packages/ros2/dev.terun.ros2.native/Samples~/ROS2 Standard Message Expansion/Ros2StandardMessagesSample.cs");
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs");
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/RViz2 PointCloud2 Acceptance/Rviz2PointCloud2Sample.cs");
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/RViz2 MarkerArray Acceptance/Rviz2MarkerArraySample.cs");

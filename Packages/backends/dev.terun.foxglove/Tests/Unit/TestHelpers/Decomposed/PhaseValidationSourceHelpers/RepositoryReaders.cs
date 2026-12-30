@@ -65,58 +65,58 @@ namespace Unity.FoxgloveSDK.Tests
 
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayEngine.cs",
                     StringComparison.Ordinal))
                 return ReadMcapReplayEngineSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs",
                     StringComparison.Ordinal))
                 return ReadMediaFoundationH264EncoderSidecarSources(root);
 
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs",
                     StringComparison.Ordinal))
                 return ReadFoxgloveRuntimeSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs",
                     StringComparison.Ordinal))
                 return ReadFoxgloveSessionSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWsBackend.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/ManagedWsBackend.cs",
                     StringComparison.Ordinal))
                 return ReadManagedWsBackendSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeOutboundScheduler.cs",
+                    "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeOutboundScheduler.cs",
                     StringComparison.Ordinal))
                 return ReadRos2BridgeOutboundSchedulerSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntime.cs",
+                    "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeRuntime.cs",
                     StringComparison.Ordinal))
                 return ReadRos2BridgeRuntimeSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/Ros2CustomCdrEmitter.cs",
+                    "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/Ros2CustomCdrEmitter.cs",
                     StringComparison.Ordinal))
                 return ReadRos2CustomCdrEmitterSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs",
+                    "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs",
                     StringComparison.Ordinal))
                 return ReadRos2ForUnitySubscriptionHubSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs",
+                    "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs",
                     StringComparison.Ordinal))
                 return ReadRos2ForUnityCustomTypesupportSelectionTransactionSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
                     StringComparison.Ordinal))
                 return ReadCameraPublisherEditorSources();
             if (string.Equals(
@@ -381,7 +381,8 @@ namespace Unity.FoxgloveSDK.Tests
             var sessionRoot = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Core",
                 "Session");
@@ -452,10 +453,10 @@ namespace Unity.FoxgloveSDK.Tests
             var root = FindRequiredRepoRoot();
             var paths = new[]
             {
-                Path.Combine(root, "Packages", "dev.unity2foxglove.ros2bridge", "Runtime", "Ros2Bridge", "Ros2BridgeOutboundScheduler.cs"),
-                Path.Combine(root, "Packages", "dev.unity2foxglove.ros2bridge", "Runtime", "Ros2Bridge", "Decomposed", "Ros2BridgeOutboundScheduler", "StateAndConstruction.cs"),
-                Path.Combine(root, "Packages", "dev.unity2foxglove.ros2bridge", "Runtime", "Ros2Bridge", "Decomposed", "Ros2BridgeOutboundScheduler", "AdmissionAndWrites.cs"),
-                Path.Combine(root, "Packages", "dev.unity2foxglove.ros2bridge", "Runtime", "Ros2Bridge", "Decomposed", "Ros2BridgeOutboundScheduler", "LifecycleAndAccounting.cs"),
+                Path.Combine(root, "Packages", "ros2", "dev.terun.ros2.bridge", "Runtime", "Ros2Bridge", "Ros2BridgeOutboundScheduler.cs"),
+                Path.Combine(root, "Packages", "ros2", "dev.terun.ros2.bridge", "Runtime", "Ros2Bridge", "Decomposed", "Ros2BridgeOutboundScheduler", "StateAndConstruction.cs"),
+                Path.Combine(root, "Packages", "ros2", "dev.terun.ros2.bridge", "Runtime", "Ros2Bridge", "Decomposed", "Ros2BridgeOutboundScheduler", "AdmissionAndWrites.cs"),
+                Path.Combine(root, "Packages", "ros2", "dev.terun.ros2.bridge", "Runtime", "Ros2Bridge", "Decomposed", "Ros2BridgeOutboundScheduler", "LifecycleAndAccounting.cs"),
             };
 
             foreach (var path in paths)
@@ -472,7 +473,8 @@ namespace Unity.FoxgloveSDK.Tests
             var facadePath = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "IO",
                 "Mcap",
@@ -480,7 +482,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "McapReplayEngine.cs");
             var fragmentPaths = new[]
             {
-                Path.Combine(root, "Packages", "dev.unity2foxglove.sdk", "Runtime", "IO", "Mcap", "Replay", "McapReplayEngine.Tick.cs")
+                Path.Combine(root, "Packages", "backends", "dev.terun.foxglove", "Runtime", "IO", "Mcap", "Replay", "McapReplayEngine.Tick.cs")
             };
 
             if (!File.Exists(facadePath))

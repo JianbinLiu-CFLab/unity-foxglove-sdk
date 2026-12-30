@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CameraPublisherEditorAsyncAndBrowseContractsHold()
         {
-            var paths = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Paths.cs");
+            var paths = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Paths.cs");
             var startFfmpeg = FindMethod(paths, "StartFfmpegCheck");
             Assert.True(TaskRunInvokes(startFfmpeg, "FfmpegExecutableCheck.Check"));
             Assert.Contains(startFfmpeg.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
@@ -52,13 +52,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 b => b.IsKind(SyntaxKind.EqualsExpression)
                     && SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("serializedObject.targetObject == null")));
 
-            var windows = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Windows.cs");
+            var windows = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Windows.cs");
             Assert.Contains(windows.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "windowStillAlive"
                     && v.Initializer != null
                     && SyntaxFactory.AreEquivalent(v.Initializer.Value, SyntaxFactory.ParseExpression("this != null")));
 
-            var sections = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs");
+            var sections = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs");
             Assert.Contains(sections.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "StartOpenH264Check"
                     && i.ArgumentList.Arguments.Count == 2
@@ -67,7 +67,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(paths.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "ScheduleBrowsePath");
 
-            var editor = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
+            var editor = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             var onDisable = FindMethod(editor, "OnDisable");
             Assert.Contains(onDisable.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
@@ -86,7 +86,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void McapPreflightAndEvidenceEditorContractsHold()
         {
-            var preflight = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/McapReplayPreflightDrawer.cs");
+            var preflight = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Manager/McapReplayPreflightDrawer.cs");
             var startAnalyze = FindMethod(preflight, "StartAnalyzeReplayMcap");
             Assert.True(TaskRunInvokes(startAnalyze, "AnalyzeReplayMcapWorker"));
             Assert.Contains(startAnalyze.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
@@ -116,7 +116,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 c => c.Declaration?.Type.ToString() == "Exception" && c.Declaration.Identifier.ValueText == "ex");
             Assert.Contains(GatherStringLiterals(findLatest), s => s.Contains("Skipping unreadable MCAP", StringComparison.Ordinal));
 
-            var mcap = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
+            var mcap = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
             var openEvidence = FindMethod(mcap, "OpenCurrentEvidenceRoot");
             Assert.Contains(mcap.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "OpenCurrentEvidenceRoot" && i.ArgumentList.Arguments.Count == 0);
@@ -132,7 +132,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManagerRootCaAndCameraInfoCacheContractsHold()
         {
-            var manager = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+            var manager = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             VerifyField(manager, "_cachedRootCaFingerprintPath", "string", isStatic: false);
             FindMethod(manager, "GetCachedRootCaFingerprint");
             VerifyField(manager, "_lastRootCaDistributorPath", "string", isStatic: true);
@@ -141,7 +141,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.ToString() == "PlayModeStateChange.EnteredEditMode");
             VerifyField(manager, "_connectionSecurityExpanded", "bool", isStatic: false);
 
-            var cameraInfo = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraInfoPublisherEditor.cs");
+            var cameraInfo = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraInfoPublisherEditor.cs");
             Assert.Contains(cameraInfo.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression is MemberAccessExpressionSyntax ma
                     && ma.Name.Identifier.ValueText == "TryGetValue"

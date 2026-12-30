@@ -1,7 +1,7 @@
 import pathlib
 import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-SELECTOR = ROOT / 'Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs'
+SELECTOR = ROOT / 'Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs'
 SELECTOR_SECTIONS = (
     'SessionAndCommunication.cs',
     'RestartAndEnvironment.cs',

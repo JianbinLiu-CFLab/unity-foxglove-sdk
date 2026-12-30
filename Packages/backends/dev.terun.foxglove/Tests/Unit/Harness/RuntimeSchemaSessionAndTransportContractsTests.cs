@@ -23,24 +23,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class RuntimeSchemaSessionAndTransportContractsTests
     {
-        private const string SchemaInfoWriterPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs";
-        private const string ModelValidatorPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs";
-        private const string ManifestHasherPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestHasher.cs";
-        private const string AssetRegistryPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs";
-        private const string SessionParamsPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Parameters.cs";
-        private const string GraphHandlerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs";
-        private const string SessionServicesPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs";
-        private const string ServiceValidatorPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceValidator.cs";
-        private const string DtoReflectionMembersPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoReflectionMembers.cs";
-        private const string ServiceSchemaBuilderPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceSchema/TerunServiceSchemaReflectionBuilder.cs";
-        private const string McapDataLoaderPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs";
-        private const string R2fuSelectionPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs";
+        private const string SchemaInfoWriterPath = "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunSchemaInfoWriter.cs";
+        private const string ModelValidatorPath = "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs";
+        private const string ManifestHasherPath = "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunManifest/TerunManifestHasher.cs";
+        private const string AssetRegistryPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Assets/FoxgloveAssetRegistry.cs";
+        private const string SessionParamsPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.Parameters.cs";
+        private const string GraphHandlerPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/SessionGraphHandler.cs";
+        private const string SessionServicesPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.Services.cs";
+        private const string ServiceValidatorPath = "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunServiceValidator.cs";
+        private const string DtoReflectionMembersPath = "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoReflectionMembers.cs";
+        private const string ServiceSchemaBuilderPath = "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunServiceSchema/TerunServiceSchemaReflectionBuilder.cs";
+        private const string McapDataLoaderPath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs";
+        private const string R2fuSelectionPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs";
         private const string Phase127SmokePath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs";
-        private const string WsSendQueuePath = "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs";
-        private const string WsConnectionPath = "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs";
-        private const string BinaryEncodingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs";
-        private const string McapReplayEnginePath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs";
-        private const string CursorEndpointPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs";
+        private const string WsSendQueuePath = "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsSendQueue.cs";
+        private const string WsConnectionPath = "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsConnection.cs";
+        private const string BinaryEncodingPath = "Packages/backends/dev.terun.foxglove/Runtime/Protocol/BinaryEncoding.cs";
+        private const string McapReplayEnginePath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayEngine.cs";
+        private const string CursorEndpointPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs";
 
         /// <summary>
         /// Verifies Phase 164-49 schema/hasher and Phase 164-4 asset/parameter/graph/service hot-path contracts.

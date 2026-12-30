@@ -21,7 +21,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = Path.Combine(
                 RepoRoot,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Editor",
                 "SourceGenerators",
                 "src");
@@ -39,7 +40,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = Path.Combine(
                 RepoRoot,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Editor",
                 "Manager");
             if (!Directory.Exists(dir))
@@ -56,7 +58,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = Path.Combine(
                 RepoRoot,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Components",
                 "Manager");
@@ -157,8 +160,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var paths = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.Tick.cs"
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayEngine.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayEngine.Tick.cs"
             };
 
             var facade = TextWithoutComposition(paths[0]);

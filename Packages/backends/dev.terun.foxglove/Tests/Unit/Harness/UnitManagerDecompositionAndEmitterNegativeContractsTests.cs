@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ManagerStateAndStructureDecompositionContractsHold()
         {
             var serverRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             U2MdeAssertNoMethodNames(serverRoots,
                 "StartRemoteMcapFileServerIfNeeded",
                 "StartReplayCursorEndpointIfNeeded",
@@ -40,9 +40,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var partialPath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.RemoteMcap.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.ReplayCursor.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.Secrets.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.RemoteMcap.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.ReplayCursor.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.Secrets.cs",
                      })
             {
                 var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(partialPath);
@@ -52,14 +52,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var setupRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
             U2MdeAssertNoFieldNames(setupRoots, "_pendingRecordingSidecar");
 
             foreach (var statePath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/RecordingRuntimeState.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/ReplayRuntimeState.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/StatisticsRuntimeState.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/RecordingRuntimeState.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/ReplayRuntimeState.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/StatisticsRuntimeState.cs",
                      })
             {
                 var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(statePath);
@@ -73,7 +73,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var managerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             U2MdeAssertNoFieldNames(managerRoots,
                 "_cachedReplayFilePathInput",
                 "_cachedResolvedReplayFilePath",
@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var diagnosticsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs");
             U2MdeAssertNoFieldNames(diagnosticsRoots,
                 "_publishCadenceDiagnostics",
                 "_nextPublishCadenceDiagnosticsSummaryTime",
@@ -103,7 +103,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "_frameStallStageRuntimeTickMs");
 
             var clientEventsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
             foreach (var root in clientEventsRoots)
             {
                 var evtStruct = root.DescendantNodes().OfType<StructDeclarationSyntax>()
@@ -129,7 +129,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SharedEmitterLegacyParityAndMcapReaderNegativeContractsHold()
         {
             var validatorRoots = U2MdeParseDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
             var isNativeContainer = validatorRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "IsUnityNativeContainerTypeName"))
                 .ToArray();
@@ -138,7 +138,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Empty(method.DescendantNodes().OfType<ImplicitArrayCreationExpressionSyntax>());
 
             var modelRoots = U2MdeParseDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
             var selectCanonical = modelRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "SelectCanonicalSourceType"))
                 .ToArray();
@@ -150,12 +150,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "ElementTypeName", StringComparison.Ordinal));
 
             var comparerRoots = U2MdeParseDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparer.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparer.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(comparerRoots, "Except");
             RoslynNegativeContractAssert.AssertNoInvocation(comparerRoots, "Intersect");
 
             var reconcilerRoots = U2MdeParseDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGeneratedSourceReconciler.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGeneratedSourceReconciler.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 reconcilerRoots,
                 "ReadAllText",
@@ -166,7 +166,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoUsingDirective(reconcilerRoots, "System.Linq");
 
             var codegenRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 codegenRoots,
                 "WriteAllBytes",
@@ -184,7 +184,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var buildPreprocessRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunBuildPreprocess.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 buildPreprocessRoots,
                 "WriteAllText",
@@ -195,7 +195,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(inv.ArgumentList.Arguments[1].Expression.ToString(), "linkXml", StringComparison.Ordinal));
 
             var mcapReaderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapReader.cs");
             U2MdeAssertNoMethodNames(mcapReaderRoots, "EnumerateChunkPrivateRecords");
         }
 

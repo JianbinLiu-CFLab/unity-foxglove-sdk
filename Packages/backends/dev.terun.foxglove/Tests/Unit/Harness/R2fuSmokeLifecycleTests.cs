@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             foreach (var root in new[]
             {
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~",
+                "Packages/ros2/dev.terun.ros2.native/Samples~",
                 "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1"
             })
             {
@@ -87,7 +87,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             foreach (var root in new[]
             {
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~",
+                "Packages/ros2/dev.terun.ros2.native/Samples~",
                 "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1"
             })
             {

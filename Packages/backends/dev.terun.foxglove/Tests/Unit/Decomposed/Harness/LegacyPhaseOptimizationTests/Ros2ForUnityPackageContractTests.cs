@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class Ros2ForUnityPackageContractTests
     {
         private const string ManifestPath =
-            "Packages/dev.unity2foxglove.ros2forunity/Compliance/ros2-for-unity-adoption-manifest.json";
+            "Packages/ros2/dev.terun.ros2.native/Compliance/ros2-for-unity-adoption-manifest.json";
 
         [Fact]
         public void ComplianceHashesAreLowercase()
@@ -44,7 +44,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 manifest.RootElement.GetProperty("supportedRuntimePackages").EnumerateArray(),
                 item => item.GetProperty("runtimeId").GetString() == "r2fu-lyrical-win64");
             var notices = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/Compliance/r2fu-lyrical-win64-runtime-notices.md");
+                "Packages/ros2/dev.terun.ros2.native/Compliance/r2fu-lyrical-win64-runtime-notices.md");
             var hashRow = Assert.Single(notices.TableRows, row => row.Cells[0] == "SHA-256");
 
             Assert.Equal(runtime.GetProperty("artifactSha256").GetString(), hashRow.Cells[1].Trim('`'));

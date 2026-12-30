@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SensorKinematicsVideoDiagAndBuilderContractsHold()
         {
-            var converter = P44SlParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Utilities/CoordinateConverter.cs");
+            var converter = P44SlParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Utilities/CoordinateConverter.cs");
             var angularMethod = converter.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "UnityToFoxgloveAngularVelocity");
             Assert.Contains(
@@ -33,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && o.ArgumentList.Arguments[1].Expression.ToString() == "angular.x"
                     && o.ArgumentList.Arguments[2].Expression.ToString() == "-angular.y");
 
-            var virtualImu = P44SlParse("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
+            var virtualImu = P44SlParse("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Imu/VirtualImu.cs");
             var createSample = virtualImu.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "CreateSample");
             Assert.Contains(
@@ -45,20 +45,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 virtualImu.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "Update" && m.ParameterList.Parameters.Count == 0);
 
-            var scheduler = P44SlParse("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
+            var scheduler = P44SlParse("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
             Assert.Contains(
                 scheduler.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "LidarScanTiming.AcquisitionOffsetSeconds"
                     && i.ArgumentList.Arguments.Any(a => a.ToString().Contains("timeOffset", StringComparison.Ordinal))
                     && i.ArgumentList.Arguments.Any(a => a.ToString().Contains("fixedDeltaTimeSeconds", StringComparison.Ordinal)));
 
-            var subReg = P44SlParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
+            var subReg = P44SlParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Registries/SubscriptionRegistry.cs");
             Assert.Contains(
                 subReg.DescendantNodes().OfType<GenericNameSyntax>(),
                 g => g.ToString() == "Dictionary<uint, HashSet<(uint clientId, uint subscriptionId)>>");
 
             var videoPipe = P44SlParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
             var submitVideo = videoPipe.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "SubmitVideoFrame");
             Assert.Contains(
@@ -69,7 +69,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 v => v.Identifier.ValueText == "captureHeight" && v.Initializer?.Value.ToString() == "identity.Height");
 
             var camDiag = P44SlParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
             Assert.Contains(
                 camDiag.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression)
@@ -80,7 +80,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("videoSubmitMs", diagInterpolated, StringComparison.Ordinal);
             Assert.Contains("videoDrainMs", diagInterpolated, StringComparison.Ordinal);
 
-            var bin = P44SlParse("Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs");
+            var bin = P44SlParse("Packages/backends/dev.terun.foxglove/Runtime/Protocol/BinaryEncoding.cs");
             Assert.Contains(
                 bin.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "Ros1EncodingBytes"));
@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[2].Expression.ToString() == "StringComparison.Ordinal");
 
             var packedBuilder = P44SlParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
             Assert.Contains(
                 packedBuilder.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "Build"
@@ -106,7 +106,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.ParameterList.Parameters[0].Type?.ToString() == "PointCloudFrame");
 
             var nativePackedBuilder = P44SlParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
             Assert.Contains(
                 nativePackedBuilder.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "BuildVirtualLidarFullStride"
@@ -115,7 +115,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.ReturnType.ToString() == "PointCloudPackedData");
 
             var timeUtil = P44SlParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs");
             var nowUnix = timeUtil.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "NowUnixTimeNs");
             Assert.Contains(
@@ -123,12 +123,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "Stopwatch.GetTimestamp");
 
             var pcMsgBuilder = P44SlParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs");
             var pcTrivia = string.Concat(pcMsgBuilder.DescendantTrivia().Select(t => t.ToFullString()));
             Assert.Contains("already copied these bytes", pcTrivia, StringComparison.Ordinal);
 
             var camCal = P44SlParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/CameraCalibrationMessageBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/CameraCalibrationMessageBuilder.cs");
             var camCalMethods = camCal.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Select(m => m.Identifier.ValueText)
                 .ToHashSet(StringComparer.Ordinal);
@@ -136,7 +136,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("CreateAutoIntrinsicsArrays", camCalMethods);
 
             var foxJson = P44SlParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunJsonSchemaBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunJsonSchemaBuilder.cs");
             var foxJsonTrivia = string.Concat(foxJson.DescendantTrivia().Select(t => t.ToFullString()));
             Assert.Contains("JSON has no NaN/Infinity literal", foxJsonTrivia, StringComparison.Ordinal);
         }
@@ -145,7 +145,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void PublisherLifecycleMediaFoundationAndCertDistributorContractsHold()
         {
             var pubBase = P44SlParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var onEnable = pubBase.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "OnEnable");
             var assigns = onEnable.DescendantNodes().OfType<AssignmentExpressionSyntax>()
@@ -158,7 +158,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(assigns, a => a.Left.ToString() == "_lastOrdinaryTransportWarningKey" && a.Right.ToString() == "null");
 
             var mfTrees = P44SlParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
             Assert.Contains(
                 mfTrees.SelectMany(t => t.DescendantNodes().OfType<FieldDeclarationSyntax>()),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
@@ -185,7 +185,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 s => s.Condition.ToString() == "_outputCount >= _maxOutputQueue");
 
             var dist = P44SlParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveCertificateDistributor.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/Security/FoxgloveCertificateDistributor.cs");
             Assert.Contains(
                 dist.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
@@ -246,7 +246,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null)
             {
-                if (File.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir.FullName;
                 dir = dir.Parent;
             }

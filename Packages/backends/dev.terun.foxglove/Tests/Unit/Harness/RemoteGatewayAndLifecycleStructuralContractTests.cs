@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RemoteGatewayPackageAndBoundaryContracts()
         {
-            const string pkgRoot = "Packages/dev.unity2foxglove.remotegateway.win64";
+            const string pkgRoot = "Packages/backends/dev.terun.foxglove.gateway.win64";
             using (var asmdef = JsonDocument.Parse(File.ReadAllBytes(RepoPath(pkgRoot + "/Runtime/Unity.FoxgloveSDK.RemoteGateway.asmdef"))))
             {
                 Assert.Equal("Unity.FoxgloveSDK.RemoteGateway", asmdef.RootElement.GetProperty("name").GetString());
@@ -53,7 +53,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             AssertPythonRegressionPinned(ScriptContractTestPath, ScriptContractTestSha256);
 
-            var mirrorContract = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Routing/FoxgloveMirrorSink.cs");
+            var mirrorContract = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Routing/FoxgloveMirrorSink.cs");
             Assert.Contains(mirrorContract.DescendantNodes().OfType<InterfaceDeclarationSyntax>(),
                 i => i.Identifier.ValueText == "IFoxgloveMirrorSink" && i.Modifiers.Any(SyntaxKind.PublicKeyword));
 
@@ -161,7 +161,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase140_1StartupAndProviderContracts()
         {
-            var server = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+            var server = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var startServer = GetMethod(server, "StartServer");
             var startupTry = startServer.DescendantNodes().OfType<TryStatementSyntax>()
                 .FirstOrDefault(t => t.Block.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv => inv.Expression.ToString() == "SetupRecording")
@@ -200,7 +200,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && oc.ArgumentList.Arguments[1].Expression is ParenthesizedLambdaExpressionSyntax lam
                 && lam.Body.ToString() == "_runtime?.DisableReplay()");
 
-            var linkXml = XDocument.Load(RepoPath("Packages/dev.unity2foxglove.sdk/Runtime/link.xml"));
+            var linkXml = XDocument.Load(RepoPath("Packages/backends/dev.terun.foxglove/Runtime/link.xml"));
             var preserved = new HashSet<string>(
                 linkXml.Descendants("assembly")
                     .Where(e => string.Equals((string)e.Attribute("preserve"), "all", StringComparison.Ordinal))
@@ -209,7 +209,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("Unity.FoxgloveSDK.Proto", preserved);
             Assert.Contains("Google.Protobuf", preserved);
 
-            var ros2Policy = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2NativeOutputPolicy.cs", R2fuEditorSymbols);
+            var ros2Policy = ParseCSharp("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2NativeOutputPolicy.cs", R2fuEditorSymbols);
             Assert.Contains(ros2Policy.DescendantTrivia(),
                 t => t.ToString().Contains("Unity main thread", StringComparison.Ordinal));
             var enabledProp = ros2Policy.DescendantNodes().OfType<PropertyDeclarationSyntax>()
@@ -229,13 +229,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && g.TypeArgumentList.Arguments.Count == 1
                     && g.TypeArgumentList.Arguments[0].ToString() == "TerunRos2TransportProvider");
 
-            var sharedClock = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
+            var sharedClock = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
             var clockTrivia = string.Concat(sharedClock.DescendantTrivia().Select(t => t.ToString()));
             Assert.Contains("main-thread-only", clockTrivia, StringComparison.Ordinal);
             Assert.Contains("not synchronized", clockTrivia, StringComparison.Ordinal);
 
             var providerTrees = ParseCSharpWithDecomposed(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
                 UnityPlayerSymbols);
             var providerFields = providerTrees.SelectMany(t => t.DescendantNodes().OfType<FieldDeclarationSyntax>()).ToList();
             Assert.Contains(providerFields, f => f.AttributeLists.SelectMany(al => al.Attributes).Any(a => a.Name.ToString() == "SerializeField")
@@ -264,7 +264,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && v.Initializer?.Value is InvocationExpressionSyntax call
                     && call.Expression.ToString() == createRuntime.Identifier.ValueText);
 
-            var managerProviders = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
+            var managerProviders = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var configure = GetMethod(managerProviders, "ConfigureTerunTransports");
             var configureTrivia = string.Concat(configure.GetLeadingTrivia().Select(t => t.ToString()));
             Assert.Contains("Active snapshots are", configureTrivia, StringComparison.Ordinal);
@@ -286,7 +286,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             foreach (var symbols in new[] { R2fuEditorSymbols, R2fuPlayerSymbols })
             {
-                var gate = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs", symbols);
+                var gate = ParseCSharp("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs", symbols);
                 Assert.Contains(gate.DescendantNodes().OfType<ClassDeclarationSyntax>(),
                     c => c.Identifier.ValueText == "Ros2ForUnityNativeBridgeLifecycleGate"
                         && c.Modifiers.Any(SyntaxKind.InternalKeyword)
@@ -328,7 +328,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 }
             }
 
-            var diagnostics = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs");
+            var diagnostics = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs");
             var recordStall = GetMethod(diagnostics, "RecordFrameStallDiagnosticsIfNeeded");
             var disabledBranch = recordStall.DescendantNodes().OfType<IfStatementSyntax>()
                 .FirstOrDefault(s => s.Condition.ToString() == "!_frameStallDiagnosticsEnabled");
@@ -341,7 +341,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         a.Left.ToString() == "_statisticsState.FrameStallDiagnosticsWasEnabled"
                         && a.Right.IsKind(SyntaxKind.FalseLiteralExpression)));
 
-            var replayState = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/ReplayRuntimeState.cs");
+            var replayState = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/ReplayRuntimeState.cs");
             var replayFields = new HashSet<string>(
                 replayState.DescendantNodes().OfType<FieldDeclarationSyntax>()
                     .Where(f => f.Modifiers.Any(SyntaxKind.InternalKeyword) && f.Declaration.Type.ToString() == "string")
@@ -351,7 +351,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("CachedResolvedReplayFilePath", replayFields);
             Assert.Contains("CachedReplayFilePathInput", replayFields);
 
-            var manager = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+            var manager = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             Assert.Contains(manager.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                     && f.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)
@@ -377,17 +377,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && v.Initializer != null
                         && IsStringLiteral(v.Initializer.Value, string.Empty)));
 
-            var managerEditor = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+            var managerEditor = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             Assert.Contains(managerEditor.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_remoteMcapFileServerTokenProperty"));
-            var mcapEditor = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
+            var mcapEditor = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
             Assert.Contains(mcapEditor.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "DrawPasswordProperty"
                     && inv.ArgumentList.Arguments.Count == 2
                     && IsStringLiteral(inv.ArgumentList.Arguments[0].Expression, "_remoteMcapFileServerToken")
                     && IsStringLiteral(inv.ArgumentList.Arguments[1].Expression, "Bearer Token"));
 
-            var server = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+            var server = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var stopServer = server.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .FirstOrDefault(m => m.Identifier.ValueText == "StopServer" && m.ParameterList.Parameters.Count == 1);
             Assert.NotNull(stopServer);

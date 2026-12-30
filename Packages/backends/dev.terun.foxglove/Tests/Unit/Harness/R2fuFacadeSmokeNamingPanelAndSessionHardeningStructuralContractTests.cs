@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests
     {
         private const string RuntimeTestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
+            "Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props";
 
         /// <summary>
         /// Verifies batch-mode guards and error logging in the R2FU define installer, manifest and
@@ -37,7 +37,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void R2fuDefineInstallerSelectionAndFacadeDocContractsHold()
         {
             var installer = ParseTree(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeDefineInstaller.cs",
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeDefineInstaller.cs",
                 "UNITY_5_3_OR_NEWER",
                 "UNITY_EDITOR",
                 "UNITY_EDITOR_WIN");
@@ -53,7 +53,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasCall(reconcileMethod, "Ros2ForUnityRuntimeSelection.GetStatus"));
 
             var selection = ParseTree(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs",
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs",
                 "UNITY_5_3_OR_NEWER",
                 "UNITY_EDITOR",
                 "UNITY_EDITOR_WIN");
@@ -62,7 +62,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasCallAnyArgs(switchMethod, "Client.Resolve"));
 
             var manifest = ParseTree(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Manifest.cs",
+                "Packages/ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Manifest.cs",
                 "UNITY_5_3_OR_NEWER",
                 "UNITY_EDITOR",
                 "UNITY_EDITOR_WIN");
@@ -71,7 +71,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(FindMethod(manifest, "AddRuntimePackageDependency"));
 
             var discovery = ParseTree(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Discovery.cs",
+                "Packages/ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Discovery.cs",
                 "UNITY_5_3_OR_NEWER",
                 "UNITY_EDITOR",
                 "UNITY_EDITOR_WIN");
@@ -79,8 +79,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var asmdefRel in new[]
             {
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2Foxglove.Ros2ForUnity.asmdef",
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Unity2Foxglove.Ros2ForUnity.asmdef",
+                "Packages/ros2/dev.terun.ros2.native/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef",
             })
             {
                 using (var doc = JsonDocument.Parse(File.ReadAllText(ResolveFile(asmdefRel))))
@@ -89,24 +89,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 }
             }
 
-            var contextComments = GatherCommentTrivia(ParseTree("Packages/dev.unity2foxglove.ros2forunity/Runtime/IUnity2FoxgloveRos2Context.cs"));
+            var contextComments = GatherCommentTrivia(ParseTree("Packages/ros2/dev.terun.ros2.native/Runtime/IUnity2FoxgloveRos2Context.cs"));
             Assert.Contains(contextComments, c => c.IndexOf("Facade-only contexts return", StringComparison.Ordinal) >= 0);
             Assert.Contains(contextComments, c => c.IndexOf("after disposal; the shared unavailable singleton remains", StringComparison.Ordinal) >= 0);
             Assert.Contains(contextComments, c => c.IndexOf("Creates or returns a node boundary", StringComparison.Ordinal) >= 0);
 
-            var nodeComments = GatherCommentTrivia(ParseTree("Packages/dev.unity2foxglove.ros2forunity/Runtime/IUnity2FoxgloveRos2Node.cs"));
+            var nodeComments = GatherCommentTrivia(ParseTree("Packages/ros2/dev.terun.ros2.native/Runtime/IUnity2FoxgloveRos2Node.cs"));
             Assert.Contains(nodeComments, c => c.IndexOf("returned disposable intentionally remains", StringComparison.Ordinal) >= 0);
 
-            var pubComments = GatherCommentTrivia(ParseTree("Packages/dev.unity2foxglove.ros2forunity/Runtime/IUnity2FoxgloveRos2Publisher.cs"));
+            var pubComments = GatherCommentTrivia(ParseTree("Packages/ros2/dev.terun.ros2.native/Runtime/IUnity2FoxgloveRos2Publisher.cs"));
             Assert.Contains(pubComments, c => c.IndexOf("return <c>false</c> with a concise", StringComparison.Ordinal) >= 0);
 
-            var subComments = GatherCommentTrivia(ParseTree("Packages/dev.unity2foxglove.ros2forunity/Runtime/IUnity2FoxgloveRos2Subscription.cs"));
+            var subComments = GatherCommentTrivia(ParseTree("Packages/ros2/dev.terun.ros2.native/Runtime/IUnity2FoxgloveRos2Subscription.cs"));
             Assert.Contains(subComments, c => c.IndexOf("Message type information is consumed", StringComparison.Ordinal) >= 0);
 
-            var factoryComments = GatherCommentTrivia(ParseTree("Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2FoxgloveRos2ContextFactory.cs"));
+            var factoryComments = GatherCommentTrivia(ParseTree("Packages/ros2/dev.terun.ros2.native/Runtime/Unity2FoxgloveRos2ContextFactory.cs"));
             Assert.Contains(factoryComments, c => c.IndexOf("always returns the shared unavailable", StringComparison.Ordinal) >= 0);
 
-            var unavailable = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2FoxgloveRos2UnavailableContext.cs");
+            var unavailable = ParseTree("Packages/ros2/dev.terun.ros2.native/Runtime/Unity2FoxgloveRos2UnavailableContext.cs");
             var unavailableComments = GatherCommentTrivia(unavailable);
             Assert.Contains(unavailableComments, c => c.IndexOf("intentionally keeps <see cref=\"Status\"/>", StringComparison.Ordinal) >= 0);
             Assert.True(HasCall(unavailable, "Unity2FoxgloveRos2UnavailableContext.NormalizeTopic", "topic"));
@@ -251,7 +251,7 @@ print('OK')
         [Fact]
         public void TerunAggregateAttributeAndSchemaInfoContractsHold()
         {
-            var msgTree = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunMessageAttribute.cs");
+            var msgTree = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Attributes/TerunMessageAttribute.cs");
             var msgClass = msgTree.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .First(c => c.Identifier.ValueText == "TerunMessageAttribute");
             Assert.Contains(msgClass.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
@@ -271,7 +271,7 @@ print('OK')
                     && p.Type.ToString() == "TerunPolicy"
                     && p.Identifier.ValueText == "Policy");
 
-            var fieldTree = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunFieldAttribute.cs");
+            var fieldTree = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Attributes/TerunFieldAttribute.cs");
             var fieldClass = fieldTree.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .First(c => c.Identifier.ValueText == "TerunFieldAttribute");
             Assert.Contains(fieldClass.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
@@ -290,12 +290,12 @@ print('OK')
                     && p.Identifier.ValueText == "JsonName"
                     && IsGetOnlyProperty(p));
 
-            var emitter = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Dispatch.cs");
+            var emitter = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Dispatch.cs");
             Assert.Contains(emitter.DescendantTokens(), t =>
                 (t.IsKind(SyntaxKind.StringLiteralToken) || t.IsKind(SyntaxKind.InterpolatedStringTextToken))
                 && t.ValueText.IndexOf("PublishTerunJsonBytes", StringComparison.Ordinal) >= 0);
 
-            var managerPub = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
+            var managerPub = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             var publishJsonBytes = FindMethod(managerPub, "PublishTerunJsonBytes");
             Assert.Contains(publishJsonBytes.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.Equal("void", publishJsonBytes.ReturnType.ToString());
@@ -307,14 +307,14 @@ print('OK')
                 "logTimeNs"));
             Assert.True(HasCall(publishJsonBytes, "RecordPublishCadence", "topic", "JsonEncoding"));
 
-            var schemaField = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaFieldInfo.cs");
+            var schemaField = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSchemaFieldInfo.cs");
             Assert.Contains(schemaField.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
                     && p.Type.ToString() == "bool"
                     && p.Identifier.ValueText == "Aggregate"
                     && IsGetOnlyProperty(p));
 
-            var writer = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs");
+            var writer = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunSchemaInfoWriter.cs");
             Assert.Contains(writer.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "field.Aggregate");
         }
@@ -327,7 +327,7 @@ print('OK')
         [Fact]
         public void AssetReadSessionConcurrencyAndBudgetPolicyContractsHold()
         {
-            var assetRegistry = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
+            var assetRegistry = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
             var tryReadResolved = FindMethod(assetRegistry, "TryReadResolvedFile");
             Assert.Contains(assetRegistry.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "TryOpenAssetRootHandle");
@@ -336,16 +336,16 @@ print('OK')
                     && b.Left.ToString() == "FileShare.ReadWrite"
                     && b.Right.ToString() == "FileShare.Delete");
 
-            var graphHandler = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
+            var graphHandler = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/SessionGraphHandler.cs");
             Assert.True(HasCall(graphHandler, "Interlocked.CompareExchange", "ref _dirty", "0", "1"));
 
-            var serviceRegistry = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
+            var serviceRegistry = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             Assert.Contains(serviceRegistry.DescendantNodes().OfType<LockStatementSyntax>(),
                 l => l.Expression.ToString() == "_lock"
                     && l.Statement.DescendantNodes().OfType<IfStatementSyntax>().Any(
                         s => s.Condition.ToString() == "handler != null"));
 
-            var clientPublish = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs");
+            var clientPublish = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/SessionClientPublishHandler.cs");
             foreach (var name in new[]
             {
                 "MaxClientPublishedChannelsPerClient",
@@ -358,7 +358,7 @@ print('OK')
                 Assert.Contains(decl.Modifiers, m => m.IsKind(SyntaxKind.ConstKeyword));
             }
 
-            var subscriptions = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
+            var subscriptions = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Registries/SubscriptionRegistry.cs");
             foreach (var name in new[] { "MaxSubscriptionsPerClient", "MaxTotalSubscriptions" })
             {
                 var field = FindFieldDeclarator(subscriptions, name);
@@ -370,7 +370,7 @@ print('OK')
             Assert.Contains(tryAddSubs.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.Equal("bool", tryAddSubs.ReturnType.ToString());
 
-            var sessionConnection = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Connection.cs");
+            var sessionConnection = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.Connection.cs");
             Assert.True(HasCall(sessionConnection, "WarnSubscriptionBudgetRejected", "clientId", "error"));
         }
 

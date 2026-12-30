@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
     public sealed partial class TerunRos2OptionalCompilationTests
     {
         private const string StubPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs";
+            "Packages/backends/dev.terun.foxglove/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs";
 
         [Fact]
         public void CompileOnlyR2fuStubsMatchAllPackagedSourceSignatures()
@@ -62,9 +62,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             };
             foreach (var path in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Unity.FoxgloveSDK.asmdef",
-                         "Packages/dev.unity2foxglove.sdk/Editor/Unity.FoxgloveSDK.Editor.asmdef",
-                         "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"
+                         "Packages/backends/dev.terun.foxglove/Runtime/Unity.FoxgloveSDK.asmdef",
+                         "Packages/backends/dev.terun.foxglove/Editor/Unity.FoxgloveSDK.Editor.asmdef",
+                         "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"
                      })
             {
                 var values = path.EndsWith(".asmdef", StringComparison.OrdinalIgnoreCase)
@@ -85,7 +85,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         public void PlayModeGuardDoesNotLockAfterAnEarlierEntryHandlerCancelsPlay()
         {
             var root = ParseR2fuEditorCSharp(Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/"
+                "Packages/ros2/dev.terun.ros2.native/Editor/"
                 + "Ros2ForUnityRuntimePlayModeGuard.cs"));
             var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "OnExitingEditMode");
@@ -112,7 +112,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         public void PlayModeGuardStopsTerunEndpointsBeforeSharedRosShutdown()
         {
             var root = ParseR2fuEditorCSharp(Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/"
+                "Packages/ros2/dev.terun.ros2.native/Editor/"
                 + "Ros2ForUnityRuntimePlayModeGuard.cs"));
             var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "RequestNativeRuntimeShutdownBeforeReload");
@@ -176,7 +176,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         public void TerunAddOnDiscoveryDelegatesNativePathRegistrationToR2fu()
         {
             var bootstrapRoot = ParseR2fuEditorCSharp(Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/"
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/"
                 + "TerunRos2CustomTypesupportNativePluginBootstrap.cs"));
 
             VerifyBootstrapDelegatesNativePathRegistration(bootstrapRoot, requirePackageDiscovery: true);
@@ -196,7 +196,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         public void TerunAddOnDiscoveryAlsoMakesSiblingNativeDependenciesDiscoverable()
         {
             var bootstrapRoot = ParseR2fuEditorCSharp(Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/"
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/"
                 + "TerunRos2CustomTypesupportNativePluginBootstrap.cs"));
 
             VerifyBootstrapDelegatesNativePathRegistration(bootstrapRoot, requirePackageDiscovery: false);

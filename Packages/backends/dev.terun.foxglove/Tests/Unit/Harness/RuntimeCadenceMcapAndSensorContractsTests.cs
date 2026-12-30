@@ -22,34 +22,34 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class RuntimeCadenceMcapAndSensorContractsTests
     {
-        private const string VirtualImuPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs";
-        private const string VirtualLidarPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs";
-        private const string VirtualLidarEditorPath = "Packages/dev.unity2foxglove.sdk/Editor/Sensors/VirtualLidarEditor.cs";
-        private const string VirtualLidarScanFramePublisherPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanFramePublisher.cs";
-        private const string WsSendQueuePath = "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs";
-        private const string PackedPointCloudPublisherPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs";
-        private const string BackgroundEncodePipelinePath = "Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs";
-        private const string ManagerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs";
-        private const string ManagerDiagnosticsPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs";
-        private const string ManagerPublishingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs";
-        private const string ManagerPublishingMessagePackPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.MessagePack.cs";
-        private const string ManagerTerunPublishingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunPublishing.cs";
-        private const string ManagerProvidersPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs";
-        private const string RemoteMcapRangeWriterPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapRangeWriter.cs";
-        private const string RemoteMcapHttpServerPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpServer.cs";
-        private const string McapDecodeRegistryPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs";
-        private const string RemoteMcapHttpRouterPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpRouter.cs";
-        private const string McapDataLoaderPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs";
-        private const string PointCloudPackedDataBuilderPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs";
-        private const string SchemaRegistryPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Registry/ISchemaRegistry.cs";
-        private const string ProtobufSchemaRegistryPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs";
-        private const string CameraJpegPublisherPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs";
-        private const string CameraPublisherPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs";
-        private const string CameraVideoPublisherPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs";
-        private const string CameraVideoPipelinePath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs";
-        private const string LaserScanBuilderPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/LaserScanMessageBuilder.cs";
-        private const string CameraCalibrationBuilderPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/CameraCalibrationMessageBuilder.cs";
-        private const string ImuBuilderPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs";
+        private const string VirtualImuPath = "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Imu/VirtualImu.cs";
+        private const string VirtualLidarPath = "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidar.cs";
+        private const string VirtualLidarEditorPath = "Packages/backends/dev.terun.foxglove/Editor/Sensors/VirtualLidarEditor.cs";
+        private const string VirtualLidarScanFramePublisherPath = "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanFramePublisher.cs";
+        private const string WsSendQueuePath = "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsSendQueue.cs";
+        private const string PackedPointCloudPublisherPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs";
+        private const string BackgroundEncodePipelinePath = "Packages/backends/dev.terun.foxglove/Runtime/Utilities/BackgroundEncodePipeline.cs";
+        private const string ManagerPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs";
+        private const string ManagerDiagnosticsPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs";
+        private const string ManagerPublishingPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs";
+        private const string ManagerPublishingMessagePackPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.MessagePack.cs";
+        private const string ManagerTerunPublishingPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunPublishing.cs";
+        private const string ManagerProvidersPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs";
+        private const string RemoteMcapRangeWriterPath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapRangeWriter.cs";
+        private const string RemoteMcapHttpServerPath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapHttpServer.cs";
+        private const string McapDecodeRegistryPath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs";
+        private const string RemoteMcapHttpRouterPath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapHttpRouter.cs";
+        private const string McapDataLoaderPath = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs";
+        private const string PointCloudPackedDataBuilderPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs";
+        private const string SchemaRegistryPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Registry/ISchemaRegistry.cs";
+        private const string ProtobufSchemaRegistryPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs";
+        private const string CameraJpegPublisherPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs";
+        private const string CameraPublisherPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs";
+        private const string CameraVideoPublisherPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs";
+        private const string CameraVideoPipelinePath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs";
+        private const string LaserScanBuilderPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/LaserScanMessageBuilder.cs";
+        private const string CameraCalibrationBuilderPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/CameraCalibrationMessageBuilder.cs";
+        private const string ImuBuilderPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs";
 
         /// <summary>
         /// Verifies Phase 140H2 IMU burst boundary, point-cloud error logging, and warm background worker contracts.

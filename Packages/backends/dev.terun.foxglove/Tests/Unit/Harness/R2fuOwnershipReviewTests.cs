@@ -317,7 +317,7 @@ namespace ROS2
         public void NativeBridgeNeverRebindsToAnUnrelatedRos2Component(string fileName)
         {
             var method = Method(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/" + fileName,
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/" + fileName,
                 "TryGetExistingRos2Unity");
             var source = method.ToFullString();
 

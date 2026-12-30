@@ -17,7 +17,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     public sealed class EditorSplitAndValidationRobustnessStructuralContractTests
     {
-        private const string EditorDir = "Packages/dev.unity2foxglove.sdk/Editor/Manager";
+        private const string EditorDir = "Packages/backends/dev.terun.foxglove/Editor/Manager";
 
         private static readonly string[][] EditorSymbolProfiles =
         {
@@ -42,8 +42,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static readonly string[] ProviderDrawerFiles =
         {
-            "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs",
-            "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs",
+            "Packages/ros2/dev.terun.ros2.bridge/Editor/Ros2BridgeProviderDrawer.cs",
+            "Packages/ros2/dev.terun.ros2.native/Editor/Native/TerunR2fuProviderDrawer.cs",
         };
 
         private static readonly string[] FoldoutFields =

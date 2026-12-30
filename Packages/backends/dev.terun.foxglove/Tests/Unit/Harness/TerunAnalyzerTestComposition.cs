@@ -69,7 +69,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var path = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.ros2forunity",
+                "ros2",
+                "dev.terun.ros2.native",
                 "Editor",
                 "SourceGenerators",
                 "analyzers",
@@ -98,7 +99,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var path = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.ros2bridge",
+                "ros2",
+                "dev.terun.ros2.bridge",
                 "Editor",
                 "SourceGenerators",
                 "analyzers",
@@ -129,7 +131,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 if (Directory.Exists(Path.Combine(
                         current.FullName,
                         "Packages",
-                        "dev.unity2foxglove.sdk")))
+                        "backends",
+                        "dev.terun.foxglove")))
                 {
                     return current.FullName;
                 }

@@ -15,8 +15,8 @@ from . import implementation_humble as _phase192_section_0
 
 _phase192_section_0.ROOT = _Phase192Path(_phase192_section_0.__file__).resolve().parents[5]
 _phase192_section_0.PACKAGE = _phase192_section_0.ROOT / "Packages" / "ros2" / "runtimes" / _phase192_section_0.PACKAGE_NAME
-_phase192_section_0.ADAPTER_PACKAGE = _phase192_section_0.ROOT / "Packages" / "dev.unity2foxglove.ros2forunity"
-_phase192_section_0.CORE_PACKAGE = _phase192_section_0.ROOT / "Packages" / "dev.unity2foxglove.sdk"
+_phase192_section_0.ADAPTER_PACKAGE = _phase192_section_0.ROOT / "Packages" / "ros2" / "dev.terun.ros2.native"
+_phase192_section_0.CORE_PACKAGE = _phase192_section_0.ROOT / "Packages" / "backends" / "dev.terun.foxglove"
 _phase192_section_0.RUNTIME_ROOT = _phase192_section_0.PACKAGE / "Runtime" / "Ros2ForUnity"
 _phase192_section_0.PLUGIN_ROOT = _phase192_section_0.RUNTIME_ROOT / "Plugins" / "Windows" / "x86_64"
 _phase192_section_0.MANIFEST = _phase192_section_0.PACKAGE / "RuntimeSupport" / "runtime-manifest.json"

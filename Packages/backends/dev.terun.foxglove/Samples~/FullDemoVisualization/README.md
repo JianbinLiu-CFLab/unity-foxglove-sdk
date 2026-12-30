@@ -34,7 +34,7 @@ This sample was developed on Unity 6000.3.14f1 LTSC and is intended to remain co
 
 ## Import Steps
 
-1. Install `dev.unity2foxglove.sdk` through Unity Package Manager.
+1. Install `dev.terun.foxglove` through Unity Package Manager.
 2. Install URP if your project does not already include it.
 3. Open **Window > Package Manager**.
 4. Select **Unity2Foxglove SDK**.

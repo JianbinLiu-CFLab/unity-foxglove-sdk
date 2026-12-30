@@ -134,7 +134,7 @@ def _validate_package_metadata(
     license_name = _require_text(package, "license", "repair-addon-license")
     if license_name not in {"Apache-2.0"}:
         raise AddonValidationError("repair-addon-license")
-    conflicts = package.get("unity2foxgloveConflicts")
+    conflicts = package.get("terunConflicts")
     if not isinstance(conflicts, list):
         raise AddonValidationError("repair-addon-conflicts")
     expected_conflicts = {addon_package_id(item) for item in SUPPORTED_DISTROS if item != distro}

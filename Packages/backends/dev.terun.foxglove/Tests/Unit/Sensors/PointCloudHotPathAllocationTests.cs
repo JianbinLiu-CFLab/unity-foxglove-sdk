@@ -50,7 +50,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void ProtobufCompositeDecodersParseNestedPayloadOnlyOnce()
         {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunProtobufWire.cs");
+            var source = Text("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunProtobufWire.cs");
 
             Assert.Equal(4, CountOccurrences(source, "TryReadCompositeFields(payload"));
         }

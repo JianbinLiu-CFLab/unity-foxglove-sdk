@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase100RuntimeHardeningContracts()
         {
-            var shellRoot = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
+            var shellRoot = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
             var tryStart = Assert.Single(shellRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryStart");
             var disabledGuard = Assert.Single(
                 tryStart.DescendantNodes().OfType<IfStatementSyntax>(),
@@ -40,7 +40,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && lit.IsKind(SyntaxKind.StringLiteralExpression)
                      && lit.Token.ValueText == "ROS2 Bridge runtime is not ready.");
 
-            var stateRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishState.cs");
+            var stateRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudPublishState.cs");
             var stateClass = Assert.Single(stateRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "PointCloudPublishState");
             AssertField(stateClass, "_hasPreparedPublishDemand", "bool", isPrivate: true, isStatic: false, isReadOnly: false);
             var setPrepared = Assert.Single(stateClass.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "SetPreparedDemand");
@@ -54,7 +54,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.Left.ToString() == "_hasPreparedPublishDemand"
                      && a.Right is LiteralExpressionSyntax lit && lit.IsKind(SyntaxKind.FalseLiteralExpression));
 
-            var camRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
+            var camRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             var camOnDisable = Assert.Single(camRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "OnDisable");
             var camOnDestroy = Assert.Single(camRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "OnDestroy");
             Assert.Contains(
@@ -64,7 +64,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 camOnDestroy.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "StopVideoSidecar" && i.ArgumentList.Arguments.Count == 0);
 
-            var camVideoRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs");
+            var camVideoRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs");
             var stopVideo = Assert.Single(camVideoRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "StopVideoSidecar");
             Assert.Contains(
                 stopVideo.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>(),
@@ -74,12 +74,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && inv.ArgumentList.Arguments.Count == 1
                      && inv.ArgumentList.Arguments[0].ToString() == "DrainEncodedAccessUnits");
 
-            var hubRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
+            var hubRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var hubClass = Assert.Single(hubRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "FoxgloveLogHub");
             AssertConstFloatField(hubClass, "ManagerSearchIntervalSeconds");
             AssertConstFloatField(hubClass, "ScanIntervalSeconds");
 
-            var frameRoot = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
+            var frameRoot = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
             var frameClass = Assert.Single(frameRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Ros2BridgeFrame");
             AssertField(frameClass, "_payload", "byte[]", isPrivate: true, isStatic: false, isReadOnly: true);
             AssertField(frameClass, "_payloadOffset", "int", isPrivate: true, isStatic: false, isReadOnly: true);
@@ -108,7 +108,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("byte[]", payloadProp.Type.ToString());
             Assert.Equal("PayloadMemory.ToArray()", payloadProp.ExpressionBody?.Expression.ToString());
 
-            var writerRoot = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs");
+            var writerRoot = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs");
             var measure = Assert.Single(writerRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Measure");
             Assert.Contains(
                 measure.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
@@ -127,7 +127,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase134_16BridgeSchedulerAndSidecarContracts()
         {
             var admissionRoot = ParseCSharp(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeOutboundScheduler/AdmissionAndWrites.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeOutboundScheduler/AdmissionAndWrites.cs");
             var prepare = Assert.Single(admissionRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "PrepareEnqueue");
             var measureAssign = Assert.Single(
                 prepare.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
@@ -205,7 +205,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase140_16PointCloudLaserScanAndDracoContracts()
         {
-            var pcRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var pcRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var publishFrame = Assert.Single(
                 pcRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "PublishFrame" && m.ParameterList.Parameters.Count == 2);
@@ -220,7 +220,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.Expression is LiteralExpressionSyntax lit
                      && lit.Token.ValueText.Contains("PublishFrame must run on the Unity main thread", StringComparison.Ordinal));
 
-            var laserRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
+            var laserRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
             var update = Assert.Single(laserRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Update");
             var drainCall = Assert.Single(
                 update.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -250,7 +250,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertInterlockedReset(clearQueued, "_queuedOffMainThreadPublishFrameCount");
             AssertInterlockedReset(clearQueued, "_droppedQueuedPublishFrameCount");
 
-            var dracoRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
+            var dracoRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
             var stop = Assert.Single(dracoRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Stop");
             var closeCall = Assert.Single(
                 stop.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -274,7 +274,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(closeHelper.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "process.StandardOutput.BaseStream.Close");
             Assert.Contains(closeHelper.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "process.StandardError.BaseStream.Close");
 
-            var builderRoot = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrPointCloudBuilder.cs");
+            var builderRoot = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrPointCloudBuilder.cs");
             var mapDatatype = Assert.Single(builderRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "MapDatatype");
             Assert.True(HasModifier(mapDatatype.Modifiers, SyntaxKind.PrivateKeyword));
             Assert.True(HasModifier(mapDatatype.Modifiers, SyntaxKind.StaticKeyword));
@@ -304,7 +304,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && inner.ArgumentList.Arguments.Count == 1
                      && inner.ArgumentList.Arguments[0].ToString() == "field.Type");
 
-            var motionRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs");
+            var motionRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs");
             var warnMotion = Assert.Single(motionRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "WarnMotionCompensation");
             var capGuard = Assert.Single(
                 warnMotion.DescendantNodes().OfType<IfStatementSyntax>(),
@@ -313,7 +313,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 capGuard.Statement.DescendantNodesAndSelf().OfType<PostfixUnaryExpressionSyntax>(),
                 p => p.IsKind(SyntaxKind.PostIncrementExpression) && p.Operand.ToString() == "_motionCompensationWarningCount");
 
-            var pcDracoRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
+            var pcDracoRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
             var shouldQueue = Assert.Single(pcDracoRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ShouldQueueVirtualLidarDracoFrame");
             var rateGuard = Assert.Single(
                 shouldQueue.DescendantNodes().OfType<IfStatementSyntax>(),
@@ -328,7 +328,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase82MediaFoundationSidecarContracts()
         {
-            var mainRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
+            var mainRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
             var mainClass = Assert.Single(mainRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "MediaFoundationH264EncoderSidecar");
             AssertField(mainClass, "_normalizer", "H264AccessUnitNormalizer", isPrivate: true, isStatic: false, isReadOnly: true);
             var isWindows = Assert.Single(mainClass.Members.OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "IsWindows");
@@ -336,7 +336,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasModifier(isWindows.Modifiers, SyntaxKind.StaticKeyword));
             Assert.Equal("RuntimeInformation.IsOSPlatform(OSPlatform.Windows)", isWindows.ExpressionBody?.Expression.ToString());
 
-            var interopRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.ComInterop.cs");
+            var interopRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.ComInterop.cs");
             Assert.Contains(
                 interopRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "MFStartup" && HasModifier(m.Modifiers, SyntaxKind.ExternKeyword));
@@ -350,7 +350,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 interopRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "SetUINT64" && m.ParameterList.Parameters.Count == 2);
 
-            var lifecycleRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.Lifecycle.cs");
+            var lifecycleRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.Lifecycle.cs");
             Assert.Contains(
                 lifecycleRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Rgb24ToNv12Converter.TryConvertRgb24ToNv12");
@@ -360,7 +360,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && a.Right is InvocationExpressionSyntax inv
                      && inv.Expression.ToString() == "DescribeException");
 
-            var nativeRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.NativeLifecycle.cs");
+            var nativeRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.NativeLifecycle.cs");
             var initMf = Assert.Single(nativeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "InitializeMediaFoundation");
             Assert.Contains(initMf.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "NativeMethods.MFStartup");
 
@@ -419,7 +419,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && i.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax lit
                      && lit.Token.ValueText == "IMFSample.SetSampleDuration failed.");
 
-            var outputRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.Output.cs");
+            var outputRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.Output.cs");
             var drainOutput = Assert.Single(outputRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "DrainEncoderOutput");
             var structToPtr = Assert.Single(
                 drainOutput.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -682,7 +682,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             while (!string.IsNullOrEmpty(dir))
             {
                 if (File.Exists(Path.Combine(dir, "Scripts", "architecture", "structure_guards.py"))
-                    && Directory.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk")))
+                    && Directory.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove")))
                 {
                     return dir;
                 }

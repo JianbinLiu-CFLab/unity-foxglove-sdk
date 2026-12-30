@@ -145,7 +145,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
                 sampleMetadata: true);
             var repoRoot = FindRepoRoot();
             AssertGoldenEquals(
-                Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Tests", "Unit", "Terun", "Fixtures", "CustomInterfaceGolden"),
+                Path.Combine(repoRoot, "Packages", "backends", "dev.terun.foxglove", "Tests", "Unit", "Terun", "Fixtures", "CustomInterfaceGolden"),
                 rendered.Files);
             AssertGoldenEquals(
                 Path.Combine(repoRoot, "Packages", "ros2", TerunRos2InterfaceIdentity.UnityPackageId),
@@ -427,7 +427,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             while (directory != null)
             {
                 if (File.Exists(Path.Combine(directory.FullName, ".gitattributes"))
-                    && Directory.Exists(Path.Combine(directory.FullName, "Packages", "dev.unity2foxglove.sdk")))
+                    && Directory.Exists(Path.Combine(directory.FullName, "Packages", "backends", "dev.terun.foxglove")))
                 {
                     return directory.FullName;
                 }

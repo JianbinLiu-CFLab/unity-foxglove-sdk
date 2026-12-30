@@ -28,26 +28,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ServerResourcePartialsKeepSeparateOwnership()
         {
-            var server = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+            var server = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             VerifyMethod(server, "StartServer", SyntaxKind.PublicKeyword, "void", 0);
             VerifyMethod(server, "StopServer", SyntaxKind.PrivateKeyword, "void", 1, "bool", "restoreLivePublishers");
             VerifyMethod(server, "CreateTransport", SyntaxKind.PrivateKeyword, "IFoxgloveTransport");
             VerifyMethod(server, "ValidateTransportConfiguration", SyntaxKind.PrivateKeyword, "bool", 0);
 
-            var remoteMcap = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.RemoteMcap.cs");
+            var remoteMcap = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.RemoteMcap.cs");
             VerifyInstanceField(remoteMcap, "_remoteMcapFileServer", "RemoteMcapHttpServer", SyntaxKind.PrivateKeyword);
             VerifyMethod(remoteMcap, "RefreshRemoteMcapFileServerIfNeeded", SyntaxKind.PrivateKeyword, "void", 0);
             VerifyMethod(remoteMcap, "BuildRemoteMcapFileServerOptions", SyntaxKind.PrivateKeyword, "RemoteMcapHttpOptions");
             VerifyMethod(remoteMcap, "StopRemoteMcapFileServer", SyntaxKind.PrivateKeyword, "void", 0);
 
-            var replayCursor = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.ReplayCursor.cs");
+            var replayCursor = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.ReplayCursor.cs");
             var startCursor = VerifyMethod(replayCursor, "StartReplayCursorEndpointIfNeeded", SyntaxKind.PrivateKeyword, "void", 0);
             VerifyMethod(replayCursor, "ShouldRunReplayCursorEndpoint", SyntaxKind.PrivateKeyword, "bool", 0);
             VerifyMethod(replayCursor, "QueueExternalReplayCursor", SyntaxKind.PrivateKeyword, "UnityReplayCursorEndpointQueueResult");
             VerifyMethod(replayCursor, "StopReplayCursorEndpoint", SyntaxKind.PrivateKeyword, "void", 0);
             Assert.True(HasCall(startCursor, "ClearReplayCursorEndpointConfig"));
 
-            var secrets = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.Secrets.cs");
+            var secrets = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.Secrets.cs");
             VerifyMethod(secrets, "ResolveSharedToken", SyntaxKind.PrivateKeyword, "string", 0);
             VerifyMethod(secrets, "ResolveCertificatePassword", SyntaxKind.PrivateKeyword, "string", 0);
             VerifyMethod(secrets, "ResolveRemoteMcapFileServerToken", SyntaxKind.PrivateKeyword, "string", 0);
@@ -63,15 +63,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManagerWiresCaptureAndRetryStateBoundaries()
         {
-            var capture = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ComponentPublishContracts.cs");
+            var capture = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ComponentPublishContracts.cs");
             Assert.Contains(capture.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "ComponentPublisherSessionCaptureState.SelectOwned");
 
-            var remoteMcap = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.RemoteMcap.cs");
+            var remoteMcap = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.RemoteMcap.cs");
             Assert.Contains(remoteMcap.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_remoteMcapFileServerRetry.TryExecute");
 
-            var replayCursor = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.ReplayCursor.cs");
+            var replayCursor = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.ReplayCursor.cs");
             Assert.Contains(replayCursor.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_replayCursorEndpointRetry.TryExecute");
         }
@@ -83,7 +83,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RecordingRuntimeStatePreservesSerializedFieldLayout()
         {
-            var manager = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+            var manager = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             VerifySerializedInstanceField(manager, "_enableRecording", "bool");
             VerifySerializedInstanceField(manager, "_recordingPrefix", "string");
             VerifySerializedInstanceField(manager, "_recordingDirectory", "string");
@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 recField.Initializer.Value,
                 SyntaxFactory.ParseExpression("new RecordingRuntimeState()")));
 
-            var setup = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
+            var setup = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
             Assert.Contains(setup.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
                     && a.Left.ToString() == "_recordingState.PendingSidecar"
@@ -103,7 +103,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasCall(setup, "_recordingState.TakePendingSidecar"));
             Assert.True(HasCall(setup, "_recordingState.Clear"));
 
-            var state = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/RecordingRuntimeState.cs");
+            var state = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/RecordingRuntimeState.cs");
             VerifyInternalSealedClass(state, "RecordingRuntimeState");
             Assert.Contains(state.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(m => m.IsKind(SyntaxKind.InternalKeyword))
@@ -118,7 +118,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && p.ExpressionBody != null
                     && SyntaxFactory.AreEquivalent(p.ExpressionBody.Expression, SyntaxFactory.ParseExpression("PendingSidecar != null")));
             VerifyMethod(state, "TakePendingSidecar", SyntaxKind.InternalKeyword, "SchemaEvidenceSidecarResult", 0);
-            AssertMonoImporterMeta("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/RecordingRuntimeState.cs.meta");
+            AssertMonoImporterMeta("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/RecordingRuntimeState.cs.meta");
         }
 
         /// <summary>
@@ -128,7 +128,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ReplayRuntimeStatePreservesSerializedFieldLayout()
         {
-            var manager = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+            var manager = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             VerifySerializedInstanceField(manager, "_enableReplay", "bool");
             VerifySerializedInstanceField(manager, "_replayFilePath", "string");
             VerifySerializedInstanceField(manager, "_replayAutoPlay", "bool");
@@ -144,19 +144,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 replayField.Initializer.Value,
                 SyntaxFactory.ParseExpression("new ReplayRuntimeState()")));
 
-            var setup = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
+            var setup = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
             Assert.Contains(setup.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "_replayState.LivePublishersDisabled");
             Assert.Contains(setup.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "_disabledPublishers");
 
-            var remoteMcap = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.RemoteMcap.cs");
+            var remoteMcap = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.RemoteMcap.cs");
             Assert.Contains(remoteMcap.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "_replayState.CachedReplayFilePathInput");
             Assert.Contains(remoteMcap.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "_replayState.CachedResolvedReplayFilePath");
 
-            var state = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/ReplayRuntimeState.cs");
+            var state = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/ReplayRuntimeState.cs");
             VerifyInternalSealedClass(state, "ReplayRuntimeState");
             var cachedInput = VerifyInstanceField(state, "CachedReplayFilePathInput", "string", SyntaxKind.InternalKeyword);
             Assert.True(cachedInput.Initializer == null || cachedInput.Initializer.Value.IsKind(SyntaxKind.NullLiteralExpression));
@@ -164,7 +164,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(cachedResolved.Initializer == null || cachedResolved.Initializer.Value.IsKind(SyntaxKind.NullLiteralExpression));
             VerifyInstanceField(state, "LivePublishersDisabled", "bool", SyntaxKind.InternalKeyword);
             VerifyMethod(state, "InvalidateResolvedReplayFilePathCache", SyntaxKind.InternalKeyword, "void", 0);
-            AssertMonoImporterMeta("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/ReplayRuntimeState.cs.meta");
+            AssertMonoImporterMeta("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/ReplayRuntimeState.cs.meta");
         }
 
         /// <summary>
@@ -174,14 +174,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void StatisticsRuntimeStatePreservesSerializedFieldLayout()
         {
-            var manager = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+            var manager = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             var statsField = VerifyInstanceField(manager, "_statisticsState", "StatisticsRuntimeState", SyntaxKind.PrivateKeyword, SyntaxKind.ReadOnlyKeyword);
             Assert.NotNull(statsField.Initializer);
             Assert.True(SyntaxFactory.AreEquivalent(
                 statsField.Initializer.Value,
                 SyntaxFactory.ParseExpression("new StatisticsRuntimeState()")));
 
-            var diagnostics = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs");
+            var diagnostics = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs");
             VerifySerializedInstanceField(diagnostics, "_publishCadenceDiagnosticsEnabled", "bool");
             VerifySerializedInstanceField(diagnostics, "_publishCadenceDiagnosticsSummaryIntervalSeconds", "float", "Min(0.5f)");
             VerifySerializedInstanceField(diagnostics, "_frameStallDiagnosticsEnabled", "bool");
@@ -199,7 +199,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     m => m.ToString() == member);
             }
 
-            var state = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/StatisticsRuntimeState.cs");
+            var state = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/StatisticsRuntimeState.cs");
             VerifyInternalSealedClass(state, "StatisticsRuntimeState");
             VerifyInternalSealedClass(state, "PublishCadenceDiagnostics");
             var cadenceField = VerifyInstanceField(state, "PublishCadenceDiagnostics", "PublishCadenceDiagnostics", SyntaxKind.InternalKeyword, SyntaxKind.ReadOnlyKeyword);
@@ -213,7 +213,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             VerifyInstanceField(state, "FrameStallDiagnosticsWasEnabled", "bool", SyntaxKind.InternalKeyword);
             VerifyMethod(state, "ResetFrameStallDiagnostics", SyntaxKind.InternalKeyword, "void", 0);
             VerifyMethod(state, "ResetFrameStallStageTimingValues", SyntaxKind.InternalKeyword, "void", 0);
-            AssertMonoImporterMeta("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/StatisticsRuntimeState.cs.meta");
+            AssertMonoImporterMeta("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/StatisticsRuntimeState.cs.meta");
         }
 
         private static void AssertMonoImporterMeta(string relativePath)

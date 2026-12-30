@@ -22,17 +22,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void TerunServiceDtoTypeShapeAndCiSafeRunnerContractsHold()
         {
             var genCsproj = XDocument.Load(P45RvPath(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"));
+                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"));
             Assert.Contains(
                 genCsproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
                 e => ((string)e.Attribute("Include") ?? string.Empty).Contains("TerunServiceDtoValidation", StringComparison.Ordinal));
 
-            var reflVal = P45RvParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceDtoReflectionValidator.cs");
+            var reflVal = P45RvParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunServiceDtoReflectionValidator.cs");
             Assert.Contains(
                 reflVal.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "validatedTypes");
 
-            var typeShape = P45RvParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunTypeShape.cs");
+            var typeShape = P45RvParse("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunTypeShape.cs");
             Assert.Contains(
                 typeShape.DescendantNodes().OfType<ClassDeclarationSyntax>(),
                 c => c.Identifier.ValueText == "TerunTypeShape");
@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null)
             {
-                if (File.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir.FullName;
                 dir = dir.Parent;
             }

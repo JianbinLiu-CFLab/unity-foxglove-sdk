@@ -26,7 +26,8 @@ namespace Unity.FoxgloveSDK.Tests
             var nativeRoot = Path.Combine(
                 repositoryRoot,
                 "Packages",
-                "dev.unity2foxglove.ros2forunity",
+                "ros2",
+                "dev.terun.ros2.native",
                 "Runtime",
                 "Native",
                 "Terun");

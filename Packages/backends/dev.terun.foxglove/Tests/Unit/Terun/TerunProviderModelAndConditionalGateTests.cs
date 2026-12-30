@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     [Trait("Domain", "Terun")]
     public sealed class TerunProviderModelAndConditionalGateTests
     {
-        private const string AnalyzerDllRelativePath = "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll";
+        private const string AnalyzerDllRelativePath = "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll";
 
         /// <summary>Declaration attributes expose open Provider IDs and neutral delivery axes without legacy ROS/endpoint aliases.</summary>
         [Fact]

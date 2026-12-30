@@ -14,7 +14,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     public sealed class VideoEncoderConcurrencyContractTests
     {
-        private const string VideoPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/";
+        private const string VideoPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/";
 
         [Theory]
         [InlineData("FfmpegH264EncoderSidecar", "_lastStderrLine")]

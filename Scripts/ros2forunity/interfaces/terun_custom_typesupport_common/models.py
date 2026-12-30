@@ -22,7 +22,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 STATIC_INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
 ROS_PACKAGE_NAME = "terun_interfaces_v1"
-OPTIONAL_FACADE_PACKAGE_ID = "dev.unity2foxglove.ros2forunity"
+OPTIONAL_FACADE_PACKAGE_ID = "dev.terun.ros2.native"
 SUPPORTED_DISTROS = ("humble", "jazzy", "lyrical")
 REQUIRED_LICENSE_FILES = ("LICENSE", "README.md", "THIRD_PARTY_NOTICES.md")
 EXPECTED_PLUGIN_PLATFORMS = ("Editor", "WindowsStandalone64")

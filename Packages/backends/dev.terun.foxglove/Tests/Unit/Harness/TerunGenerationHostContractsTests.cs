@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class TerunGenerationHostContractsTests
     {
         private const string GeneratorDecomposed =
-            "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/";
+            "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/";
 
         /// <summary>
         /// Verifies candidate filtering, semantic attribute matching, member appending,
@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && b.Left.ToString() == "attribute.AttributeClass?.ToDisplayString()"
                     && b.Right.ToString() == "FieldAttrFullName");
 
-            var modelsTree = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Models.cs");
+            var modelsTree = ParseTree("Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Models.cs");
             var toRoslynMembers = FindMethod(modelsTree, "ToRoslynMembers");
             Assert.Contains(toRoslynMembers.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "AppendRoslynMembers"
@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && obj.ArgumentList?.Arguments.Count == 1
                     && obj.ArgumentList.Arguments[0].Expression.ToString() == "StringComparer.Ordinal");
 
-            var descriptorTree = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/TerunDescriptorCarrierEmitter.cs");
+            var descriptorTree = ParseTree("Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/TerunDescriptorCarrierEmitter.cs");
             var chunked = FindMethod(descriptorTree, "ChunkedDescriptorCarrierSource");
             Assert.Contains(chunked.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression)
@@ -114,8 +114,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void EditorGeneratorAssemblyDiscoveryContractsHold()
         {
-            var generatorTree = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
-            var scannerTree = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
+            var generatorTree = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
+            var scannerTree = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunAssemblyScanner.cs");
 
             var collectTypes = FindMethod(generatorTree, "CollectTerunTypes");
             Assert.Contains(collectTypes.DescendantNodes().OfType<InvocationExpressionSyntax>(),

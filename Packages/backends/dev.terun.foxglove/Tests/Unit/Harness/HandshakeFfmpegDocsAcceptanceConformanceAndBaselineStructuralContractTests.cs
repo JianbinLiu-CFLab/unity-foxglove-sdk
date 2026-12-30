@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests
     {
         private const string RuntimeTestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj";
+            "Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj";
 
         /// <summary>
         /// Verifies pre-encoded handshake rejections, per-thread SHA1 reuse, allocation-free
@@ -33,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void HandshakeAllocationAndSharedTokenCacheContractsHold()
         {
-            var handshake = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsHandshakeHandler.cs");
+            var handshake = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsHandshakeHandler.cs");
             foreach (var name in new[] { "ForbiddenResponse", "UnauthorizedResponse" })
             {
                 var field = FindFieldDeclarator(handshake, name);
@@ -67,7 +67,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[1].ToString() == "start"
                     && i.ArgumentList.Arguments[2].ToString() == "accepted");
 
-            var options = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWebSocketOptions.cs");
+            var options = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/ManagedWebSocketOptions.cs");
             var tokenBytes = FindFieldDeclarator(options, "_sharedTokenBytes");
             var tokenBytesDecl = Assert.IsType<FieldDeclarationSyntax>(tokenBytes.Parent.Parent);
             Assert.Contains(tokenBytesDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
@@ -102,10 +102,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var editorMethods = new List<string>();
             foreach (var rel in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Paths.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Windows.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Paths.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Windows.cs",
             })
             {
                 var tree = ParseTree(rel, "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN");
@@ -168,7 +168,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RecordingOptionsAndConformanceWriterMappingContractsHold()
         {
-            var controller = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/RecordingController.cs");
+            var controller = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Recording/RecordingController.cs");
             var enable = controller.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "Enable"
                     && m.ParameterList.Parameters.Count >= 2
@@ -191,7 +191,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(paddingIdx >= 0 && falseIdx > paddingIdx && trueIdx > falseIdx);
             Assert.Equal(1, CountTextOccurrences(supportsBody, "return false;"));
 
-            var writer = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceWriter.cs");
+            var writer = ParseTree("Packages/backends/dev.terun.foxglove/Tests/McapConformance/McapConformanceWriter.cs");
             Assert.NotNull(FindMethod(writer, "CreateOptionsFromFeatures"));
             Assert.Contains(writer.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "UseChunking"

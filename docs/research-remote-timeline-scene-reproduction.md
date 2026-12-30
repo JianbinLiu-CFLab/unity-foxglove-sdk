@@ -113,7 +113,7 @@ JavaScript numbers cannot safely represent arbitrary nanosecond epoch timestamps
 
 In normal playback the panel uses a configurable rate of 60 Hz by default for ordinary time changes. An explicit seek can bypass the normal interval check. The panel keeps one POST in flight and can replace an unsent update with a newer one. A two-second request timeout releases the sender when Unity does not respond.
 
-POST and GET use the same loopback endpoint, `/v1/replay-cursor`. It checks the bearer token when one is configured. HTTP 202 acknowledges mailbox admission. A newer request can replace it before Unity's main thread reads it. GET adds `sceneProgress` to the replay clock and range. [Unity cursor endpoint implementation](../Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs)
+POST and GET use the same loopback endpoint, `/v1/replay-cursor`. It checks the bearer token when one is configured. HTTP 202 acknowledges mailbox admission. A newer request can replace it before Unity's main thread reads it. GET adds `sceneProgress` to the replay clock and range. [Unity cursor endpoint implementation](../Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs)
 
 ### 5.2 Experimental Follow Mode
 
@@ -205,7 +205,7 @@ A replay-session change resets pose ownership, deferred targets, cached renderer
 6. If no frame-transform source wins, batch completion installs and applies the selected deferred scene pose.
 7. Once a frame-transform channel owns a target, a different channel's competing pose is skipped. The adapter de-duplicates contention diagnostics.
 
-Deferral ends when the first matching replay batch completes. If a frame transform wins during that batch, the adapter never writes the provisional scene pose. It applies the winning position and rotation to the target's local transform. Scale and color updates can still apply independently. [Pose ownership implementation](../Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPoseOwnershipArbiter.cs)
+Deferral ends when the first matching replay batch completes. If a frame transform wins during that batch, the adapter never writes the provisional scene pose. It applies the winning position and rotation to the target's local transform. Scale and color updates can still apply independently. [Pose ownership implementation](../Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayPoseOwnershipArbiter.cs)
 
 ## 8. Bounded Queues and History
 

@@ -22,8 +22,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase134_12CameraAndTypedPublisherContracts()
         {
-            var camera = ParseCSharpDirectory("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers", "FoxgloveCameraPublisher*.cs");
-            var runtimeLock = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraOutputModeRuntimeLock.cs");
+            var camera = ParseCSharpDirectory("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers", "FoxgloveCameraPublisher*.cs");
+            var runtimeLock = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraOutputModeRuntimeLock.cs");
             Assert.Contains(runtimeLock.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                      && f.Declaration.Type.ToString() == "CameraOutputMode"
@@ -40,7 +40,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .First(i => i.Expression.ToString() == "base.OnEnable");
             Assert.True(lockCall.Span.End < baseEnableCall.SpanStart);
 
-            var cameraSession = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
+            var cameraSession = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
             AssertLocalInitialized(camera, "renderUnixNs", "CurrentLogTimeNs");
             Assert.Contains(camera.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => IsInvokedMethodName(i.Expression, "OnReadbackComplete")
@@ -58,7 +58,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => IsInvokedMethodName(i.Expression, "publishAccessUnit")
                      && i.ArgumentList.Arguments.Select(a => a.ToString()).SequenceEqual(new[] { "accessUnit.Data", "accessUnit.TimestampNs", "videoFormat" }));
 
-            var legacy = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
+            var legacy = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
             AssertLocalInitialized(legacy, "renderUnixNs", "CurrentLogTimeNs");
             Assert.Contains(legacy.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => IsInvokedMethodName(i.Expression, "TrySubmitFrame")
@@ -68,7 +68,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && c.WhenTrue.ToString() == "CurrentLogTimeNs"
                      && c.WhenFalse.ToString() == "accessUnit.TimestampNs");
 
-            var contract = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/ICameraVideoEncoderSidecar.cs");
+            var contract = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/ICameraVideoEncoderSidecar.cs");
             var tsInterface = Assert.Single(contract.DescendantNodes().OfType<InterfaceDeclarationSyntax>(),
                 it => it.Identifier.ValueText == "ITimestampedCameraVideoEncoderSidecar");
             Assert.Contains(tsInterface.BaseList?.Types ?? default, t => t.Type.ToString() == "ICameraVideoEncoderSidecar");
@@ -81,7 +81,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && m.ParameterList.Parameters.Single().Modifiers.Any(SyntaxKind.OutKeyword)
                      && m.ParameterList.Parameters.Single().Type?.ToString() == "EncodedVideoAccessUnit");
 
-            var accessUnit = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/EncodedVideoAccessUnit.cs");
+            var accessUnit = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/EncodedVideoAccessUnit.cs");
             var auStruct = Assert.Single(accessUnit.DescendantNodes().OfType<StructDeclarationSyntax>(),
                 s => s.Identifier.ValueText == "EncodedVideoAccessUnit");
             Assert.True(auStruct.Modifiers.Any(SyntaxKind.PublicKeyword));
@@ -89,8 +89,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(auStruct.Members.OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(SyntaxKind.PublicKeyword) && p.Type.ToString() == "ulong" && p.Identifier.ValueText == "TimestampNs");
 
-            var pc = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var slot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPendingFrameSlot.cs");
+            var pc = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var slot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudPendingFrameSlot.cs");
             Assert.Contains(pc.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Type.ToString() == "PointCloudPendingFrameSlot"
                      && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_pendingFrameSlot"));
@@ -106,7 +106,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertAssignment(takeLock, "_frame", "null");
             AssertAssignment(GetGateLockBlock(GetMethod(slot, "ResetReplacementWarning")), "_warnedReplacementDrop", "false");
 
-            var tf = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
+            var tf = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
             AssertIdentifierToken(tf, "ResolvedParentFrameId");
             AssertInvokedMethodWithArgs(tf, "SanitizeFrameId", "_parentFrameId");
             AssertAssignment(tf, "ParentFrameId", "ResolvedParentFrameId");
@@ -117,7 +117,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && m.ParameterList.Parameters[1].Modifiers.Any(SyntaxKind.OutKeyword));
             AssertAssignment(tf, "Timestamp", "FoxgloveProtoBuilderUtil.ToTimestamp(unixNs)");
 
-            var cube = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
+            var cube = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
             Assert.Contains(cube.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.CoalesceAssignmentExpression)
                      && a.Left.ToString() == "providerMessage"
@@ -133,7 +133,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase134_20SafeProcessHealthAndHygieneContracts()
         {
-            var cert = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
+            var cert = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
             AssertFieldExists(cert, "OpenSslToolTimeoutMs");
             AssertInvokedMethod(cert, "Run", receiver: "FoxgloveEditorProcessRunner");
             Assert.Contains(cert.DescendantNodes().OfType<InterpolatedStringTextSyntax>(),
@@ -150,11 +150,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => IsInvokedMethodName(i.Expression, "ParametersMatch")
                      && i.ArgumentList.Arguments.Select(a => a.ToString()).SequenceEqual(new[] { "method.GetParameters()", "args" }));
 
-            var options = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthOptions.cs");
-            var runner = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthRunner.cs");
-            var cmdRunner = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeCommandRunner.cs");
-            var probe = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeU2R2HealthProbe.cs");
-            var drawer = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs");
+            var options = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthOptions.cs");
+            var runner = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthRunner.cs");
+            var cmdRunner = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeCommandRunner.cs");
+            var probe = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeU2R2HealthProbe.cs");
+            var drawer = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs");
             Assert.Contains(options.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Type.ToString() == "CancellationToken" && p.Identifier.ValueText == "CancellationToken");
             AssertMemberAccess(runner, "options.CancellationToken");
@@ -180,17 +180,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertInvokedMethod(continueWithCall, "Dispose", receiver: "cancellation");
             AssertMemberAccess(continueWithCall, "TaskContinuationOptions.ExecuteSynchronously");
 
-            var pkgCppBytes = File.ReadAllBytes(RepoFullPath("Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/openh264_probe_encoder.cpp"));
+            var pkgCppBytes = File.ReadAllBytes(RepoFullPath("Packages/backends/dev.terun.foxglove/Editor/Native/OpenH264/openh264_probe_encoder.cpp"));
             var scriptCppBytes = File.ReadAllBytes(RepoFullPath("Scripts/native/openh264_probe/openh264_probe_encoder.cpp"));
             Assert.Equal(Sha256Hex(pkgCppBytes), Sha256Hex(scriptCppBytes));
-            AssertFileContainsAll("Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/openh264_probe_encoder.cpp",
+            AssertFileContainsAll("Packages/backends/dev.terun.foxglove/Editor/Native/OpenH264/openh264_probe_encoder.cpp",
                 "#include \"codec_ver.h\"",
                 "WelsGetCodecVersion",
                 "OPENH264_MAJOR",
                 "std::numeric_limits<int>::max()",
                 "ERANGE",
                 "std::numeric_limits<uint32_t>::max()");
-            const string headerRoot = "Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/v2.6.0/";
+            const string headerRoot = "Packages/backends/dev.terun.foxglove/Editor/Native/OpenH264/v2.6.0/";
             var recordedHashes = MarkdownContractDocument.LoadRepositoryFile(headerRoot + "HEADER_PROVENANCE.md").TableRows
                 .Where(row => !row.IsHeader && row.Cells[0].Trim('`').EndsWith(".h", StringComparison.Ordinal))
                 .ToDictionary(row => row.Cells[0].Trim('`'), row => row.Cells[1].Trim('`'), StringComparer.Ordinal);
@@ -204,10 +204,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 actualHashes.OrderBy(entry => entry.Key, StringComparer.Ordinal),
                 recordedHashes.OrderBy(entry => entry.Key, StringComparer.Ordinal));
 
-            var paths = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs");
-            var generator = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/SchemaManifest/Unity2FoxgloveSchemaManifestGenerator.cs");
-            var settings = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs");
-            var prefs = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeEditorPrefs.cs");
+            var paths = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs");
+            var generator = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/SchemaManifest/Unity2FoxgloveSchemaManifestGenerator.cs");
+            var settings = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs");
+            var prefs = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Editor/Ros2Bridge/Ros2BridgeEditorPrefs.cs");
             AssertMemberAccess(paths, "StringComparison.OrdinalIgnoreCase");
             AssertIdentifierToken(paths, "ProjectAssetsRoot");
             Assert.Contains(paths.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
@@ -229,7 +229,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase134_26R2fuAdapterSampleContracts()
         {
             var sampleSymbols = new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN", "UNITY_STANDALONE_WIN" };
-            var smoke = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityStringPublishSample.cs", sampleSymbols);
+            var smoke = ParseCSharp("Packages/ros2/dev.terun.ros2.native/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityStringPublishSample.cs", sampleSymbols);
             var maxField = Assert.Single(smoke.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                      && f.Modifiers.Any(SyntaxKind.ConstKeyword)
@@ -273,7 +273,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         .Any(l => l.IsKind(SyntaxKind.StringLiteralExpression)
                             && l.Token.ValueText.Contains("queued direct string message", StringComparison.Ordinal)));
 
-            var context = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityExternalContext.cs", sampleSymbols);
+            var context = ParseCSharp("Packages/ros2/dev.terun.ros2.native/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityExternalContext.cs", sampleSymbols);
             var isAvail = Assert.Single(context.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "IsAvailable");
             Assert.Contains(isAvail.DescendantNodes().OfType<BinaryExpressionSyntax>(),
@@ -321,7 +321,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         .Any(l => l.IsKind(SyntaxKind.StringLiteralExpression)
                             && l.Token.ValueText.Contains("queued string callback", StringComparison.Ordinal)));
 
-            var p128 = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs", sampleSymbols);
+            var p128 = ParseCSharp("Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs", sampleSymbols);
             var postReady = GetMethod(p128, "TryEnsurePostReadySetup");
             AssertInvokedMethod(postReady, "EnsureExecutorStarted");
             AssertInvokedMethod(postReady, "EnsureEndpoints");

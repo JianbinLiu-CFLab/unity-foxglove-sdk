@@ -262,7 +262,7 @@ namespace Unity.FoxgloveSDK.Editor
                 // Fall through to repository-style layout.
             }
 
-            var candidate = Path.Combine(Directory.GetCurrentDirectory(), "Packages", "dev.unity2foxglove.sdk");
+            var candidate = Path.Combine(Directory.GetCurrentDirectory(), "Packages", "backends", "dev.terun.foxglove");
             return Directory.Exists(candidate) ? candidate : "";
         }
 

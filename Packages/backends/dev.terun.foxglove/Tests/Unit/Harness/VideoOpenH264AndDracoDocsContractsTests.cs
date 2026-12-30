@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase76To81VideoFfmpegAndOpenH264ContractsHold()
         {
             var sidecarRoots = B4V1ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
             var ensureStartedMethods = sidecarRoots
                 .SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Where(m => string.Equals(m.Identifier.ValueText, "EnsureStarted", StringComparison.Ordinal))
@@ -48,7 +48,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var inspectorDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/12_Inspector_Reference.md");
             var inspectorLines = B4V1AllDocLines(inspectorDoc);
             B4V1AssertContainsLine(inspectorLines, "H.265", StringComparison.Ordinal);
             B4V1AssertContainsLine(inspectorLines, "HEVC", StringComparison.Ordinal);
@@ -60,7 +60,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B4V1AssertContainsLine(inspectorLines, "libx264", StringComparison.Ordinal);
 
             var cameraEditorRoots = B4V1ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             foreach (var forbidden in new[]
             {
                 "FfmpegInstaller",
@@ -75,7 +75,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B4V1AssertNoForbiddenGuiLayoutButton(cameraEditorRoots);
 
             var troubleshootingDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/11_Troubleshooting.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/11_Troubleshooting.md");
             var troubleshootingLines = B4V1AllDocLines(troubleshootingDoc);
             B4V1AssertContainsLine(troubleshootingLines, "FFmpeg Help", StringComparison.Ordinal);
             B4V1AssertContainsLine(troubleshootingLines, "PATH", StringComparison.Ordinal);
@@ -111,11 +111,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var manifestRoots = B4V1ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryManifest.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryManifest.cs");
             B4V1AssertNoSymbolOrLiteralContaining(manifestRoots, "latest", StringComparison.Ordinal);
 
             var installerRoots = B4V1ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(installerRoots, "SetEnvironmentVariable");
             B4V1AssertNoSymbolOrLiteralContaining(installerRoots, "SetEnvironmentVariable", StringComparison.Ordinal);
             B4V1AssertNoSymbolOrLiteralContaining(installerRoots, "Program Files", StringComparison.Ordinal);
@@ -130,7 +130,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase87To89DracoPointCloudCodeAndDocsContractsHold()
         {
             var compressedRoots = B4V1ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedPointCloudPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedPointCloudPublisher.cs");
             B4V1AssertNoPointCloudMessageBuilderCalls(compressedRoots);
             B4V1AssertNoQualifiedOrLiteralContaining(compressedRoots, "Foxglove.PointCloud", StringComparison.Ordinal);
             B4V1AssertNoSymbolOrLiteralContaining(compressedRoots, "_helperExecutablePath", StringComparison.Ordinal);
@@ -182,7 +182,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var qosRoots = B4V1ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Utilities/PointCloudQoS.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Utilities/PointCloudQoS.cs");
             foreach (var root in qosRoots)
             {
                 var outputModeEnums = root.DescendantNodes()
@@ -193,22 +193,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var pointCloudRoots = B4V1ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             B4V1AssertNoSymbolOrLiteralContaining(pointCloudRoots, "_helperExecutablePath", StringComparison.Ordinal);
             B4V1AssertNoTaskRun(pointCloudRoots);
             B4V1AssertNoSymbolOrLiteralContaining(pointCloudRoots, "BlockingCollection", StringComparison.Ordinal);
 
             var dracoCheckRoots = B4V1ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/DracoPointCloudNativeCheck.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/DracoPointCloudNativeCheck.cs");
             foreach (var forbidden in new[] { "download", "install", "PATH", "OpenFilePanel" })
                 B4V1AssertNoSymbolOrLiteralContaining(dracoCheckRoots, forbidden, StringComparison.Ordinal);
 
             var combined89Lines = B4V1AllDocLines(MarkdownContractDocument.LoadRepositoryFile(
-                    "Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md"))
+                    "Packages/backends/dev.terun.foxglove/Documentation~/en/12_Inspector_Reference.md"))
                 .Concat(B4V1AllDocLines(MarkdownContractDocument.LoadRepositoryFile(
-                    "Packages/dev.unity2foxglove.sdk/Documentation~/en/11_Troubleshooting.md")))
+                    "Packages/backends/dev.terun.foxglove/Documentation~/en/11_Troubleshooting.md")))
                 .Concat(B4V1AllDocLines(MarkdownContractDocument.LoadRepositoryFile(
-                    "Packages/dev.unity2foxglove.sdk/Documentation~/en/14_Typed_Sensor_Publishers.md")))
+                    "Packages/backends/dev.terun.foxglove/Documentation~/en/14_Typed_Sensor_Publishers.md")))
                 .ToArray();
             foreach (var token in new[]
             {

@@ -209,7 +209,7 @@ namespace Unity.FoxgloveSDK.Components
             var trees = new[]
             {
                 CSharpSyntaxTree.ParseText(
-                    TestSources.Text("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/MouseDragCube.cs"),
+                    TestSources.Text("Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scripts/MouseDragCube.cs"),
                     parseOptions),
                 CSharpSyntaxTree.ParseText(
                     TestSources.Text("Unity2Foxglove/Assets/Scripts/ManualAcceptance/FoxgloveStatusSmoke.cs"),
@@ -275,7 +275,7 @@ namespace Unity.FoxgloveSDK.Components
         {
             var directCleanupSources = new[]
             {
-                TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityStringPublishSample.cs"),
+                TestSources.Text("Packages/ros2/dev.terun.ros2.native/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityStringPublishSample.cs"),
                 TestSources.Text("Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/ROS2 For Unity External Adapter/Ros2ForUnityStringPublishSample.cs")
             };
 
@@ -292,8 +292,8 @@ namespace Unity.FoxgloveSDK.Components
         {
             var sources = new[]
             {
-                TestSources.Text("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs"),
-                TestSources.Text("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs"),
+                TestSources.Text("Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs"),
+                TestSources.Text("Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs"),
                 TestSources.Text("Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.8/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs"),
                 TestSources.Text("Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.8/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs")
             };

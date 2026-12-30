@@ -15,7 +15,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class RosPackageDiscoveryContractTests
     {
         [Theory]
-        [InlineData("Packages/dev.unity2foxglove.ros2forunity/Samples~")]
+        [InlineData("Packages/ros2/dev.terun.ros2.native/Samples~")]
         [InlineData("Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1")]
         public void VirtualLidarSampleExposesThePackedPointCloudBuilder(string samples)
         {

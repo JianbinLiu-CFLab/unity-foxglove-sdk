@@ -26,7 +26,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class MarkerArrayHumbleAndBridgeBoundaryContractsTests
     {
-        private const string OptionalPackage = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string OptionalPackage = "Packages/ros2/dev.terun.ros2.native";
 
         /// <summary>
         /// Verifies Phase130 MarkerArray smoke script, Python acceptance helper, README/evidence docs,
@@ -120,7 +120,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase92BridgeNeutralityManifestAndDocsContractsHold()
         {
             var providerRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
             Assert.NotEmpty(providerRoots);
             foreach (var root in providerRoots)
             {
@@ -131,7 +131,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var managerServerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             foreach (var root in managerServerRoots)
             {
                 Assert.DoesNotContain(
@@ -142,12 +142,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(managerServerRoots, "RegisterRos2InteractivePublishTargetChannels");
 
             var managerProviderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             R1P130AssertNoTokenOrLiteral(managerProviderRoots, "Ros2Bridge", StringComparison.Ordinal);
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(managerProviderRoots, "Ros2InteractivePublishSchemas");
 
             var labelsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/PublisherEncodingEditorLabels.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/PublisherEncodingEditorLabels.cs");
             foreach (var root in labelsRoots)
             {
                 Assert.DoesNotContain(
@@ -157,16 +157,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var cameraEditorRoots = R1P130ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
             R1P130AssertNoTokenOrLiteral(cameraEditorRoots, "ROS2", StringComparison.Ordinal);
             R1P130AssertNoTokenOrLiteral(cameraEditorRoots, "cdr", StringComparison.Ordinal);
 
             var pointCloudEditorRoots = R1P130ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
             R1P130AssertNoTokenOrLiteral(pointCloudEditorRoots, "ROS2", StringComparison.Ordinal);
 
             using (var bridgePkg = StructuredConfigContract.LoadJsonDocument(
-                       "Packages/dev.unity2foxglove.ros2bridge/package.json"))
+                       "Packages/ros2/dev.terun.ros2.bridge/package.json"))
             {
                 var raw = bridgePkg.RootElement.GetRawText();
                 Assert.Contains("CDR codecs", raw, StringComparison.Ordinal);
@@ -174,7 +174,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var sensorDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/14_Typed_Sensor_Publishers.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/14_Typed_Sensor_Publishers.md");
             var sensorLines = R1P130AllDocLines(sensorDoc);
             Assert.Contains(sensorLines, l => l.IndexOf("companion Providers", StringComparison.Ordinal) >= 0);
             Assert.Contains(sensorLines, l => l.IndexOf("CompressedPointCloud", StringComparison.Ordinal) >= 0);

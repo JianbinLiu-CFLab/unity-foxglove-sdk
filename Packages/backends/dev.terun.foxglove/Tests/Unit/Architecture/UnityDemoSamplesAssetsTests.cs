@@ -24,32 +24,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         private static readonly string[] VolumeProfilePaths =
         {
             "Unity2Foxglove/Assets/Settings/DefaultVolumeProfile.asset",
-            "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Settings/DefaultVolumeProfile.asset"
+            "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Settings/DefaultVolumeProfile.asset"
         };
 
         private static readonly string[] PcRenderPipelineAssetPaths =
         {
             "Unity2Foxglove/Assets/Settings/PC_RPAsset.asset",
-            "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Settings/PC_RPAsset.asset"
+            "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Settings/PC_RPAsset.asset"
         };
 
         private static readonly string[] UrpGlobalSettingsPaths =
         {
             "Unity2Foxglove/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset",
-            "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Settings/UniversalRenderPipelineGlobalSettings.asset"
+            "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Settings/UniversalRenderPipelineGlobalSettings.asset"
         };
 
         private static readonly string[] MazeDemoRoots =
         {
             "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.8/Virtual LiDAR Maze Demo",
-            "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo"
+            "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo"
         };
 
         [Fact]
         public void FullDemoPackageSampleDoesNotShipDefaultInputActionsAsset()
         {
-            Assert.False(File.Exists(Path("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/InputSystem_Actions.inputactions")));
-            Assert.False(File.Exists(Path("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/InputSystem_Actions.inputactions.meta")));
+            Assert.False(File.Exists(Path("Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/InputSystem_Actions.inputactions")));
+            Assert.False(File.Exists(Path("Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/InputSystem_Actions.inputactions.meta")));
         }
 
         [Fact]

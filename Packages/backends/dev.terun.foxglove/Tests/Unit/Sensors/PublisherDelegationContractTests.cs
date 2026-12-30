@@ -132,7 +132,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
         private static MemberDeclarationSyntax[] ReadPublisherMembers(string publisher)
         {
-            var directory = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers");
+            var directory = Path.Combine(TestSources.RepoRoot, "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers");
             return Directory.GetFiles(directory, publisher + "*.cs")
                 .SelectMany(file => SyntaxFactory.ParseCompilationUnit(File.ReadAllText(file))
                     .DescendantNodes().OfType<ClassDeclarationSyntax>())

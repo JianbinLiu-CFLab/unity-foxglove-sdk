@@ -20,13 +20,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void DataLoaderPartitionLoggerManagerTooltipsAndDocsContractsHold()
         {
-            var selfRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173109ReviewTests.cs");
+            var selfRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/Phase173109ReviewTests.cs");
             Assert.True(selfRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "File.Exists"
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].ToString() == "Path.Combine(dir.FullName, \".git\")"));
 
-            var dlRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
+            var dlRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
             Assert.True(dlRoot.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .Any(a => a.Left.ToString() == "EndTimeNs"
                     && a.Right.ToString() == "query?.TimeNs ?? ulong.MaxValue"));
@@ -70,7 +70,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(DlMgrHasExactMods(tryDecode, SyntaxKind.PublicKeyword));
             Assert.Equal("bool", tryDecode.ReturnType.ToString());
 
-            var initRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.InitializationBuilder.cs");
+            var initRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoader.InitializationBuilder.cs");
             var initCls = initRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "McapDataLoaderInitializationBuilder");
             Assert.True(initCls.Modifiers.Any(m => m.IsKind(SyntaxKind.InternalKeyword))
@@ -87,7 +87,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Equal("void", initMethodDecl.ReturnType.ToString());
             }
 
-            var diagRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.Diagnostics.cs");
+            var diagRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoader.Diagnostics.cs");
             foreach (var mName in new[]
             {
                 "AddSequentialFallbackProblems", "AddSchemaReferenceProblems", "AddTerunSchemaMetadataProblems"
@@ -99,20 +99,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Equal("void", diagMethod.ReturnType.ToString());
             }
 
-            var unityLogRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Logging/FoxgloveLogger.cs");
+            var unityLogRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Logging/FoxgloveLogger.cs");
             Assert.True(unityLogRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "string.Concat"
                     && inv.ArgumentList.Arguments.Count == 2
                     && inv.ArgumentList.Arguments[0].ToString() == "Prefix"
                     && inv.ArgumentList.Arguments[1].ToString() == "message"));
-            var coreLogRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Abstractions/IFoxgloveLogger.cs");
+            var coreLogRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Abstractions/IFoxgloveLogger.cs");
             Assert.True(coreLogRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "string.Concat"
                     && inv.ArgumentList.Arguments.Count == 2
                     && inv.ArgumentList.Arguments[0].ToString() == "WarningPrefix"
                     && inv.ArgumentList.Arguments[1].ToString() == "message"));
 
-            var mgrRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+            var mgrRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             var mgrTooltips = mgrRoot.DescendantNodes().OfType<AttributeSyntax>()
                 .Where(a => a.Name.ToString() == "Tooltip" && a.ArgumentList != null)
                 .Select(a => a.ArgumentList.Arguments.ToString())
@@ -129,7 +129,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.True(mgrTooltips.Any(t => t.Contains(phrase, StringComparison.Ordinal)), "Missing tooltip: " + phrase);
             }
 
-            var trailerRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapTrailerInfo.cs");
+            var trailerRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapTrailerInfo.cs");
             Assert.True(trailerRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Any(f => f.Modifiers.Any(m => m.IsKind(SyntaxKind.InternalKeyword))
                     && f.Declaration.Type.ToString() == "ulong"
@@ -139,7 +139,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && p.Type.ToString() == "ulong"
                     && p.Identifier.ValueText == "FooterOffset"));
 
-            var nativeTrivia = string.Concat(DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Native/NativeFoxgloveBackend.cs")
+            var nativeTrivia = string.Concat(DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/Transport/Native/NativeFoxgloveBackend.cs")
                 .DescendantTrivia().Select(t => t.ToFullString()));
             Assert.True(nativeTrivia.Contains("treat this file as a partially implemented backend", StringComparison.Ordinal));
         }
@@ -147,7 +147,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManagerFocusedPartialsHoldServicesAndClientEventsContracts()
         {
-            var svcRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Services.cs");
+            var svcRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Services.cs");
             var svcCls = svcRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "FoxgloveManager");
             Assert.True(svcCls.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
@@ -169,7 +169,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && m.Identifier.ValueText == name), name);
             }
 
-            var ceRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
+            var ceRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
             var ceCls = ceRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "FoxgloveManager");
             Assert.True(ceCls.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
@@ -209,7 +209,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SchemaEvidenceWritersChannelDocsAndRunnersContractsHold()
         {
-            var pathsRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs");
+            var pathsRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs");
             Assert.True(pathsRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "Path.GetFullPath"
                     && inv.ArgumentList.Arguments.Count == 1
@@ -222,7 +222,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(pathsRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Any(m => m.Identifier.ValueText == "IsSameOrChildPath"));
 
-            var buildRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
+            var buildRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunBuildPreprocess.cs");
             Assert.True(buildRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "RemoveStaleLinkXml"
                     && inv.ArgumentList.Arguments.Count == 1
@@ -236,8 +236,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var writerRel in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestWriter.cs"
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunSchemaInfoWriter.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestWriter.cs"
             })
             {
                 var wRoot = DlMgrParse(writerRel);
@@ -251,7 +251,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .Any(c => c.Declaration != null && c.Declaration.Type.ToString() == "UnauthorizedAccessException"), writerRel);
             }
 
-            var jsonChanRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/Channels/FoxgloveJsonChannel.cs");
+            var jsonChanRoot = DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/Channels/FoxgloveJsonChannel.cs");
             Assert.True(jsonChanRoot.DescendantNodes().OfType<ThrowStatementSyntax>()
                 .Any(t => t.Expression is ObjectCreationExpressionSyntax oc
                     && oc.Type.ToString() == "ArgumentNullException"
@@ -261,15 +261,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(jsonChanTrivia.Contains("InvalidOperationException", StringComparison.Ordinal)
                 && jsonChanTrivia.Contains("old server session", StringComparison.Ordinal));
 
-            var poolTrivia = string.Concat(DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/VirtualLidarPointSnapshotPool.cs")
+            var poolTrivia = string.Concat(DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/Utilities/VirtualLidarPointSnapshotPool.cs")
                 .DescendantTrivia().Select(t => t.ToFullString()));
             Assert.True(poolTrivia.Contains("not cleared for performance", StringComparison.Ordinal)
                 && poolTrivia.Contains("point count as the only valid readable range", StringComparison.Ordinal));
 
-            var dlChanTrivia = string.Concat(DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoaderChannel.cs")
+            var dlChanTrivia = string.Concat(DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoaderChannel.cs")
                 .DescendantTrivia().Select(t => t.ToFullString()));
             Assert.True(dlChanTrivia.Contains("mutable DTO snapshots", StringComparison.Ordinal));
-            var dlSchemaTrivia = string.Concat(DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoaderSchema.cs")
+            var dlSchemaTrivia = string.Concat(DlMgrParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoaderSchema.cs")
                 .DescendantTrivia().Select(t => t.ToFullString()));
             Assert.True(dlSchemaTrivia.Contains("mutable DTO snapshots", StringComparison.Ordinal)
                 && dlSchemaTrivia.Contains("<see cref=\"Data\"/> buffer", StringComparison.Ordinal));

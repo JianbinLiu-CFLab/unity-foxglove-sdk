@@ -29,7 +29,8 @@ LEDGER_PATH = (
 INVENTORY_PATH = (
     ROOT
     / "Packages"
-    / "dev.unity2foxglove.sdk"
+    / "backends"
+    / "dev.terun.foxglove"
     / "Tests"
     / "Unit"
     / "SdkRosBoundaryValidation"

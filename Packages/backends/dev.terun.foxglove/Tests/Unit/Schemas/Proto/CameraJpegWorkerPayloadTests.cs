@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Schemas.Proto
         public void CameraRawSubscribersRespectReplaySuppressionAtTheNativeFanoutBoundary()
         {
             AssertNativeFanoutHonorsReplaySuppression(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Raw.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Raw.cs",
                 "private void InvokeRawSubscribers(SensorRawImageFrame frame)",
                 "SensorRawImageFrame",
                 "SensorRawImageReady");
@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Schemas.Proto
         public void CameraCompressedSubscribersRespectReplaySuppressionAtTheNativeFanoutBoundary()
         {
             AssertNativeFanoutHonorsReplaySuppression(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs",
                 "private void InvokeCompressedSubscribers(SensorCompressedImageFrame frame)",
                 "SensorCompressedImageFrame",
                 "SensorCompressedImageReady");
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Schemas.Proto
         public void CameraNativeFanoutBlocksPublisherOpenedDuringReplay()
         {
             AssertNativeFanoutHonorsReplaySuppression(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Raw.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Raw.cs",
                 "private void InvokeRawSubscribers(SensorRawImageFrame frame)",
                 "SensorRawImageFrame",
                 "SensorRawImageReady",
@@ -72,7 +72,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Schemas.Proto
         public void CameraCompressedFanoutBlocksPublisherOpenedDuringReplay()
         {
             AssertNativeFanoutHonorsReplaySuppression(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs",
                 "private void InvokeCompressedSubscribers(SensorCompressedImageFrame frame)",
                 "SensorCompressedImageFrame",
                 "SensorCompressedImageReady",
@@ -83,7 +83,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Schemas.Proto
         public void CameraReadbackDropsResultsThatCompleteDuringReplaySuppression()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
             var method = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(
                 source,
                 "private void OnReadbackComplete(AsyncGPUReadbackRequest req, CameraCaptureIdentity identity)");
@@ -99,7 +99,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Schemas.Proto
         public void CameraCompletedJpegResultsDropDuringReplaySuppression()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
             var method = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(
                 source,
                 "private void PublishCompletedJpegFrame(JpegEncodeResult result)");
@@ -164,7 +164,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Schemas.Proto
             if (includeManagerReplaySuppression)
             {
                 var publisherBase = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
                 var propertyNode = CSharpSyntaxTree.ParseText(publisherBase).GetRoot()
                     .DescendantNodes()
                     .OfType<PropertyDeclarationSyntax>()

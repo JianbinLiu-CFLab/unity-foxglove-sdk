@@ -14,8 +14,8 @@ The core SDK Package Manager entry provides three prepared samples:
 Use **Basic Visualization** for the smallest first check. Use **Full Demo Visualization** for the full Foxglove WebSocket feature tour. Use **Virtual LiDAR Maze Demo** for a procedural point-cloud example on the core WebSocket path. The separate `Unity2Foxglove/` project is the maintainer/developer test project used for SDK development, manual acceptance, and IL2CPP build validation.
 
 ROS transports and their samples live in opt-in companion packages. Install
-`dev.unity2foxglove.ros2bridge` to get **ROS2 Bridge Sample**, or
-`dev.unity2foxglove.ros2forunity` for the native R2FU samples.
+`dev.terun.ros2.bridge` to get **ROS2 Bridge Sample**, or
+`dev.terun.ros2.native` for the native R2FU samples.
 
 ## 2. Sample Selection
 

@@ -11,7 +11,7 @@ class Phase186PackageManifestTests:
 
         expected_packages = {
             "sdk": (
-                "dev.unity2foxglove.sdk",
+                "dev.terun.foxglove",
                 "1.9.8",
                 {
                     "com.unity.nuget.newtonsoft-json": "3.2.1",
@@ -21,19 +21,19 @@ class Phase186PackageManifestTests:
                 },
             ),
             "r2fu": (
-                "dev.unity2foxglove.ros2forunity",
+                "dev.terun.ros2.native",
                 "0.1.0-preview.1",
-                {"dev.unity2foxglove.sdk": "1.9.8"},
+                {"dev.terun.foxglove": "1.9.8"},
             ),
             "bridge": (
-                "dev.unity2foxglove.ros2bridge",
+                "dev.terun.ros2.bridge",
                 "0.1.0-preview.1",
-                {"dev.unity2foxglove.sdk": "1.9.8"},
+                {"dev.terun.foxglove": "1.9.8"},
             ),
             "remote_gateway": (
-                "dev.unity2foxglove.remotegateway.win64",
+                "dev.terun.foxglove.gateway.win64",
                 "0.1.0-preview.1",
-                {"dev.unity2foxglove.sdk": "1.9.8"},
+                {"dev.terun.foxglove": "1.9.8"},
             ),
         }
 
@@ -58,9 +58,9 @@ class Phase186PackageManifestTests:
             analyzer.parent.mkdir(parents=True, exist_ok=True)
             analyzer.write_bytes(b"dll")
             analyzer_guid = {
-                "dev.unity2foxglove.sdk": "a" * 32,
-                "dev.unity2foxglove.ros2forunity": "b" * 32,
-                "dev.unity2foxglove.ros2bridge": "c" * 32,
+                "dev.terun.foxglove": "a" * 32,
+                "dev.terun.ros2.native": "b" * 32,
+                "dev.terun.ros2.bridge": "c" * 32,
             }[package.name]
             Path(str(analyzer) + ".meta").write_text(
                 "fileFormatVersion: 2\nguid: "
@@ -78,10 +78,10 @@ class Phase186PackageManifestTests:
             package_paths = {
                 key: packages_root / relative
                 for key, relative in {
-                    "sdk": "dev.unity2foxglove.sdk",
-                    "r2fu": "dev.unity2foxglove.ros2forunity",
-                    "bridge": "dev.unity2foxglove.ros2bridge",
-                    "remote_gateway": "dev.unity2foxglove.remotegateway.win64",
+                    "sdk": "backends/dev.terun.foxglove",
+                    "r2fu": "ros2/dev.terun.ros2.native",
+                    "bridge": "ros2/dev.terun.ros2.bridge",
+                    "remote_gateway": "backends/dev.terun.foxglove.gateway.win64",
                 }.items()
             }
             for key, package in package_paths.items():
@@ -99,7 +99,7 @@ class Phase186PackageManifestTests:
                 (
                     "bridge dependency value",
                     "bridge",
-                    lambda data: data["dependencies"].update({"dev.unity2foxglove.sdk": "9.9.9"}),
+                    lambda data: data["dependencies"].update({"dev.terun.foxglove": "9.9.9"}),
                     r"package matrix bridge dependencies",
                 ),
                 (
@@ -111,19 +111,19 @@ class Phase186PackageManifestTests:
                 (
                     "r2fu identity",
                     "r2fu",
-                    lambda data: data.update({"name": "dev.unity2foxglove.ros2forunity.moved"}),
+                    lambda data: data.update({"name": "dev.terun.ros2.native.moved"}),
                     r"package matrix r2fu name",
                 ),
                 (
                     "r2fu dependency missing",
                     "r2fu",
-                    lambda data: data["dependencies"].pop("dev.unity2foxglove.sdk"),
+                    lambda data: data["dependencies"].pop("dev.terun.foxglove"),
                     r"package matrix r2fu dependencies",
                 ),
                 (
                     "r2fu dependency value",
                     "r2fu",
-                    lambda data: data["dependencies"].update({"dev.unity2foxglove.sdk": "9.9.9"}),
+                    lambda data: data["dependencies"].update({"dev.terun.foxglove": "9.9.9"}),
                     r"package matrix r2fu dependencies",
                 ),
                 (

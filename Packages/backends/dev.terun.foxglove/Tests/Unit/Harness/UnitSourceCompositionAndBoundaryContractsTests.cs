@@ -81,7 +81,7 @@ print('OK')
             P49CmpAssertPythonProbe(pyProbe, "split Python facade/section AST contract");
 
             var sensorOpt = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs");
             var sensorLits = sensorOpt.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
                 .Select(l => l.Token.ValueText)
@@ -90,7 +90,7 @@ print('OK')
             Assert.Contains("Scripts/schema/generate_ros2_cdr_serializers/serialization.py", sensorLits);
 
             var mpEmitterFacade = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs");
             var mpTrivia = string.Join("\n", mpEmitterFacade.DescendantTrivia().Select(t => t.ToFullString()));
             foreach (var section in new[]
                      {
@@ -101,14 +101,14 @@ print('OK')
             {
                 Assert.True(mpTrivia.IndexOf(section, StringComparison.Ordinal) >= 0, "Missing section reference: " + section);
                 Assert.True(File.Exists(P49CmpResolveFile(
-                    "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/Decomposed/MessagePackInputDispatchEmitter/" + section)));
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/MessagePackInputDispatchEmitter/" + section)));
             }
             var mpSectionTrees = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/Decomposed/MessagePackInputDispatchEmitter/MessagePackInputDispatchEmitter.Core.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/Decomposed/MessagePackInputDispatchEmitter/MessagePackInputDispatchEmitter.Readers.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/Decomposed/MessagePackInputDispatchEmitter/MessagePackInputDispatchEmitter.Shapes.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/MessagePackInputDispatchEmitter/MessagePackInputDispatchEmitter.Core.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/MessagePackInputDispatchEmitter/MessagePackInputDispatchEmitter.Readers.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/MessagePackInputDispatchEmitter/MessagePackInputDispatchEmitter.Shapes.cs",
             }.Select(p => P49CmpParseSingle(p)).ToList();
             var mpAllLits = mpSectionTrees
                 .SelectMany(t => t.DescendantTokens())
@@ -119,9 +119,9 @@ print('OK')
             Assert.Contains(mpAllLits, s => s.IndexOf("FoxgloveMsgPackReader", StringComparison.Ordinal) >= 0);
 
             var runtimeLifecycle = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.Lifecycle.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Lifecycle.cs");
             var runtimeCore = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             Assert.Contains(runtimeLifecycle.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Modifiers.Any(SyntaxKind.PublicKeyword) && m.Identifier.ValueText == "Start");
             Assert.Contains(runtimeCore.DescendantNodes().OfType<ClassDeclarationSyntax>(),
@@ -130,7 +130,7 @@ print('OK')
                      && c.Identifier.ValueText == "ClientEventGenerationGate");
 
             var subHubScanning = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
                 "UNITY_EDITOR_WIN");
             Assert.Contains(subHubScanning.DescendantNodes().OfType<MethodDeclarationSyntax>(),
@@ -152,9 +152,9 @@ print('OK')
             EnforceTerunManagerSubscriptionCatalogSnapshot();
 
             var prodEvents = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
             var stubEvents = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Fixtures/ManagerProductionBoundaryCompileStubs.cs",
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Fixtures/ManagerProductionBoundaryCompileStubs.cs",
                 "MANAGER_PRODUCTION_BOUNDARY");
             var expectedClientEventFields = new HashSet<string>(StringComparer.Ordinal)
             {
@@ -217,7 +217,7 @@ print('OK')
             }
 
             var gatewayReg = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/RemoteGatewayChannelRegistry.cs");
+                "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/RemoteGatewayChannelRegistry.cs");
             var gatewayPublish = gatewayReg.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Publish");
             Assert.DoesNotContain(gatewayPublish.DescendantNodes().OfType<ImplicitArrayCreationExpressionSyntax>(),
@@ -225,7 +225,7 @@ print('OK')
                        && arr.Initializer.Expressions[0].ToString() == "logTimeNs");
 
             var pubBase = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             var replayProp = pubBase.DescendantNodes().OfType<PropertyDeclarationSyntax>()
                 .Single(p => p.Identifier.ValueText == "IsReplaySuppressed");
             Assert.True(replayProp.Modifiers.Any(SyntaxKind.ProtectedKeyword));
@@ -247,7 +247,7 @@ print('OK')
         internal static void EnforceTerunManagerSubscriptionCatalogSnapshot()
         {
             var catalogSource = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionCatalog.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionCatalog.cs");
             var handler = catalogSource.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "HandleTerunSubscriptionCatalogRequest");
             Assert.Contains(handler.DescendantNodes().OfType<VariableDeclaratorSyntax>(),

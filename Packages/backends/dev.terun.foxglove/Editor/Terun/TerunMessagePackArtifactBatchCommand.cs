@@ -127,7 +127,8 @@ namespace Unity.FoxgloveSDK.Editor
                         && File.Exists(Path.Combine(
                             directory.FullName,
                             "Packages",
-                            "dev.unity2foxglove.sdk",
+                            "backends",
+                            "dev.terun.foxglove",
                             "package.json")))
                     {
                         return directory.FullName;

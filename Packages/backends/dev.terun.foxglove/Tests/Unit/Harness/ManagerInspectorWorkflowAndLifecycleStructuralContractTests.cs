@@ -24,8 +24,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class ManagerInspectorWorkflowAndLifecycleStructuralContractTests
     {
-        private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
-        private const string BridgeRoot = "Packages/dev.unity2foxglove.ros2bridge";
+        private const string CoreRoot = "Packages/backends/dev.terun.foxglove";
+        private const string BridgeRoot = "Packages/ros2/dev.terun.ros2.bridge";
         private const string ScriptContractTestPath =
             "Scripts/smoke/ros2/regression_checks/test_r2fu_build_and_smoke_script_contracts.py";
         private const string ExpectedScriptContractTestSha256 =
@@ -485,7 +485,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var dir = AppContext.BaseDirectory;
                 while (!string.IsNullOrEmpty(dir))
                 {
-                    if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                    if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                         return dir;
                     dir = Path.GetDirectoryName(dir);
                 }

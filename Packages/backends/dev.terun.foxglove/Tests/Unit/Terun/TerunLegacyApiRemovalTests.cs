@@ -60,13 +60,13 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         public void LegacyPolicyMigrationCompilesWithoutObsoleteSelfUseWarning()
         {
             var inboundRoot = CSharpSyntaxTree.ParseText(TestSources.Text(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs"))
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Inbound.cs"))
                 .GetRoot();
             var legacyField = ExtractField(inboundRoot, "_defaultTerunEncoding")
                 .NormalizeWhitespace()
                 .ToFullString();
             var migrationTree = CSharpSyntaxTree.ParseText(TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs"));
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs"));
             var supportTree = CSharpSyntaxTree.ParseText(@"
 using System;
 using UnityEngine;

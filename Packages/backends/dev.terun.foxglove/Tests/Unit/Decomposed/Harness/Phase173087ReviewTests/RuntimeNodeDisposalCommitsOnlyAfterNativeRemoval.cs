@@ -119,7 +119,7 @@ public sealed partial class Phase173087ReviewTests
         public void NativeBridgeCleanupRetainsFailedHandlesForRetry()
         {
             var camera = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
 
             foreach (var child in new[]
                      {
@@ -129,7 +129,7 @@ public sealed partial class Phase173087ReviewTests
                      })
             {
                 var source = TestSources.Text(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/" + child);
+                    "Packages/ros2/dev.terun.ros2.native/Runtime/Native/" + child);
                 var syntax = ParseR2fuRuntimeSource(source);
                 Assert.True(syntax.DescendantNodes().OfType<IdentifierNameSyntax>()
                     .Any(id => id.Identifier.ValueText == "CleanupComplete"));
@@ -145,7 +145,7 @@ public sealed partial class Phase173087ReviewTests
                      })
             {
                 var source = TestSources.Text(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/" + bridge);
+                    "Packages/ros2/dev.terun.ros2.native/Runtime/Native/" + bridge);
                 var syntax = ParseR2fuRuntimeSource(source);
                 Assert.True(syntax.DescendantNodes().OfType<InvocationExpressionSyntax>()
                     .Any(c => GetReviewInvokedMethodName(c) == "TryDispose"));
@@ -155,15 +155,15 @@ public sealed partial class Phase173087ReviewTests
             }
 
             var pointCloud = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
 
             foreach (var bridge in new[]
                      {
                          camera,
                          TestSources.Text(
-                             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuNativeBridge.cs"),
+                             "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityImuNativeBridge.cs"),
                          TestSources.Text(
-                             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs"),
+                             "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs"),
                          pointCloud
                      })
             {

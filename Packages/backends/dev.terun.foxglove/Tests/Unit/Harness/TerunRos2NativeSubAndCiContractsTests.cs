@@ -24,8 +24,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class TerunRos2NativeSubAndCiContractsTests
     {
-        private const string CorePackageRoot = "Packages/dev.unity2foxglove.sdk";
-        private const string NativeRoot = "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native";
+        private const string CorePackageRoot = "Packages/backends/dev.terun.foxglove";
+        private const string NativeRoot = "Packages/ros2/dev.terun.ros2.native/Runtime/Native";
 
         /// <summary>
         /// Verifies Manager restart snapshot preservation, legacy migration/attribute neutrality,
@@ -63,7 +63,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             R1P179AssertNoTokenOrLiteral(attrRoots, "TerunEndpoint", StringComparison.Ordinal);
 
             var emitterRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/Terun/Ros2InputDispatchEmitter.cs");
+                "Packages/ros2/dev.terun.ros2.native/Editor/Native/Terun/Ros2InputDispatchEmitter.cs");
             foreach (var forbidden in new[] { "MakeGenericMethod", "Activator", "EnqueueRaw" })
             {
                 RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(emitterRoots, forbidden);
@@ -103,7 +103,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var r2fuUnshipped = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
+                "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
             var r2fuUnshippedLines = R1P179AllDocLines(r2fuUnshipped);
             Assert.DoesNotContain(r2fuUnshippedLines, l => l.IndexOf("TERUN", StringComparison.Ordinal) >= 0);
             Assert.DoesNotContain(r2fuUnshipped.InlineCodeTokens, t => t.IndexOf("TERUN", StringComparison.Ordinal) >= 0);
@@ -199,7 +199,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                        && inv.ArgumentList.Arguments[0].Expression.ToString().StartsWith("inbound", StringComparison.Ordinal));
 
             var sampleRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun ROS2 Native Subscribe/TerunRos2NativeSubscribeSample.cs");
+                "Packages/ros2/dev.terun.ros2.native/Samples~/Terun ROS2 Native Subscribe/TerunRos2NativeSubscribeSample.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(sampleRoots, "TerunEndpoint");
             R1P179AssertNoTokenOrLiteral(sampleRoots, "TerunEndpoint", StringComparison.Ordinal);
 
@@ -242,7 +242,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "first `Ok()`",
             };
             var sourceSampleReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun ROS2 Native Subscribe/README.md");
+                "Packages/ros2/dev.terun.ros2.native/Samples~/Terun ROS2 Native Subscribe/README.md");
             var sourceSampleLines = R1P179AllDocLines(sourceSampleReadme);
             foreach (var token in sampleReadmeTokens)
                 Assert.Contains(sourceSampleLines, l => l.IndexOf(token, StringComparison.Ordinal) >= 0);
@@ -272,7 +272,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(importedSampleLines, l => l.IndexOf(token, StringComparison.Ordinal) >= 0);
 
             var packageReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/README.md");
+                "Packages/ros2/dev.terun.ros2.native/README.md");
             var packageLines = R1P179AllDocLines(packageReadme);
             foreach (var token in new[]
             {

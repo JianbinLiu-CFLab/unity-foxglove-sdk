@@ -14,12 +14,12 @@ Unity-native SDK for [Rerun](https://rerun.io): record Unity runtime data to `.r
 In Unity Package Manager, choose **Install package from git URL...** and enter:
 
 ```text
-https://github.com/Brotarbeiter/csharp-terun-sdk.git?path=/Packages/dev.unity2foxglove.rerun
+https://github.com/Brotarbeiter/csharp-terun-sdk.git?path=/Packages/backends/dev.terun.rerun
 ```
 
 Add a tag at the end, for example `#rerun-v0.5.0`, to keep a released version. Unity installs the `com.unity.collections` dependency automatically.
 
-Do not install this package together with the Foxglove SDK (`dev.unity2foxglove.sdk`). The two products are independent, and compilation stops with an error when a project contains both. [Choosing a package](Documentation~/en/14_Choosing_a_Package.md) compares them.
+Do not install this package together with the Foxglove SDK (`dev.terun.foxglove`). The two products are independent, and compilation stops with an error when a project contains both. [Choosing a package](Documentation~/en/14_Choosing_a_Package.md) compares them.
 
 For live gRPC output, install Cysharp `YetAnotherHttpHandler` 1.11.5 as described in [Prerequisites](Documentation~/en/00_Prerequisites.md). FileOnly `.rrd` output does not require that dependency.
 

@@ -19,11 +19,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 {
     public sealed class BridgeProviderWiringContractTests
     {
-        private const string RuntimePath = "Packages/dev.unity2foxglove.ros2bridge/Runtime/";
+        private const string RuntimePath = "Packages/ros2/dev.terun.ros2.bridge/Runtime/";
         private const string WorkerPath = RuntimePath + "Ros2Bridge/Decomposed/Ros2BridgeWorkerLease/";
         private const string ProviderPath = RuntimePath + "Schemas/Ros2Msg/Generated/";
         private const string ProviderParts = ProviderPath + "Decomposed/Ros2BridgeTransportProvider/";
-        private const string NativePath = "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/";
+        private const string NativePath = "Packages/ros2/dev.terun.ros2.native/Runtime/Native/";
 
         [Fact]
         public void WorkerEntryForwardsTheLeaseGenerationAndUsesBoundedAutoResetWaits()
@@ -151,7 +151,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         public void DracoQueueUsesCachedRateInsteadOfRoundingEachSample()
         {
             var method = BridgeContractMethod(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs",
                 "ShouldQueueVirtualLidarDracoFrame");
             var call = AssertBridgeInvocation(method, "ResolveNativeDracoPublishIntervalNs(rateHz)");
             Assert.Equal("intervalNs", Assert.IsType<VariableDeclaratorSyntax>(call.Parent.Parent).Identifier.ValueText);

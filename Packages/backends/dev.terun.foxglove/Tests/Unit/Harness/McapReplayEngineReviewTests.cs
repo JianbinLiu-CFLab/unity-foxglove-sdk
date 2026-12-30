@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var source = McapReplaySources();
             var root = CSharpSyntaxTree.ParseText(source).GetRoot();
-            var reader = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
+            var reader = TestSources.Text("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapReader.cs");
 
             var comments = root.DescendantTrivia()
                 .Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)
@@ -69,6 +69,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         private static string McapReplaySources()
-            => TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
+            => TestSources.Text("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
     }
 }

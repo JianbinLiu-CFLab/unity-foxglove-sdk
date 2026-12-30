@@ -23,7 +23,7 @@ summary in the handoff or PR description.
 - Source path:
 - Build command:
 - Build output summary:
-- Bundled plugin path: `Packages/dev.unity2foxglove.sdk/Runtime/Plugins/Windows/x86_64/Unity2FoxgloveDracoNative.dll`
+- Bundled plugin path: `Packages/backends/dev.terun.foxglove/Runtime/Plugins/Windows/x86_64/Unity2FoxgloveDracoNative.dll`
 
 ## Smoke Input
 

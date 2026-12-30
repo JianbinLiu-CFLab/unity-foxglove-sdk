@@ -260,10 +260,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         {
             foreach (var relativePath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs"
+                         "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs"
                      })
             {
                 var sidecarRoot = CSharpSyntaxTree.ParseText(Text(relativePath)).GetRoot();
@@ -284,8 +284,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         {
             foreach (var relativePath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs"
+                         "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs"
                      })
             {
                 var sidecarRoot = CSharpSyntaxTree.ParseText(Text(relativePath)).GetRoot();

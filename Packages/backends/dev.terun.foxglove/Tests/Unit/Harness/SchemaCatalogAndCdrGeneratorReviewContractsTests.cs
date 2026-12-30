@@ -48,14 +48,14 @@ print('OK')
 ";
             P48SchAssertPythonProbe(msgCatProbe, "generate_ros2_msg_schema_catalog.py AST contract");
 
-            var guard = P48SchParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs");
+            var guard = P48SchParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs");
             var evalMode = guard.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Evaluate" && m.ParameterList.Parameters.Count == 3);
             Assert.Contains(evalMode.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "isBlocking"
                      && v.Initializer?.Value.ToString() == "decision == TerunCompatibilityDecision.Block");
 
-            var protoReg = P48SchParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs");
+            var protoReg = P48SchParseSingle("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs");
             Assert.Contains(protoReg.DescendantNodes().OfType<NamespaceDeclarationSyntax>(),
                 ns => ns.Name.ToString() == "Foxglove.Schemas");
             var protoRegCls = protoReg.DescendantNodes().OfType<ClassDeclarationSyntax>()
@@ -64,7 +64,7 @@ print('OK')
                 f => f.Declaration.Type.ToString() == "ISchemaRegistry");
 
             var evidenceSettings = P48SchParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs");
             var drawSettings = evidenceSettings.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "DrawSettings");
             Assert.Contains(drawSettings.DescendantNodes().OfType<VariableDeclaratorSyntax>(),

@@ -21,9 +21,9 @@ if str(ROOT) not in sys.path:
 
 from Scripts.package.package_catalog import PACKAGES, iter_package_roots  # noqa: E402
 
-PACKAGE = ROOT / PACKAGES["dev.unity2foxglove.rerun"].directory
+PACKAGE = ROOT / PACKAGES["dev.terun.rerun"].directory
 PACKAGE_VERSION = "0.4.0"
-FOXGLOVE_PACKAGE = "dev.unity2foxglove.sdk"
+FOXGLOVE_PACKAGE = "dev.terun.foxglove"
 GENERATOR_PROJECT = PACKAGE / "Editor/SourceGenerators/TerunSourceGenerator.csproj"
 GENERATOR = PACKAGE / "Editor/SourceGenerators/analyzers/dotnet/cs/TerunSourceGenerator.dll"
 GUID_RE = re.compile(r"(?m)^guid:\s*([0-9a-f]{32})\s*$")
@@ -53,7 +53,7 @@ def _load_manifest(results: list[tuple[str, bool, str]]) -> dict:
     except (OSError, ValueError) as error:
         results.append(_result("manifest parses", False, f"{path}: {error}"))
         return {}
-    valid = isinstance(data, dict) and data.get("name") == "dev.unity2foxglove.rerun" and data.get("version") == PACKAGE_VERSION and data.get("license") == "Apache-2.0"
+    valid = isinstance(data, dict) and data.get("name") == "dev.terun.rerun" and data.get("version") == PACKAGE_VERSION and data.get("license") == "Apache-2.0"
     results.append(_result("manifest identity", valid, str(path)))
     return data if isinstance(data, dict) else {}
 
@@ -78,10 +78,10 @@ def _check_exclusivity(results: list[tuple[str, bool, str]], manifest: dict) -> 
     guarded = any(
         entry.get("name") == FOXGLOVE_PACKAGE and entry.get("expression") == ""
         for entry in asmdef.get("versionDefines", ()))
-    conflicts = manifest.get("unity2foxgloveConflicts")
+    conflicts = manifest.get("terunConflicts")
     results.append(_result(
         "package exclusivity", guarded and conflicts == [FOXGLOVE_PACKAGE],
-        f"versionDefines={guarded} unity2foxgloveConflicts={conflicts}"))
+        f"versionDefines={guarded} terunConflicts={conflicts}"))
 
 
 def find_cross_references(packages: Path) -> list[str]:

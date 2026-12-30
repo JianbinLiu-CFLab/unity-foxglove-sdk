@@ -42,13 +42,13 @@ GITHUB_REMOTE_URL_PATTERNS = (
     re.compile(r"^https?://(?:[^@/\s]+@)?github\.com/(?P<slug>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$"),
     re.compile(r"^(?:ssh://)?git@github\.com[:/](?P<slug>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$"),
 )
-SDK_PACKAGE = PACKAGES["dev.unity2foxglove.sdk"].directory
+SDK_PACKAGE = PACKAGES["dev.terun.foxglove"].directory
 SDK_DEPENDENT_PACKAGE_MANIFESTS = tuple(
     f"{PACKAGES[package_id].directory}/package.json"
     for package_id in (
-        "dev.unity2foxglove.ros2forunity",
-        "dev.unity2foxglove.ros2bridge",
-        "dev.unity2foxglove.remotegateway.win64",
+        "dev.terun.ros2.native",
+        "dev.terun.ros2.bridge",
+        "dev.terun.foxglove.gateway.win64",
     )
 )
 SDK_GIT_URL_BASE = (

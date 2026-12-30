@@ -22,7 +22,7 @@ namespace FoxgloveSdk.UnitTests.Profiling
         public void CdrOperationsOpenBoundedProfilerScopes(string file, string marker)
         {
             var path = Path.Combine(TestSources.RepoRoot,
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg", file);
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg", file);
             var tree = SyntaxFactory.ParseCompilationUnit(File.ReadAllText(path));
             var call = Assert.Single(tree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => SyntaxFactory.AreEquivalent(i.Expression,

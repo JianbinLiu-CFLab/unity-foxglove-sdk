@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "6526f1dd5a5f67493ae734f7f1f08c8bc19393aeb9ad1bb8d1fc1f9fe7f967bd";
 
         private const string RuntimeTestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
+            "Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props";
 
         /// <summary>
         /// Verifies optional adapter reflection discovery, stderr failure reporting, finally-block
@@ -42,7 +42,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RuntimeHarnessIsolationAndOwnershipContractsHold()
         {
-            var reader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs");
+            var reader = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs");
             Assert.Contains(reader.DescendantNodes().OfType<ArgumentSyntax>(),
                 a => a.NameColon != null
                     && a.NameColon.Name.Identifier.ValueText == "isValueType"
@@ -50,7 +50,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(reader.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "TerunPolicy.Change");
 
-            var protoFactory = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/FoxgloveProtoSampleFactory.cs");
+            var protoFactory = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/FoxgloveProtoSampleFactory.cs");
             Assert.Contains(GatherCommentTrivia(protoFactory),
                 c => c.IndexOf("Map payloads are optional", StringComparison.Ordinal) >= 0);
             Assert.Contains(protoFactory.DescendantNodes().OfType<IfStatementSyntax>(),
@@ -77,7 +77,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             AssertPinnedCdrScriptHash();
 
-            var writer = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrWriter.cs");
+            var writer = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrWriter.cs");
             var writeString = FindMethod(writer, "WriteString");
             Assert.Contains(writeString.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Encoding.UTF8.GetByteCount"
@@ -108,7 +108,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "doubled"
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "required");
 
-            var generated = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrGeneratedSerializers.g.cs");
+            var generated = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrGeneratedSerializers.g.cs");
             foreach (var capacity in new[] { "64", "9488", "240" })
             {
                 Assert.Contains(generated.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
@@ -118,7 +118,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && o.ArgumentList.Arguments[0].Expression.ToString() == capacity);
             }
 
-            var geom = ParseTree("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrGeometryWriter.cs");
+            var geom = ParseTree("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrGeometryWriter.cs");
             foreach (var uncheckedName in new[] { "WriteVector3Unchecked", "WriteQuaternionUnchecked" })
             {
                 var helper = FindMethod(geom, uncheckedName);
@@ -142,7 +142,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RemoteTimelinePreflightCleanupAndExtractorContractsHold()
         {
-            var endpoint = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
+            var endpoint = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
             var optionsIf = endpoint.DescendantNodes().OfType<IfStatementSyntax>()
                 .First(s => s.Condition.ToString().IndexOf("context.Request.HttpMethod", StringComparison.Ordinal) >= 0
                     && s.Condition.ToString().IndexOf("\"OPTIONS\"", StringComparison.Ordinal) >= 0);
@@ -153,7 +153,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "options");
             Assert.True(optionsIf.SpanStart < authCall.SpanStart);
 
-            var helper = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TempMcapHelper.cs");
+            var helper = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/TempMcapHelper.cs");
             var cleanup = helper.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "Cleanup"
                     && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PublicKeyword))
@@ -175,7 +175,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void DataLoaderDecodeRegistryAndPhaseClosureContractsHold()
         {
-            var loader = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
+            var loader = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
             var decodedIter = FindMethod(loader, "CreateDecodedIterator");
             Assert.Contains(decodedIter.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "registry"
@@ -188,7 +188,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(decodedIter.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression != null && r.Expression.ToString() == "decodedMessages");
 
-            var decodeRegistry = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs", "UNITY_5_3_OR_NEWER");
+            var decodeRegistry = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs", "UNITY_5_3_OR_NEWER");
             Assert.Contains(decodeRegistry.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "BuiltInFactories"
                     && a.Right.ToString() == "CreateBuiltInFactoriesLazy()");
@@ -203,7 +203,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TestHarnessOptimizationAndClosedSetContractsHold()
         {
-            var perfFixtures = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Performance/Decomposed/PerformanceRunner/ResolveElapsedMilliseconds.cs");
+            var perfFixtures = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Performance/Decomposed/PerformanceRunner/ResolveElapsedMilliseconds.cs");
             Assert.NotNull(FindMethod(perfFixtures, "IsValidDataLoaderFixture"));
 
             var indexed = FindMethod(perfFixtures, "CreateDataLoaderIndexedFixture");
@@ -222,7 +222,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(direct.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "FileMode.Create");
 
-            var perfRecord = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Performance/Decomposed/PerformanceRunner/RunMcapRecord.cs");
+            var perfRecord = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Performance/Decomposed/PerformanceRunner/RunMcapRecord.cs");
             Assert.Contains(perfRecord.DescendantNodes().OfType<LocalDeclarationStatementSyntax>(),
                 l => l.UsingKeyword.IsKind(SyntaxKind.UsingKeyword)
                     && l.Declaration.Variables.Any(v =>
@@ -237,7 +237,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("int", estimator.ParameterList.Parameters[1].Type.ToString());
             Assert.Equal("messages", estimator.ParameterList.Parameters[1].Identifier.ValueText);
 
-            var aggDir = ResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/TerunAggregationEmitterTests");
+            var aggDir = ResolveFile("Packages/backends/dev.terun.foxglove/Tests/Unit/Decomposed/Terun/TerunAggregationEmitterTests");
             var actualFragments = Directory.EnumerateFiles(aggDir, "*.cs", SearchOption.AllDirectories)
                 .Select(p => Path.GetRelativePath(aggDir, p).Replace('\\', '/'))
                 .OrderBy(p => p, StringComparer.Ordinal)
@@ -249,7 +249,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             };
             Assert.Equal(expectedFragments, actualFragments);
 
-            var aggHelpers = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/TerunAggregationEmitterTests/NullableIntegralFieldEmitsNumericJsonForSinkFanout.cs");
+            var aggHelpers = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/Decomposed/Terun/TerunAggregationEmitterTests/NullableIntegralFieldEmitsNumericJsonForSinkFanout.cs");
             var basicRefs = FindFieldDeclarator(aggHelpers, "BasicReferences");
             var basicRefsDecl = (FieldDeclarationSyntax)basicRefs.Parent.Parent;
             Assert.Contains(basicRefsDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
@@ -259,7 +259,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(aggHelpers.DescendantNodes().OfType<ArgumentSyntax>(),
                 a => a.Expression.ToString() == "BasicReferences");
 
-            var confJson = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceJson.cs");
+            var confJson = ParseTree("Packages/backends/dev.terun.foxglove/Tests/McapConformance/McapConformanceJson.cs");
             var writeSingle = FindMethod(confJson, "WriteSingle");
             Assert.Contains(writeSingle.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.Contains(writeSingle.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
@@ -268,7 +268,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("SerializableMcapRecord", writeSingle.ParameterList.Parameters[0].Type.ToString());
             Assert.Equal("record", writeSingle.ParameterList.Parameters[0].Identifier.ValueText);
 
-            var confReader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceReader.cs");
+            var confReader = ParseTree("Packages/backends/dev.terun.foxglove/Tests/McapConformance/McapConformanceReader.cs");
             var serializeRecords = FindMethod(confReader, "SerializeRecords");
             Assert.Contains(serializeRecords.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression is MemberAccessExpressionSyntax ma
@@ -364,7 +364,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var current = new DirectoryInfo(AppContext.BaseDirectory);
             while (current != null)
             {
-                if (File.Exists(Path.Combine(current.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(current.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return Path.Combine(current.FullName, relativePath.Replace('/', Path.DirectorySeparatorChar));
                 current = current.Parent;
             }

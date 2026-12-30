@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void DataTransportInspectorDrawerAndProviderContractsHold()
         {
             var registryRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/TerunTransportProviderDrawerRegistry.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/TerunTransportProviderDrawerRegistry.cs");
             var iface = registryRoot.DescendantNodes().OfType<InterfaceDeclarationSyntax>()
                 .Single(i => i.Identifier.ValueText == "ITerunTransportProviderDrawer");
             foreach (var (name, typeName) in new[]
@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.StartsWith("TerunEditorDefinitionRegistry<", drawersField.Declaration.Type.ToString(), StringComparison.Ordinal);
 
             var transportIdRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Transport/TerunTransportId.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/TerunTransportId.cs");
             var wsConst = transportIdRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "Id"));
             Assert.True(P41InspHasExactMods(wsConst, SyntaxKind.PublicKeyword, SyntaxKind.ConstKeyword));
@@ -56,7 +56,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("foxglove.websocket", wsLit.Token.ValueText);
 
             var r2fuDrawer = P41InspParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs");
+                "Packages/ros2/dev.terun.ros2.native/Editor/Native/TerunR2fuProviderDrawer.cs");
             Assert.Equal(
                 "TerunRos2TransportProvider.IdValue",
                 P41InspSingleProperty(r2fuDrawer, "TransportId").ExpressionBody?.Expression.ToString());
@@ -69,7 +69,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("TerunTransportCapabilities.Subscribe", capExpr, StringComparison.Ordinal);
 
             var publishDataRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
             var shouldEnsure = P41InspSingleMethod(publishDataRoot, "ShouldEnsureProvider");
             Assert.True(P41InspHasExactMods(shouldEnsure, SyntaxKind.PrivateKeyword));
             Assert.Equal("bool", shouldEnsure.ReturnType.ToString());
@@ -88,7 +88,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("publishSelected || subscribeSelected", finalReturn.Expression?.ToString());
 
             var editorRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             foreach (var (fieldName, keyLiteral) in new[]
             {
                 ("_dataTransportExpanded", "DataTransport"),
@@ -138,7 +138,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void DataTransportInspectorNeutralSerializationAndMigrationContractsHold()
         {
             var providersRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var publishField = providersRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_terunPublishTransportIds"));
             Assert.True(P41InspHasExactMods(publishField, SyntaxKind.PrivateKeyword));
@@ -174,7 +174,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && lit.Token.ValueText == "Configured transport selection is invalid: ");
 
             var migrationRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
             Assert.Contains(
                 migrationRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "CoordinateTransportPolicy.Migrate");
@@ -184,14 +184,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ReplayBatchFallbackLifetimeAndValidatorContractsHold()
         {
             var forwardersRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ReplayForwarders.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ReplayForwarders.cs");
             var batchEvent = forwardersRoot.DescendantNodes().OfType<EventDeclarationSyntax>()
                 .Single(e => e.Identifier.ValueText == "OnReplayBatchCompleted");
             Assert.True(P41InspHasExactMods(batchEvent, SyntaxKind.PublicKeyword));
             Assert.Equal("Action<ReplayBatchContext>", batchEvent.Type.ToString());
 
             var serverRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             Assert.Contains(
                 serverRoot.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.SubtractAssignmentExpression)
@@ -199,7 +199,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && a.Right.ToString() == "_replayBatchForwarder");
 
             var adapterRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
             var onBatch = P41InspSingleMethod(adapterRoot, "OnReplayBatchCompleted");
             Assert.Single(onBatch.ParameterList.Parameters);
             Assert.Equal("ReplayBatchContext", onBatch.ParameterList.Parameters[0].Type?.ToString());
@@ -237,7 +237,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].ToString() == "transformKey");
 
             var classifierRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayChannelBehavior.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayChannelBehavior.cs");
             var defaultCompat = P41InspSingleMethod(classifierRoot, "IsDefaultProtobufCompatible");
             Assert.True(P41InspHasExactMods(defaultCompat, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword));
             Assert.Equal("bool", defaultCompat.ReturnType.ToString());
@@ -246,7 +246,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression.ToString() == "IsDefaultProtobufCompatible");
 
             var validatorRules = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs");
             Assert.Contains(
                 validatorRules.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "AddError"
@@ -255,7 +255,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && lit.Token.ValueText == "TERUN006");
 
             var diagRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
             var unsupportedField = diagRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "UnsupportedCanonicalType"));
             var creation = unsupportedField.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().Single();
@@ -264,7 +264,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("DiagnosticSeverity.Error", creation.ArgumentList.Arguments[4].Expression.ToString());
 
             var codeGen = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             Assert.Contains(
                 codeGen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "TerunGenerationModelValidator.Validate");
@@ -276,7 +276,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// <summary>Compiles the product methods with small stand-ins for the Unity Editor types they use.</summary>
         private static P41InspProviderRule P41InspCompileProviderRule()
         {
-            var product = P41InspParse("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
+            var product = P41InspParse("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
             var source = @"
                 public enum TerunTransportCapabilities { Publish = 1, Subscribe = 2 }
                 public interface ITerunTransportProviderDrawer
@@ -353,7 +353,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
             {
-                if (File.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir.FullName;
             }
 

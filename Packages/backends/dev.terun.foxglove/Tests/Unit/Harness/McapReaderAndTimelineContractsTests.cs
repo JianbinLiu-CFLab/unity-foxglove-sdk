@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void McapReaderSummaryAndChunkDelegationContractsHold()
         {
-            var readerRoot = McapTimelineParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
+            var readerRoot = McapTimelineParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapReader.cs");
             var readerClass = McapTimelineFindClass(readerRoot, "McapReader");
             Assert.True(readerClass.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword)));
             Assert.True(McapTimelineHasCall(readerClass, "McapSummaryBuilder.FromSummarySection"));
@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(McapTimelineHasCall(readerClass, "McapChunkReader.EnumerateMessages"));
             Assert.True(McapTimelineHasCall(readerClass, "McapChunkReader.EnumeratePrivateRecords"));
 
-            var summaryRoot = McapTimelineParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapSummaryBuilder.cs");
+            var summaryRoot = McapTimelineParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapSummaryBuilder.cs");
             var summaryClass = McapTimelineFindClass(summaryRoot, "McapSummaryBuilder");
             Assert.True(summaryClass.Modifiers.Any(m => m.IsKind(SyntaxKind.InternalKeyword)));
             Assert.True(summaryClass.Modifiers.Any(m => m.IsKind(SyntaxKind.SealedKeyword)));
@@ -42,7 +42,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(McapTimelineHasCall(summaryClass, "McapRecordDecoder.AddSequentialMessage"));
             Assert.True(McapTimelineHasCall(summaryClass, "McapRecordDecoder.ScanChunkRecords"));
 
-            var chunkRoot = McapTimelineParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapChunkReader.cs");
+            var chunkRoot = McapTimelineParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapChunkReader.cs");
             var chunkClass = McapTimelineFindClass(chunkRoot, "McapChunkReader");
             Assert.True(chunkClass.Modifiers.Any(m => m.IsKind(SyntaxKind.InternalKeyword)));
             Assert.True(chunkClass.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));

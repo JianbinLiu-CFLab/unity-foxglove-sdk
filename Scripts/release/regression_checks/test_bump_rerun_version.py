@@ -18,10 +18,10 @@ from Scripts.release import bump_version as tool
 
 CHANGELOG = "# Changelog\n\n---\n\n## Unreleased\n\n### Added\n\n- Replay.\n"
 FILES = {
-    "Packages/dev.unity2foxglove.rerun/package.json":
-        '{\n  "name": "dev.unity2foxglove.rerun",\n  "version": "0.4.0",\n  "unity": "6000.0"\n}\n',
+    "Packages/backends/dev.terun.rerun/package.json":
+        '{\n  "name": "dev.terun.rerun",\n  "version": "0.4.0",\n  "unity": "6000.0"\n}\n',
     "Scripts/package/validate_rerun_package.py": 'import json\nPACKAGE_VERSION = "0.4.0"\n',
-    "Packages/dev.unity2foxglove.rerun/CHANGELOG.md": CHANGELOG,
+    "Packages/backends/dev.terun.rerun/CHANGELOG.md": CHANGELOG,
 }
 
 

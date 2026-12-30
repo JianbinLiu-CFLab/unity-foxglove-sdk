@@ -25,8 +25,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests
     {
-        private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
-        private const string R2fuRoot = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string CoreRoot = "Packages/backends/dev.terun.foxglove";
+        private const string R2fuRoot = "Packages/ros2/dev.terun.ros2.native";
 
         /// <summary>
         /// Verifies Phase134_27/29/30 smoke scripts and Phase134_3/4/5/6 + Phase137F

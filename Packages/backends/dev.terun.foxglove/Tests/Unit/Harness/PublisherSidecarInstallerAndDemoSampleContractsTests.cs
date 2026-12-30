@@ -25,8 +25,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class PublisherSidecarInstallerAndDemoSampleContractsTests
     {
-        private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
-        private const string R2fuRoot = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string CoreRoot = "Packages/backends/dev.terun.foxglove";
+        private const string R2fuRoot = "Packages/ros2/dev.terun.ros2.native";
 
         /// <summary>
         /// Verifies Phase134_12 transform/scene-cube publishers, Phase134_16 C++ bridge sidecar,

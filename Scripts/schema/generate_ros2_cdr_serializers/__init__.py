@@ -35,8 +35,8 @@ _PHASE192_SECTION_MODULES = (
 
 _PHASE192_REPO_ROOT = _phase192_shared.REPO_ROOT
 _PHASE192_DEFAULT_INPUT = _phase192_shared.DEFAULT_INPUT
-_PHASE192_PROTO_MESSAGES = _PHASE192_REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Runtime" / "Schemas" / "Proto" / "Generated" / "Messages"
-_PHASE192_DEFAULT_OUTPUT_DIR = _PHASE192_REPO_ROOT / "Packages" / "dev.unity2foxglove.ros2bridge" / "Runtime" / "Schemas" / "Ros2Msg" / "Generated"
+_PHASE192_PROTO_MESSAGES = _PHASE192_REPO_ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Runtime" / "Schemas" / "Proto" / "Generated" / "Messages"
+_PHASE192_DEFAULT_OUTPUT_DIR = _PHASE192_REPO_ROOT / "Packages" / "ros2" / "dev.terun.ros2.bridge" / "Runtime" / "Schemas" / "Ros2Msg" / "Generated"
 _phase192_shared.REPO_ROOT = _PHASE192_REPO_ROOT
 _phase192_shared.DEFAULT_INPUT = _PHASE192_DEFAULT_INPUT
 _phase192_shared.PROTO_MESSAGES = _PHASE192_PROTO_MESSAGES

@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase163_14PublisherAndChannelLifecycleContracts()
         {
-            var publisher = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs", UnityEditorSymbols);
+            var publisher = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs", UnityEditorSymbols);
             Assert.Contains(publisher.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_publishRateSource"
                     && v.Initializer?.Value.ToString() == "PublisherRateSource.UseManagerDefault"));
@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && c.WhenTrue.ToString() == "_manager.DefaultPublisherEncoding"
                     && c.WhenFalse.ToString() == "GlobalEncoding.Json");
 
-            var configuration = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs", UnityEditorSymbols);
+            var configuration = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs", UnityEditorSymbols);
             foreach (var rateMethodName in new[] { "ResolvePublishRateHz", "ResolveCachedPublishRateHz" })
             {
                 var rateMethod = GetMethod(configuration, rateMethodName);
@@ -100,7 +100,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(onDisable.Body);
             Assert.Empty(onDisable.Body!.Statements);
 
-            var sysInfo = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs", UnityEditorSymbols);
+            var sysInfo = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs", UnityEditorSymbols);
             Assert.Contains(sysInfo.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                     && f.Modifiers.Any(SyntaxKind.ConstKeyword)
@@ -146,7 +146,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && inv.ArgumentList.Arguments[0].Expression.ToString() == "_publishRateHz"
                         && inv.ArgumentList.Arguments[1].Expression.ToString() == "MaxPublishRateHz"));
 
-            var managerPublishing = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
+            var managerPublishing = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             Assert.Contains(managerPublishing.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "key"
                     && v.Initializer?.Value is TupleExpressionSyntax tuple
@@ -162,7 +162,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && ea.ArgumentList.Arguments[0].Expression.ToString() == "key"
                     && a.Right.ToString() == "id");
 
-            var managerProviders = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
+            var managerProviders = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var managerPublishOrdinary = GetMethod(managerProviders, "PublishOrdinaryTransport");
             Assert.Contains(managerPublishOrdinary.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 oc => oc.Type.ToString() == "TerunTransportPublishRoute"
@@ -170,12 +170,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && oc.ArgumentList.Arguments.Any(a => a.Expression.ToString() == "contribution.MessageEncoding")
                     && oc.ArgumentList.Arguments.Any(a => a.Expression.ToString() == "contribution.SchemaEncoding"));
 
-            var managerServer = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+            var managerServer = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var clearSession = GetMethod(managerServer, "ClearPublishingSessionState");
             Assert.Contains(clearSession.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "_channelCache.Clear" && inv.ArgumentList.Arguments.Count == 0);
 
-            var managerLifecycle = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+            var managerLifecycle = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.cs");
             foreach (var lifecycleName in new[] { "OnDisable", "OnDestroy" })
             {
                 var lifecycle = GetMethod(managerLifecycle, lifecycleName);
@@ -189,7 +189,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             foreach (var symbols in new[] { UnityEditorSymbols, UnityPlayerSymbols })
             {
-                var converter = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/CoordinateConverterFloat3.cs", symbols);
+                var converter = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Sensors/CoordinateConverterFloat3.cs", symbols);
                 var rigid = converter.DescendantNodes().OfType<MethodDeclarationSyntax>()
                     .FirstOrDefault(m => m.Identifier.ValueText == "RigidWorldToLocal"
                         && m.ParameterList.Parameters.Count == 2
@@ -211,7 +211,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.DoesNotContain(converter.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                     inv => inv.Expression.ToString() == "math.inverse");
 
-                var buildJob = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarBuildPointsJob.cs", symbols);
+                var buildJob = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarBuildPointsJob.cs", symbols);
                 var execute = GetMethod(buildJob, "Execute");
                 Assert.Contains(execute.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                     a => a.Left.ToString() == "output.TimeOffsetSeconds" && a.Right.ToString() == "RayTimeOffsets[index]");
@@ -219,7 +219,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     a => a.Left.ToString() == "output.Ring" && a.Right.ToString() == "RayRings[index]");
             }
 
-            var scheduler = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
+            var scheduler = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
             var schedulerUsings = new HashSet<string>(
                 scheduler.DescendantNodes().OfType<UsingDirectiveSyntax>().Select(u => u.Name?.ToString() ?? string.Empty),
                 StringComparer.Ordinal);
@@ -259,7 +259,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(ensureCap!.Span.End < storeCrossing!.SpanStart,
                 "EnsureScanCrossingCapacity must execute before writing _scanCrossings.");
 
-            var lidar = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
+            var lidar = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidar.cs");
             var startNewScan = GetMethod(lidar, "StartNewScan");
             Assert.Contains(startNewScan.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "CoordinateConverterFloat3.RigidWorldToLocal"
@@ -267,7 +267,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "transform.position"
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "transform.rotation");
 
-            var pattern = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/SpinningScanPattern.cs");
+            var pattern = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/SpinningScanPattern.cs");
             var patternFields = new HashSet<string>(
                 pattern.DescendantNodes().OfType<FieldDeclarationSyntax>()
                     .Where(f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
@@ -301,7 +301,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && e.ArgumentList.Arguments.Count == 1
                     && e.ArgumentList.Arguments[0].Expression.ToString() == "ring");
 
-            var imu = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
+            var imu = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Imu/VirtualImu.cs");
             var imuUpdate = GetMethod(imu, "Update");
             var snapshot = imuUpdate.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .FirstOrDefault(v => v.Identifier.ValueText == "nativeFrameHandler"
@@ -318,7 +318,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase164_21TerunHubOptimizationContracts()
         {
-            var trees = ParseCSharpWithDecomposed("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
+            var trees = ParseCSharpWithDecomposed("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs");
 
             var fields = trees.SelectMany(t => t.DescendantNodes().OfType<FieldDeclarationSyntax>()).ToList();
             Assert.Contains(fields, f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)

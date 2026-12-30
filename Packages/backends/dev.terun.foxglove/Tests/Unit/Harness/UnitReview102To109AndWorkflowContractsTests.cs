@@ -94,7 +94,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Win64 typesupport validation step must validate lyrical rmw_zenoh_cpp.");
 
             using (var thresholds = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.sdk/Tests/Performance/performance-thresholds.json"))
+                "Packages/backends/dev.terun.foxglove/Tests/Performance/performance-thresholds.json"))
             {
                 U3WfAssertNoJsonIntPropertyEquals(thresholds.RootElement, "maxGen2Collections", 1000);
             }
@@ -108,7 +108,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase173103To107ReviewContractsHold()
         {
             var mirrorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/RemoteGatewayMirrorSink.cs");
+                "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/RemoteGatewayMirrorSink.cs");
             foreach (var root in mirrorRoots)
             {
                 Assert.False(
@@ -120,7 +120,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var timingRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraReadbackTiming.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraReadbackTiming.cs");
             foreach (var root in timingRoots)
             {
                 Assert.False(
@@ -133,7 +133,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var basicVizDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/05_Verifying_Basic_Visualization.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/05_Verifying_Basic_Visualization.md");
             Assert.True(basicVizDoc.HasInlineCodeToken("ws://127.0.0.1:<configured port>"),
                 "Basic visualization docs must document ws://127.0.0.1:<configured port>.");
             Assert.True(basicVizDoc.HasInlineCodeToken("8765"),
@@ -144,7 +144,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Basic visualization docs must state 'The default port is `8765`.'.");
 
             var cameraBindingRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraBindingBase.cs");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraBindingBase.cs");
             foreach (var root in cameraBindingRoots)
             {
                 Assert.False(
@@ -154,7 +154,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var zhWssDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/15_Secure_WSS.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/zh/15_Secure_WSS.md");
             var tokenSection = zhWssDoc.GetSectionLines("6. Shared Token 限制");
             Assert.NotEmpty(tokenSection);
             foreach (var surface in new[] { "浏览器历史", "代理日志", "客户端诊断信息" })
@@ -165,7 +165,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var replayAdapterTestRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayObjectAdapterProtobufTests.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Replay/ReplayObjectAdapterProtobufTests.cs");
             RoslynNegativeContractAssert.AssertNoTypeReference(replayAdapterTestRoots, "DirectoryNotFoundException");
             RoslynNegativeContractAssert.AssertNoMemberAccess(
                 replayAdapterTestRoots,
@@ -174,7 +174,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(m.Expression.ToString(), "AppContext", StringComparison.Ordinal));
 
             var sharedClockRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
             foreach (var root in sharedClockRoots)
             {
                 Assert.False(
@@ -188,7 +188,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var transportProviderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2TransportProvider.cs");
             foreach (var root in transportProviderRoots)
             {
                 Assert.False(
@@ -204,7 +204,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             using (var gatewayArtifact = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/Plugins/Windows/x86_64/foxglove-gateway-native-artifact.json"))
+                "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/Plugins/Windows/x86_64/foxglove-gateway-native-artifact.json"))
             {
                 U3WfAssertNoJsonStringMatches(
                     gatewayArtifact.RootElement,
@@ -213,7 +213,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var samplePointCloudRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSamplePointCloud.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSamplePointCloud.cs");
             foreach (var root in samplePointCloudRoots)
             {
                 Assert.False(
@@ -235,7 +235,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase173109NoticesDocsAndRuntimeContractsHold()
         {
             var noticeDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.remotegateway.win64/THIRD_PARTY_NOTICES.md");
+                "Packages/backends/dev.terun.foxglove.gateway.win64/THIRD_PARTY_NOTICES.md");
             Assert.True(
                 noticeDoc.ProseLines.Any(line =>
                     line.IndexOf("Preview redistribution boundary", StringComparison.Ordinal) >= 0),
@@ -246,7 +246,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "THIRD_PARTY_NOTICES.md must not retain obsolete 'Before publishing this package' phrasing.");
 
             var dataLoaderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
             foreach (var root in dataLoaderRoots)
             {
                 Assert.False(
@@ -261,8 +261,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var loggerPath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Components/Logging/FoxgloveLogger.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Core/Abstractions/IFoxgloveLogger.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Components/Logging/FoxgloveLogger.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Core/Abstractions/IFoxgloveLogger.cs",
                      })
             {
                 var loggerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(loggerPath);
@@ -286,8 +286,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             };
             foreach (var docPath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/README.md",
-                         "Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md",
+                         "Packages/backends/dev.terun.foxglove/README.md",
+                         "Packages/backends/dev.terun.foxglove/Documentation~/en/12_Inspector_Reference.md",
                      })
             {
                 var doc = MarkdownContractDocument.LoadRepositoryFile(docPath);
@@ -304,7 +304,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var trailerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapTrailerInfo.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapTrailerInfo.cs");
             foreach (var root in trailerRoots)
             {
                 Assert.False(
@@ -321,7 +321,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var nativeBackendRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Native/NativeFoxgloveBackend.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/Native/NativeFoxgloveBackend.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(nativeBackendRoots, "RequiresNativePlugin");
             RoslynNegativeContractAssert.AssertNoMemberAccess(nativeBackendRoots, "RequiresNativePlugin");
         }

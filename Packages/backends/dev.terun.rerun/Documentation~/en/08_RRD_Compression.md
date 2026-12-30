@@ -34,7 +34,7 @@ manager.StartRecording();
 From a repository checkout, run the test that writes the same data with `None` and `Lz4` and compares both files:
 
 ```powershell
-dotnet test Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/Unity.RerunSDK.Core.Tests.csproj --filter "FullyQualifiedName~CompressionComparisonTests"
+dotnet test Packages/backends/dev.terun.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/Unity.RerunSDK.Core.Tests.csproj --filter "FullyQualifiedName~CompressionComparisonTests"
 ```
 
 It checks the compression field of every ArrowMsg: all of them are uncompressed in the `None` file and LZ4-compressed in the `Lz4` file.

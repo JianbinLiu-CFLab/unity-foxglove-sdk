@@ -26,7 +26,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ScriptTestSha256 = "e16ce289137a6d314bdaa1c521e95dbbacacc964819637e4b8897b8915edcecc";
 
         private const string JazzyExpectedSha = "25040a5326aa756d31093771ffb3e461e17a4dc0e117a14567ac488bbfb8275d";
-        private const string AdapterPackage = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string AdapterPackage = "Packages/ros2/dev.terun.ros2.native";
         private const string HumblePackage = "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64";
         private const string JazzyPackage = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64";
         private const string LyricalPackage = "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64";
@@ -523,7 +523,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static void AssertProjectCompiles(string fileName)
         {
-            var csproj = XDocument.Load(RepoPath("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
+            var csproj = XDocument.Load(RepoPath("Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props"));
             var includes = csproj.Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => (string)e.Attribute("Include"))

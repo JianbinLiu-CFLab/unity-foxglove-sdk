@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class TerunProviderDescriptorQosAndWebSocketStructuralContractTests
     {
         private const string RuntimeTestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
+            "Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props";
 
         /// <summary>
         /// Verifies one-way optional package dependency direction, same-GameObject Manager
@@ -37,14 +37,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void R2fuTransportProviderBoundaryAndTypedBindingContractsHold()
         {
-            using (var doc = JsonDocument.Parse(File.ReadAllText(ResolveFile("Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2Foxglove.Ros2ForUnity.asmdef"))))
+            using (var doc = JsonDocument.Parse(File.ReadAllText(ResolveFile("Packages/ros2/dev.terun.ros2.native/Runtime/Unity2Foxglove.Ros2ForUnity.asmdef"))))
             {
                 var refs = doc.RootElement.GetProperty("references").EnumerateArray().Select(e => e.GetString()).ToList();
                 Assert.Contains("Unity.FoxgloveSDK", refs);
             }
 
             var provider = ParseTree(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2TransportProvider.cs",
                 "UNITY_5_3_OR_NEWER",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var providerClass = provider.DescendantNodes().OfType<ClassDeclarationSyntax>()
@@ -68,7 +68,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasCallAnyArgs(provider, "TerunTransportSubscribeResult.Rejected"));
 
             var binding = ParseTree(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs",
                 "UNITY_5_3_OR_NEWER",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             Assert.Contains(binding.DescendantNodes().OfType<IdentifierNameSyntax>(),
@@ -83,29 +83,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void DescriptorSemanticFieldsRegistryAndChannelDiagnosticsContractsHold()
         {
-            var writerStrings = GatherStringValues(ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorJsonWriter.cs"));
+            var writerStrings = GatherStringValues(ParseTree("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorJsonWriter.cs"));
             foreach (var key in new[] { "onlyIf", "onlyIfMemberKind", "isAggregateMember", "isStream", "jsonFieldName" })
                 Assert.Contains(key, writerStrings);
 
-            var comparer = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparer.cs");
+            var comparer = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparer.cs");
             Assert.Contains(comparer.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "member.CanonicalType");
             Assert.Contains("jsonFieldName", GatherStringValues(comparer));
 
-            var schemaReg = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs");
+            var schemaReg = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs");
             Assert.Contains(schemaReg.DescendantNodes().OfType<EventFieldDeclarationSyntax>(),
                 e => e.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
                     && e.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))
                     && e.Declaration.Variables.Any(v => v.Identifier.ValueText == "GeneratedSchemaRegistrationFailed"));
             Assert.NotNull(FindMethod(schemaReg, "IsRecoverableSchemaException"));
 
-            var topicEmitter = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs");
+            var topicEmitter = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs");
             Assert.Contains(topicEmitter.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "field.CanonicalType");
             Assert.Contains(topicEmitter.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "field.JsonFieldName");
 
-            var channelReg = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ChannelRegistry.cs");
+            var channelReg = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Core/Registries/ChannelRegistry.cs");
             Assert.Contains(channelReg.DescendantNodes().OfType<EventFieldDeclarationSyntax>(),
                 e => e.Declaration.Variables.Any(v => v.Identifier.ValueText == "ChannelOverwritten"));
             Assert.NotNull(FindMethod(channelReg, "IsConflictingDescriptor"));
@@ -118,13 +118,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void PointCloudSamplingReuseAndLaserScanCopyContractsHold()
         {
-            var packed = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
+            var packed = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
             var fromMethod = FindMethod(packed, "From");
             Assert.Contains(fromMethod.DescendantNodes().OfType<IfStatementSyntax>(),
                 s => s.Condition.ToString() == "layout.HasIntensity && layout.HasReflectivity && layout.HasRing && layout.HasTimeOffset"
                     && s.Statement.DescendantNodesAndSelf().OfType<BreakStatementSyntax>().Any());
 
-            var qos = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/PointCloudQoS.cs");
+            var qos = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Utilities/PointCloudQoS.cs");
             var buildUniform = qos.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "BuildUniformSampleIndices"
                     && m.ParameterList.Parameters.Count == 3);
@@ -139,7 +139,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("indices", buildUniform.ParameterList.Parameters[2].Identifier.ValueText);
             Assert.True(HasCall(buildUniform, "indices.Clear"));
 
-            var reducer = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs");
+            var reducer = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs");
             var uniformField = FindFieldDeclarator(reducer, "_uniformSampleIndices");
             var uniformDecl = Assert.IsType<FieldDeclarationSyntax>(uniformField.Parent.Parent);
             Assert.Contains(uniformDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
@@ -172,7 +172,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && a.Left.ToString() == "packedLayout"
                     && a.Right.ToString() == "sourceLayout");
 
-            var laser = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/LaserScanMessageBuilder.cs");
+            var laser = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/LaserScanMessageBuilder.cs");
             var toMutable = FindMethod(laser, "ToMutableList");
             Assert.Contains(toMutable.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 o => o.Type.ToString() == "List<double>"
@@ -189,7 +189,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void WebSocketBatchSendQueueClearAndMonotonicClockContractsHold()
         {
-            var connection = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs");
+            var connection = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsConnection.cs");
             var maxBatch = FindFieldDeclarator(connection, "MaxSendBatchFrames");
             var maxBatchDecl = Assert.IsType<FieldDeclarationSyntax>(maxBatch.Parent.Parent);
             Assert.Contains(maxBatchDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
@@ -219,7 +219,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasCall(writeBatch, "_stream.Flush"));
             Assert.True(HasCall(writeBatch, "WsFrameCodec.WriteFrame", "_stream", "frame.Opcode", "frame.Payload", "flush: false"));
 
-            var codec = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsFrameCodec.cs");
+            var codec = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsFrameCodec.cs");
             var entry = codec.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "WriteFrame" && m.ParameterList.Parameters.Count == 4);
             Assert.NotNull(entry.ExpressionBody);
@@ -231,7 +231,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(writeFrame5.DescendantNodes().OfType<IfStatementSyntax>(),
                 s => s.Condition.ToString() == "flush");
 
-            var queue = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs");
+            var queue = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/WsSendQueue.cs");
             var dataBytes = FindFieldDeclarator(queue, "_dataQueuedBytes");
             var dataBytesDecl = Assert.IsType<FieldDeclarationSyntax>(dataBytes.Parent.Parent);
             Assert.Contains(dataBytesDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));

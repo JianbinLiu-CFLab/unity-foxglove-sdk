@@ -16,7 +16,7 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public void ReplayTraceResetsStaticStateOnSubsystemRegistration()
         {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/FoxgloveReplayTrace.cs");
+            var source = TestSources.Text("Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/FoxgloveReplayTrace.cs");
             var reset = TestSources.Slice(source, "private static void ResetForSubsystemRegistration", "        internal static void ResetBudget");
 
             Assert.NotEmpty(reset);
@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public void OpenH264InstallLocationRejectsProtectedSystemRoots()
         {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264InstallLocation.cs");
+            var source = TestSources.Text("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264InstallLocation.cs");
 
             Assert.NotEmpty(source);
         }
@@ -42,7 +42,7 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public void Ros2ForUnityRuntimeSelectorDocumentsMultipleRuntimePackageGuard()
         {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
+            var source = TestSources.Text("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs");
 
             Assert.NotEmpty(source);
         }

@@ -28,7 +28,7 @@ class RegressionInventoryTests(unittest.TestCase):
         """New phase-numbered paths in maintained roots are rejected."""
         errors = maintained_name_path_guard.check_new_paths(
             {
-                "Packages/dev.unity2foxglove.sdk/Runtime/phase195/Helper.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/phase195/Helper.cs",
                 "Scripts/phase195_tool.py",
             },
             baseline_paths=set(),
@@ -36,7 +36,7 @@ class RegressionInventoryTests(unittest.TestCase):
         )
         self.assertEqual(
             [
-                "NEW_PHASE_PATH Packages/dev.unity2foxglove.sdk/Runtime/phase195/Helper.cs",
+                "NEW_PHASE_PATH Packages/backends/dev.terun.foxglove/Runtime/phase195/Helper.cs",
                 "NEW_PHASE_PATH Scripts/phase195_tool.py",
             ],
             errors,
@@ -47,11 +47,11 @@ class RegressionInventoryTests(unittest.TestCase):
         errors = maintained_name_path_guard.check_new_paths(
             {
                 "Scripts/phase181_tool.py",
-                "Packages/dev.unity2foxglove.sdk/Runtime/phase195/Helper.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/phase195/Helper.cs",
                 "build/phase195/report.json",
             },
             baseline_paths={"Scripts/phase181_tool.py"},
-            allowlist={"Packages/dev.unity2foxglove.sdk/Runtime/phase195/Helper.cs"},
+            allowlist={"Packages/backends/dev.terun.foxglove/Runtime/phase195/Helper.cs"},
         )
         self.assertEqual([], errors)
 

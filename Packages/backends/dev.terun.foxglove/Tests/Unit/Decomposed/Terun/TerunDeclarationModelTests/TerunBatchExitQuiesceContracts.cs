@@ -232,7 +232,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
                 .SourceText
                 .ToString();
             var expected = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
 
             Assert.Equal(NormalizeGeneratedSource(expected).TrimEnd(), NormalizeGeneratedSource(core).TrimEnd());
         }

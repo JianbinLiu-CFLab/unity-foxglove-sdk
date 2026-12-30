@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.Performance
                 var asmDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
                 // Walk up from build/performance/dotnet/<framework>/ to repo root
                 var candidate = Path.GetFullPath(Path.Combine(asmDir, "..", "..", "..", "..", ".."));
-                var sentinel = Path.Combine(candidate, "Packages", "dev.unity2foxglove.sdk", "package.json");
+                var sentinel = Path.Combine(candidate, "Packages", "backends", "dev.terun.foxglove", "package.json");
                 if (!File.Exists(sentinel))
                     throw new InvalidOperationException($"RepoRoot resolution failed: {candidate}");
                 return candidate;
@@ -308,7 +308,8 @@ namespace Unity.FoxgloveSDK.Performance
                 var defaultPath = Path.Combine(
                     RepoRoot,
                     "Packages",
-                    "dev.unity2foxglove.sdk",
+                    "backends",
+                    "dev.terun.foxglove",
                     "Tests",
                     "Performance",
                     "performance-thresholds.json");

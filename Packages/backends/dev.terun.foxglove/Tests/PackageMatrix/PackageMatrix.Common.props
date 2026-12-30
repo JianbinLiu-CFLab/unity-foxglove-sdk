@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
-    <OutputPath>$(MSBuildThisFileDirectory)..\..\..\..\build\PackageMatrix\$(MatrixName)\$(Configuration)\</OutputPath>
-    <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\..\..\build\PackageMatrix\$(MatrixName)\obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\..\..\..\build\PackageMatrix\$(MatrixName)\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\..\..\..\build\PackageMatrix\$(MatrixName)\obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Unit/Fixtures/UnityEngineMathTypes.cs"

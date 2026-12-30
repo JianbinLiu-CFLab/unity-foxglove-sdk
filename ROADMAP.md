@@ -100,8 +100,8 @@ This remains a one-repo, multi-package design. The ROS2 For Unity adapter/runtim
 
 | Package family | Role |
 | --- | --- |
-| `dev.unity2foxglove.sdk` | Foxglove WebSocket, MCAP, Replay, Terun, and normal Unity workflows. |
-| `dev.unity2foxglove.ros2forunity` | ROS2 For Unity facade, lifecycle, generated binding integration, diagnostics, and samples. |
+| `dev.terun.foxglove` | Foxglove WebSocket, MCAP, Replay, Terun, and normal Unity workflows. |
+| `dev.terun.ros2.native` | ROS2 For Unity facade, lifecycle, generated binding integration, diagnostics, and samples. |
 | `runtime.humble.win64`, `runtime.jazzy.win64`, `runtime.lyrical.win64` | Mutually exclusive Windows x64 ROS2 runtime artifacts and capability metadata. |
 | `dev.terun.ros2.interfaces` | Static generated custom Terun ROS2 interface package. |
 | distro-specific `dev.terun.ros2.interfaces.*.win64` | Matching custom-interface native/managed typesupport add-ons. |

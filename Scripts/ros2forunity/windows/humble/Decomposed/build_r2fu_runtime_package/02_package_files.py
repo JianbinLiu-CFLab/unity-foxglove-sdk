@@ -420,7 +420,7 @@ def package_json() -> dict[str, object]:
             "humble",
             "win64",
         ],
-        "unity2foxgloveConflicts": [
+        "terunConflicts": [
             "dev.terun.ros2.runtime.jazzy.win64",
             "dev.terun.ros2.runtime.lyrical.win64",
         ],
@@ -476,7 +476,7 @@ This package is an optional Windows x64 runtime for the Unity2Foxglove ROS2 For 
 
 ## Package Role
 
-For the combined Unity2Foxglove workflow, install the [core SDK](../../../dev.unity2foxglove.sdk/README.md) and the ROS2 For Unity adapter, then select Humble under **Active Runtime** in the Manager Inspector. The adapter declares the SDK as a dependency. [Adapter installation and runtime selection](../../../dev.unity2foxglove.ros2forunity/README.md#runtime-selection)
+For the combined Unity2Foxglove workflow, install the [core SDK](../../../dev.terun.foxglove/README.md) and the ROS2 For Unity adapter, then select Humble under **Active Runtime** in the Manager Inspector. The adapter declares the SDK as a dependency. [Adapter installation and runtime selection](../../../dev.terun.ros2.native/README.md#runtime-selection)
 
 For a runtime-only installation or diagnostics, use Unity Package Manager's **Install package from disk** and select `Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/package.json` in the checkout. The runtime declares no UPM dependencies.
 

@@ -243,7 +243,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         public void JsonDecoderConfiguresInitialTokenReaderDepthExplicitly()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/"
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/"
                 + "TerunInboundJson.cs");
             var root = CSharpSyntaxTree.ParseText(source).GetRoot();
 

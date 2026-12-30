@@ -354,26 +354,26 @@ def validate_package_manifests(repository: pathlib.Path) -> dict[str, Any]:
 
     root = pathlib.Path(repository)
     sdk = _read_json_object(
-        root / "Packages" / "dev.unity2foxglove.sdk" / "package.json",
+        root / "Packages" / "backends" / "dev.terun.foxglove" / "package.json",
         "SDK package manifest",
     )
     bridge = _read_json_object(
-        root / "Packages" / "dev.unity2foxglove.ros2bridge" / "package.json",
+        root / "Packages" / "ros2" / "dev.terun.ros2.bridge" / "package.json",
         "Bridge package manifest",
     )
-    if sdk.get("name") != "dev.unity2foxglove.sdk":
+    if sdk.get("name") != "dev.terun.foxglove":
         raise AcceptanceFailure("FAIL_PREFLIGHT", "SDK package ID differs from authority")
-    if bridge.get("name") != "dev.unity2foxglove.ros2bridge":
+    if bridge.get("name") != "dev.terun.ros2.bridge":
         raise AcceptanceFailure("FAIL_PREFLIGHT", "Bridge package ID differs from authority")
     dependencies = bridge.get("dependencies")
     if not isinstance(dependencies, Mapping):
         raise AcceptanceFailure("FAIL_PREFLIGHT", "Bridge dependencies must be an object")
-    if "dev.unity2foxglove.sdk" not in dependencies:
+    if "dev.terun.foxglove" not in dependencies:
         raise AcceptanceFailure("FAIL_PREFLIGHT", "Bridge does not depend on the SDK")
     forbidden = sorted(
         key
         for key in dependencies
-        if key.startswith(("dev.unity2foxglove.ros2forunity", "dev.unity2foxglove.ros2.", "dev.terun.ros2."))
+        if key.startswith("dev.terun.ros2.")
     )
     if forbidden:
         raise AcceptanceFailure(
@@ -428,9 +428,9 @@ def validate_unity_project_composition(
             "FAIL_PACKAGE_COMPOSITION", "repository Unity dependencies are malformed"
         )
     required = {
-        "dev.unity2foxglove.sdk",
-        "dev.unity2foxglove.ros2bridge",
-        "dev.unity2foxglove.ros2forunity",
+        "dev.terun.foxglove",
+        "dev.terun.ros2.bridge",
+        "dev.terun.ros2.native",
     }
     if not required.issubset(dependencies):
         raise AcceptanceFailure(
@@ -442,7 +442,7 @@ def validate_unity_project_composition(
         "productPackages": sorted(
             key
             for key in dependencies
-            if key.startswith(("dev.unity2foxglove.", "dev.terun."))
+            if key.startswith("dev.terun.")
         ),
         "manifest": str((selected / "Packages" / "manifest.json").resolve()),
         "manifestSha256": sha256_file(selected / "Packages" / "manifest.json"),

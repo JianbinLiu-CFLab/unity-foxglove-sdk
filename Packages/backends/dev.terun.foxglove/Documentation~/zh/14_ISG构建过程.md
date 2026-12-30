@@ -101,7 +101,7 @@ Unity 按 analyzer DLL 所在的程序集决定作用范围：DLL 位于某个 a
 路径：
 
 ```text
-Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunAttribute.cs
+Packages/backends/dev.terun.foxglove/Runtime/Components/Attributes/TerunAttribute.cs
 ```
 
 用途：
@@ -116,7 +116,7 @@ Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunAttribute.cs
 路径：
 
 ```text
-Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs
+Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs
 ```
 
 用途：
@@ -134,7 +134,7 @@ Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs
 路径：
 
 ```text
-Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs
+Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs
 ```
 
 用途：
@@ -154,7 +154,7 @@ Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGen
 路径：
 
 ```text
-Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll
+Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll
 ```
 
 用途：
@@ -167,7 +167,7 @@ Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/analyzers/dotnet/cs/Foxg
 路径：
 
 ```text
-Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll.meta
+Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll.meta
 ```
 
 关键要求：
@@ -191,7 +191,7 @@ PluginImporter:
 路径：
 
 ```text
-Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs
+Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs
 ```
 
 用途：
@@ -206,7 +206,7 @@ Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs
 路径：
 
 ```text
-Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs
+Packages/backends/dev.terun.foxglove/Editor/Terun/TerunBuildPreprocess.cs
 ```
 
 用途：
@@ -280,7 +280,7 @@ Unable to resolve reference 'System.Collections.Immutable'
 ```xml
 <Project>
   <PropertyGroup>
-    <SgBuildRoot>$(MSBuildThisFileDirectory)..\..\..\..\build\SourceGenerators\</SgBuildRoot>
+    <SgBuildRoot>$(MSBuildThisFileDirectory)..\..\..\..\..\build\SourceGenerators\</SgBuildRoot>
     <BaseOutputPath>$(SgBuildRoot)</BaseOutputPath>
     <BaseIntermediateOutputPath>$(SgBuildRoot)obj\</BaseIntermediateOutputPath>
     <MSBuildProjectExtensionsPath>$(SgBuildRoot)obj\</MSBuildProjectExtensionsPath>

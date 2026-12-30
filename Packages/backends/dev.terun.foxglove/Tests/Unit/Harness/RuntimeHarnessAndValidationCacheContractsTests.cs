@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ValidationHarnessOptimizationAndBoundaryContractsHold()
         {
             var sampleAssets = P43VhParse(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs");
             Assert.Contains(
                 sampleAssets.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => P43VhHasExactMods(f, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword, SyntaxKind.ReadOnlyKeyword)
@@ -32,9 +32,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.ToString() == "RepoRoot.Value");
 
             var repoReaders = P43VhParse(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/RepositoryReaders.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/RepositoryReaders.cs");
             var splitReaders = P43VhParse(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/SplitReaders.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/SplitReaders.cs");
             Assert.Contains(
                 splitReaders.DescendantNodes().OfType<UsingDirectiveSyntax>(),
                 u => u.Name?.ToString() == "System.Text");
@@ -59,13 +59,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && l.Token.ValueText.Contains("Missing repository file", StringComparison.Ordinal));
 
             var originGuard = P43VhParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Abstractions/IOriginGuardedFoxgloveTransport.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/Abstractions/IOriginGuardedFoxgloveTransport.cs");
             var originTrivia = string.Concat(originGuard.DescendantTrivia().Select(t => t.ToFullString()));
             Assert.Contains("file://", originTrivia, StringComparison.Ordinal);
             Assert.Contains("opaque <c>null</c>", originTrivia, StringComparison.Ordinal);
 
             var wsBackend = P43VhParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/Decomposed/ManagedWsBackend/ManagedWsBackend.LifecycleAndMessaging.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/Decomposed/ManagedWsBackend/ManagedWsBackend.LifecycleAndMessaging.cs");
             var wsTrivia = string.Concat(wsBackend.DescendantTrivia().Select(t => t.ToFullString()));
             Assert.Contains("local file origins are accepted", wsTrivia, StringComparison.Ordinal);
         }
@@ -73,7 +73,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManifestGenerationAndReflectionSchemaCacheContractsHold()
         {
-            var props = XDocument.Load(P43VhPath("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
+            var props = XDocument.Load(P43VhPath("Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props"));
             var compiled = props.Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => (string)e.Attribute("Include"))
@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(compiled, c => c.Contains("Editor/Shared/TerunManifest", StringComparison.Ordinal)
                 || c.Contains("Editor\\Shared\\TerunManifest", StringComparison.Ordinal));
 
-            var generator = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+            var generator = P43VhParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             Assert.Contains(
                 generator.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "TerunManifestWriter.WriteManifestFiles");
@@ -93,7 +93,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 generator.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "GenerateManifestFilesOnly");
 
-            var writer = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestWriter.cs");
+            var writer = P43VhParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestWriter.cs");
             Assert.Contains(
                 writer.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 o => o.Type.ToString() == "UTF8Encoding"
@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && o.ArgumentList.Arguments.Count == 1
                     && o.ArgumentList.Arguments[0].Expression.IsKind(SyntaxKind.FalseLiteralExpression));
 
-            var hook = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs");
+            var hook = P43VhParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestPlayModeHook.cs");
             Assert.Contains(
                 hook.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "EditorApplication.playModeStateChanged");
@@ -112,7 +112,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 hook.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "TerunCodeGenerator.GenerateManifestFilesOnlyWithResult");
 
-            var svcValidator = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceValidator.cs");
+            var svcValidator = P43VhParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunServiceValidator.cs");
             Assert.Contains(
                 svcValidator.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => P43VhHasExactMods(f, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword, SyntaxKind.ReadOnlyKeyword)
@@ -127,7 +127,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 c => c.Type.ToString() == "bool" && c.Expression.ToString() == "IsByRefLikeProperty.GetValue(type)");
 
             var dtoMembers = P43VhParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoReflectionMembers.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoReflectionMembers.cs");
             var serializable = P43VhSingleMethod(dtoMembers, "SerializableMembers");
             Assert.Contains(
                 serializable.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -145,7 +145,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && f.Expression.ToString() == "member.GetCustomAttributes(false)");
 
             var schemaBuilder = P43VhParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceSchema/TerunServiceSchemaReflectionBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunServiceSchema/TerunServiceSchemaReflectionBuilder.cs");
             var buildMethod = schemaBuilder.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Build" && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword)));
             Assert.Contains(
@@ -178,7 +178,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Path.GetDirectoryName(dir);
             }

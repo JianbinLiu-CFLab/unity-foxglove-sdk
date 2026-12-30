@@ -14,7 +14,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void PerformanceThresholdsKeepGen2CollectionsMeaningful()
         {
             using var document = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.sdk/Tests/Performance/performance-thresholds.json");
+                "Packages/backends/dev.terun.foxglove/Tests/Performance/performance-thresholds.json");
             var root = document.RootElement;
             Assert.Equal(10, root.GetProperty("defaults").GetProperty("maxGen2Collections").GetInt32());
             Assert.Equal(10, root.GetProperty("modes").GetProperty("quick").GetProperty("defaults").GetProperty("maxGen2Collections").GetInt32());

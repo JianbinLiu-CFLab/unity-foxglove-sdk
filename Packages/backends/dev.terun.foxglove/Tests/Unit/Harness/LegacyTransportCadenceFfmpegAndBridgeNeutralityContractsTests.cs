@@ -25,9 +25,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests
     {
-        private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
-        private const string BridgeRoot = "Packages/dev.unity2foxglove.ros2bridge";
-        private const string R2fuRoot = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string CoreRoot = "Packages/backends/dev.terun.foxglove";
+        private const string BridgeRoot = "Packages/ros2/dev.terun.ros2.bridge";
+        private const string R2fuRoot = "Packages/ros2/dev.terun.ros2.native";
 
         /// <summary>
         /// Verifies Phase36/50/53/55/57/71/72/73/74 transport, cadence, subscription registry,
@@ -292,7 +292,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var tempRepo = Path.Combine(Path.GetTempPath(), "r5ltc_cam_mut_" + Guid.NewGuid().ToString("N"));
             try
             {
-                var pubDir = Path.Combine(tempRepo, "Packages", "dev.unity2foxglove.sdk", "Editor", "Publishers");
+                var pubDir = Path.Combine(tempRepo, "Packages", "backends", "dev.terun.foxglove", "Editor", "Publishers");
                 Directory.CreateDirectory(pubDir);
 
                 const string cleanMain = "#if UNITY_EDITOR\nnamespace Unity.FoxgloveSDK.Editor { public partial class FoxgloveCameraPublisherEditor { } }\n#endif\n";
@@ -374,7 +374,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static IReadOnlyList<CompilationUnitSyntax> R5LtcParseCameraEditorSources(string repoRoot)
         {
-            var pubDir = Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Editor", "Publishers");
+            var pubDir = Path.Combine(repoRoot, "Packages", "backends", "dev.terun.foxglove", "Editor", "Publishers");
             Assert.True(Directory.Exists(pubDir), "Missing Camera Publisher editor directory: " + pubDir);
 
             var expectedRelSet = new HashSet<string>(

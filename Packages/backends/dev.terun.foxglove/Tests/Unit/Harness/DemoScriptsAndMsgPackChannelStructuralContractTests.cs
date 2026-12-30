@@ -173,7 +173,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void MsgPackChannelAndCompileSurfaceContracts()
         {
-            var managerPub = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
+            var managerPub = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             Assert.Contains(managerPub.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                     && f.Modifiers.Any(SyntaxKind.ConstKeyword)
@@ -204,7 +204,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "topic"
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "MsgPackEncoding");
 
-            var managerCh = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Channels.cs");
+            var managerCh = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Channels.cs");
             Assert.Contains(managerCh.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Modifiers.Any(SyntaxKind.PublicKeyword)
                     && m.ReturnType.ToString() == "FoxgloveMsgPackChannel"
@@ -219,7 +219,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "topic"
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "MsgPackEncoding");
 
-            var msgPackCh = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MsgPack/FoxgloveMsgPackChannel.cs");
+            var msgPackCh = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/MsgPack/FoxgloveMsgPackChannel.cs");
             Assert.Contains(msgPackCh.DescendantNodes().OfType<ClassDeclarationSyntax>(),
                 c => c.Modifiers.Any(SyntaxKind.PublicKeyword)
                     && c.Modifiers.Any(SyntaxKind.SealedKeyword)
@@ -232,8 +232,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.ParameterList.Parameters[0].Type?.ToString() == "FoxgloveMsgPackWriter"
                     && m.ParameterList.Parameters[0].Identifier.ValueText == "writer");
 
-            var pubBase = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var pubBaseConfiguration = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs");
+            var pubBase = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
+            var pubBaseConfiguration = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs");
             Assert.Contains(pubBaseConfiguration.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(SyntaxKind.PublicKeyword)
                     && p.Modifiers.Any(SyntaxKind.VirtualKeyword)
@@ -255,7 +255,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[2].NameColon?.Name.Identifier.ValueText == "requireDemand"
                     && inv.ArgumentList.Arguments[2].Expression.ToString() == "true");
 
-            var pubGeneric = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisher.cs");
+            var pubGeneric = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisher.cs");
             Assert.Contains(pubGeneric.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Modifiers.Any(SyntaxKind.ProtectedKeyword)
                     && m.Modifiers.Any(SyntaxKind.VirtualKeyword)
@@ -277,11 +277,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             && inv.ArgumentList.Arguments[1].Expression.ToString() == "unixNs"
                             && inv.ArgumentList.Arguments[2].Expression.ToString() == "resolution"));
 
-            var pubEncoding = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherEncoding.cs");
+            var pubEncoding = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherEncoding.cs");
             Assert.Contains(pubEncoding.DescendantTrivia(),
                 t => t.ToString().Contains("Fallback order intentionally keeps MsgPack before JSON", StringComparison.Ordinal));
 
-            var labels = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/PublisherEncodingEditorLabels.cs");
+            var labels = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Shared/PublisherEncodingEditorLabels.cs");
             var labelStrings = GetStringLiterals(labels).ToList();
             Assert.Contains(labelStrings, s => s == "MsgPack");
             Assert.Contains(labelStrings, s => s.Contains("schemaless raw channel for custom clients", StringComparison.Ordinal));
@@ -298,7 +298,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && g.TypeArgumentList.Arguments[0].ToString() == "PublisherEncodingOverride");
 
             AssertXmlCompileInclude(
-                "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props",
+                "Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props",
                 "$(MSBuildThisFileDirectory)../Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs");
 
             var smoke = ParseCSharp("Unity2Foxglove/Assets/Scripts/Smoke/Phase168MsgPackSmoke.cs");

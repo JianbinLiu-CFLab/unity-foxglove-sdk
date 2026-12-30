@@ -101,7 +101,7 @@ namespace FoxgloveSdk.UnitTests.Schemas
 
         private static Assembly CompileProtoChannelHarness()
         {
-            var wrapperSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs");
+            var wrapperSource = ReadRepoText("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs");
             var parseOptions = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp9);
             var syntaxTrees = new[]
             {

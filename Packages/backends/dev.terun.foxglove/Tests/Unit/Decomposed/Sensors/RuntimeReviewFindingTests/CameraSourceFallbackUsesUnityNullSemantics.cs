@@ -31,8 +31,8 @@ public sealed partial class RuntimeReviewFindingTests
         {
             foreach (var relativePath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs",
-                         "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs"
+                         "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs"
                      })
             {
                 var root = CSharpSyntaxTree.ParseText(Text(relativePath)).GetRoot();

@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
         public void CaptureFailureSelectionCompilesWithItsOwnImportsAndPreservesSelection()
         {
             var source = CSharpSyntaxTree.ParseText(TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs"))
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs"))
                 .GetCompilationUnitRoot();
             var method = source.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(node => node.Identifier.ValueText == "BeginTerunTransportSessionIfNeeded");

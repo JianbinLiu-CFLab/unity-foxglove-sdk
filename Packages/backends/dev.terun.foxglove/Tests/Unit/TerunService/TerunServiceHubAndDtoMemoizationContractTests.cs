@@ -174,7 +174,7 @@ namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System
         {
             var repoRoot = LocateTerunServiceRepoRoot();
             var terunServiceDir = Path.Combine(
-                repoRoot, "Packages", "dev.unity2foxglove.sdk", "Runtime", "Components", "TerunService");
+                repoRoot, "Packages", "backends", "dev.terun.foxglove", "Runtime", "Components", "TerunService");
             var hubFiles = Directory.GetFiles(terunServiceDir, "FoxgloveServiceHub*.cs", SearchOption.AllDirectories);
             Assert.NotEmpty(hubFiles);
 
@@ -195,7 +195,7 @@ namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir;
                 dir = Directory.GetParent(dir)?.FullName;
             }

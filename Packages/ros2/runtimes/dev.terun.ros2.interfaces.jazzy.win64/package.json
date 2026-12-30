@@ -4,18 +4,18 @@
   },
   "dependencies": {
     "dev.terun.ros2.interfaces": "0.1.0-preview.1",
-    "dev.terun.ros2.runtime.jazzy.win64": "0.1.0-preview.1",
-    "dev.unity2foxglove.ros2forunity": "0.1.0-preview.1"
+    "dev.terun.ros2.native": "0.1.0-preview.1",
+    "dev.terun.ros2.runtime.jazzy.win64": "0.1.0-preview.1"
   },
   "description": "Generated sample Jazzy Win64 custom ROS2 typesupport add-on for the locked Terun interface package; applications must generate their own add-on.",
   "displayName": "Terun ROS2 Typesupport - Jazzy Win64",
   "license": "Apache-2.0",
   "name": "dev.terun.ros2.interfaces.jazzy.win64",
-  "unity": "6000.0",
-  "unity2foxgloveConflicts": [
+  "terunConflicts": [
     "dev.terun.ros2.interfaces.humble.win64",
     "dev.terun.ros2.interfaces.lyrical.win64"
   ],
+  "unity": "6000.0",
   "unity2foxgloveTerunCustomTypesupportAddOn": true,
   "version": "0.1.0-preview.1"
 }

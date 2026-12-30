@@ -61,7 +61,7 @@ In Foxglove, import:
 
 The layout is included with the imported sample and in the package at:
 
-`Packages/dev.unity2foxglove.sdk/Samples~/BasicVisualization/FoxgloveSimpleLayout.json`
+`Packages/backends/dev.terun.foxglove/Samples~/BasicVisualization/FoxgloveSimpleLayout.json`
 
 ## 7. Verify the Result
 

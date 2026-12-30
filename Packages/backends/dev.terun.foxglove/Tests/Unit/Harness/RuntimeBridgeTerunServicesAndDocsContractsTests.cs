@@ -38,9 +38,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(notices.HasInlineCodeToken("Tools/ros2_bridge/unity2foxglove_ros2_bridge/PROVENANCE.json"));
 
             var coreEmitterRoots = B2BrParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
             var fanoutRoots = B2BrParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Transport/TerunTransportContributions.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/TerunTransportContributions.cs");
             foreach (var forbidden in new[] { "Ros2Bridge", "Ros2Cdr", "U2R2" })
             {
                 B2BrAssertNoSymbolOrLiteralContaining(coreEmitterRoots, forbidden, StringComparison.Ordinal);
@@ -48,7 +48,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var bridgeRoots = B2BrParseWithPartials(
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/Ros2CustomCdrEmitter.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/Ros2CustomCdrEmitter.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(bridgeRoots, "System.Reflection");
             B2BrAssertNoQualifiedOrLiteralContaining(bridgeRoots, "System.Reflection", StringComparison.Ordinal);
         }
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase141TerunAndTerunServiceLedgerDocsAndCodeBoundariesHold()
         {
             var shippedRows = B2BrLoadAnalyzerReleaseRows(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
+                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
             foreach (var id in new[] { "TERUN015", "TERUN016", "TERUN017" })
             {
                 Assert.Contains(shippedRows, row =>
@@ -76,19 +76,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var enTerun = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/07_Terun_Zero_Code_Publishing.md");
             var zhTerun = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/zh/07_Terun自动发布.md");
             Assert.True(enTerun.HasInlineCodeToken("OnlyIf"));
             Assert.True(zhTerun.HasInlineCodeToken("OnlyIf"));
 
             var serviceValidatorRoots = B2BrParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceValidator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunServiceValidator.cs");
             B2BrAssertNoIdentifierNamed(serviceValidatorRoots, "ownersByServiceName");
 
             var demoPaths = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs",
+                "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs",
                 "Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs",
             };
             foreach (var demoPath in demoPaths)
@@ -102,20 +102,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var demoReadme = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/README.md");
+                "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/README.md");
             Assert.True(demoReadme.HasInlineCodeToken("/cube/reset_pose"));
             Assert.Contains(demoReadme.ProseLines, line =>
                 line.IndexOf("declarative `/cube/reset_pose`", StringComparison.OrdinalIgnoreCase) >= 0);
 
             var servicesDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/06_Parameters_and_Services.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/06_Parameters_and_Services.md");
             Assert.Contains(servicesDoc.Headings, h =>
                 h.Text.IndexOf("Generated Service Schemas", StringComparison.Ordinal) >= 0);
             Assert.Contains(servicesDoc.ProseLines, line =>
                 line.IndexOf("Copy Service List", StringComparison.Ordinal) >= 0);
 
             var inspectorDoc = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/12_Inspector_Reference.md");
             Assert.Contains(inspectorDoc.Headings, h =>
                 h.Text.IndexOf("TerunServices", StringComparison.Ordinal) >= 0);
             Assert.Contains(inspectorDoc.ProseLines, line =>
@@ -129,7 +129,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase112To126TerunReplayMcapAndArchitectureContractsHold()
         {
             var debugOverlayRoots = B2BrParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveDebugOverlay.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveDebugOverlay.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(debugOverlayRoots, "GetOrRegisterSchemaChannel");
             B2BrAssertNoIdentifierNamed(debugOverlayRoots, "GetOrRegisterSchemaChannel");
             foreach (var token in new[]
@@ -148,14 +148,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var playModeHookRoots = B2BrParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestPlayModeHook.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(playModeHookRoots, "GenerateSourceFiles");
             B2BrAssertNoStringLiteralContaining(playModeHookRoots, "Scripts/Generated", StringComparison.Ordinal);
 
             var terunDocPaths = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md",
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/07_Terun_Zero_Code_Publishing.md",
+                "Packages/backends/dev.terun.foxglove/Documentation~/zh/07_Terun自动发布.md",
                 "docs/research-shared-emitter-architecture.md",
             };
             foreach (var docPath in terunDocPaths)
@@ -174,7 +174,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var replayAdapterRoots = B2BrParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
             foreach (var root in replayAdapterRoots)
             {
                 var badTimestampDeferral = root.DescendantNodes()
@@ -188,7 +188,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var modelRoots = B2BrParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
             var canonicalSelectors = modelRoots
                 .SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Where(m => string.Equals(m.Identifier.ValueText, "SelectCanonicalSourceType", StringComparison.Ordinal))
@@ -217,16 +217,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var shippedRows = B2BrLoadAnalyzerReleaseRows(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
+                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
             Assert.Contains(shippedRows, row =>
                 string.Equals(row.RuleId, "TERUN006", StringComparison.Ordinal)
                 && string.Equals(row.Category, "Terun", StringComparison.Ordinal)
                 && string.Equals(row.Severity, "Error", StringComparison.Ordinal));
 
             var enMcap = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/08_MCAP_Recording_and_Replay.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/en/08_MCAP_Recording_and_Replay.md");
             var zhMcap = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/08_MCAP录制回放.md");
+                "Packages/backends/dev.terun.foxglove/Documentation~/zh/08_MCAP录制回放.md");
             Assert.True(enMcap.HasInlineCodeToken("McapDataLoader"));
             Assert.True(zhMcap.HasInlineCodeToken("McapDataLoader"));
 

@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase52BuiltInCertificateBackendAndDemoDefaultsContracts()
         {
-            var certRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
+            var certRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
             var certStrings = ContractStringLiterals(certRoot);
             var certTypes = certRoot.DescendantNodes().OfType<TypeDeclarationSyntax>().Select(t => t.Identifier.ValueText).ToHashSet(StringComparer.Ordinal);
             var certIsTypes = certRoot.DescendantNodes().OfType<BinaryExpressionSyntax>()
@@ -98,7 +98,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(certAllStrings, s => s.Contains("-certpbe PBE-SHA1-3DES", StringComparison.Ordinal));
 
             // Manager editor draws SecureWebSocket fields before the certificate tools section.
-            var editorRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+            var editorRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             var drawSecurity = Assert.Single(editorRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "DrawConnectionSecuritySection");
             var drawFields = FindContractInvocation(drawSecurity, "DrawSecureWebSocketFields");
             var drawSection = FindContractInvocation(drawSecurity, "DrawSecureWebSocketSection");
@@ -128,8 +128,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var sceneRel in new[]
             {
                 "Unity2Foxglove/Assets/Scenes/SampleScene.unity",
-                "Packages/dev.unity2foxglove.sdk/Samples~/BasicVisualization/Scenes/BasicVisualization.unity",
-                "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity"
+                "Packages/backends/dev.terun.foxglove/Samples~/BasicVisualization/Scenes/BasicVisualization.unity",
+                "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity"
             })
             {
                 var fullPath = Path.Combine(TestSources.RepoRoot, sceneRel.Replace('/', Path.DirectorySeparatorChar));
@@ -143,7 +143,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase51TickCoordinatorLockBoundaryAndManagerTeardownContracts()
         {
             // TickCoordinator: replay work stays inside lock (_playbackControlLock); live-time BroadcastTime stays outside.
-            var tickRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
+            var tickRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/TickCoordinator.cs");
             var tickMethod = Assert.Single(tickRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "Tick");
             var lockStmt = Assert.Single(tickMethod.DescendantNodes().OfType<LockStatementSyntax>(), l => l.Expression.ToString() == "_playbackControlLock");
             Assert.Contains(lockStmt.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "PublishSnapshot");
@@ -162,7 +162,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             // SessionGraphHandler: Interlocked.CompareExchange(ref _dirty, 0, 1) claims _dirty BEFORE serializing GetSnapshot().
-            var graphRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
+            var graphRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/SessionGraphHandler.cs");
             var broadcast = Assert.Single(graphRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "BroadcastUpdate");
             var claimCall = FindContractInvocation(broadcast, "CompareExchange");
             Assert.Equal("Interlocked.CompareExchange", claimCall.Expression.ToString());
@@ -174,7 +174,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(claimCall.SpanStart < snapshotCall.SpanStart, "SessionGraphHandler must claim _dirty before snapshotting the graph.");
 
             // FoxgloveRuntime.Lifecycle.RunStopCleanup detaches recorder strictly before disposing session, once per step.
-            var runtimeLifecycleRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.Lifecycle.cs");
+            var runtimeLifecycleRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Lifecycle.cs");
             var runStopCleanup = Assert.Single(runtimeLifecycleRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "RunStopCleanup");
             var recordingStep = Assert.Single(
                 runStopCleanup.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -192,7 +192,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "RunStopCleanup must invoke _recording.DetachFromSession strictly before session?.Dispose().");
 
             // FoxgloveManager.Server.StopServer: DetachTransportForwarders precedes _runtime.Stop.
-            var serverRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+            var serverRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var stopServer = Assert.Single(serverRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "StopServer" && m.ParameterList.Parameters.Count == 1);
             var detachCall = FindContractInvocation(stopServer, "DetachTransportForwarders");
@@ -202,7 +202,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(detachCall.SpanStart < runtimeStopRef.SpanStart, "StopServer must detach transport forwarders before _runtime.Stop.");
 
             // Unity allocation & caching guards (51C-4..7).
-            var cubeRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
+            var cubeRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
             Assert.Contains(ContractFieldNames(cubeRoot), f => f == "_renderer");
             var applyColor = Assert.Single(cubeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ApplyColorToRenderer");
             var ensureCacheCall = FindContractInvocation(applyColor, "EnsureRendererCache");
@@ -216,7 +216,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(applyColor.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => ContractInvokedName(i) == "GetComponent");
 
-            var laserRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
+            var laserRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
             Assert.Contains(ContractFieldNames(laserRoot), f => f == "_syntheticRanges");
             Assert.Contains(laserRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "BuildSyntheticRanges");
 
@@ -224,8 +224,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(ContractFieldNames(demoRoot), f => f == "_cachedCube");
             Assert.Contains(demoRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "FindCube");
 
-            var hubRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
-            var hubRegRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
+            var hubRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs");
+            var hubRegRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
             Assert.Contains(ContractFieldNames(hubRoot), f => f == "ScanIntervalSeconds");
             Assert.Contains(hubRegRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "RegisterSource");
         }
@@ -291,20 +291,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             // C# Bridge Provider QoS resolution and owned-frame enqueue (96D-1..4, 96F-1..6).
-            var providerSessionRoot = ParseContractCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Session.cs");
+            var providerSessionRoot = ParseContractCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Session.cs");
             Assert.Contains(providerSessionRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "ResolveQos");
             Assert.Contains(providerSessionRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "PreparePublisher");
             Assert.Contains(providerSessionRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "CreateOwned");
             Assert.Contains(providerSessionRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "TryEnqueue");
 
-            var dataTransportEditor = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.DataTransport.cs");
+            var dataTransportEditor = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.DataTransport.cs");
             Assert.Contains(dataTransportEditor.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "DrawTerunTransportProviderExtensions");
         }
 
         [Fact]
         public void Phase75FfmpegIntegrationAndPhase140_5ReplayAdapterContracts()
         {
-            var videoSessionRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
+            var videoSessionRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
             var ffmpegSection = Assert.Single(
                 videoSessionRoot.DescendantNodes().OfType<SwitchSectionSyntax>(),
                 s => s.Labels.OfType<CasePatternSwitchLabelSyntax>().Any(l =>
@@ -327,12 +327,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(h264Decl.Span.End <= sidecarAssign.SpanStart && sidecarAssign.Span.End <= startCall.SpanStart,
                 "H264Ffmpeg branch must construct FfmpegH264EncoderSidecar, store it in _sidecar, and pass CreateH264Options to Start.");
 
-            var ffmpegCheckRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegExecutableCheck.cs");
+            var ffmpegCheckRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegExecutableCheck.cs");
             Assert.Contains(ffmpegCheckRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "ResolveExecutablePath");
             Assert.Contains(ffmpegCheckRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>(), ma => ma.ToString() == "EnvironmentVariableTarget.User");
             Assert.Contains(ffmpegCheckRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>(), ma => ma.ToString() == "EnvironmentVariableTarget.Machine");
 
-            var adapterRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
+            var adapterRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
             Assert.Contains(ContractFieldNames(adapterRoot), f => f == "_activeReplaySessionId");
             Assert.Contains(ContractFieldNames(adapterRoot), f => f == "_missedFrames");
             Assert.Contains(ContractFieldNames(adapterRoot), f => f == "_missedEntities");

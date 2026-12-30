@@ -16,7 +16,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void FullDemoMouseDragUsesRuntimeScaleBoundsAndSampleCopyStaysInSync()
         {
-            var sample = TestSources.Text("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/MouseDragCube.cs");
+            var sample = TestSources.Text("Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scripts/MouseDragCube.cs");
             var project = TestSources.Text("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/MouseDragCube.cs");
 
             Assert.Equal(sample, project);

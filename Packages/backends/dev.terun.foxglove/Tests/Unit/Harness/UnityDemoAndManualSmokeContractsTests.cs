@@ -113,14 +113,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void DemoScenesAndDotNetTestAsmdefContractsHold()
         {
             var liveBlocks = ParseYamlDocuments("Unity2Foxglove/Assets/Scenes/SampleScene.unity");
-            var packageBlocks = ParseYamlDocuments("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity");
+            var packageBlocks = ParseYamlDocuments("Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity");
             Assert.Contains(liveBlocks, b => b.Any(l => l == "  _enableTerunInbound: 1"));
             Assert.Contains(packageBlocks, b => b.Any(l => l == "  _enableTerunInbound: 1"));
             Assert.Contains(liveBlocks, b =>
                 b.Any(l => l == "  m_EditorClassIdentifier: Assembly-CSharp::FoxgloveDebugOverlaySmoke")
                 && b.Any(l => l == "  _disableNormalPublish: 1"));
 
-            using var doc = JsonDocument.Parse(File.ReadAllText(ResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Unity.FoxgloveSDK.DotNetTests.asmdef")));
+            using var doc = JsonDocument.Parse(File.ReadAllText(ResolveFile("Packages/backends/dev.terun.foxglove/Tests/Unity.FoxgloveSDK.DotNetTests.asmdef")));
             var root = doc.RootElement;
             var constraints = root.GetProperty("defineConstraints").EnumerateArray().Select(e => e.GetString()).ToArray();
             Assert.Equal(new[] { "UNITY2FOXGLOVE_DOTNET_TESTS" }, constraints);

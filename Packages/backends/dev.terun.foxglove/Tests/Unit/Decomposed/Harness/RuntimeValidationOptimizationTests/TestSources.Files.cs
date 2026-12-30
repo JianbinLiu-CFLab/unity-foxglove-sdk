@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     internal static partial class TestSources
     {
         public static string TestHelper(string fileName)
-            => Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/" + fileName);
+            => Text("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/" + fileName);
         public static string Text(string relativePath)
         {
             var normalized = relativePath.Replace('\\', '/');
@@ -35,22 +35,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 return Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadUnity2FoxgloveRos2BridgeSources(RepoRoot);
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayEngine.cs",
                     StringComparison.Ordinal))
                 return McapReplayEngineSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs",
                     StringComparison.Ordinal))
                 return FoxgloveRuntimeSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs",
                     StringComparison.Ordinal))
                 return MediaFoundationH264EncoderSidecarSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
                     StringComparison.Ordinal))
                 return Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadCameraPublisherEditorSources(RepoRoot);
             if (string.Equals(
@@ -60,12 +60,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 return Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadCursorBridgeSources(RepoRoot);
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs",
+                    "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs",
                     StringComparison.Ordinal))
                 return Ros2ForUnitySubscriptionHubSourceComposer.Compose(RepoRoot);
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs",
+                    "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs",
                     StringComparison.Ordinal))
                 return Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadRos2ForUnityCustomTypesupportSelectionTransactionSources(RepoRoot);
             if (string.Equals(
@@ -84,7 +84,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var root = Path.Combine(
                 RepoRoot,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Core",
                 "Runtime");
@@ -113,7 +114,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var root = Path.Combine(
                 RepoRoot,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Schemas",
                 "Proto",
@@ -147,7 +149,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var sourceDirectory = Path.Combine(
                 RepoRoot,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Schemas",
                 "Proto",
@@ -155,7 +158,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var targetDirectory = Path.Combine(
                 fixtureRoot,
                 "Packages",
-                "dev.unity2foxglove.sdk",
+                "backends",
+                "dev.terun.foxglove",
                 "Runtime",
                 "Schemas",
                 "Proto",

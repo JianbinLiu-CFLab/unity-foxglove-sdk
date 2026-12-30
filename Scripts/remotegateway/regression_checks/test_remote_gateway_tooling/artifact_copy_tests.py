@@ -9,7 +9,7 @@ class RemoteGatewayArtifactCopyTests:
     def test_committed_manifest_records_pinned_source_and_provenance(self) -> None:
         """The tracked trust anchor records the pinned source inputs."""
         manifest_path = ROOT / (
-            "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/"
+            "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/"
             "Plugins/Windows/x86_64/foxglove-gateway-native-artifact.json"
         )
         payload = json.loads(manifest_path.read_text(encoding="utf-8"))

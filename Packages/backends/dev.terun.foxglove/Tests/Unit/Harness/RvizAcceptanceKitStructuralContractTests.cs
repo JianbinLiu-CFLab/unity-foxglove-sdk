@@ -46,7 +46,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase129PointCloud2AcceptanceKitContracts()
         {
-            const string smokePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 PointCloud2 Acceptance/Rviz2PointCloud2Sample.cs";
+            const string smokePath = "Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 PointCloud2 Acceptance/Rviz2PointCloud2Sample.cs";
             AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: true);
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
@@ -123,7 +123,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertHasStringLiteralContaining(smokeClass, "StartExecutor reflection hook was not found");
             AssertHasStringLiteralContaining(smokeClass, "Import ROS2 For Unity");
 
-            const string builderPath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 PointCloud2 Acceptance/Rviz2PointCloud2MessageBuilder.cs";
+            const string builderPath = "Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 PointCloud2 Acceptance/Rviz2PointCloud2MessageBuilder.cs";
             AssertDisabledRos2Modes(builderPath, forbidQosAndClock: false, checkNoSyntheticViolations: false);
             var builderPlayer = ParseRvizSampleCSharp(builderPath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(builderPlayer, "UnityEditor");
@@ -194,7 +194,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(builderClass.DescendantNodes().OfType<CastExpressionSyntax>(),
                 c => (c.Type.ToString() == "byte" || c.Type.ToString() == "int") && c.Expression.ToString() == "field.Type");
 
-            var rviz = ParseRvizConfig("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 PointCloud2 Acceptance/rviz2_pointcloud2.rviz");
+            var rviz = ParseRvizConfig("Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 PointCloud2 Acceptance/rviz2_pointcloud2.rviz");
             Assert.Equal("map", rviz.FixedFrame);
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/TF" && d.TopicValue == "/tf");
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/PointCloud2" && d.TopicValue == "/points");
@@ -205,7 +205,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase130MarkerArrayAcceptanceKitContracts()
         {
-            const string smokePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArraySample.cs";
+            const string smokePath = "Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArraySample.cs";
             AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: false);
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
@@ -272,7 +272,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertInvokedMethod(createMarkerArray, "BuildDeleteAll");
             AssertInitializerAssignment(GetMethod(smokeClass, "CreateTfMessage"), "TransformStamped", "Child_frame_id", "FrameMarkerOrigin");
 
-            const string builderPath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArrayMessageBuilder.cs";
+            const string builderPath = "Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArrayMessageBuilder.cs";
             AssertDisabledRos2Modes(builderPath, forbidQosAndClock: false, checkNoSyntheticViolations: false);
             var builderPlayer = ParseRvizSampleCSharp(builderPath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(builderPlayer, "UnityEditor");
@@ -332,7 +332,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var forbidden in new[] { "WithPose", "WithScale", "WithColor", "IdentityPose", "OneScale", "WhiteColor" })
                 AssertNoInvokedMethod(builderClass, forbidden);
 
-            var rviz = ParseRvizConfig("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/rviz2_markerarray.rviz");
+            var rviz = ParseRvizConfig("Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 MarkerArray Acceptance/rviz2_markerarray.rviz");
             Assert.Equal("map", rviz.FixedFrame);
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/MarkerArray" && d.TopicValue == "/markers");
             AssertRvizForbids(rviz, "rviz_default_plugins/TF", "LaserScan", "PointCloud2", "CameraInfo", "rviz_default_plugins/Image", "MCAP", "rosbag2");
@@ -342,7 +342,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase128TfLaserScanAcceptanceKitContracts()
         {
-            const string smokePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs";
+            const string smokePath = "Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs";
             AssertDisabledRos2Modes(smokePath, forbidQosAndClock: true, checkNoSyntheticViolations: false);
             var smokePlayer = ParseRvizSampleCSharp(smokePath, SampleParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokePlayer, "UnityEditor");
@@ -408,7 +408,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertHasStringLiteralContaining(smokeClass, "StartExecutor reflection hook was not found");
             AssertHasStringLiteralContaining(smokeClass, "continuing without explicit executor start");
 
-            var rviz = ParseRvizConfig("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/rviz2_tf_laserscan.rviz");
+            var rviz = ParseRvizConfig("Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 Standard Visualization Acceptance/rviz2_tf_laserscan.rviz");
             Assert.Equal("map", rviz.FixedFrame);
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/TF" && d.TopicValue == "/tf");
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/LaserScan" && d.TopicValue == "/scan");
@@ -443,7 +443,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase131Rviz2V1KitContracts()
         {
-            var rviz = ParseRvizConfig("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization v1/rviz2_standard_visualization.rviz");
+            var rviz = ParseRvizConfig("Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 Standard Visualization v1/rviz2_standard_visualization.rviz");
             Assert.Equal("map", rviz.FixedFrame);
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/TF" && d.TopicValue == "/tf");
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/LaserScan" && d.TopicValue == "/scan");
@@ -456,7 +456,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase132StandardMessagesKitContracts()
         {
-            const string sampleDir = "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/";
+            const string sampleDir = "Packages/ros2/dev.terun.ros2.native/Samples~/ROS2 Standard Message Expansion/";
             const string smokePath = sampleDir + "Ros2StandardMessagesSample.cs";
             foreach (var phase132File in new[]
                      {
@@ -533,7 +533,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertHasCommentContaining(smokeRoot, "ROS2 builtin_interfaces/Time.sec is int32");
             AssertHasCommentContaining(smokeRoot, "Y2038");
 
-            var rviz = ParseRvizConfig("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/rviz2_standard_messages.rviz");
+            var rviz = ParseRvizConfig("Packages/ros2/dev.terun.ros2.native/Samples~/ROS2 Standard Message Expansion/rviz2_standard_messages.rviz");
             Assert.Equal("map", rviz.FixedFrame);
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/Pose" && d.TopicValue == "/pose");
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/Image" && d.TopicValue == "/camera/image_raw");
@@ -544,7 +544,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void AcceptanceAndDemoRvizConfigsEnforceFrameRatesQueuesAndTfQos()
         {
-            const string packageRoot = "Packages/dev.unity2foxglove.ros2forunity/Samples~";
+            const string packageRoot = "Packages/ros2/dev.terun.ros2.native/Samples~";
             const string importedRoot = "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1";
 
             foreach (var relative in new[]

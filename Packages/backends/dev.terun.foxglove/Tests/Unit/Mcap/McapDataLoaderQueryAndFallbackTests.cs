@@ -358,7 +358,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         private static TerunSchemaManifestInfo CreateSchemaInfo(string globalHash, string terunHash = CurrentTerunHash)
             => new TerunSchemaManifestInfo(
                 1,
-                "dev.unity2foxglove.sdk",
+                "dev.terun.foxglove",
                 "DataLoaderFixture",
                 1,
                 globalHash,

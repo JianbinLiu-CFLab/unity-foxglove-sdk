@@ -15,15 +15,15 @@ class BridgeSampleSyncTests:
     def test_maze_metadata_topic_matches_runtime_default(self) -> None:
         """Maze metadata, bootstrap, editor, and imported copy share the Draco topic."""
         manifest = json.loads(
-            (ROOT / "Packages/dev.unity2foxglove.sdk/package.json").read_text(encoding="utf-8")
+            (ROOT / "Packages/backends/dev.terun.foxglove/package.json").read_text(encoding="utf-8")
         )
         sample = next(item for item in manifest["samples"] if item["displayName"] == "Virtual LiDAR Maze Demo")
         metadata_topic = re.search(r"via (/[A-Za-z0-9_/-]+)", sample["description"])
         self.assertIsNotNone(metadata_topic)
         expected = metadata_topic.group(1)
         sources = [
-            ROOT / "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs",
-            ROOT / "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
+            ROOT / "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs",
+            ROOT / "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
             ROOT / "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.8/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs",
             ROOT / "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.8/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
         ]
@@ -53,7 +53,8 @@ class BridgeSampleSyncTests:
             manifest = (
                 root
                 / "Packages"
-                / "dev.unity2foxglove.ros2bridge"
+                / "ros2"
+                / "dev.terun.ros2.bridge"
                 / "package.json"
             )
             manifest.parent.mkdir(parents=True)

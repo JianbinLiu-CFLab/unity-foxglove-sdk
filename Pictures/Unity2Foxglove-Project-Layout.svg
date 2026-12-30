@@ -17,7 +17,7 @@
 
   <rect x="64" y="292" width="248" height="92" rx="18" fill="#a7f3d0" stroke="#047857" stroke-width="3"/>
   <text x="188" y="326" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#047857">Package</text>
-  <text x="188" y="351" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#374151">Packages/dev.unity2foxglove.sdk</text>
+  <text x="188" y="351" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#374151">Packages/backends/dev.terun.foxglove</text>
   <text x="188" y="371" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#374151">install into your own project</text>
 
   <rect x="366" y="292" width="248" height="92" rx="18" fill="#fed7aa" stroke="#c2410c" stroke-width="3"/>

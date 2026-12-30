@@ -421,10 +421,10 @@ class _RunCiTestsPart2:
 
     def test_unity_scope_matches_import_sensitive_paths(self) -> None:
         """Run the workflow scope against real Git changes for every path and enrollment case."""
-        sdk = "Packages/dev.unity2foxglove.sdk"
+        sdk = "Packages/backends/dev.terun.foxglove"
         runtime = f"{sdk}/Tests/Runtime"
         unit = f"{sdk}/Tests/Unit"
-        bridge_test = "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/BridgeTests.cs"
+        bridge_test = "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/BridgeTests.cs"
         catalog = "Scripts/validation/required_behavior_runs.json"
         edit = "Unity.Tests.EditMode.First"
         edit_second = "Unity.Tests.EditMode.Second"
@@ -475,7 +475,7 @@ class _RunCiTestsPart2:
             ("SDK added test asmdef", {f"{sdk}/Tests/Unit/New.asmdef": "{}"}, unity),
             ("SDK added test asmref", {f"{sdk}/Tests/Unit/New.asmref": "{}"}, unity),
             ("SDK modified meta", {f"{runtime}/Retired.cs.meta": "changed"}, unity),
-            ("bridge added test", {"Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/NewBridgeTests.cs": "new"}, unity),
+            ("bridge added test", {"Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/NewBridgeTests.cs": "new"}, unity),
             ("bridge modified test", {bridge_test: "updated"}, unity),
             ("SDK test and runtime", {**batch_changes, f"{sdk}/Runtime/Production.cs": "new"}, unity),
             ("SDK test rename", {f"{runtime}/Retired.cs": None, f"{runtime}/Renamed.cs": "old"}, unity),
@@ -507,14 +507,14 @@ class _RunCiTestsPart2:
             path = f"Packages/ros2/runtimes/dev.terun.ros2.interfaces.{distro}.win64/Runtime/Foo.cs"
             cases.append((path, {path: "new"}, expected))
         for path in (
-            "Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/TransportTests.cs",
-            "Packages/dev.unity2foxglove.rerun/Editor/RerunManagerEditor.cs",
+            "Packages/backends/dev.terun.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/TransportTests.cs",
+            "Packages/backends/dev.terun.rerun/Editor/RerunManagerEditor.cs",
         ):
             cases.append((path, {path: "new"}, rerun))
         for path in (
-            "Packages/dev.unity2foxglove.rerun/Runtime/Core/RerunRuntime.cs",
-            "Packages/dev.unity2foxglove.rerun/Runtime/Unity.RerunSDK.asmdef",
-            "Packages/dev.unity2foxglove.rerun/package.json",
+            "Packages/backends/dev.terun.rerun/Runtime/Core/RerunRuntime.cs",
+            "Packages/backends/dev.terun.rerun/Runtime/Unity.RerunSDK.asmdef",
+            "Packages/backends/dev.terun.rerun/package.json",
         ):
             cases.append((path, {path: "new"}, rerun_player))
         for path in (
@@ -542,13 +542,13 @@ class _RunCiTestsPart2:
         ):
             cases.append((path, {path: "new"}, {**unity, **both_players}))
         cases.append(("both products", {
-            "Packages/dev.unity2foxglove.rerun/Tests/Runtime/New.cs": "new",
+            "Packages/backends/dev.terun.rerun/Tests/Runtime/New.cs": "new",
             f"{sdk}/Plugins/Google.Protobuf/Google.Protobuf.dll": "new",
         }, {**unity, **both_players}))
         cases.extend((path, {path: "new"}, skip) for path in (
             "README.md", "Scripts/release/run_ci.py", ".github/workflows/test.yml",
-            "Packages/dev.unity2foxglove.rerun/README.md",
-            "Packages/dev.unity2foxglove.rerun/Documentation~/zh/00_Prerequisites.md",
+            "Packages/backends/dev.terun.rerun/README.md",
+            "Packages/backends/dev.terun.rerun/Documentation~/zh/00_Prerequisites.md",
         ))
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp) / "repo"
@@ -629,7 +629,7 @@ class _RunCiTestsPart2:
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
             base = commit_unity_scope_paths(repo, {"README.md": "base", **unity_scope_fixture_files()})
             changes = {f"docs/generated-release-notes-{index}.md": "new" for index in range(2000)}
-            changes["Packages/dev.unity2foxglove.sdk/Runtime/Foo.cs"] = "new"
+            changes["Packages/backends/dev.terun.foxglove/Runtime/Foo.cs"] = "new"
             head = commit_unity_scope_paths(repo, changes)
             output = Path(temp) / "outputs.txt"
             result = run_unity_gate_step(
@@ -770,7 +770,7 @@ class _RunCiTestsPart2:
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp) / "repo"
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
-            runtime = "Packages/dev.unity2foxglove.sdk/Runtime/UnityPart.cs"
+            runtime = "Packages/backends/dev.terun.foxglove/Runtime/UnityPart.cs"
             base = commit_unity_scope_paths(repo, {runtime: "class UnityPart {}", **unity_scope_fixture_files()})
             head = commit_unity_scope_paths(repo, {runtime: None, "Docs/UnityPart.txt": "class UnityPart {}"})
             output = Path(temp) / "outputs.txt"
@@ -791,13 +791,15 @@ class _RunCiTestsPart2:
         asmdef_paths = (
             ROOT
             / "Packages"
-            / "dev.unity2foxglove.ros2forunity"
+            / "ros2"
+            / "dev.terun.ros2.native"
             / "Runtime"
             / "Native"
             / "Unity2Foxglove.Ros2ForUnity.Native.asmdef",
             ROOT
             / "Packages"
-            / "dev.unity2foxglove.ros2forunity"
+            / "ros2"
+            / "dev.terun.ros2.native"
             / "Editor"
             / "Native"
             / "Unity2Foxglove.Ros2ForUnity.Native.Editor.asmdef",
@@ -810,7 +812,7 @@ class _RunCiTestsPart2:
 
     def test_native_source_guards_defer_platform_authority_to_asmdefs(self) -> None:
         """Package native sources must not disappear when Unity compiles the Windows Editor assembly."""
-        native_root = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Runtime" / "Native"
+        native_root = ROOT / "Packages" / "ros2" / "dev.terun.ros2.native" / "Runtime" / "Native"
         native_sources = sorted(native_root.rglob("*.cs"))
         self.assertGreater(len(native_sources), 0)
         for source in native_sources:
@@ -824,7 +826,8 @@ class _RunCiTestsPart2:
         inspector = (
             ROOT
             / "Packages"
-            / "dev.unity2foxglove.ros2forunity"
+            / "ros2"
+            / "dev.terun.ros2.native"
             / "Editor"
             / "Native"
             / "TerunRos2SubscriptionDiagnosticsInspector.cs"
@@ -834,7 +837,7 @@ class _RunCiTestsPart2:
             next(line.strip() for line in inspector.read_text(encoding="utf-8").splitlines() if line.strip().startswith("#if")),
         )
 
-        emitter_root = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Editor" / "Native" / "Terun"
+        emitter_root = ROOT / "Packages" / "ros2" / "dev.terun.ros2.native" / "Editor" / "Native" / "Terun"
         for name in ("Ros2CustomDtoMapperEmitter.cs", "Ros2CustomPublishEmitter.cs", "Ros2InputDispatchEmitter.cs"):
             emitter = (emitter_root / name).read_text(encoding="utf-8")
             self.assertIn("UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN", emitter)

@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ServiceAndParameterFacadeLivesInFocusedPartial()
         {
-            const string servicesPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Services.cs";
+            const string servicesPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Services.cs";
             const string servicesMetaPath = servicesPath + ".meta";
 
             Assert.True(File.Exists(PathOf(servicesPath)), servicesPath + " should exist.");
@@ -33,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ClientEventQueueLivesInFocusedPartial()
         {
-            const string clientEventsPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs";
+            const string clientEventsPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs";
             const string clientEventsMetaPath = clientEventsPath + ".meta";
 
             Assert.True(File.Exists(PathOf(clientEventsPath)), clientEventsPath + " should exist.");

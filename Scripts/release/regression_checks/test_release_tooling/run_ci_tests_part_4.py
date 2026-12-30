@@ -219,7 +219,8 @@ class _RunCiTestsPart4:
         source = (
             ROOT
             / "Packages"
-            / "dev.unity2foxglove.ros2forunity"
+            / "ros2"
+            / "dev.terun.ros2.native"
             / "Editor"
             / "Native"
             / "Terun"
@@ -233,7 +234,8 @@ class _RunCiTestsPart4:
         source = (
             ROOT
             / "Packages"
-            / "dev.unity2foxglove.ros2forunity"
+            / "ros2"
+            / "dev.terun.ros2.native"
             / "Editor"
             / "Native"
             / "Terun"

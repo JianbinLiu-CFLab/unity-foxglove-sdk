@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     public sealed class R2fuSelectorAndGuardStructuralContractTests
     {
-        private const string AdapterPackage = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string AdapterPackage = "Packages/ros2/dev.terun.ros2.native";
 
         private static readonly string[] R2fuEditorSymbols =
         {
@@ -98,13 +98,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && isExpr.Right.ToString() == "ExitGUIException");
             AssertMemberAccess(setupDrawer, "MessageType", "Warning");
 
-            var drawerRegistry = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/TerunTransportProviderDrawerRegistry.cs", null);
+            var drawerRegistry = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Manager/TerunTransportProviderDrawerRegistry.cs", null);
             Assert.Contains(drawerRegistry.DescendantNodes().OfType<ClassDeclarationSyntax>(),
                 c => c.Identifier.ValueText == "TerunManagerSetupDrawerRegistry"
                     && c.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
                     && c.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
 
-            var dataTransport = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.DataTransport.cs", null);
+            var dataTransport = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.DataTransport.cs", null);
             Assert.Contains(dataTransport.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "DrawTerunTransportProviderExtensions"
                     && inv.ArgumentList.Arguments.Count == 0);

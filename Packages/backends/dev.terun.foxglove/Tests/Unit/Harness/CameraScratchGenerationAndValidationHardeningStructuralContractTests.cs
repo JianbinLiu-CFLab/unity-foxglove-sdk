@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class CameraScratchGenerationAndValidationHardeningStructuralContractTests
     {
-        private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
+        private const string CoreRoot = "Packages/backends/dev.terun.foxglove";
 
         /// <summary>
         /// Verifies dirty-gated capture camera sync, reusable video RGB scratch handoff,
@@ -564,7 +564,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var dir = AppContext.BaseDirectory;
                 while (!string.IsNullOrEmpty(dir))
                 {
-                    if (File.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                    if (File.Exists(Path.Combine(dir, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                         return dir;
                     dir = Path.GetDirectoryName(dir);
                 }

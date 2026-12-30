@@ -8,8 +8,8 @@ The core package bundles the official Foxglove protobuf snapshot under
 `Runtime/Schemas/Proto`. ROS message catalogs, CDR codecs, and ROS transport
 adapters belong to opt-in companion packages:
 
-- `dev.unity2foxglove.ros2bridge` for the localhost sidecar Provider;
-- `dev.unity2foxglove.ros2forunity` for the native R2FU Provider.
+- `dev.terun.ros2.bridge` for the localhost sidecar Provider;
+- `dev.terun.ros2.native` for the native R2FU Provider.
 
 The SDK schema manifest aggregate under `Assets/Generated/Unity2Foxglove/`
 records the core protobuf registry, Terun evidence, and typed publisher catalog

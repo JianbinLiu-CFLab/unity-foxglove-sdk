@@ -9,7 +9,7 @@ class PackageStructureTests:
     def test_linker_processor_owns_effective_preservation_input(self) -> None:
         """The SDK must register an explicit UnityLinker processor for reflection roots."""
         source = (
-            ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Terun"
+            ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Terun"
             / "TerunBuildPreprocess.cs"
         ).read_text(encoding="utf-8")
         self.assertIn("IUnityLinkerProcessor", source)
@@ -28,7 +28,7 @@ class PackageStructureTests:
     def test_bridge_asset_inventory_excludes_build_artifacts(self) -> None:
         """Bridge package build outputs must not enter the Unity meta gate."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2bridge"
+            package = Path(temp) / "dev.terun.ros2.bridge"
             generated = package / "Tests" / "Unit" / "obj" / "project.assets.json"
             generated.parent.mkdir(parents=True)
             generated.write_text("{}", encoding="utf-8")
@@ -60,7 +60,7 @@ class PackageStructureTests:
         """SDK C# sources need stable Unity .meta sidecars."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            sdk = root / "Packages" / "dev.unity2foxglove.sdk"
+            sdk = root / "Packages" / "backends" / "dev.terun.foxglove"
             sdk.mkdir(parents=True)
             source = sdk / "Runtime" / "Example.cs"
             source.parent.mkdir(parents=True)
@@ -99,7 +99,7 @@ class PackageStructureTests:
     def test_package_meta_yaml_checks_remote_gateway_by_default(self) -> None:
         """The default YAML shape gate must include the Remote Gateway package."""
         with tempfile.TemporaryDirectory() as temp:
-            gateway = Path(temp) / "dev.unity2foxglove.remotegateway.win64"
+            gateway = Path(temp) / "dev.terun.foxglove.gateway.win64"
             meta = gateway / "Runtime.meta"
             gateway.mkdir(parents=True)
             meta.write_text(
@@ -139,7 +139,7 @@ class PackageStructureTests:
         self.validator.check_package_identity(
             results,
             {
-                "name": "dev.unity2foxglove.sdk",
+                "name": "dev.terun.foxglove",
                 "displayName": "Unity2Foxglove SDK",
                 "license": "Apache-2.0",
                 "version": "1.0",
@@ -154,10 +154,10 @@ class PackageStructureTests:
         """Optional packages in the repo should depend on the current SDK version."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            gateway = root / "Packages" / "dev.unity2foxglove.remotegateway.win64"
+            gateway = root / "Packages" / "backends" / "dev.terun.foxglove.gateway.win64"
             gateway.mkdir(parents=True)
             (gateway / "package.json").write_text(
-                '{"dependencies":{"dev.unity2foxglove.sdk":"1.9.5"}}',
+                '{"dependencies":{"dev.terun.foxglove":"1.9.5"}}',
                 encoding="utf-8",
             )
 
@@ -173,10 +173,10 @@ class PackageStructureTests:
         """The remote gateway package can be validated independently of install order."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            gateway = root / "Packages" / "dev.unity2foxglove.remotegateway.win64"
+            gateway = root / "Packages" / "backends" / "dev.terun.foxglove.gateway.win64"
             gateway.mkdir(parents=True)
             (gateway / "package.json").write_text(
-                '{"dependencies":{"dev.unity2foxglove.sdk":"1.9.8"}}',
+                '{"dependencies":{"dev.terun.foxglove":"1.9.8"}}',
                 encoding="utf-8",
             )
 
@@ -194,11 +194,11 @@ class PackageStructureTests:
                 json.dumps(
                     {
                         "dependencies": {
-                            "dev.unity2foxglove.ros2bridge": {
-                                "dependencies": {"dev.unity2foxglove.sdk": "1.9.6"}
+                            "dev.terun.ros2.bridge": {
+                                "dependencies": {"dev.terun.foxglove": "1.9.6"}
                             },
-                            "dev.unity2foxglove.ros2forunity": {
-                                "dependencies": {"dev.unity2foxglove.sdk": "1.9.6"}
+                            "dev.terun.ros2.native": {
+                                "dependencies": {"dev.terun.foxglove": "1.9.6"}
                             },
                         }
                     }
@@ -218,7 +218,7 @@ class PackageStructureTests:
         """The standalone validator must reject drift outside the SDK manifest."""
         manifests = {
             "sdk": (
-                "dev.unity2foxglove.sdk",
+                "dev.terun.foxglove",
                 "1.9.8",
                 {
                     "com.unity.nuget.newtonsoft-json": "3.2.1",
@@ -228,26 +228,26 @@ class PackageStructureTests:
                 },
             ),
             "r2fu": (
-                "dev.unity2foxglove.ros2forunity",
+                "dev.terun.ros2.native",
                 "0.1.0-preview.1",
-                {"dev.unity2foxglove.sdk": "1.9.8"},
+                {"dev.terun.foxglove": "1.9.8"},
             ),
             "bridge": (
-                "dev.unity2foxglove.ros2bridge",
+                "dev.terun.ros2.bridge",
                 "0.1.0-preview.1",
-                {"dev.unity2foxglove.sdk": "1.9.8"},
+                {"dev.terun.foxglove": "1.9.8"},
             ),
             "remote_gateway": (
-                "dev.unity2foxglove.remotegateway.win64",
+                "dev.terun.foxglove.gateway.win64",
                 "0.1.0-preview.1",
-                {"dev.unity2foxglove.sdk": "1.9.8"},
+                {"dev.terun.foxglove": "1.9.8"},
             ),
         }
         relatives = {
-            "sdk": "dev.unity2foxglove.sdk",
-            "r2fu": "dev.unity2foxglove.ros2forunity",
-            "bridge": "dev.unity2foxglove.ros2bridge",
-            "remote_gateway": "dev.unity2foxglove.remotegateway.win64",
+            "sdk": "backends/dev.terun.foxglove",
+            "r2fu": "ros2/dev.terun.ros2.native",
+            "bridge": "ros2/dev.terun.ros2.bridge",
+            "remote_gateway": "backends/dev.terun.foxglove.gateway.win64",
         }
 
         with tempfile.TemporaryDirectory() as temp:
@@ -269,7 +269,7 @@ class PackageStructureTests:
 
             gateway_manifest = paths["remote_gateway"] / "package.json"
             gateway_data = json.loads(gateway_manifest.read_text(encoding="utf-8"))
-            gateway_data["name"] = "dev.unity2foxglove.remotegateway.win64.decoy"
+            gateway_data["name"] = "dev.terun.foxglove.gateway.win64.decoy"
             gateway_manifest.write_text(json.dumps(gateway_data), encoding="utf-8")
 
             with mock.patch.object(self.validator, "PACKAGE", paths["sdk"]), \
@@ -286,7 +286,7 @@ class PackageStructureTests:
             item for item in results if item.name == "package matrix remote_gateway name"
         )
         self.assertFalse(matrix_result.ok)
-        self.assertIn("remotegateway.win64.decoy", matrix_result.detail)
+        self.assertIn("dev.terun.foxglove.gateway.win64.decoy", matrix_result.detail)
 
     def test_main_invokes_the_package_matrix_gate(self) -> None:
         """The release entry point must execute the independent matrix gate."""
@@ -323,12 +323,12 @@ class PackageStructureTests:
     def test_ros2_bridge_package_requires_the_duplex_sample_surface(self) -> None:
         """A distributable Bridge sample includes its behavior, builder, and guide."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2bridge"
+            package = Path(temp) / "dev.terun.ros2.bridge"
             package.mkdir()
             (package / "package.json").write_text(
-                '{"name":"dev.unity2foxglove.ros2bridge",'
+                '{"name":"dev.terun.ros2.bridge",'
                 '"version":"0.1.0-preview.1",'
-                '"dependencies":{"dev.unity2foxglove.sdk":"1.9.8"},'
+                '"dependencies":{"dev.terun.foxglove":"1.9.8"},'
                 '"samples":[{"displayName":"ROS2 Bridge Sample",'
                 '"path":"Samples~/Ros2BridgeSample"}]}',
                 encoding="utf-8",
@@ -364,7 +364,7 @@ class PackageStructureTests:
         """Preview native packages should not carry stale publish-blocker sentinel text."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            gateway = root / "Packages" / "dev.unity2foxglove.remotegateway.win64"
+            gateway = root / "Packages" / "backends" / "dev.terun.foxglove.gateway.win64"
             gateway.mkdir(parents=True)
             (gateway / "THIRD_PARTY_NOTICES.md").write_text(
                 "Before publishing this package, regenerate notices.\n",
@@ -388,7 +388,7 @@ class PackageStructureTests:
             humble.mkdir(parents=True)
             jazzy.mkdir(parents=True)
             (humble / "package.json").write_text(
-                '{"name":"humble","unity2foxgloveConflicts":["jazzy"]}',
+                '{"name":"humble","terunConflicts":["jazzy"]}',
                 encoding="utf-8",
             )
             (jazzy / "package.json").write_text(

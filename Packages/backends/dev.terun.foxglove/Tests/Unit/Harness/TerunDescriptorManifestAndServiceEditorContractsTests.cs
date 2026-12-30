@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TerunConditionGateDiagnosticsAndMessagePackContractsHold()
         {
-            var hubTrees = P44FrParseWithPartials("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
+            var hubTrees = P44FrParseWithPartials("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var tryPublish = hubTrees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Single(m => m.Identifier.ValueText == "TryPublish" && m.Modifiers.Any(SyntaxKind.PrivateKeyword));
             var condPattern = tryPublish.DescendantNodes().OfType<DeclarationPatternSyntax>()
@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(condPattern.SpanStart < publishWsVar.SpanStart);
 
             var validatorTrees = P44FrParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
             var valLiterals = validatorTrees.SelectMany(t => t.DescendantNodes().OfType<LiteralExpressionSyntax>())
                 .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
                 .Select(l => l.Token.ValueText)
@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("Terun OnlyIf condition member name is invalid or missing.", valLiterals);
             Assert.Contains("Terun OnlyIf must name a bool field, bool property, or zero-argument bool method.", valLiterals);
 
-            var testLogGen = P44FrParse("Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
+            var testLogGen = P44FrParse("Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
             Assert.Contains(
                 testLogGen.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression)
@@ -60,7 +60,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 testLogGen.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "FoxgloveMsgPackReader");
 
-            var terunAttr = P44FrParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunAttribute.cs");
+            var terunAttr = P44FrParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Attributes/TerunAttribute.cs");
             Assert.Contains(
                 terunAttr.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Type.ToString() == "TerunEncoding" && p.Identifier.ValueText == "Encoding");
@@ -68,13 +68,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 terunAttr.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "ProtobufFieldNumber");
 
-            var inputHubTrees = P44FrParseWithPartials("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveInputHub.cs");
+            var inputHubTrees = P44FrParseWithPartials("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveInputHub.cs");
             Assert.Contains(
                 inputHubTrees.SelectMany(t => t.DescendantNodes().OfType<InvocationExpressionSyntax>()),
                 i => i.Expression.ToString() == "_router.Dispatch");
 
             var pubEmitTrees = P44FrParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
             var pubEmitStrings = string.Concat(
                 pubEmitTrees.SelectMany(t => t.DescendantNodes().OfType<LiteralExpressionSyntax>())
                     .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
@@ -84,7 +84,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("PublishTerunJsonBytes", pubEmitStrings, StringComparison.Ordinal);
 
             var golden = P44FrParse(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture_Terun.golden.g.cs.txt");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture_Terun.golden.g.cs.txt");
             Assert.Contains(
                 golden.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "__terunCapture_3_0.Value.ToString"
@@ -95,24 +95,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TerunDescriptorManifestAndServiceInspectorContractsHold()
         {
-            var genCsproj = XDocument.Load(P44FrPath("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"));
+            var genCsproj = XDocument.Load(P44FrPath("Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"));
             Assert.Contains(
                 genCsproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
                 e => ((string)e.Attribute("Include") ?? string.Empty).Contains("TerunDescriptor", StringComparison.Ordinal));
-            var propsDoc = XDocument.Load(P44FrPath("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
+            var propsDoc = XDocument.Load(P44FrPath("Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props"));
             var compiled = propsDoc.Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => (string)e.Attribute("Include") ?? string.Empty)
                 .ToList();
             Assert.Contains(compiled, c => c.Contains("TerunDescriptor", StringComparison.Ordinal));
 
-            var codeGen = P44FrParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+            var codeGen = P44FrParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             Assert.Contains(
                 codeGen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "TerunReflectionGenerationModelLowerer.Lower");
 
             var srcEmitter = P44FrParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs");
             Assert.Contains(
                 srcEmitter.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "EmitClass"
@@ -121,7 +121,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.ParameterList.Parameters[0].Identifier.ValueText == "type");
 
             var manifestBuilder = P44FrParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
             Assert.Contains(
                 manifestBuilder.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.LogicalOrExpression)
@@ -131,7 +131,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.ToString() == "entry.FoxgloveSchemaName");
 
             var manifestWriter = P44FrParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestWriter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestWriter.cs");
             Assert.Contains(
                 manifestWriter.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "FileContentEqualsOnce");
@@ -139,7 +139,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 manifestWriter.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 o => o.Type.ToString() == "AggregateException");
 
-            var mgrEditorTrees = P44FrParseWithPartials("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+            var mgrEditorTrees = P44FrParseWithPartials("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             Assert.Contains(
                 mgrEditorTrees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>()),
                 m => m.Identifier.ValueText == "DrawTerunServicesSection");
@@ -194,7 +194,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null)
             {
-                if (File.Exists(Path.Combine(dir.FullName, "Packages", "dev.unity2foxglove.sdk", "package.json")))
+                if (File.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
                     return dir.FullName;
                 dir = dir.Parent;
             }

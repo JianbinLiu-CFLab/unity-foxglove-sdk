@@ -58,7 +58,7 @@ class PackageMetaContractTests:
     def test_bridge_asset_inventory_excludes_documentation(self) -> None:
         """Exclude documentation files from the Bridge Unity asset inventory."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2bridge"
+            package = Path(temp) / "dev.terun.ros2.bridge"
             documentation = package / "Documentation~" / "Examples" / "Route.proto"
             runtime = package / "Runtime" / "Route.proto"
             documentation.parent.mkdir(parents=True)
@@ -74,7 +74,7 @@ class PackageMetaContractTests:
     def test_bridge_asset_inventory_excludes_ros2_package_outputs(self) -> None:
         """Exclude generated Ros2Package files and folders from the Bridge asset inventory."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2bridge"
+            package = Path(temp) / "dev.terun.ros2.bridge"
             generated = package / "Ros2Package~" / "Generated" / "Route.proto"
             runtime = package / "Runtime" / "Route.proto"
             generated.parent.mkdir(parents=True)
@@ -93,7 +93,7 @@ class PackageMetaContractTests:
     def test_bridge_guid_scan_rejects_orphan_sidecars(self) -> None:
         """Reject orphan Unity metadata sidecars during the Bridge GUID scan."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2bridge"
+            package = Path(temp) / "dev.terun.ros2.bridge"
             orphan = package / "Runtime" / "Missing.cs.meta"
             orphan.parent.mkdir(parents=True)
             orphan.write_text(
@@ -115,7 +115,7 @@ class PackageMetaContractTests:
     def test_bridge_guid_scan_ignores_ros2_package_sidecars(self) -> None:
         """Generated Ros2Package metadata stays outside the Bridge GUID contract."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2bridge"
+            package = Path(temp) / "dev.terun.ros2.bridge"
             generated = package / "Ros2Package~" / "Generated" / "Route.proto"
             runtime = package / "Runtime" / "Route.proto"
             generated.parent.mkdir(parents=True)
@@ -145,7 +145,7 @@ class PackageMetaContractTests:
     def test_bridge_meta_requires_asset_and_folder_sidecars(self) -> None:
         """Bridge Unity assets and tracked folders need metadata sidecars."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2bridge"
+            package = Path(temp) / "dev.terun.ros2.bridge"
             runtime = package / "Runtime"
             source = runtime / "Example.cs"
             protocol = runtime / "Example.proto"
@@ -198,7 +198,7 @@ class PackageMetaContractTests:
     def test_bridge_meta_guid_uniqueness_rejects_duplicate_sidecars(self) -> None:
         """Bridge assets and folders must not share Unity GUIDs."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2bridge"
+            package = Path(temp) / "dev.terun.ros2.bridge"
             runtime = package / "Runtime"
             first = runtime / "First.cs"
             second = runtime / "Second.cs"
@@ -232,7 +232,7 @@ class PackageMetaContractTests:
     def test_bridge_meta_rejects_non_mono_csharp_importers(self) -> None:
         """Bridge C# metadata must not declare a non-Mono importer."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2bridge"
+            package = Path(temp) / "dev.terun.ros2.bridge"
             source = package / "Runtime" / "Example.cs"
             source.parent.mkdir(parents=True)
             source.write_text("class Example {}", encoding="utf-8")
@@ -258,7 +258,7 @@ class PackageMetaContractTests:
         """Bridge C# metadata must reject importer keys with inline values."""
         for importer in ("DefaultImporter: {}", "DefaultImporter: # comment"):
             with tempfile.TemporaryDirectory() as temp:
-                package = Path(temp) / "dev.unity2foxglove.ros2bridge"
+                package = Path(temp) / "dev.terun.ros2.bridge"
                 source = package / "Runtime" / "Example.cs"
                 source.parent.mkdir(parents=True)
                 source.write_text("class Example {}", encoding="utf-8")
@@ -282,7 +282,7 @@ class PackageMetaContractTests:
         """SDK C# source metas must use the MonoImporter type."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            sdk = root / "Packages" / "dev.unity2foxglove.sdk"
+            sdk = root / "Packages" / "backends" / "dev.terun.foxglove"
             source = sdk / "Runtime" / "Example.cs"
             source.parent.mkdir(parents=True)
             source.write_text("class Example {}", encoding="utf-8")
@@ -335,7 +335,7 @@ class PackageMetaContractTests:
     def test_sdk_decomposed_folder_meta_checks_nested_unit_roots_by_default(self) -> None:
         """The default check must include every nested Tests/Unit Decomposed root."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "Packages" / "dev.unity2foxglove.sdk"
+            package = Path(temp) / "Packages" / "backends" / "dev.terun.foxglove"
             unit = package / "Tests" / "Unit"
             required_root = unit / "Decomposed"
             nested_root = unit / "Mcap" / "Decomposed"
@@ -370,7 +370,7 @@ class PackageMetaContractTests:
     def test_sdk_decomposed_folder_meta_checks_runtime_and_performance_roots(self) -> None:
         """SDK runtime and performance decomposition folders need valid sidecars too."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "Packages" / "dev.unity2foxglove.sdk"
+            package = Path(temp) / "Packages" / "backends" / "dev.terun.foxglove"
             required_root = package / "Tests" / "Unit" / "Decomposed"
             runtime_root = package / "Runtime" / "Schemas" / "Proto" / "Video" / "Decomposed"
             performance_root = package / "Tests" / "Performance" / "Decomposed"
@@ -435,7 +435,7 @@ class PackageMetaContractTests:
     def test_sdk_non_csharp_asset_meta_requires_proto_sidecars(self) -> None:
         """Non-C# SDK Unity assets must have metadata sidecars."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "Packages" / "dev.unity2foxglove.sdk"
+            package = Path(temp) / "Packages" / "backends" / "dev.terun.foxglove"
             asset = package / "Runtime" / "Route.proto"
             asset.parent.mkdir(parents=True)
             asset.write_text("syntax = \"proto3\";", encoding="utf-8")
@@ -494,7 +494,7 @@ class PackageMetaContractTests:
     def test_sdk_meta_guid_uniqueness_rejects_asmdef_folder_collision(self) -> None:
         """SDK Unity assets and folders must not share a GUID."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.sdk"
+            package = Path(temp) / "dev.terun.foxglove"
             folder = package / "Tests" / "Unit" / "Decomposed" / "Example"
             asmdef = package / "Runtime" / "Example.asmdef"
             folder.mkdir(parents=True)
@@ -519,7 +519,7 @@ class PackageMetaContractTests:
     def test_sdk_meta_guid_uniqueness_rejects_orphan_folder_sidecars(self) -> None:
         """Unknown folder metadata without a matching directory must fail."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.sdk"
+            package = Path(temp) / "dev.terun.foxglove"
             orphan = package / "Runtime" / "MissingFolder.meta"
             orphan.parent.mkdir(parents=True)
             orphan.write_text(
@@ -537,7 +537,7 @@ class PackageMetaContractTests:
     def test_sdk_meta_guid_uniqueness_allows_known_optional_folder_sidecars(self) -> None:
         """Known empty Unity folder sidecars remain valid package metadata."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.sdk"
+            package = Path(temp) / "dev.terun.foxglove"
             optional = package / "Editor" / "SourceGenerators" / "build.meta"
             optional.parent.mkdir(parents=True)
             optional.write_text(
@@ -555,7 +555,7 @@ class PackageMetaContractTests:
     def test_sdk_meta_guid_uniqueness_allows_generated_test_build_sidecars(self) -> None:
         """Generated test build folders remain valid optional package metadata."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.sdk"
+            package = Path(temp) / "dev.terun.foxglove"
             paths = (
                 package / "Tests" / "McapConformance" / "build.meta",
                 package / "Tests" / "Performance" / "build.meta",
@@ -577,7 +577,7 @@ class PackageMetaContractTests:
     def test_sdk_meta_guid_uniqueness_checks_optional_folder_guid_collisions(self) -> None:
         """Allowed missing folder sidecars must still participate in GUID checks."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.sdk"
+            package = Path(temp) / "dev.terun.foxglove"
             optional = package / "Editor" / "SourceGenerators" / "build.meta"
             source = package / "Runtime" / "Example.cs"
             optional.parent.mkdir(parents=True)
@@ -602,7 +602,7 @@ class PackageMetaContractTests:
     def test_sdk_meta_guid_uniqueness_rejects_malformed_optional_folder_sidecars(self) -> None:
         """Allowed missing folder sidecars must retain valid folder metadata."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.sdk"
+            package = Path(temp) / "dev.terun.foxglove"
             optional = package / "Editor" / "SourceGenerators" / "build.meta"
             optional.parent.mkdir(parents=True)
             optional.write_text(
@@ -620,7 +620,7 @@ class PackageMetaContractTests:
     def test_sdk_meta_guid_uniqueness_ignores_non_unity_sidecars(self) -> None:
         """Build-tool sidecars are outside the Unity asset GUID scope."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.sdk"
+            package = Path(temp) / "dev.terun.foxglove"
             props = package / "Tests" / "Directory.Build.props"
             json_asset = package / "Samples~" / "Layout.json"
             props.parent.mkdir(parents=True)
@@ -645,7 +645,7 @@ class PackageMetaContractTests:
     def test_sdk_meta_guid_uniqueness_rejects_proto_asmdef_collision(self) -> None:
         """Protocol assets and assembly definitions must not share a GUID."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.sdk"
+            package = Path(temp) / "dev.terun.foxglove"
             proto = package / "Runtime" / "Schemas" / "Example.proto"
             asmdef = package / "Runtime" / "Example.asmdef"
             proto.parent.mkdir(parents=True)
@@ -670,7 +670,7 @@ class PackageMetaContractTests:
     def test_sdk_meta_guid_uniqueness_rejects_pb_cs_collision(self) -> None:
         """Generated protocol assets and C# sources must not share a GUID."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.sdk"
+            package = Path(temp) / "dev.terun.foxglove"
             descriptor = package / "Runtime" / "Schemas" / "Example.pb"
             source = package / "Runtime" / "Example.cs"
             descriptor.parent.mkdir(parents=True)
@@ -695,7 +695,7 @@ class PackageMetaContractTests:
     def test_all_package_meta_requires_csharp_and_folder_sidecars(self) -> None:
         """Every first-party package asset and folder must retain Unity metadata."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2forunity"
+            package = Path(temp) / "dev.terun.ros2.native"
             source = package / "Runtime" / "Example.cs"
             folder = package / "Runtime" / "Nested"
             folder.mkdir(parents=True)
@@ -709,7 +709,7 @@ class PackageMetaContractTests:
     def test_all_package_meta_rejects_default_importer_for_csharp(self) -> None:
         """C# sidecars in every package must use MonoImporter metadata."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2forunity"
+            package = Path(temp) / "dev.terun.ros2.native"
             source = package / "Samples~" / "Example.cs"
             source.parent.mkdir(parents=True)
             source.write_text("class Example {}", encoding="utf-8")
@@ -728,8 +728,8 @@ class PackageMetaContractTests:
         """A GUID reused by two first-party packages must fail closed."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "Packages"
-            first = root / "dev.unity2foxglove.sdk" / "Runtime" / "One.cs"
-            second = root / "ros2" / "dev.unity2foxglove.ros2bridge" / "Runtime" / "Two.cs"
+            first = root / "dev.terun.foxglove" / "Runtime" / "One.cs"
+            second = root / "ros2" / "dev.terun.ros2.bridge" / "Runtime" / "Two.cs"
             first.parent.mkdir(parents=True)
             second.parent.mkdir(parents=True)
             for source in (first, second):
@@ -752,8 +752,8 @@ class PackageMetaContractTests:
         """Metadata beside non-Unity extensions must participate in GUID checks."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "Packages"
-            first = root / "dev.unity2foxglove.sdk" / "README.md"
-            second = root / "dev.unity2foxglove.ros2bridge" / "LICENSE"
+            first = root / "dev.terun.foxglove" / "README.md"
+            second = root / "dev.terun.ros2.bridge" / "LICENSE"
             first.parent.mkdir(parents=True)
             second.parent.mkdir(parents=True)
             for asset in (first, second):
@@ -776,7 +776,7 @@ class PackageMetaContractTests:
         """Package GUID metadata read errors must become structured failures."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "Packages"
-            meta = root / "dev.unity2foxglove.sdk" / "Runtime" / "Example.cs.meta"
+            meta = root / "dev.terun.foxglove" / "Runtime" / "Example.cs.meta"
             meta.parent.mkdir(parents=True)
             (meta.parents[1] / "package.json").write_text("{}", encoding="utf-8")
             meta.with_suffix("").write_text("class Example {}", encoding="utf-8")
@@ -800,7 +800,7 @@ class PackageMetaContractTests:
     def test_package_asset_meta_rejects_orphan_sidecar(self) -> None:
         """R2FU and Remote Gateway package scans must reject orphan metadata."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2forunity"
+            package = Path(temp) / "dev.terun.ros2.native"
             orphan = package / "Runtime" / "Deleted.cs.meta"
             orphan.parent.mkdir(parents=True)
             orphan.write_text(
@@ -817,7 +817,7 @@ class PackageMetaContractTests:
     def test_package_asset_meta_converts_metadata_read_errors_to_failures(self) -> None:
         """Metadata read errors must become structured validation failures."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2forunity"
+            package = Path(temp) / "dev.terun.ros2.native"
             asset = package / "Runtime" / "Example.asset"
             asset.parent.mkdir(parents=True)
             asset.write_text("asset", encoding="utf-8")
@@ -837,7 +837,7 @@ class PackageMetaContractTests:
     def test_package_asset_meta_converts_folder_metadata_read_errors_to_failures(self) -> None:
         """Folder metadata read errors must become structured validation failures."""
         with tempfile.TemporaryDirectory() as temp:
-            package = Path(temp) / "dev.unity2foxglove.ros2forunity"
+            package = Path(temp) / "dev.terun.ros2.native"
             folder = package / "Runtime" / "Nested"
             folder.mkdir(parents=True)
             for directory, guid in (

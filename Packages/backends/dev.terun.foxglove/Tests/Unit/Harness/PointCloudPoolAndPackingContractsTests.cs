@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void DracoNativeEncoderAndMsgPackContractsHold()
         {
-            var dracoRoot = PcPoolParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
+            var dracoRoot = PcPoolParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
             var tryEncode = PcPoolFindMethod(dracoRoot, "TryEncode");
             var tryEncodeLidar = PcPoolFindMethod(dracoRoot, "TryEncodeVirtualLidarPoints");
             var tryEncodeCap = PcPoolFindMethod(dracoRoot, "TryEncodeWithCapacity");
@@ -69,7 +69,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].ToString() == "xyz"
                     && inv.ArgumentList.Arguments[1].ToString() == "GCHandleType.Pinned"));
 
-            var dracoPubRoot = PcPoolParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
+            var dracoPubRoot = PcPoolParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
             var publishDraco = PcPoolFindMethod(dracoPubRoot, "PublishCompletedDracoPayload");
             var policyCall = publishDraco.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "DracoWebSocketPublicationPolicy.Publish");
@@ -85,7 +85,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ByteBufferPoolEvictionAndPreferredRetentionContractsHold()
         {
-            var packedBuilderRoot = PcPoolParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
+            var packedBuilderRoot = PcPoolParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
             var rentMethod = PcPoolFindMethod(packedBuilderRoot, "Rent", paramCount: 2);
             var returnMethod = PcPoolFindMethod(packedBuilderRoot, "Return", paramCount: 2);
             var evictMethod = PcPoolFindMethod(packedBuilderRoot, "EvictNonPreferredBuffersFor");
@@ -129,14 +129,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && inv.ArgumentList.Arguments.Count == 1
                         && inv.ArgumentList.Arguments[0].ToString() == "data")));
 
-            var msgBuilderRoot = PcPoolParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs");
+            var msgBuilderRoot = PcPoolParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs");
             Assert.True(msgBuilderRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "packed.RecycleData"));
 
             foreach (var rosRel in new[]
             {
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrPointCloudBuilder.cs",
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs"
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrPointCloudBuilder.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs"
             })
             {
                 var rosRoot = PcPoolParse(rosRel);
@@ -144,7 +144,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .Any(inv => inv.Expression.ToString() == "packed.Dispose"));
             }
 
-            var frameRoot = PcPoolParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudFrame.cs");
+            var frameRoot = PcPoolParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/PackedPointCloudFrame.cs");
             Assert.True(frameRoot.DescendantNodes().OfType<ParameterSyntax>()
                 .Any(p => p.Identifier.ValueText == "ownsPooledData"));
             var frameRecycle = PcPoolFindMethod(frameRoot, "RecycleData");
@@ -159,7 +159,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void PackedDataBuildersAndWorkerSlotWidthContractsHold()
         {
-            var pc2Root = PcPoolParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
+            var pc2Root = PcPoolParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
             var buildArray = pc2Root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "BuildVirtualLidarFullStride"
                     && m.ParameterList.Parameters.Count == 7
@@ -212,7 +212,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(PcPoolFindMethod(pc2Root, "WriteUInt32LittleEndian").DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "BinaryPrimitives.WriteUInt32LittleEndian"));
 
-            var workerRoot = PcPoolParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
+            var workerRoot = PcPoolParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
             var encodePacked = PcPoolFindMethod(workerRoot, "EncodePackedPointCloudRequest");
             var scanRef = PcPoolFindMethod(workerRoot, "BuildScanReferenceDeskewedPackedPointCloudFrame");
 
@@ -286,14 +286,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && a.Left.ToString() == "payloadBytes"
                     && a.Right.ToString() == "nativeFrame.Data.Length"));
 
-            var compRoot = PcPoolParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudMotionCompensator.cs");
+            var compRoot = PcPoolParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudMotionCompensator.cs");
             var tryComp = PcPoolFindMethod(compRoot, "TryCompensateVirtualLidarInto");
             Assert.True(tryComp.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "SensorMotionPoseHistoryMath.TryInterpolateMonotonic"));
             Assert.True(tryComp.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Any(v => v.Identifier.ValueText == "lastOffsetNs"));
 
-            var payloadsRoot = PcPoolParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerPayloads.cs");
+            var payloadsRoot = PcPoolParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudWorkerPayloads.cs");
             var packedResultCls = payloadsRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "PackedPointCloudResult");
             var recycleRes = PcPoolFindMethod(packedResultCls, "RecycleResultPayloads");
@@ -302,7 +302,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var rawIdx = Array.FindIndex(recycleStmts, s => s == "NativeFrame?.RecycleData();");
             Assert.True(deskewIdx >= 0 && rawIdx > deskewIdx);
 
-            var pcPipelineRoot = PcPoolParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
+            var pcPipelineRoot = PcPoolParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
             var dropResult = PcPoolFindMethod(pcPipelineRoot, "DropResult");
             Assert.True(dropResult.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "result.RecycleResultPayloads"

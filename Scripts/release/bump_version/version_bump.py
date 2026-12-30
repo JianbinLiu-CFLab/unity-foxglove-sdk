@@ -165,7 +165,7 @@ class VersionBump(ReleaseDocumentUpdatesMixin):
             text = self.sub_exactly_once(
                 path,
                 text,
-                r'("dev\.unity2foxglove\.sdk"\s*:\s*")(\d+\.\d+\.\d+)(")',
+                r'("dev\.terun\.foxglove"\s*:\s*")(\d+\.\d+\.\d+)(")',
                 rf"\g<1>{self.version}\g<3>",
                 "optional package SDK dependency version",
             )
@@ -191,7 +191,7 @@ class VersionBump(ReleaseDocumentUpdatesMixin):
                 self.root / "Scripts/ros2forunity/windows/lyrical/validate_ros2forunity_package/package_metadata.py",
             ),
         ]
-        literal_pattern = r'("dev\.unity2foxglove\.sdk": ")([0-9]+\.[0-9]+\.[0-9]+)(")'
+        literal_pattern = r'("dev\.terun\.foxglove": ")([0-9]+\.[0-9]+\.[0-9]+)(")'
         for candidates in literal_assertion_paths:
             matches = []
             for path in candidates:
@@ -245,12 +245,12 @@ class VersionBump(ReleaseDocumentUpdatesMixin):
         if not isinstance(dependencies, dict):
             raise ValueError(f"Expected dependencies object in {self.rel(path)}")
 
-        for package_name in ("dev.unity2foxglove.ros2bridge", "dev.unity2foxglove.ros2forunity"):
+        for package_name in ("dev.terun.ros2.bridge", "dev.terun.ros2.native"):
             package_data = dependencies.get(package_name)
             package_dependencies = package_data.get("dependencies") if isinstance(package_data, dict) else None
-            if not isinstance(package_dependencies, dict) or "dev.unity2foxglove.sdk" not in package_dependencies:
+            if not isinstance(package_dependencies, dict) or "dev.terun.foxglove" not in package_dependencies:
                 raise ValueError(f"Expected {package_name} SDK dependency in {self.rel(path)}")
-            package_dependencies["dev.unity2foxglove.sdk"] = self.version
+            package_dependencies["dev.terun.foxglove"] = self.version
 
         updated = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
         self.write_if_changed(path, updated, f"update Unity consumer lockfile SDK dependencies to {self.version}")

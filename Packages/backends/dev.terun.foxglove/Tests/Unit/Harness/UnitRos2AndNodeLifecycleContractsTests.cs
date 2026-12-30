@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void RuntimeEnvironmentRestoreAndPublisherDocContractsHold()
         {
             var guardRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs",
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimePlayModeGuard.cs",
                 "UNITY_EDITOR");
             var restoreMethod = UrnSingleMethod(guardRoot, "RestoreEditorProcessEnvironment");
             Assert.True(UrnHasExactMods(restoreMethod, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword));
@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && inv.ArgumentList.Arguments.Count == 0)));
 
             var leaseRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Decomposed/Ros2ForUnityRuntimeSelection/EnvironmentLease.cs",
+                "Packages/ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityRuntimeSelection/EnvironmentLease.cs",
                 "UNITY_EDITOR");
             var restorePendingField = leaseRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "restorePending"));
@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 cc.Block.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a =>
                     a.Left.ToString() == "restorePending" && a.Right.ToString() == "true")));
 
-            var pubRoot = UrnParse("Packages/dev.unity2foxglove.ros2forunity/Runtime/IUnity2FoxgloveRos2Publisher.cs");
+            var pubRoot = UrnParse("Packages/ros2/dev.terun.ros2.native/Runtime/IUnity2FoxgloveRos2Publisher.cs");
             var pubDocs = UrnGatherComments(pubRoot);
             Assert.Contains("middleware accepted", pubDocs, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("does not mean", pubDocs, StringComparison.OrdinalIgnoreCase);
@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void NativeBridgeCleanupAndNodeReleaseOwnershipContractsHold()
         {
             var camRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             foreach (var refreshName in new[] { "RefreshRawImageBindings", "RefreshImageBindings", "RefreshInfoBindings" })
             {
@@ -129,7 +129,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Count(inv => inv.Expression.ToString() == "RemoveCompleted"));
 
             var camBaseRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraBindingBase.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraBindingBase.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var camTryDispose = UrnSingleMethod(camBaseRoot, "TryDispose");
             Assert.True(UrnHasExactMods(camTryDispose, SyntaxKind.InternalKeyword));
@@ -142,7 +142,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .Any(r => r.Expression?.ToString() == "false")));
 
             var pcRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             Assert.True(pcRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Any(m => m.Identifier.ValueText == "TryDispose"
@@ -163,7 +163,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(publishersRemovedIf.SpanStart < tryRemoveNodeCall.SpanStart);
 
             var hubRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var stopHub = UrnSingleMethod(hubRoot, "StopBindingsAndNode");
             Assert.True(stopHub.DescendantNodes().OfType<IfStatementSyntax>().Any(ifs =>
@@ -172,7 +172,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .Any(a => a.Left.ToString() == "_ros2Unity" && a.Right.ToString() == "null")));
 
             var inboundRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/Ros2ForUnityTerunInboundBackend.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/Ros2ForUnityTerunInboundBackend.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var driverIface = inboundRoot.DescendantNodes().OfType<InterfaceDeclarationSyntax>()
                 .Single(i => i.Identifier.ValueText == "ITerunRos2R2fuNodeDriver");
@@ -209,7 +209,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void CameraBridgeSingleDiscoveryAndRestartRelayContractsHold()
         {
             var camRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var refresh = UrnSingleMethod(camRoot, "RefreshBindings");
             var camPubsVar = refresh.DescendantNodes().OfType<VariableDeclaratorSyntax>()
@@ -229,9 +229,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var rel in new[]
             {
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraInfoBinding.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs"
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraInfoBinding.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs"
             })
             {
                 var root = UrnParse(rel, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
@@ -240,7 +240,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var builderRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2MessageBuilder.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPointCloud2MessageBuilder.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             Assert.True(builderRoot.DescendantNodes().OfType<ArrayCreationExpressionSyntax>().Any(ac =>
                 ac.Type.ElementType.ToString() == "sensor_msgs.msg.PointField"
@@ -249,7 +249,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && ac.Type.RankSpecifiers[0].Sizes[0].ToString() == "packedFields.Count"));
 
             var restartRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Decomposed/Ros2ForUnityRuntimeSelection/RestartAndEnvironment.cs",
+                "Packages/ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityRuntimeSelection/RestartAndEnvironment.cs",
                 "UNITY_EDITOR");
             var restartMethod = UrnSingleMethod(restartRoot, "RestartEditorInCleanProcess");
             var relayCall = restartMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
@@ -261,7 +261,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(relayCall.SpanStart < exitCall.SpanStart);
 
             var inspectorRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs",
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelectorInspector.cs",
                 "UNITY_EDITOR");
             var blockedVar = inspectorRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Single(v => v.Identifier.ValueText == "restartBlockedByEditorState");

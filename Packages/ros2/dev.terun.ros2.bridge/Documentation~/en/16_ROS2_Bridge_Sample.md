@@ -1,16 +1,16 @@
 # ROS2 Bridge Provider and Sample
 
-`dev.unity2foxglove.ros2bridge` is the optional localhost sidecar transport
-Provider. It depends directly on `dev.unity2foxglove.sdk` and has no package or
-assembly dependency on `dev.unity2foxglove.ros2forunity`.
+`dev.terun.ros2.bridge` is the optional localhost sidecar transport
+Provider. It depends directly on `dev.terun.foxglove` and has no package or
+assembly dependency on `dev.terun.ros2.native`.
 
 ## Installation combinations
 
 | Goal | Unity packages |
 | --- | --- |
-| Foxglove WebSocket, MCAP, replay, core Terun | `dev.unity2foxglove.sdk` |
-| Sidecar ROS2 publish and subscribe | SDK + `dev.unity2foxglove.ros2bridge` |
-| Direct in-process ROS2 | SDK + `dev.unity2foxglove.ros2forunity` + one matching runtime |
+| Foxglove WebSocket, MCAP, replay, core Terun | `dev.terun.foxglove` |
+| Sidecar ROS2 publish and subscribe | SDK + `dev.terun.ros2.bridge` |
+| Direct in-process ROS2 | SDK + `dev.terun.ros2.native` + one matching runtime |
 | Independent Bridge and native fanout | SDK + Bridge + R2FU + one matching R2FU runtime |
 
 Bridge never needs an R2FU runtime or custom-typesupport binary inside Unity.
@@ -94,7 +94,7 @@ frames.
 Unity never starts it by itself. Configure the scene before entering Play Mode.
 
 1. On `FoxgloveManager`, set **Time Source** to `Simulation`. See the
-   [Time Source reference](../../../dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md#311-time-source).
+   [Time Source reference](../../../../backends/dev.terun.foxglove/Documentation~/en/12_Inspector_Reference.md#311-time-source).
 2. In **Data Transport > Publish Data > Publish Destinations**, select the ROS2
    Bridge.
 3. On a GameObject, choose

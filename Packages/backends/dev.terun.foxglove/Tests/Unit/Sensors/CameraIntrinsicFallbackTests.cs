@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void FallbackDerivesHorizontalFocalLengthFromVerticalFovAndAspect(string publisher, string builder)
         {
             var file = Path.Combine(TestSources.RepoRoot,
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers", publisher + ".cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers", publisher + ".cs");
             var method = SyntaxFactory.ParseCompilationUnit(File.ReadAllText(file)).DescendantNodes()
                 .OfType<MethodDeclarationSyntax>().Single(node => node.Identifier.ValueText == builder);
             var statements = method.Body.Statements;

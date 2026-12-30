@@ -12,7 +12,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     public sealed class PhaseValidationSourceHelpersBehaviorTests
     {
-        private const string PackageJsonPath = "Packages/dev.unity2foxglove.sdk/package.json";
+        private const string PackageJsonPath = "Packages/backends/dev.terun.foxglove/package.json";
 
         [Fact]
         public void RequiredReaderDelegateReturnsExactBytesAndRejectsMissingPaths()
@@ -58,17 +58,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Func<string, string[], string> registeredReader =
                 (facade, fragments) => PhaseValidationSourceHelpers.ReadRegisteredCSharpSource(facade, fragments);
             Assert.NotEmpty(registeredReader(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunInputRouter.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInputRouter.cs",
                 new[]
                 {
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/TerunInputRouter/Dispatch.cs",
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/TerunInputRouter/Lifetime.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/TerunInputRouter/Dispatch.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/TerunInputRouter/Lifetime.cs",
                 }));
 
             PhaseValidationSourceHelpers.ReadRegisteredCSharpSource(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs");
         }
 
         [Theory]

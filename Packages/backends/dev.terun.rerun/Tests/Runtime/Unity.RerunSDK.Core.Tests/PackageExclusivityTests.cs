@@ -21,10 +21,10 @@ public class PackageExclusivityTests
     [Fact]
     public void Compilation_fails_with_both_package_names_when_the_foxglove_sdk_is_installed()
     {
-        var error = Assert.Single(CompileGuard(SymbolDefinedBy("dev.unity2foxglove.sdk")));
+        var error = Assert.Single(CompileGuard(SymbolDefinedBy("dev.terun.foxglove")));
         Assert.Equal("CS1029", error.Id);
         Assert.Equal(
-            "#error: 'Unity2Foxglove SDK (dev.unity2foxglove.sdk) and Unity2Rerun SDK (dev.unity2foxglove.rerun) " +
+            "#error: 'Unity2Foxglove SDK (dev.terun.foxglove) and Unity2Rerun SDK (dev.terun.rerun) " +
             "cannot be installed in the same project. Remove one of them in Window > Package Manager.'",
             error.GetMessage(CultureInfo.InvariantCulture));
     }

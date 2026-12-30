@@ -56,7 +56,7 @@ Draco native encode runs on a worker thread. Large frames can still block publis
 For ROS output:
 
 - Confirm the relevant companion package is installed and its Provider component is active.
-- Use `dev.unity2foxglove.ros2bridge` for the localhost sidecar path or `dev.unity2foxglove.ros2forunity` for native R2FU.
+- Use `dev.terun.ros2.bridge` for the localhost sidecar path or `dev.terun.ros2.native` for native R2FU.
 - Follow that package's own schema, QoS, runtime, and graph diagnostics.
 - If you need a dependency-free fallback, use the core JSON or Protobuf publisher path.
 
@@ -176,7 +176,7 @@ If JSON messages become `{}` only in Player, verify the project has linker prese
 The demo project expects the local package dependency to remain relative:
 
 ```json
-"dev.unity2foxglove.sdk": "file:../../Packages/dev.unity2foxglove.sdk"
+"dev.terun.foxglove": "file:../../Packages/backends/dev.terun.foxglove"
 ```
 
 If Unity rewrote it to an absolute path, change it back before sharing or committing.

@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class R2fuExternalAdapterAndPointCloudAcceptanceContractsTests
     {
-        private const string OptionalPackage = "Packages/dev.unity2foxglove.ros2forunity";
+        private const string OptionalPackage = "Packages/ros2/dev.terun.ros2.native";
         private const string RuntimePackageName = "dev.terun.ros2.runtime.jazzy.win64";
         private const string Phase110OutTopic = "/unity2foxglove/ros2forunity/string/out";
         private const string Phase110InTopic = "/unity2foxglove/ros2forunity/string/in";

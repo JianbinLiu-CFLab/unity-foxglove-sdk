@@ -71,8 +71,8 @@ public sealed partial class RosFreeCoreProductionBoundaryTests
         }
 
         [Theory]
-        [InlineData("Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md")]
-        [InlineData("Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md")]
+        [InlineData("Packages/backends/dev.terun.foxglove/Documentation~/en/07_Terun_Zero_Code_Publishing.md")]
+        [InlineData("Packages/backends/dev.terun.foxglove/Documentation~/zh/07_Terun自动发布.md")]
         public void MaintainedTerunGuidesUseProviderContracts(string guide)
         {
             var settable = typeof(global::Terun.TerunAttribute).GetProperties()

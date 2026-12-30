@@ -350,7 +350,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
                         "name": addon_package_id("humble"),
                         "version": "0.1.0-preview.1",
                         "dependencies": {
-                            "dev.unity2foxglove.ros2forunity": "0.1.0-preview.1",
+                            "dev.terun.ros2.native": "0.1.0-preview.1",
                             "dev.terun.ros2.runtime.humble.win64": "0.1.0-preview.1",
                         },
                     }

@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void DracoVirtualLidarAdmissionUsesManagerSuppressionPolicy()
         {
             var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
             AssertSuppressionGate(
                 TestSources.ExtractMethod(source, "internal bool TryQueueVirtualLidarDracoFrame("));
         }
@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void PackedVirtualLidarAdmissionUsesManagerSuppressionPolicy()
         {
             var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
             AssertSuppressionGate(
                 TestSources.ExtractMethod(source, "internal bool TryQueueVirtualLidarPackedPointCloudFrame("));
         }

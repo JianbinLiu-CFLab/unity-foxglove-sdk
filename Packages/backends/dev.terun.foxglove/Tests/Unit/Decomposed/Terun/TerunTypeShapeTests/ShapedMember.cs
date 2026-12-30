@@ -199,7 +199,8 @@ public sealed partial class TerunTypeShapeTests
                 if (File.Exists(Path.Combine(
                         directory.FullName,
                         "Packages",
-                        "dev.unity2foxglove.ros2forunity",
+                        "ros2",
+                        "dev.terun.ros2.native",
                         "Editor",
                         "SourceGenerators",
                         "src",

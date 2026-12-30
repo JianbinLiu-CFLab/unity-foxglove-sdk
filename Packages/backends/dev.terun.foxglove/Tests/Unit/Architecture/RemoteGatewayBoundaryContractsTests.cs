@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
     [Trait("Domain", "Architecture")]
     public sealed class RemoteGatewayBoundaryContractsTests
     {
-        private const string PackageRoot = "Packages/dev.unity2foxglove.remotegateway.win64";
+        private const string PackageRoot = "Packages/backends/dev.terun.foxglove.gateway.win64";
 
         /// <summary>
         /// Verifies the RemoteGateway asmdef references only core SDK on Editor and

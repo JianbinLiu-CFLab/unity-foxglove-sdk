@@ -30,7 +30,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TopicContractSchemaAndLedgerContractsHold()
         {
-            var contracts = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ComponentPublishContracts.cs");
+            var contracts = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ComponentPublishContracts.cs");
             Assert.Contains(contracts.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .SelectMany(f => f.Declaration.Variables),
                 v => v.Identifier.ValueText == "TopicContractServiceName");
@@ -56,7 +56,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(handler.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "requestedTopic");
 
-            var guard = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/Session/ComponentPublisherChannelContractGuard.cs");
+            var guard = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/Session/ComponentPublisherChannelContractGuard.cs");
             var scopeEnum = guard.DescendantNodes().OfType<EnumDeclarationSyntax>()
                 .Single(e => e.Identifier.ValueText == "TopicContractScope");
             Assert.Contains(scopeEnum.Modifiers, m => m.IsKind(SyntaxKind.InternalKeyword));
@@ -79,7 +79,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManagerPublishingAndLifecycleIntegrationContractsHold()
         {
-            var publishing = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
+            var publishing = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
             var schemaCore = FindMethod(publishing, "GetOrRegisterSchemaChannelCore");
             var schemaRecord = VerifyCacheCheckedBeforeRecord(schemaCore, expectedRecordArgCount: 4);
             Assert.Equal("topic", schemaRecord.ArgumentList.Arguments[0].Expression.ToString());
@@ -91,7 +91,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("key.schemaName", msgPackRecord.ArgumentList.Arguments[1].Expression.ToString());
             Assert.Equal("key.shapeIdentity", msgPackRecord.ArgumentList.Arguments[4].Expression.ToString());
 
-            var rawRecording = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.MessagePack.cs");
+            var rawRecording = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.MessagePack.cs");
             var tryPrepare = FindMethod(rawRecording, "TryPrepareTerunRawRecording");
             var rawCacheIf = tryPrepare.DescendantNodes().OfType<IfStatementSyntax>()
                 .Single(s => s.Condition is PrefixUnaryExpressionSyntax unary
@@ -110,7 +110,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(rawRecord.ArgumentList.Arguments,
                 a => a.Expression.ToString() == "TopicContractScope.Recording");
 
-            var server = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+            var server = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var startServer = server.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "StartServer" && m.ParameterList.Parameters.Count == 0);
             Assert.Contains(startServer.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -141,12 +141,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(stopServer.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "UnregisterTopicContractService");
 
-            var imu = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
+            var imu = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Imu/VirtualImu.cs");
             Assert.Contains(imu.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression is MemberAccessExpressionSyntax ma
                     && ma.Name.Identifier.ValueText == "PublishProtoFromVirtualImu");
 
-            var terun = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
+            var terun = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             Assert.Contains(terun.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression is MemberAccessExpressionSyntax ma
                     && ma.Name.Identifier.ValueText == "PublishProtoFromTerun");

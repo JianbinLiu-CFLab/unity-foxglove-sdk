@@ -26,9 +26,9 @@
     "defineConstraints": [],
     "versionDefines": [
         {
-            "name": "dev.unity2foxglove.sdk",
+            "name": "dev.terun.foxglove",
             "expression": "",
-            "define": "UNITY2FOXGLOVE_SDK_INSTALLED"
+            "define": "TERUN_FOXGLOVE_BACKEND_INSTALLED"
         }
     ],
     "noEngineReferences": false

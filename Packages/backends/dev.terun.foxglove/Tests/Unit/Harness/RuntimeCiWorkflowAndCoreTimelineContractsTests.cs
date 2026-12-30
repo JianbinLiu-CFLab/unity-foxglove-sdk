@@ -112,7 +112,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase100To111FNegativeBoundaryContractsHold()
         {
             var writerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 writerRoots,
                 "Write",
@@ -122,7 +122,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         string.Equals(arg.Expression.ToString(), "frame.Payload", StringComparison.Ordinal)));
 
             var transformRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(transformRoots, "PublishRos2Transform");
 
             const string r2fuScripts = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts";
@@ -174,7 +174,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase113To118NegativeBoundaryContractsHold()
         {
             var schemaWriterRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunSchemaInfoWriter.cs");
             var writerForbidden = new[]
             {
                 "TerunManifestHasher", "WriteCanonical", "SHA256",
@@ -183,7 +183,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B1aCiAssertNoIdentifierOrStringMatches(schemaWriterRoots, writerForbidden, "TerunSchemaInfoWriter");
 
             var playModeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestPlayModeHook.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 playModeRoots,
                 "GenerateSourceFiles",
@@ -199,7 +199,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(ma.Expression.ToString(), "AssetDatabase", StringComparison.Ordinal));
 
             var metadataRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs");
             var metadataForbidden = new[]
             {
                 "McapRecorder", "McapReplayEngine", "ReplayController", "RecordingController", "generatedAtUtc",
@@ -207,7 +207,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B1aCiAssertNoIdentifierOrStringMatches(metadataRoots, metadataForbidden, "TerunSchemaMcapMetadata");
 
             var validatorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayFileValidator.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayFileValidator.cs");
             var validateMethods = validatorRoots
                 .SelectMany(root => RoslynNegativeContractAssert.FindMethodsByName(root, "ValidateReplayFileForLoad"))
                 .ToArray();
@@ -218,7 +218,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "ReplayFileValidator.ValidateReplayFileForLoad");
 
             var perfRunnerRoots = B1aCiParseDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(perfRunnerRoots, "_activeThresholds");
         }
 

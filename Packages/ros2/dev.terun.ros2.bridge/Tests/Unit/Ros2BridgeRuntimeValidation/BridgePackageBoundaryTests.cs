@@ -20,7 +20,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
         [Fact]
         public void BridgeOwnsIndependentAnalyzer()
         {
-            const string generatorRoot = "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/";
+            const string generatorRoot = "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/";
             var project = StructuredConfigContract.LoadXmlDocument(
                 generatorRoot + "TerunBridgeSourceGenerator.csproj");
             var analyzer = Path.Combine(FindRepositoryRoot(), generatorRoot, "analyzers", "dotnet", "cs",
@@ -36,7 +36,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                 StructuredConfigContract.ExtractMsBuildCompileItems(project)
                     .SelectMany(item => item.Include.Split(';')).Select(path => path.Trim().Replace('\\', '/')),
                 path => Assert.False(
-                    path.IndexOf("dev.unity2foxglove.ros2forunity", StringComparison.OrdinalIgnoreCase) >= 0
+                    path.IndexOf("dev.terun.ros2.native", StringComparison.OrdinalIgnoreCase) >= 0
                     || path.EndsWith("FoxgloveSourceEmitter/**/*.cs", StringComparison.OrdinalIgnoreCase),
                     path));
             Assert.True(File.Exists(analyzer), analyzer);
@@ -268,7 +268,8 @@ namespace Demo
                 if (Directory.Exists(Path.Combine(
                         current.FullName,
                         "Packages",
-                        "dev.unity2foxglove.sdk")))
+                        "backends",
+                        "dev.terun.foxglove")))
                 {
                     return current.FullName;
                 }

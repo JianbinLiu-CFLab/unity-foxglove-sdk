@@ -60,7 +60,7 @@ namespace FoxgloveSdk.UnitTests.Ros2ForUnity
         public void ImuBridgeRechecksRuntimeHealthOnItsBoundedScanCadence()
         {
             var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuNativeBridge.cs");
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityImuNativeBridge.cs");
             var syntax = CSharpSyntaxTree.ParseText(
                     source,
                     new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN" }))
@@ -89,13 +89,13 @@ namespace FoxgloveSdk.UnitTests.Ros2ForUnity
         {
             var options = CSharpParseOptions.Default
                 .WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN");
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/" + bridgeFile);
+            var source = TestSources.Text("Packages/ros2/dev.terun.ros2.native/Runtime/Native/" + bridgeFile);
             var syntax = CSharpSyntaxTree.ParseText(source, options).GetRoot();
             var update = syntax.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Update" && m.ParameterList.Parameters.Count == 0);
             var bridge = (ClassDeclarationSyntax)update.Parent;
             var rechecksWarmRuntime = bridge.Identifier.ValueText == "Ros2ForUnityImuNativeBridge";
-            var scanGate = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Ros2ForUnityNativeScanGate.cs");
+            var scanGate = TestSources.Text("Packages/ros2/dev.terun.ros2.native/Runtime/Ros2ForUnityNativeScanGate.cs");
             var probe = @"using Unity2Foxglove.Ros2ForUnity.Native;
 public sealed class NativeBridgePrewarmProbe
 {
@@ -165,7 +165,7 @@ public sealed class NativeBridgePrewarmProbe
         {
             var options = CSharpParseOptions.Default
                 .WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN");
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/" + bridgeFile);
+            var source = TestSources.Text("Packages/ros2/dev.terun.ros2.native/Runtime/Native/" + bridgeFile);
             var syntax = CSharpSyntaxTree.ParseText(source, options).GetRoot();
             var getter = syntax.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "TryGetRos2Unity" && m.ParameterList.Parameters.Count == 1);

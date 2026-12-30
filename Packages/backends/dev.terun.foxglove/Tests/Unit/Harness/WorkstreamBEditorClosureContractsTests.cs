@@ -29,13 +29,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void InteractiveSelectionTransactionAndCoordinatorContractsHold()
         {
-            var transaction = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs", "UNITY_EDITOR");
+            var transaction = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs", "UNITY_EDITOR");
             Assert.Contains(transaction.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression != null && r.Expression.IsKind(SyntaxKind.FalseLiteralExpression));
             Assert.Contains(transaction.DescendantNodes().OfType<EnumMemberDeclarationSyntax>(),
                 e => e.Identifier.ValueText == "ResolvePending");
 
-            var coordinator = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityInteractiveSelectionCoordinator.cs", "UNITY_EDITOR");
+            var coordinator = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityInteractiveSelectionCoordinator.cs", "UNITY_EDITOR");
             Assert.Contains(coordinator.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.AddAssignmentExpression)
                     && a.Left.ToString() == "Events.registeredPackages");
@@ -77,7 +77,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .First(i => i.Expression.ToString() == "Backend.Resolve" && i.ArgumentList.Arguments.Count == 0);
             Assert.True(persistCall.SpanStart < resolveCall.SpanStart);
 
-            var selection = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs", "UNITY_EDITOR");
+            var selection = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs", "UNITY_EDITOR");
             Assert.Contains(selection.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "CompleteInteractiveSelection");
         }
@@ -89,14 +89,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void InspectorDiagnosticsAndFrozenSessionNoticeContractsHold()
         {
-            var publish = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var subscribe = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
+            var publish = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
+            var subscribe = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
             Assert.Contains(GatherStringLiterals(publish), s => s.Contains("active session retains its captured Provider", StringComparison.Ordinal));
             Assert.Contains(GatherStringLiterals(subscribe), s => s.Contains("active session retains its captured Provider", StringComparison.Ordinal));
 
-            var manager = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs", "UNITY_EDITOR");
-            var custom = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/TerunRos2CustomTypesupportInspector.cs", "UNITY_EDITOR");
-            var coordinator = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityInteractiveSelectionCoordinator.cs", "UNITY_EDITOR");
+            var manager = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityManagerSetupDrawer.cs", "UNITY_EDITOR");
+            var custom = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/TerunRos2CustomTypesupportInspector.cs", "UNITY_EDITOR");
+            var coordinator = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityInteractiveSelectionCoordinator.cs", "UNITY_EDITOR");
             Assert.Contains(manager.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString().EndsWith("ReportSelectorFailure", StringComparison.Ordinal));
             Assert.Contains(custom.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -114,7 +114,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void AssemblyScannerFailClosedContractsHold()
         {
-            var scanner = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
+            var scanner = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunAssemblyScanner.cs");
             Assert.Contains(scanner.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.Name.Identifier.ValueText == "ModuleVersionId");
             Assert.Contains(scanner.DescendantNodes().OfType<IfStatementSyntax>(),
@@ -130,7 +130,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void BuildPreprocessOpenH264AndBatchSelectionContractsHold()
         {
-            var build = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
+            var build = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunBuildPreprocess.cs");
             var buildClass = build.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .First(c => c.Identifier.ValueText == "TerunBuildPreprocess");
             Assert.Contains(buildClass.AttributeLists.SelectMany(a => a.Attributes),
@@ -156,14 +156,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .First(i => i.Expression.ToString() == "RemoveStaleGeneratedLinkXmlAtStartup" && i.ArgumentList.Arguments.Count == 0);
             Assert.True(activeAssign.SpanStart < cleanupCall.SpanStart);
 
-            var installer = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
+            var installer = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
             Assert.Contains(installer.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "IsAutomaticInstallSupported"
                     && p.Type.ToString() == "bool"
                     && p.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PublicKeyword))
                     && p.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword)));
 
-            var cameraSections = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs");
+            var cameraSections = ParseTree("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.Sections.cs");
             Assert.Contains(cameraSections.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 o => o.Type.ToString() == "EditorGUI.DisabledScope"
                     && o.ArgumentList != null
@@ -172,7 +172,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         o.ArgumentList.Arguments[0].Expression,
                         SyntaxFactory.ParseExpression("!OpenH264OfficialBinaryInstaller.IsAutomaticInstallSupported")));
 
-            var batch = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/BatchMode/Ros2RuntimeBatchSelection.cs", "UNITY_EDITOR");
+            var batch = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/BatchMode/Ros2RuntimeBatchSelection.cs", "UNITY_EDITOR");
             Assert.Contains(batch.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "Ros2ForUnityInteractiveSelectionCoordinatorCore");
             Assert.Contains(batch.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),

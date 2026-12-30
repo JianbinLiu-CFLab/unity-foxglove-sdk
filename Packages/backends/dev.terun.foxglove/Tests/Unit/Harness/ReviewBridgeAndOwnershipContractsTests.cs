@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ProviderOwnershipAngularVelocityManifestAndImageContractsHold()
         {
             var providerRoot = ReviewBridgeParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2TransportProvider.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
                 "UNITY_5_3_OR_NEWER");
             var mgrField = providerRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
@@ -43,7 +43,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && a.Left.ToString() == "_manager"
                 && a.Right.ToString() == "null"));
 
-            var coordRoot = ReviewBridgeParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Utilities/CoordinateConverter.cs");
+            var coordRoot = ReviewBridgeParse("Packages/backends/dev.terun.foxglove/Runtime/Components/Utilities/CoordinateConverter.cs");
             var angular = ReviewBridgeFindMethod(coordRoot, "FoxgloveToUnityAngularVelocity");
             Assert.True(angular.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().Any(oc =>
                 oc.Type.ToString() == "UnityEngine.Vector3"
@@ -54,7 +54,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && oc.ArgumentList.Arguments[2].ToString() == "-angular.x"));
 
             using (var manifest = JsonDocument.Parse(ReviewBridgeReadText(
-                       "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/Plugins/Windows/x86_64/foxglove-gateway-native-artifact.json")))
+                       "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/Plugins/Windows/x86_64/foxglove-gateway-native-artifact.json")))
             {
                 var found = manifest.RootElement.EnumerateObject()
                     .SelectMany(p => p.Value.ValueKind == JsonValueKind.Object ? p.Value.EnumerateObject() : Enumerable.Empty<JsonProperty>())
@@ -62,19 +62,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Equal("<build-local>", found.Value.GetString());
             }
 
-            var camBuilderRoot = ReviewBridgeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/CameraCompressedImageBuilder.cs");
+            var camBuilderRoot = ReviewBridgeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/CameraCompressedImageBuilder.cs");
             Assert.True(camBuilderRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "System.Array.Empty<byte>"
                     && inv.ArgumentList.Arguments.Count == 0));
 
-            var auRoot = ReviewBridgeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/EncodedVideoAccessUnit.cs");
+            var auRoot = ReviewBridgeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/EncodedVideoAccessUnit.cs");
             Assert.Contains("input ownership and encoded", ReviewBridgeGatherComments(auRoot), StringComparison.Ordinal);
         }
 
         [Fact]
         public void SkeletonChunkReaderAndTelemetryConditionalContractsHold()
         {
-            var chunkRoot = ReviewBridgeParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapChunkReader.cs");
+            var chunkRoot = ReviewBridgeParse("Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Reader/McapChunkReader.cs");
             var enumerateRaw = ReviewBridgeFindMethod(chunkRoot, "EnumerateRawRecords");
             foreach (var caller in new[] { "EnumerateMessages", "EnumeratePrivateRecords" })
             {
@@ -118,14 +118,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void BridgeCameraInfoAndProviderSessionContractsHold()
         {
-            var camInfoRoot = ReviewBridgeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
+            var camInfoRoot = ReviewBridgeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
             Assert.True(camInfoRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
                 inv.Expression.ToString() == "PublishOrdinaryTransport"
                 && inv.ArgumentList.Arguments.Count >= 2
                 && inv.ArgumentList.Arguments[1].ToString() == "typeof(SensorCameraInfoFrame).FullName"));
 
             var providerRoot = ReviewBridgeParse(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
                 "UNITY_5_3_OR_NEWER");
             var providerClass = providerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "Ros2BridgeTransportProvider");
@@ -136,7 +136,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(ReviewBridgeFindMethod(providerClass, "TryCaptureSession"));
 
             var sessionRoot = ReviewBridgeParse(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Session.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Session.cs",
                 "UNITY_5_3_OR_NEWER");
             var dispose = sessionRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Dispose"

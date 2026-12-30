@@ -22,9 +22,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
     {
         private const string ProviderId = "unity2foxglove.ros2bridge";
         private const string SampleRoot =
-            "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample";
+            "Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample";
         private const string Documentation =
-            "Packages/dev.unity2foxglove.ros2bridge/Documentation~/en/";
+            "Packages/ros2/dev.terun.ros2.bridge/Documentation~/en/";
 
         [Fact]
         public void SampleDeclaresPublishSubscribeAndFullDuplexContracts()
@@ -102,9 +102,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
             Assert.Equal(
                 new[]
                 {
-                    "`dev.unity2foxglove.sdk`",
-                    "SDK + `dev.unity2foxglove.ros2bridge`",
-                    "SDK + `dev.unity2foxglove.ros2forunity` + one matching runtime",
+                    "`dev.terun.foxglove`",
+                    "SDK + `dev.terun.ros2.bridge`",
+                    "SDK + `dev.terun.ros2.native` + one matching runtime",
                     "SDK + Bridge + R2FU + one matching R2FU runtime"
                 },
                 guide.TableRows.Where(row => !row.IsHeader && row.Cells.Count == 2).Select(row => row.Cells[1].Trim()));

@@ -15,8 +15,8 @@ This package is a preview, kept as a base for future extension. No other Unity2F
 
 ## Install and configure
 
-1. Install the [core SDK](../dev.unity2foxglove.sdk/README.md) first. The gateway's [package manifest](package.json) declares it as the only direct UPM dependency.
-2. In Unity Package Manager, install this package from disk by selecting `Packages/dev.unity2foxglove.remotegateway.win64/package.json` in the checkout used for the native build. This step also applies to the repository demo, whose default manifest omits the gateway.
+1. Install the [core SDK](../dev.terun.foxglove/README.md) first. The gateway's [package manifest](package.json) declares it as the only direct UPM dependency.
+2. In Unity Package Manager, install this package from disk by selecting `Packages/backends/dev.terun.foxglove.gateway.win64/package.json` in the checkout used for the native build. This step also applies to the repository demo, whose default manifest omits the gateway.
 3. Add `FoxgloveRemoteGatewayController` to the scene GameObject that has `FoxgloveManager`, or assign that manager in the controller's Inspector. Leave **Enable Remote Gateway** off, save the scene and close the project before launching it with the acceptance helper.
 
 The controller reads `FOXGLOVE_DEVICE_TOKEN` first. The Editor can also read the `Unity2Foxglove.RemoteGateway.DeviceToken` key from `EditorUserSettings`. The acceptance helper requires the environment variable in the shell that launches Unity. Keep production tokens out of scenes and logs.
@@ -40,7 +40,7 @@ git clone https://github.com/foxglove/foxglove-sdk.git third-party/foxglove-sdk-
 git -C third-party/foxglove-sdk-remotegateway checkout --detach <sourceCommit>
 ```
 
-The [native build helper](../../Scripts/remotegateway/build_foxglove_c_win64.py) checks that revision and builds its `c/` crate with Cargo for `x86_64-pc-windows-msvc` and the `remote-access` feature.
+The [native build helper](../../../Scripts/remotegateway/build_foxglove_c_win64.py) checks that revision and builds its `c/` crate with Cargo for `x86_64-pc-windows-msvc` and the `remote-access` feature.
 
 The script builds outside `Packages/` first, records artifact metadata, and only
 copies approved plugin files into `Runtime/Plugins/Windows/x86_64/` when

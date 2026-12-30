@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase164_25EditorCachesAndSelectorOwnershipContracts()
         {
-            var managerEditor = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+            var managerEditor = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             var onEnable = GetMethod(managerEditor, "OnEnable");
             AssertInvokedMethod(onEnable, "CacheSerializedProperties");
             AssertInvokedMethod(onEnable, "InvalidateUrlCaches");
@@ -76,16 +76,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertIdentifierToken(webUrlCache, "_cachedEndpointHost");
             AssertIdentifierToken(webUrlCache, "_cachedEndpointToken");
 
-            var diagnostics = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
+            var diagnostics = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
             var drawHealth = GetMethod(diagnostics, "DrawTransportHealth");
             AssertLocalInitializedByCall(compactStatus, "stats", "GetTransportStatsForRepaint");
             AssertLocalInitializedByCall(drawHealth, "stats", "GetTransportStatsForRepaint");
             AssertNoInvokedMethod(compactStatus, "GetTransportStatsSnapshot");
             AssertNoInvokedMethod(drawHealth, "GetTransportStatsSnapshot");
 
-            var setupDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs");
-            var providerDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs");
-            var publishData = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
+            var setupDrawer = ParseCSharp("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityManagerSetupDrawer.cs");
+            var providerDrawer = ParseCSharp("Packages/ros2/dev.terun.ros2.native/Editor/Native/TerunR2fuProviderDrawer.cs");
+            var publishData = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
             AssertIdentifierToken(setupDrawer, "ITerunManagerSetupDrawer");
             Assert.Equal(1, setupDrawer.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Count(i => i.Expression.ToString() == "TerunManagerSetupDrawerRegistry.Register"));
@@ -103,13 +103,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "Type.GetType");
             AssertNoInvokedMethod(setupDrawer, "GetMethod");
 
-            var asmdefPath = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.ros2forunity/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef".Replace('/', Path.DirectorySeparatorChar));
+            var asmdefPath = Path.Combine(TestSources.RepoRoot, "Packages/ros2/dev.terun.ros2.native/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef".Replace('/', Path.DirectorySeparatorChar));
             var asmdef = JObject.Parse(File.ReadAllText(asmdefPath));
             Assert.Equal("Unity2Foxglove.Ros2ForUnity.Editor", (string)asmdef["name"]);
             Assert.Contains(asmdef["references"] ?? new JArray(), t => (string)t == "Unity.FoxgloveSDK.Editor");
             Assert.Empty(asmdef["defineConstraints"] ?? new JArray());
 
-            var mcap = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
+            var mcap = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
             var mcapSection = GetMethod(mcap, "DrawMcapSection");
             AssertInvokedMethodWithArg(mcapSection, "FindCachedProperty", "\"_recordingDirectory\"");
             AssertInvokedMethodWithArg(mcapSection, "FindCachedProperty", "\"_replayFilePath\"");
@@ -125,7 +125,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var prop in new[] { "\"_identityModeSource\"", "\"_identityModeOverride\"", "\"_projectSettingsIdentityMode\"", "\"_schemaEvidenceRoot\"" })
                 AssertInvokedMethodWithArg(schemaSection, "FindCachedProperty", prop);
 
-            var pcEditor = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
+            var pcEditor = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
             var pcEnable = GetMethod(pcEditor, "OnEnable");
             foreach (var pair in new[]
             {
@@ -172,7 +172,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                       && oc.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax tip
                       && tip.IsKind(SyntaxKind.StringLiteralExpression)
                       && tip.Token.ValueText.Contains("shared token query parameter", StringComparison.Ordinal));
-            var securityEditor = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Security.cs");
+            var securityEditor = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Security.cs");
             Assert.Contains(securityEditor.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "EditorGUILayout.HelpBox"
                      && i.ArgumentList.Arguments.Count == 2
@@ -186,7 +186,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase85PointCloudInspectorAndSmokeSourceContracts()
         {
-            var pcEditor = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
+            var pcEditor = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
             Assert.Contains(pcEditor.DescendantNodes().OfType<AttributeSyntax>(),
                 a => a.Name.ToString() == "CustomEditor"
                      && a.ArgumentList?.Arguments.Single().ToString() == "typeof(FoxglovePointCloudPublisher)");
@@ -232,9 +232,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase176SubscribeDataAndPublishPanelContracts()
         {
-            var inbound = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
-            var publishing = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunPublishing.cs");
-            var migration = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
+            var inbound = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
+            var publishing = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunPublishing.cs");
+            var migration = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
             AssertFieldExists(inbound, "_defaultTerunEncoding");
             AssertFieldExists(inbound, "_defaultTerunSubscriptionEncoding");
             AssertFieldExists(publishing, "_defaultTerunPublishEncoding");
@@ -242,12 +242,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 c => c.BaseList?.Types.Any(t => t.Type.ToString() == "ISerializationCallbackReceiver") == true);
             Assert.NotNull(GetMethod(migration, "OnAfterDeserialize"));
 
-            var catalog = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionCatalog.cs");
+            var catalog = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionCatalog.cs");
             AssertHasStringLiteral(catalog, "/terun/subscription-contracts");
             AssertIdentifierToken(catalog, "IsTerunInboundAuthorized");
             AssertNoIdentifierToken(catalog, "_sharedToken");
 
-            var server = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
+            var server = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var startServer = GetMethod(server, "StartServer");
             AssertCallBeforeCall(startServer, "RegisterTerunSubscriptionCatalogService", "StartWithSessionSetup");
             var stopServer = server.DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -270,14 +270,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(unregisterArg.Span.End < firstFailureAssign.SpanStart);
             Assert.True(firstFailureAssign.Span.End < runStopCall.SpanStart);
 
-            var mainEditor = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var editorAll = ParseCSharpDirectory("Packages/dev.unity2foxglove.sdk/Editor/Manager", "FoxgloveManagerEditor*.cs");
-            var subscribe = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
-            var publish = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var transportId = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Transport/TerunTransportId.cs");
-            var r2fuDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs");
-            var bridgeDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
-            var services = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.TerunServices.cs");
+            var mainEditor = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
+            var editorAll = ParseCSharpDirectory("Packages/backends/dev.terun.foxglove/Editor/Manager", "FoxgloveManagerEditor*.cs");
+            var subscribe = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
+            var publish = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
+            var transportId = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/TerunTransportId.cs");
+            var r2fuDrawer = ParseCSharp("Packages/ros2/dev.terun.ros2.native/Editor/Native/TerunR2fuProviderDrawer.cs");
+            var bridgeDrawer = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Editor/Ros2BridgeProviderDrawer.cs");
+            var services = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.TerunServices.cs");
 
             var secData = FindDrawSectionCall(mainEditor, "Data Transport");
             var secMcap = FindDrawSectionCall(mainEditor, "MCAP Record & Replay");

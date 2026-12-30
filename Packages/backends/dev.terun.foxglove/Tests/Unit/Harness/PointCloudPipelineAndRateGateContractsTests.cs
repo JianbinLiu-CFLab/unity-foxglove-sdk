@@ -19,13 +19,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void VirtualLidarSnapshotPoolingAndRepresentationContractsHold()
         {
-            var schedulerRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
+            var schedulerRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
             Assert.True(schedulerRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "VirtualLidarPointSnapshotPool.Rent"
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].ToString() == "scanBuffers.EffectiveRayCount"));
 
-            var lidarRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
+            var lidarRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidar.cs");
             Assert.NotNull(PcPipeFindMethod(lidarRoot, "EnsureActiveScanSnapshotCapacity"));
             Assert.NotNull(PcPipeFindMethod(lidarRoot, "ReleaseActiveScanSnapshot"));
             Assert.True(lidarRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
@@ -41,13 +41,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(lidarRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .Any(ma => ma.ToString() == "_activeScanRepresentation.RequiresNativeAcquisitionFrame"));
 
-            var poolRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/VirtualLidarPointSnapshotPool.cs");
+            var poolRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Utilities/VirtualLidarPointSnapshotPool.cs");
             Assert.True(PcPipeFindMethod(poolRoot, "Rent").DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "ArrayPool<VirtualLidarPointData>.Shared.Rent"));
             Assert.True(PcPipeFindMethod(poolRoot, "Return").DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "ArrayPool<VirtualLidarPointData>.Shared.Return"));
 
-            var payloadsRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerPayloads.cs");
+            var payloadsRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudWorkerPayloads.cs");
             var recycleMethods = payloadsRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Where(m => m.Identifier.ValueText == "RecycleSourceSnapshot" && m.Body != null)
                 .ToArray();
@@ -55,7 +55,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(recycleMethods.All(m => m.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "VirtualLidarPointSnapshotPool.Return")));
 
-            var bgRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs");
+            var bgRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Utilities/BackgroundEncodePipeline.cs");
             var bgCtor = bgRoot.DescendantNodes().OfType<ConstructorDeclarationSyntax>().Single();
             Assert.True(bgCtor.ParameterList.Parameters.Any(p => p.Identifier.ValueText == "onDropRequest"
                 && p.Type.ToString() == "Action<TRequest>"));
@@ -70,11 +70,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].ToString() == "droppedResult"));
 
-            var pcPipeRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
+            var pcPipeRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
             Assert.True(PcPipeFindMethod(pcPipeRoot, "DropResult").DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "result.Request.RecycleSourceSnapshot"));
 
-            var scanPubRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanFramePublisher.cs");
+            var scanPubRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanFramePublisher.cs");
             var tryPub = PcPipeFindMethod(scanPubRoot, "TryPublishActiveScan");
             Assert.True(tryPub.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression is MemberAccessExpressionSyntax ma
@@ -92,7 +92,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void EncodeWorkerWarmSignalAndDropDiagnosticsContractsHold()
         {
-            var bgRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs");
+            var bgRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Utilities/BackgroundEncodePipeline.cs");
             Assert.True(bgRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Any(f => f.Declaration.Type.ToString() == "AutoResetEvent"
                     && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_workerSignal")));
@@ -103,7 +103,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Any(inv => inv.Expression.ToString() == "_workerSignal.WaitOne"
                     && inv.ArgumentList.Arguments.Count == 0));
 
-            var pcPipeRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
+            var pcPipeRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
             Assert.True(pcPipeRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Any(f => f.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
                     && f.Modifiers.Any(m => m.IsKind(SyntaxKind.ReadOnlyKeyword))
@@ -118,7 +118,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].ToString() == "_droppedCompletedWarning(droppedCompletedResults)"));
 
-            var pubRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var pubRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var logDrop = PcPipeFindMethod(pubRoot, "LogPointCloudDropDiagnostic");
             Assert.True(logDrop.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
                 && logDrop.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
@@ -149,18 +149,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void PointCloudRateGatesDiagnosticsAndDracoSidecarContractsHold()
         {
-            var pubRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var pubRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             Assert.True(pubRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Any(v => v.Identifier.ValueText == "_deskewedPackedPointCloudMaxPublishRateHz"
                     && v.Initializer != null
                     && v.Initializer.Value.ToString() == "2f"));
 
-            var editorRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
+            var editorRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
             Assert.True(editorRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .Any(l => l.IsKind(SyntaxKind.StringLiteralExpression)
                     && l.Token.ValueText == "Deskewed Max Rate Hz"));
 
-            var nativePubRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
+            var nativePubRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
             var tryQueue = PcPipeFindMethod(nativePubRoot, "TryQueueVirtualLidarPackedPointCloudFrame");
             var qDecl = tryQueue.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Single(v => v.Identifier.ValueText == "queueDeskewedOutput");
@@ -177,7 +177,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && ce.WhenTrue.ToString().StartsWith("TryCreateMotionCompensationRequest(", StringComparison.Ordinal));
             Assert.True(mcDecl.SpanStart > qDecl.SpanStart);
 
-            var motionPubRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs");
+            var motionPubRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs");
             var shouldDeskew = PcPipeFindMethod(motionPubRoot, "ShouldQueueDeskewedPackedPointCloudFrame");
             Assert.True(shouldDeskew.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "FoxgloveTimeUtil.NowUnixTimeNs"));
@@ -190,14 +190,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].ToString() == "_logPerformanceDiagnostics"));
 
-            var dracoPubRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
+            var dracoPubRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
             var shouldDraco = PcPipeFindMethod(dracoPubRoot, "ShouldQueueVirtualLidarDracoFrame", paramCount: 1);
             Assert.True(shouldDraco.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "_diagnostics.RecordDracoRateSkip"
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].ToString() == "_logPerformanceDiagnostics"));
 
-            var diagRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishDiagnostics.cs");
+            var diagRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudPublishDiagnostics.cs");
             Assert.True(diagRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Any(f => f.Declaration.Type.ToString() == "int"
                     && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_deskewRateSkips")));
@@ -222,7 +222,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].ToString() == "ref _dracoRateSkips"
                     && inv.ArgumentList.Arguments[1].ToString() == "0"));
 
-            var sidecarRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
+            var sidecarRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
             var sidecarCls = sidecarRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "DracoPointCloudEncoderSidecar");
             Assert.True(sidecarCls.AttributeLists.SelectMany(al => al.Attributes).Any(a =>
@@ -232,7 +232,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && a.ArgumentList.Arguments[0].ToString() == "\"DracoPointCloudEncoderSidecar is spike-only. Use DracoPointCloudNativeEncoder for production.\""
                 && a.ArgumentList.Arguments[1].ToString() == "false"));
 
-            var workerRoot = PcPipeParse("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
+            var workerRoot = PcPipeParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
             Assert.True(workerRoot.DescendantNodes().OfType<IdentifierNameSyntax>()
                 .Any(id => id.Identifier.ValueText == "DracoPointCloudNativeEncoder"));
         }

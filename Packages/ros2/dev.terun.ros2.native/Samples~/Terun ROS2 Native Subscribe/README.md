@@ -29,7 +29,7 @@ beyond the generated binding's ownership path.
 1. Install this optional facade package and resolve exactly one of the Humble,
    Jazzy, or Lyrical Windows runtime packages in the Unity project manifest.
    Projects that need only Foxglove or the publish-only localhost Bridge use
-   `dev.unity2foxglove.sdk` alone and do not need R2FU.
+   `dev.terun.foxglove` alone and do not need R2FU.
 2. After a runtime package or Lyrical communication mode has been changed after native initialization, restart Unity before entering Play Mode. Runtime DLLs must not be mixed in one Editor process.
 3. Set the Unity runtime communication mode before its first ROS2 initialization. FastDDS is DDS; Lyrical Zenoh uses `rmw_zenoh_cpp`. They do not discover one another.
 4. Make the Linux or Windows peer match Unity's ROS distro, `RMW_IMPLEMENTATION`, `ROS_DOMAIN_ID`, discovery topology, and topic QoS. For example:

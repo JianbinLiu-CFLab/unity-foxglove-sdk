@@ -258,9 +258,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void FrozenSessionContractIsVisibleAtTheInspectorBoundary()
         {
             var publish = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
             var subscribe = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
 
             Assert.NotEmpty(publish);
             Assert.NotEmpty(subscribe);
@@ -270,7 +270,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ReflectionDiscoveryAndCanonicalArtifactsRemainFailClosed()
         {
             var scanner = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunAssemblyScanner.cs");
 
             Assert.NotEmpty(scanner);
         }

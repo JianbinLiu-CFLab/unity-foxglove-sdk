@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         public void CompleteTerunOutputIsFrozenBeforeExtraction()
         {
             var root = FindRepoRoot();
-            var fixture = Path.Combine(root, "Packages", "dev.unity2foxglove.sdk", "Tests", "Unit", "Terun", "Fixtures");
+            var fixture = Path.Combine(root, "Packages", "backends", "dev.terun.foxglove", "Tests", "Unit", "Terun", "Fixtures");
             var expectedSource = File.ReadAllText(Path.Combine(fixture, "Phase189A_PreExtraction_Terun.g.cs.txt"));
 
             using var payloads = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixture, "Phase189A_PreExtraction_Payloads.json")));
@@ -75,7 +75,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         {
             for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
             {
-                if (File.Exists(Path.Combine(directory.FullName, "README.md")) && Directory.Exists(Path.Combine(directory.FullName, "Packages", "dev.unity2foxglove.sdk")))
+                if (File.Exists(Path.Combine(directory.FullName, "README.md")) && Directory.Exists(Path.Combine(directory.FullName, "Packages", "backends", "dev.terun.foxglove")))
                     return directory.FullName;
             }
 

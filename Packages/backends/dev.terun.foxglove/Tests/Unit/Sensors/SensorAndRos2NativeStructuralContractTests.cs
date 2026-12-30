@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void Phase87AndPhase89DracoNativeBindingAndInspectorContracts()
         {
             // Phase87: compressed point-cloud spike publisher isolation & native Draco encoding.
-            var spikeRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedPointCloudPublisher.cs");
+            var spikeRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedPointCloudPublisher.cs");
             var spikeStrings = SensorContractStringLiterals(spikeRoot);
             Assert.Contains("/unity/point_cloud_draco", spikeStrings);
             Assert.Contains("foxglove.CompressedPointCloud", spikeStrings);
@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 "FoxgloveCompressedPointCloudPublisher.PublishPreparedFrame must pass serialized payload to PublishProto.");
 
             // Structural guard moved out of behavior_tests: DracoPointCloudEncoderSidecar.TryEncode rejects invalid lengths before allocating payload buffer.
-            var sidecarRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
+            var sidecarRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
             var tryEncode = Assert.Single(sidecarRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryEncode");
             var boundsIf = Assert.Single(
                 tryEncode.DescendantNodes().OfType<IfStatementSyntax>(),
@@ -69,7 +69,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 "TryEncode must reject non-positive and > MaxPayloadBytes lengths before allocating payload buffer.");
 
             // Phase89: DracoPointCloudNativeEncoder P/Invoke exact library, entry point names, CallingConvention.Cdecl, ExactSpelling=true, and catch clauses.
-            var nativeRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
+            var nativeRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
             var nativeLibField = Assert.Single(
                 nativeRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "NativeLibraryName");
@@ -119,7 +119,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             }
 
             // Phase89: PointCloud Inspector mode labels & ApplyTopicForModeChange wiring.
-            var pcEditorRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
+            var pcEditorRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
             Assert.Contains(pcEditorRoot.DescendantNodes().OfType<IdentifierNameSyntax>(), i => i.Identifier.ValueText == "PointCloudOutputModeLabels");
             Assert.Contains(pcEditorRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "ApplyTopicForModeChange");
         }
@@ -128,11 +128,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void Phase138PPointCloudTfRotationAndWorkerGenerationContracts()
         {
             // A PlayMode test covers how the R2FU bridge applies this rotation to its /tf anchor.
-            var pcRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var pcRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             Assert.Contains(pcRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "PackedPointCloudTfRotationRos");
 
             // PointCloud worker generation wiring: EnsureEncodePipelines initializes both pipelines and callers invoke it before Queue/Drain.
-            var encodePipelineRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
+            var encodePipelineRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudEncodePipeline.cs");
             Assert.Contains(encodePipelineRoot.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Type.ToString().StartsWith("BackgroundEncodePipeline<", StringComparison.Ordinal));
 
@@ -156,14 +156,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.True(updateEnsure.Span.End <= dracoDrain.SpanStart && updateEnsure.Span.End <= packedDrain.SpanStart,
                 "Update must invoke EnsureEncodePipelines before draining either pipeline.");
 
-            var dracoRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
+            var dracoRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
             var enqueueDraco = Assert.Single(dracoRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "EnqueueDracoEncodeRequest");
             var dracoEnsure = Assert.Single(enqueueDraco.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "EnsureEncodePipelines");
             var dracoQueue = Assert.Single(enqueueDraco.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_dracoEncodePipeline.Queue");
             Assert.True(dracoEnsure.Span.End <= dracoQueue.SpanStart,
                 "EnqueueDracoEncodeRequest must invoke EnsureEncodePipelines before queueing.");
 
-            var packedRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
+            var packedRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
             var enqueuePacked = Assert.Single(packedRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "EnqueuePackedPointCloudRequest");
             var packedEnsure = Assert.Single(enqueuePacked.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "EnsureEncodePipelines");
             var packedQueue = Assert.Single(enqueuePacked.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_packedPointCloudPipeline.Queue");
@@ -174,7 +174,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void Phase138SImuNativeBridgeDiscoveryAndBindingContracts()
         {
-            var bridgeRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuNativeBridge.cs");
+            var bridgeRoot = ParseSensorContractCSharp("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityImuNativeBridge.cs");
             var refresh = Assert.Single(bridgeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "RefreshBindings");
             Assert.Contains(refresh.DescendantNodes().OfType<GenericNameSyntax>(),
                 g => g.Identifier.ValueText == "FindObjectsByType" && g.TypeArgumentList.Arguments.Any(a => a.ToString() == "VirtualImu"));
@@ -224,7 +224,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var publishCall = Assert.Single(onFrameReady.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_publisher.Publish");
             Assert.True(framePolicyIf.Span.End <= publishCall.SpanStart, "OnFrameReady must gate publishing on Ros2NativeOutputPolicy.Enabled.");
 
-            var asmdefJson = JObject.Parse(ReadSensorContractRepoFile("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"));
+            var asmdefJson = JObject.Parse(ReadSensorContractRepoFile("Packages/ros2/dev.terun.ros2.native/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"));
             var references = Assert.IsType<JArray>(asmdefJson["references"]).Select(token => token.Value<string>()).ToArray();
             Assert.Single(references, item => string.Equals(item, "Unity.FoxgloveSDK.Sensors", StringComparison.Ordinal));
         }
@@ -233,7 +233,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void Phase163_17CrossThreadStateLaserScanFrameIdAndPointCloudTeardownContracts()
         {
             // PointCloudPublishState._hasSourceDrivenFrames uses exact Interlocked.Exchange transitions and Volatile.Read.
-            var stateRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishState.cs");
+            var stateRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudPublishState.cs");
             Assert.Contains(stateRoot.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Type.ToString() == "int" && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_hasSourceDrivenFrames"));
             var markDriven = Assert.Single(stateRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "MarkSourceDriven");
@@ -258,7 +258,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                      && b.Right.ToString() == "0");
 
             // FoxgloveLaserScanPublisher passes SanitizeNonEmptyFrameId(...) directly as the frameId argument to TryPublishScan.
-            var laserRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
+            var laserRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
             var eventPath = Assert.Single(laserRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "PublishFrameOnMainThread");
             var eventPublish = Assert.Single(eventPath.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "TryPublishScan");
             Assert.Equal("SanitizeNonEmptyFrameId(frameId, \"laser\")", eventPublish.ArgumentList.Arguments[1].ToString());
@@ -267,7 +267,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal("SanitizeNonEmptyFrameId(_frameId, \"laser\")", cadencePublish.ArgumentList.Arguments[1].ToString());
 
             // FoxglovePointCloudPublisher.OnDisable clears pending frame BEFORE stopping Draco & packed pipelines.
-            var pcRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var pcRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var onDisable = Assert.Single(pcRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "OnDisable");
             var takePending = onDisable.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .FirstOrDefault(i => i.Expression.ToString() == "_pendingFrameSlot.Take");
@@ -286,7 +286,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void Phase138IMazeDemoGuardsAndVirtualLidarDracoSnapshotContracts()
         {
             // VirtualLidar._layerMask defaults to Physics.DefaultRaycastLayers and flows through LidarRuntimeConfiguration to RaycastCommand QueryParameters.
-            var lidarRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
+            var lidarRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidar.cs");
             var layerMaskDecl = Assert.Single(
                 lidarRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "_layerMask");
@@ -296,7 +296,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal("_layerMask.value", cfgCtor.ArgumentList.Arguments[2].Expression.ToString());
 
             // Maze demo scene builder (package sample) exits early during Play Mode before destroying/creating scene objects, and sets 10 Hz + DefaultRaycastLayers.
-            var builderRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs");
+            var builderRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs");
             var buildScene = Assert.Single(builderRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "BuildScene");
             var playGuard = Assert.Single(
                 buildScene.DescendantNodes().OfType<IfStatementSyntax>(),
@@ -314,7 +314,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                      && i.ArgumentList.Arguments.Any(a => a.ToString() == "\"_layerMask\"")
                      && i.ArgumentList.Arguments.Any(a => a.ToString().Contains("DefaultRaycastLayers", StringComparison.Ordinal)));
 
-            var bootstrapRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs");
+            var bootstrapRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs");
             Assert.Contains(bootstrapRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => SensorContractInvokedName(i) == "SetPrivateField"
                      && i.ArgumentList.Arguments.Any(a => a.ToString() == "\"_publishRateHz\"")
@@ -325,7 +325,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                      && i.ArgumentList.Arguments.Any(a => a.ToString().Contains("DefaultRaycastLayers", StringComparison.Ordinal)));
 
             // Maze demo vehicle controller assigns IgnoreRaycastLayer (2) recursively on root and every child.
-            var vehicleRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/LidarMazeVehicleController.cs");
+            var vehicleRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo/LidarMazeVehicleController.cs");
             Assert.Contains(vehicleRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "IgnoreRaycastLayer" && v.Initializer?.Value.ToString() == "2");
             var buildVehicle = Assert.Single(
@@ -343,7 +343,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 fe => fe.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => i.Expression.ToString() == "SetLayerRecursively"));
 
             // End-to-end LiDAR Draco snapshot bypass: VirtualLidarScanScheduler -> VirtualLidar -> VirtualLidarScanFramePublisher.
-            var schedulerRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
+            var schedulerRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
             var schedulePending = Assert.Single(schedulerRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "SchedulePendingScan");
             Assert.Contains(schedulePending.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 o => o.Type.ToString() == "QueryParameters" && o.ArgumentList.Arguments[0].ToString() == "layerMask.value");
@@ -371,7 +371,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                      && i.ArgumentList.Arguments.Any(a => a.ToString() == "_activeScanRepresentation")
                      && i.ArgumentList.Arguments.Any(a => a.ToString() == "ref _activeScanPointSnapshot"));
 
-            var framePubRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanFramePublisher.cs");
+            var framePubRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidarScanFramePublisher.cs");
             var tryPublishActive = Assert.Single(framePubRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryPublishActiveScan");
             Assert.Contains(tryPublishActive.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => SensorContractInvokedName(i) == "TryPublishNativeDracoScan");
             var notNativeIf = Assert.Single(tryPublishActive.DescendantNodes().OfType<IfStatementSyntax>(), ifs => ifs.Condition.ToString() == "!publishedNative");
@@ -393,7 +393,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void Phase138QTransformFallbackChecksChildNullBeforeActiveInHierarchy()
         {
-            var fallbackRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudTransformFrameBuilder.cs");
+            var fallbackRoot = ParseSensorContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudTransformFrameBuilder.cs");
             var createMethod = Assert.Single(fallbackRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "CreateFrameFromTransforms");
             var nullGuardIf = Assert.Single(
                 createMethod.DescendantNodes().OfType<IfStatementSyntax>(),
