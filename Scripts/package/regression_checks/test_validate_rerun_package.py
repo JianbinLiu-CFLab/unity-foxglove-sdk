@@ -145,6 +145,26 @@ class ValidateRerunPackageTests(unittest.TestCase):
                 "dev.unity2foxglove.sdk/Tests/Rerun.asmref -> Unity.RerunSDK",
             ], validator.find_cross_references(packages))
 
+    def test_cross_references_are_reported_across_layer_folders(self) -> None:
+        """A package in another layer folder is part of the isolation check."""
+        validator = load_validator()
+        with tempfile.TemporaryDirectory() as temporary:
+            packages = Path(temporary) / "Packages"
+            rerun = packages / "backends/dev.unity2foxglove.rerun"
+            write_json(rerun / "package.json", {})
+            write_json(packages / "ros2/dev.unity2foxglove.ros2bridge/package.json", {
+                "dependencies": {"dev.unity2foxglove.rerun": "0.4.0"}})
+            self.assertEqual([
+                "ros2/dev.unity2foxglove.ros2bridge/package.json -> dev.unity2foxglove.rerun",
+            ], validator.find_cross_references(packages))
+
+    def test_release_check_scans_every_layer_folder(self) -> None:
+        """The release check starts at the packages folder, not at the layer of the Rerun package."""
+        validator = load_validator()
+        with mock.patch.object(validator, "find_cross_references", return_value=[]) as scan:
+            validator.validate()
+        scan.assert_called_once_with(ROOT / "Packages")
+
 
 if __name__ == "__main__":
     unittest.main()

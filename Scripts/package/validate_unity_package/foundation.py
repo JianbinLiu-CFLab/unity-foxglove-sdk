@@ -34,12 +34,15 @@ MAX_REPORTED_MISSING_META = 10
 EMPTY_RESULT_NAME_WIDTH = 0
 
 ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
-PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.sdk"
-ROS2_FOR_UNITY_PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity"
-ROS2_BRIDGE_PACKAGE = (
-    ROOT / "Packages" / "dev.unity2foxglove.ros2bridge"
-)
-REMOTE_GATEWAY_PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.remotegateway.win64"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from Scripts.package.package_catalog import PACKAGES  # noqa: E402
+
+PACKAGE = ROOT / PACKAGES["dev.unity2foxglove.sdk"].directory
+ROS2_FOR_UNITY_PACKAGE = ROOT / PACKAGES["dev.unity2foxglove.ros2forunity"].directory
+ROS2_BRIDGE_PACKAGE = ROOT / PACKAGES["dev.unity2foxglove.ros2bridge"].directory
+REMOTE_GATEWAY_PACKAGE = ROOT / PACKAGES["dev.unity2foxglove.remotegateway.win64"].directory
 CONSUMER_PACKAGES_LOCK = ROOT / "Unity2Foxglove" / "Packages" / "packages-lock.json"
 UNITY_SOURCE_PACKAGES = (
     PACKAGE,
@@ -48,14 +51,14 @@ UNITY_SOURCE_PACKAGES = (
     REMOTE_GATEWAY_PACKAGE,
 )
 ROS2_RUNTIME_PACKAGES = (
-    ROOT / "Packages" / "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
-    ROOT / "Packages" / "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
-    ROOT / "Packages" / "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
+    ROOT / PACKAGES["dev.unity2foxglove.ros2forunity.runtime.humble.win64"].directory,
+    ROOT / PACKAGES["dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"].directory,
+    ROOT / PACKAGES["dev.unity2foxglove.ros2forunity.runtime.lyrical.win64"].directory,
 )
 ROS2_TYPESUPPORT_PACKAGES = (
-    ROOT / "Packages" / "dev.terun.ros2.interfaces.typesupport.humble.win64",
-    ROOT / "Packages" / "dev.terun.ros2.interfaces.typesupport.jazzy.win64",
-    ROOT / "Packages" / "dev.terun.ros2.interfaces.typesupport.lyrical.win64",
+    ROOT / PACKAGES["dev.terun.ros2.interfaces.typesupport.humble.win64"].directory,
+    ROOT / PACKAGES["dev.terun.ros2.interfaces.typesupport.jazzy.win64"].directory,
+    ROOT / PACKAGES["dev.terun.ros2.interfaces.typesupport.lyrical.win64"].directory,
 )
 CONSUMER_LOCAL_DEPENDENCIES = (
     "dev.unity2foxglove.sdk",

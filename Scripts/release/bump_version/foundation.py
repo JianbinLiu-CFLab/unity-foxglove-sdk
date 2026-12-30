@@ -28,6 +28,13 @@ _PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "bump_ver
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 
+# Number of parent directories between this file and the repository root.
+REPO_ROOT_PARENT_DEPTH = 2
+if str(Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]))
+
+from Scripts.package.package_catalog import PACKAGES  # noqa: E402
+
 # Semantic version grammar accepted by the release helper. Numbers have no leading zeros.
 VERSION_RE = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}\Z")
 REPO_SLUG_RE = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
@@ -35,20 +42,24 @@ GITHUB_REMOTE_URL_PATTERNS = (
     re.compile(r"^https?://(?:[^@/\s]+@)?github\.com/(?P<slug>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$"),
     re.compile(r"^(?:ssh://)?git@github\.com[:/](?P<slug>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$"),
 )
-SDK_DEPENDENT_PACKAGE_MANIFESTS = (
-    "Packages/dev.unity2foxglove.ros2forunity/package.json",
-    "Packages/dev.unity2foxglove.ros2bridge/package.json",
-    "Packages/dev.unity2foxglove.remotegateway.win64/package.json",
+SDK_PACKAGE = PACKAGES["dev.unity2foxglove.sdk"].directory
+SDK_DEPENDENT_PACKAGE_MANIFESTS = tuple(
+    f"{PACKAGES[package_id].directory}/package.json"
+    for package_id in (
+        "dev.unity2foxglove.ros2forunity",
+        "dev.unity2foxglove.ros2bridge",
+        "dev.unity2foxglove.remotegateway.win64",
+    )
 )
 SDK_GIT_URL_BASE = (
     "https://github.com/Brotarbeiter/csharp-terun-sdk.git"
-    "?path=/Packages/dev.unity2foxglove.sdk"
+    f"?path=/{SDK_PACKAGE}"
 )
 SDK_INSTALL_URL_DOC_PATHS = (
     "README.md",
-    "Packages/dev.unity2foxglove.sdk/Documentation~/en/02_Installation_and_Quick_Start.md",
-    "Packages/dev.unity2foxglove.sdk/Documentation~/zh/02_安装与快速上手.md",
-    "Packages/dev.unity2foxglove.sdk/Documentation~/deu/02_Installation_und_Schnellstart.md",
+    f"{SDK_PACKAGE}/Documentation~/en/02_Installation_and_Quick_Start.md",
+    f"{SDK_PACKAGE}/Documentation~/zh/02_安装与快速上手.md",
+    f"{SDK_PACKAGE}/Documentation~/deu/02_Installation_und_Schnellstart.md",
 )
 IMPORTED_SDK_SAMPLE_ROOT = "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK"
 REQUIRED_RELEASE_WORKFLOWS = (
@@ -70,9 +81,6 @@ RELEASE_NOTE_PLACEHOLDERS = (
 EXIT_SUCCESS = 0
 LOCK_WAIT_SECONDS = 30.0
 LOCK_POLL_SECONDS = 0.05
-
-# Number of parent directories between this file and the repository root.
-REPO_ROOT_PARENT_DEPTH = 2
 
 # Text replacements that update a single canonical occurrence.
 SINGLE_REPLACEMENT = 1
@@ -112,7 +120,7 @@ def parse_github_repo_from_remote_url(url: str) -> str | None:
 def resolve_repo_root() -> Path:
     """Return the repository root and fail loudly if the script is moved."""
     root = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
-    package_json = root / "Packages/dev.unity2foxglove.sdk/package.json"
+    package_json = root / SDK_PACKAGE / "package.json"
     changelog = root / "CHANGELOG.md"
     if not package_json.exists() or not changelog.exists():
         raise SystemExit(f"Unexpected repository root for bump_version.py: {root}")

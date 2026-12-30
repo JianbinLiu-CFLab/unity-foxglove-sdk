@@ -13,10 +13,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-MATRIX_ROOT = (
-    ROOT
-    / "Packages/dev.unity2foxglove.sdk/Tests/PackageMatrix"
-)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from Scripts.package.package_catalog import PACKAGES, iter_package_roots  # noqa: E402
+
+MATRIX_ROOT = ROOT / PACKAGES["dev.unity2foxglove.sdk"].directory / "Tests/PackageMatrix"
 PROJECTS = (
     ("sdk-only", "Unity2Foxglove.SdkOnly.Compile.csproj"),
     ("sdk-r2fu", "Unity2Foxglove.SdkR2fu.Compile.csproj"),
@@ -51,7 +53,6 @@ def _is_transient_build_failure(output: str) -> bool:
 PACKAGE_MATRIX_SPECS = (
     (
         "sdk",
-        "Packages/dev.unity2foxglove.sdk",
         "dev.unity2foxglove.sdk",
         "1.9.8",
         {
@@ -63,21 +64,18 @@ PACKAGE_MATRIX_SPECS = (
     ),
     (
         "r2fu",
-        "Packages/dev.unity2foxglove.ros2forunity",
         "dev.unity2foxglove.ros2forunity",
         "0.1.0-preview.1",
         {"dev.unity2foxglove.sdk": "1.9.8"},
     ),
     (
         "bridge",
-        "Packages/dev.unity2foxglove.ros2bridge",
         "dev.unity2foxglove.ros2bridge",
         "0.1.0-preview.1",
         {"dev.unity2foxglove.sdk": "1.9.8"},
     ),
     (
         "remote_gateway",
-        "Packages/dev.unity2foxglove.remotegateway.win64",
         "dev.unity2foxglove.remotegateway.win64",
         "0.1.0-preview.1",
         {"dev.unity2foxglove.sdk": "1.9.8"},
@@ -88,8 +86,8 @@ PACKAGE_MATRIX_SPECS = (
 def _package_matrix_paths() -> dict[str, Path]:
     """Resolve package roots from the patchable repository root."""
     return {
-        key: ROOT / relative_path
-        for key, relative_path, _name, _version, _dependencies in PACKAGE_MATRIX_SPECS
+        key: ROOT / PACKAGES[package_id].directory
+        for key, package_id, _version, _dependencies in PACKAGE_MATRIX_SPECS
     }
 
 
@@ -97,7 +95,7 @@ def validate_package_matrix() -> dict[str, dict]:
     """Authenticate identity, version, and exact dependencies for every package."""
     packages: dict[str, dict] = {}
     paths = _package_matrix_paths()
-    for key, _relative_path, expected_name, expected_version, expected_dependencies in PACKAGE_MATRIX_SPECS:
+    for key, expected_name, expected_version, expected_dependencies in PACKAGE_MATRIX_SPECS:
         manifest = paths[key] / "package.json"
         try:
             data = load_json(manifest)
@@ -221,10 +219,9 @@ def _assembly_guids(package_root: Path, assembly_name: str) -> set[str]:
         runtime_prefix = package_root.name.casefold() + ".runtime."
         search_roots.extend(
             child
-            for child in sorted(package_parent.iterdir(), key=lambda path: path.as_posix().casefold())
+            for child in iter_package_roots(package_parent)
             if (
-                child.is_dir()
-                and child != package_root
+                child != package_root
                 and child.name.casefold().startswith(runtime_prefix)
             )
         )

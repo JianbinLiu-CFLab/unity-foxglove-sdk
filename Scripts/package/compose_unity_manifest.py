@@ -14,6 +14,11 @@ from typing import Mapping
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from Scripts.package.package_catalog import resolve_package_dir  # noqa: E402
+
 PACKAGE_ROOT = REPO_ROOT / "Packages"
 LOCAL_PACKAGE_PREFIXES = ("dev.unity2foxglove.", "dev.terun.")
 RUNTIME_PREFIX = "dev.unity2foxglove.ros2forunity.runtime."
@@ -51,12 +56,10 @@ def _is_relative_to(path: Path, root: Path) -> bool:
     return True
 
 
-def _load_package(package_root: Path, package_id: str) -> dict:
+def _load_package(package_dir: Path) -> dict:
     """Load and authenticate one repository package manifest."""
-    package_dir = package_root / package_id
+    package_id = package_dir.name
     manifest = package_dir / "package.json"
-    if not package_dir.is_dir() or not manifest.is_file():
-        raise ManifestCompositionError(f"required package is missing: {package_id}")
     try:
         data = json.loads(manifest.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -234,7 +237,11 @@ def compose_manifest(
     dependencies = document["dependencies"]
     existing_local = _validate_existing_local_entries(dependencies, manifest_path.parent, package_root)
     selected = _selected_packages(profile, distro)
-    selected_data = {package_id: _load_package(package_root, package_id) for package_id in selected}
+    try:
+        selected_dirs = {package_id: resolve_package_dir(package_root, package_id) for package_id in selected}
+    except (LookupError, OSError) as exc:
+        raise ManifestCompositionError(f"required package is missing: {exc}") from exc
+    selected_data = {package_id: _load_package(package_dir) for package_id, package_dir in selected_dirs.items()}
     _validate_selected_packages(selected, selected_data)
     if any(package_id.startswith(RUNTIME_PREFIX) for package_id in selected):
         legacy_runtime = project / "Assets" / "Ros2ForUnity"
@@ -253,7 +260,7 @@ def compose_manifest(
     for package_id in removed:
         del updated_dependencies[package_id]
     for package_id in selected:
-        reference = os.path.relpath(package_root / package_id, manifest_path.parent).replace(os.sep, "/")
+        reference = os.path.relpath(selected_dirs[package_id], manifest_path.parent).replace(os.sep, "/")
         updated_dependencies[package_id] = "file:" + reference
     updated["dependencies"] = updated_dependencies
     encoded = _encode_manifest(updated, raw)

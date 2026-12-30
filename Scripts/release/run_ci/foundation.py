@@ -210,6 +210,7 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.native.regression_checks.test_native_sources",
     "Scripts.package.regression_checks.test_validate_local_entrypoints",
     "Scripts.package.regression_checks.test_validate_phase186_package_matrix",
+    "Scripts.package.regression_checks.test_package_catalog",
     "Scripts.package.regression_checks.test_compose_unity_manifest",
     "Scripts.package.regression_checks.test_validate_unity_package",
     "Scripts.package.regression_checks.test_validate_rerun_package",

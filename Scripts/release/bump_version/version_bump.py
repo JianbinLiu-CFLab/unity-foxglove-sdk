@@ -131,7 +131,7 @@ class VersionBump(ReleaseDocumentUpdatesMixin):
 
     def package_json_path(self) -> Path:
         """Return the canonical package.json path."""
-        return self.root / "Packages/dev.unity2foxglove.sdk/package.json"
+        return self.root / SDK_PACKAGE / "package.json"
 
     def package_version(self, text: str | None = None, path: Path | None = None) -> str:
         """Read the current semantic version from package.json."""
@@ -258,9 +258,9 @@ class VersionBump(ReleaseDocumentUpdatesMixin):
     def update_imported_sample_paths(self, old_version: str) -> None:
         """Update maintained Unity sample references to the released version path."""
         paths = (
-            self.root / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
-            self.root / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
-            self.root / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamFClosureTests.cs",
+            self.root / SDK_PACKAGE / "Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
+            self.root / SDK_PACKAGE / "Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
+            self.root / SDK_PACKAGE / "Tests/Unit/Harness/WorkstreamFClosureTests.cs",
             self.root / "Scripts/samples/regression_checks/test_sample_sync_tooling/bridge_sample_tests.py",
         )
         del old_version
