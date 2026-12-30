@@ -20,10 +20,10 @@ OLD_TOOL = "Scripts/smoke/oldname/phase1_oldname_tool.py"
 NEW_TOOL = "Scripts/smoke/newname/phase1_newname_tool.py"
 OLD_PART = "Scripts/smoke/oldname/phase1_oldname_parts/part.py"
 NEW_PART = "Scripts/smoke/newname/phase1_newname_parts/part.py"
-OLD_FIXTURE = "Packages/pkg/Tests/OldFixture.cs"
-NEW_FIXTURE = "Packages/pkg/Tests/NewFixture.cs"
-OLD_TYPE, NEW_TYPE = "Packages/pkg|Demo|OldThing", "Packages/pkg|Demo|NewThing"
-OLD_TYPE_FILES = ("Packages/pkg/Runtime/OldThing.A.cs", "Packages/pkg/Runtime/OldThing.B.cs", "Packages/pkg/Runtime/OldThing.C.cs")
+OLD_FIXTURE = "Packages/dev.example.pkg/Tests/OldFixture.cs"
+NEW_FIXTURE = "Packages/dev.example.pkg/Tests/NewFixture.cs"
+OLD_TYPE, NEW_TYPE = "Packages/dev.example.pkg|Demo|OldThing", "Packages/dev.example.pkg|Demo|NewThing"
+OLD_TYPE_FILES = ("Packages/dev.example.pkg/Runtime/OldThing.A.cs", "Packages/dev.example.pkg/Runtime/OldThing.B.cs", "Packages/dev.example.pkg/Runtime/OldThing.C.cs")
 NEW_TYPE_FILES = tuple(path.replace("Old", "New") for path in OLD_TYPE_FILES)
 RENAMES = {
     "paths": {OLD_TOOL: NEW_TOOL, OLD_PART: NEW_PART, OLD_FIXTURE: NEW_FIXTURE},
@@ -180,7 +180,7 @@ class ReviewedRenameTests(unittest.TestCase):
 
     def test_a_type_that_the_base_already_declares_inherits_nothing(self) -> None:
         """A small type of the base cannot take over the ceiling of the original, whatever its declaration is."""
-        existing = "Packages/pkg/Runtime/Existing.cs"
+        existing = "Packages/dev.example.pkg/Runtime/Existing.cs"
         rejected = [f"BASELINE partial_types added={NEW_TYPE} limit=2100"]
         cases = (
             (existing, "namespace Demo;\npublic partial class NewThing { }\n", rejected),
@@ -188,9 +188,9 @@ class ReviewedRenameTests(unittest.TestCase):
             (existing, "namespace Demo;\npublic record NewThing;\n", rejected),
             (existing, "namespace Demo;\npublic record struct NewThing;\n", rejected),
             (existing, "namespace Demo;\npublic enum NewThing { A }\n", rejected),
-            ("Packages/pkg/Runtime/Generated/Existing.g.cs", "namespace Demo;\npublic class NewThing { }\n", rejected),
+            ("Packages/dev.example.pkg/Runtime/Generated/Existing.g.cs", "namespace Demo;\npublic class NewThing { }\n", rejected),
             (existing, "namespace Other;\npublic class NewThing { }\n", []),
-            ("Packages/other/Runtime/Existing.cs", "namespace Demo;\npublic class NewThing { }\n", []),
+            ("Packages/dev.example.other/Runtime/Existing.cs", "namespace Demo;\npublic class NewThing { }\n", []),
             (existing, "namespace Demo;\npublic class NewThingUser { }\n", []),
         )
         bases = []
@@ -208,7 +208,7 @@ class ReviewedRenameTests(unittest.TestCase):
         """The original has to be gone, not only no longer partial."""
         self._commit_base()
         self._rename_everything()
-        for path in (OLD_TYPE_FILES[0], "Packages/pkg/Runtime/Generated/OldThing.g.cs"):
+        for path in (OLD_TYPE_FILES[0], "Packages/dev.example.pkg/Runtime/Generated/OldThing.g.cs"):
             with self.subTest(path=path):
                 self._write(path, "namespace Demo;\npublic sealed class OldThing { }\n")
                 self.assertEqual([f"BASELINE partial_types added={NEW_TYPE} limit=2100"], self._structure_errors())
@@ -239,7 +239,7 @@ class ReviewedRenameTests(unittest.TestCase):
         """An entry needs an original that the base really contains."""
         missing = "Scripts/smoke/oldname/phase4_missing.py"
         target = "Scripts/smoke/newname/phase4_new.py"
-        self._commit_base({**RENAMES, "paths": {**RENAMES["paths"], missing: target}, "partial_types": {"Packages/pkg|Demo|Missing": NEW_TYPE}})
+        self._commit_base({**RENAMES, "paths": {**RENAMES["paths"], missing: target}, "partial_types": {"Packages/dev.example.pkg|Demo|Missing": NEW_TYPE}})
         self._rename_everything()
         self._write(target, "x = 1\n")
         self.baseline["phase_paths"].append(target)
@@ -309,6 +309,30 @@ class ReviewedRenameTests(unittest.TestCase):
         self._commit_base()
         with self.assertRaises(RuntimeError):
             reviewed_renames.load_reviewed_renames(self.root, "not-a-revision")
+
+    def test_nested_package_phase_paths_are_rejected_unless_reviewed(self) -> None:
+        """Both guards enforce phase-numbered paths inside nested package tiers."""
+        nested_in_scope = (
+            "Packages/backends/dev.example.pkg/Runtime/Phase999Fake.cs",
+            "Packages/ros2/runtimes/dev.example.pkg/Editor/Phase999Tool.cs.meta",
+            "Packages/backends/dev.example.pkg/Tests/Unit/Phase999Tests.cs",
+        )
+        nested_out_of_scope = (
+            "Packages/backends/dev.example.pkg/Samples~/Phase999Sample.cs",
+            "Packages/phase999/dev.example.pkg/README.md",
+        )
+        for path in nested_in_scope:
+            self.assertTrue(maintained_name_path_guard.is_maintained_path(path), path)
+        for path in nested_out_of_scope:
+            self.assertFalse(maintained_name_path_guard.is_maintained_path(path), path)
+        self.assertEqual(
+            [f"NEW_PHASE_PATH {path}" for path in sorted(nested_in_scope)],
+            maintained_name_path_guard.check_new_paths([*nested_in_scope, *nested_out_of_scope], baseline_paths=()),
+        )
+        self._commit_base(None)
+        for path in (*nested_in_scope, *nested_out_of_scope):
+            self._write(path, "x\n")
+        self.assertEqual([f"NEW_PHASE_PATH {path}" for path in sorted(nested_in_scope)], self._path_errors())
 
 
 if __name__ == "__main__":

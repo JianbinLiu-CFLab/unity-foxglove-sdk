@@ -69,35 +69,35 @@ class StructureGuardTests(unittest.TestCase):
             root = Path(temp)
             paths = [
                 "third-party/vendor.cs",
-                "Packages/pkg/Runtime/Generated/auto.cs",
-                "Packages/pkg/Runtime/auto.g.cs",
-                "Packages/pkg/Runtime/fixture.golden.cs",
+                "Packages/dev.example.pkg/Runtime/Generated/auto.cs",
+                "Packages/dev.example.pkg/Runtime/auto.g.cs",
+                "Packages/dev.example.pkg/Runtime/fixture.golden.cs",
             ]
             for path in paths:
                 write_lines(root / path, 1001)
             errors = self.guards.violations(root, paths, {"files": {}, "partial_types": {}, "phase_paths": []})
-            self.assertEqual(["G1 file=Packages/pkg/Runtime/fixture.golden.cs lines=1001 limit=1000"], errors)
+            self.assertEqual(["G1 file=Packages/dev.example.pkg/Runtime/fixture.golden.cs lines=1001 limit=1000"], errors)
 
     def test_partial_baseline_growth_and_new_type_limit(self) -> None:
         """Reject a baseline partial growth and a new type above 2000 lines."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            first = root / "Packages/pkg/Runtime/Thing.A.cs"
-            second = root / "Packages/pkg/Runtime/Thing.B.cs"
+            first = root / "Packages/dev.example.pkg/Runtime/Thing.A.cs"
+            second = root / "Packages/dev.example.pkg/Runtime/Thing.B.cs"
             source = "namespace Demo;\npublic partial class Thing { }\n"
             first.parent.mkdir(parents=True)
             first.write_text(source + "x\n" * 999, encoding="utf-8")
             second.write_text(source + "x\n" * 999, encoding="utf-8")
-            paths = ["Packages/pkg/Runtime/Thing.A.cs", "Packages/pkg/Runtime/Thing.B.cs"]
-            key = "Packages/pkg|Demo|Thing"
+            paths = ["Packages/dev.example.pkg/Runtime/Thing.A.cs", "Packages/dev.example.pkg/Runtime/Thing.B.cs"]
+            key = "Packages/dev.example.pkg|Demo|Thing"
             baseline = {"files": {}, "partial_types": {key: 2000}, "phase_paths": []}
-            self.assertTrue(any("G2 partial_type=Packages/pkg|Demo|Thing" in error for error in self.guards.violations(root, paths, baseline)))
-            new_key = "Packages/pkg|Demo|NewThing"
-            new_a = root / "Packages/pkg/Runtime/New.A.cs"
-            new_b = root / "Packages/pkg/Runtime/New.B.cs"
+            self.assertTrue(any("G2 partial_type=Packages/dev.example.pkg|Demo|Thing" in error for error in self.guards.violations(root, paths, baseline)))
+            new_key = "Packages/dev.example.pkg|Demo|NewThing"
+            new_a = root / "Packages/dev.example.pkg/Runtime/New.A.cs"
+            new_b = root / "Packages/dev.example.pkg/Runtime/New.B.cs"
             new_a.write_text("namespace Demo;\npublic partial class NewThing { }\n" + "x\n" * 999, encoding="utf-8")
             new_b.write_text("namespace Demo;\npublic partial class NewThing { }\n" + "x\n" * 999, encoding="utf-8")
-            paths.extend(["Packages/pkg/Runtime/New.A.cs", "Packages/pkg/Runtime/New.B.cs"])
+            paths.extend(["Packages/dev.example.pkg/Runtime/New.A.cs", "Packages/dev.example.pkg/Runtime/New.B.cs"])
             errors = self.guards.violations(root, paths, {"files": {}, "partial_types": {}, "phase_paths": []})
             self.assertTrue(any(new_key in error and "lines=" in error for error in errors))
 
@@ -106,7 +106,7 @@ class StructureGuardTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             paths = []
-            for package in ("one", "two"):
+            for package in ("dev.example.one", "dev.example.two"):
                 path = f"Packages/{package}/Runtime/Thing.cs"
                 file_path = root / path
                 file_path.parent.mkdir(parents=True, exist_ok=True)
@@ -114,7 +114,7 @@ class StructureGuardTests(unittest.TestCase):
                 paths.append(path)
             totals = self.guards._partial_totals(root, paths)
             self.assertEqual(2, len(totals))
-            self.assertEqual(702, totals["Packages/one|Demo.FileScoped|Thing"])
+            self.assertEqual(702, totals["Packages/dev.example.one|Demo.FileScoped|Thing"])
 
     def test_phase_paths_and_non_source_files(self) -> None:
         """Reject new phase prefixes, allow a frozen prefix, and ignore DLLs."""
@@ -125,8 +125,8 @@ class StructureGuardTests(unittest.TestCase):
                 "Scripts/PHASE7_tool.py",
                 "Scripts/_phase9_tool_.py",
                 "Scripts/x/Phase197Thing/A.cs",
-                "Packages/pkg/Tests/Runtime/Phase1Validation.cs",
-                "Packages/pkg/Tests/Runtime/Phase9Validation.cs",
+                "Packages/dev.example.pkg/Tests/Runtime/Phase1Validation.cs",
+                "Packages/dev.example.pkg/Tests/Runtime/Phase9Validation.cs",
                 "Scripts/phase185/neutral.py",
                 "Scripts/phase197.dll",
             ]
@@ -138,8 +138,8 @@ class StructureGuardTests(unittest.TestCase):
             self.assertIn("G3 phase_path=Scripts/PHASE7_tool.py", errors)
             self.assertTrue(any("G3 phase_path=Scripts/_phase9_tool_" in error for error in errors))
             self.assertIn("G3 phase_path=Scripts/x/Phase197Thing", errors)
-            self.assertIn("G3 phase_path=Packages/pkg/Tests/Runtime/Phase1Validation.cs", errors)
-            self.assertIn("G3 phase_path=Packages/pkg/Tests/Runtime/Phase9Validation.cs", errors)
+            self.assertIn("G3 phase_path=Packages/dev.example.pkg/Tests/Runtime/Phase1Validation.cs", errors)
+            self.assertIn("G3 phase_path=Packages/dev.example.pkg/Tests/Runtime/Phase9Validation.cs", errors)
             self.assertNotIn("Scripts/phase185", "\n".join(errors))
 
     def test_baseline_integrity_rejects_new_entries_and_raised_ceilings(self) -> None:
@@ -204,6 +204,46 @@ class StructureGuardTests(unittest.TestCase):
             self.guards.write_baseline(root, ["old.cs", "new.cs"], baseline_path)
             result = json.loads(baseline_path.read_text(encoding="utf-8"))
             self.assertEqual({"old.cs": 1002}, result["files"])
+
+    def test_nested_packages_isolate_partial_types_and_enforce_phase_paths(self) -> None:
+        """Keep nested package partial types isolated and guard phase paths at any package depth."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            paths = []
+            for pkg in ("Packages/backends/dev.example.pkg", "Packages/backends/dev.example.other"):
+                for suffix in ("A", "B"):
+                    rel = f"{pkg}/Runtime/SharedThing.{suffix}.cs"
+                    file_path = root / rel
+                    file_path.parent.mkdir(parents=True, exist_ok=True)
+                    file_path.write_text("namespace Demo;\npublic partial class SharedThing { }\n" + "x\n" * 598, encoding="utf-8")
+                    paths.append(rel)
+            for suffix in ("A", "B", "C"):
+                rel = f"Packages/ros2/runtimes/dev.example.pkg/Runtime/BigThing.{suffix}.cs"
+                file_path = root / rel
+                file_path.parent.mkdir(parents=True, exist_ok=True)
+                file_path.write_text("namespace Demo;\npublic partial class BigThing { }\n" + "x\n" * 698, encoding="utf-8")
+                paths.append(rel)
+            phase_in_scope = (
+                "Packages/backends/dev.example.pkg/Runtime/Phase999Fake.cs",
+                "Packages/ros2/runtimes/dev.example.pkg/Editor/Phase999Tool.cs",
+                "Packages/backends/dev.example.pkg/Tests/Unit/Phase999Tests.cs",
+            )
+            phase_out_of_scope = "Packages/backends/dev.example.pkg/Samples~/Phase999Sample.cs"
+            for rel in (*phase_in_scope, phase_out_of_scope):
+                write_lines(root / rel, 1)
+                paths.append(rel)
+
+            totals = self.guards._partial_totals(root, paths)
+            self.assertEqual(1200, totals["Packages/backends/dev.example.pkg|Demo|SharedThing"])
+            self.assertEqual(1200, totals["Packages/backends/dev.example.other|Demo|SharedThing"])
+            self.assertEqual(2100, totals["Packages/ros2/runtimes/dev.example.pkg|Demo|BigThing"])
+
+            errors = self.guards.violations(root, paths, {"files": {}, "partial_types": {}, "phase_paths": []})
+            self.assertIn("G2 partial_type=Packages/ros2/runtimes/dev.example.pkg|Demo|BigThing lines=2100 limit=2000", errors)
+            self.assertFalse(any("SharedThing" in error for error in errors), errors)
+            for rel in phase_in_scope:
+                self.assertIn(f"G3 phase_path={rel}", errors)
+            self.assertNotIn(phase_out_of_scope, "\n".join(errors))
 
 
 if __name__ == "__main__":
