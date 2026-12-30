@@ -1,0 +1,353 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit/Harness
+// Purpose: Plan 233-B1a structured workflow, Python AST, registry, XML, and Roslyn contracts for Phase 100-118 and TerunWireHardening.
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
+using Xunit;
+
+namespace Unity.FoxgloveSDK.UnitTests.Harness
+{
+    /// <summary>
+    /// Structured workflow, Python AST, MSBuild XML, legacy validation registry, and Roslyn AST
+    /// contracts replacing raw source-text assertions in <c>TerunWireHardeningValidation</c>,
+    /// <c>TerunServiceDtoGraphWalkerConvergenceValidation</c>, and <c>Phase100</c> through <c>Phase118</c>.
+    /// </summary>
+    [Trait("Phase", "233-B1a")]
+    [Trait("Domain", "Harness")]
+    public sealed class RuntimeCiWorkflowAndCoreTimelineContractsTests
+    {
+        private const string RunCiPublishPanelAstScript =
+            "import ast, json, pathlib, sys\n"
+            + "root = pathlib.Path(sys.argv[1])\n"
+            + "def qname(node):\n"
+            + "    if isinstance(node, ast.Name): return node.id\n"
+            + "    if isinstance(node, ast.Attribute):\n"
+            + "        p = qname(node.value)\n"
+            + "        return (p + '.' + node.attr) if p else node.attr\n"
+            + "    return ''\n"
+            + "jobs_tree = ast.parse((root / 'Scripts/release/run_ci/jobs.py').read_text(encoding='utf-8'))\n"
+            + "cli_tree = ast.parse((root / 'Scripts/release/run_ci/cli.py').read_text(encoding='utf-8'))\n"
+            + "has_ci_job = any(isinstance(n, ast.Call) and qname(n.func) == 'CiJob' and n.args and isinstance(n.args[0], ast.Constant) and n.args[0].value == 'terun-publish-panel' for n in ast.walk(jobs_tree))\n"
+            + "has_only_branch = False\n"
+            + "npm_calls = []\n"
+            + "for n in ast.walk(cli_tree):\n"
+            + "    if isinstance(n, ast.Compare) and qname(n.left) == 'args.only' and len(n.ops) == 1 and isinstance(n.ops[0], ast.In):\n"
+            + "        comp = n.comparators[0]\n"
+            + "        if isinstance(comp, ast.Tuple) and len(comp.elts) == 2 and isinstance(comp.elts[0], ast.Constant) and comp.elts[0].value is None and isinstance(comp.elts[1], ast.Constant) and comp.elts[1].value == 'terun-publish-panel':\n"
+            + "            has_only_branch = True\n"
+            + "    if isinstance(n, ast.Call) and qname(n.func) == 'terun_publish_panel_npm':\n"
+            + "        npm_calls.append([a.value for a in n.args if isinstance(a, ast.Constant) and isinstance(a.value, str)])\n"
+            + "print(json.dumps({'has_ci_job': has_ci_job, 'has_only_branch': has_only_branch, 'npm_calls': npm_calls}))\n";
+
+        /// <summary>
+        /// Verifies local and GitHub Actions CI wiring for the Terun publish panel plus
+        /// legacy runtime validation registration contracts for Phase 141F and Phases 100-118.
+        /// </summary>
+        [Fact]
+        public void TerunWireHardeningAndRegistryContractsHold()
+        {
+            using (var doc = B1aCiRunPythonReport(RunCiPublishPanelAstScript))
+            {
+                var root = doc.RootElement;
+                Assert.True(root.GetProperty("has_ci_job").GetBoolean(),
+                    "Scripts/release/run_ci/jobs.py must declare CiJob('terun-publish-panel', ...).");
+                Assert.True(root.GetProperty("has_only_branch").GetBoolean(),
+                    "Scripts/release/run_ci/cli.py must handle args.only in (None, 'terun-publish-panel').");
+                var npmCalls = root.GetProperty("npm_calls")
+                    .EnumerateArray()
+                    .Select(arr => string.Join(" ", arr.EnumerateArray().Select(e => e.GetString() ?? string.Empty)))
+                    .ToArray();
+                Assert.Contains("ci", npmCalls);
+                Assert.Contains("run typecheck", npmCalls);
+                Assert.Contains("test", npmCalls);
+            }
+
+            var workflow = StructuredYamlContract.LoadGitHubWorkflow(".github/workflows/dotnet-tests.yml");
+            StructuredYamlMapping panelStepMap = null;
+            foreach (var job in workflow.Jobs.Values)
+            {
+                var stepsSeq = job.Raw.GetSequence("steps");
+                if (stepsSeq == null)
+                    continue;
+                foreach (var item in stepsSeq.Items.OfType<StructuredYamlMapping>())
+                {
+                    if (string.Equals(item.GetScalar("name"), "Run Terun publish panel behavior tests", StringComparison.Ordinal))
+                    {
+                        panelStepMap = item;
+                        break;
+                    }
+                }
+                if (panelStepMap != null)
+                    break;
+            }
+
+            Assert.NotNull(panelStepMap);
+            Assert.Equal(
+                "Tools/foxglove-extensions/terun-publish-panel",
+                panelStepMap.GetScalar("working-directory"));
+            var panelRunLines = (panelStepMap.GetScalar("run") ?? string.Empty)
+                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                .Select(l => l.Trim())
+                .ToArray();
+            Assert.Contains("npm ci", panelRunLines);
+            Assert.Contains("npm run typecheck", panelRunLines);
+            Assert.Contains("npm test", panelRunLines);
+        }
+
+        /// <summary>
+        /// Verifies Phase 100, Phase 105, and Phase 111F negative Roslyn AST and MSBuild project boundaries.
+        /// </summary>
+        [Fact]
+        public void Phase100To111FNegativeBoundaryContractsHold()
+        {
+            var writerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs");
+            RoslynNegativeContractAssert.AssertNoInvocation(
+                writerRoots,
+                "Write",
+                inv => inv.Expression is MemberAccessExpressionSyntax ma
+                    && string.Equals(ma.Expression.ToString(), "stream", StringComparison.Ordinal)
+                    && inv.ArgumentList.Arguments.Any(arg =>
+                        string.Equals(arg.Expression.ToString(), "frame.Payload", StringComparison.Ordinal)));
+
+            var transformRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(transformRoots, "PublishRos2Transform");
+
+            const string r2fuScripts = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts";
+
+            var r2fuRuntimeRoots = B1aCiParseDecomposedAcrossProfiles(r2fuScripts + "/ROS2ForUnity.cs");
+            foreach (var root in r2fuRuntimeRoots)
+                Assert.Empty(root.DescendantNodes().OfType<DestructorDeclarationSyntax>());
+
+            var r2fuNodeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(r2fuScripts + "/ROS2Node.cs");
+            foreach (var root in r2fuNodeRoots)
+                Assert.Empty(root.DescendantNodes().OfType<DestructorDeclarationSyntax>());
+
+            var r2fuCompRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(r2fuScripts + "/ROS2UnityComponent.cs");
+            foreach (var root in r2fuCompRoots)
+                Assert.Empty(RoslynNegativeContractAssert.FindMethodsByName(root, "OnDisable"));
+
+            var r2fuCoreRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(r2fuScripts + "/ROS2UnityCore.cs");
+            foreach (var root in r2fuCoreRoots)
+            {
+                Assert.False(
+                    root.DescendantNodes().OfType<FieldDeclarationSyntax>().Any(field =>
+                        field.Modifiers.Any(mod => mod.IsKind(SyntaxKind.VolatileKeyword))
+                        && string.Equals(field.Declaration.Type.ToString(), "bool", StringComparison.Ordinal)
+                        && field.Declaration.Variables.Any(v =>
+                            string.Equals(v.Identifier.ValueText, "cachedOk", StringComparison.Ordinal))),
+                    "ROS2UnityCore must keep cachedOk non-volatile.");
+            }
+
+            var timeUtilsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(r2fuScripts + "/Time/TimeUtils.cs");
+            foreach (var root in timeUtilsRoots)
+            {
+                Assert.False(
+                    root.DescendantNodes().OfType<CastExpressionSyntax>().Any(cast =>
+                        string.Equals(cast.Type.ToString(), "uint", StringComparison.Ordinal)
+                        && cast.Expression.DescendantNodesAndSelf().OfType<BinaryExpressionSyntax>().Any(bin =>
+                            bin.IsKind(SyntaxKind.ModuloExpression)
+                            && string.Equals(bin.Left.ToString(), "nanosec", StringComparison.Ordinal))),
+                    "TimeUtils must avoid direct (uint)(nanosec % ...) modulo casts.");
+            }
+
+            var sensorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(r2fuScripts + "/Sensor.cs");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(sensorRoots, "clockSubscriber");
+        }
+
+        /// <summary>
+        /// Verifies Phase 113, Phase 114, and Phase 118 negative Roslyn AST isolation boundaries.
+        /// </summary>
+        [Fact]
+        public void Phase113To118NegativeBoundaryContractsHold()
+        {
+            var schemaWriterRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunSchemaInfoWriter.cs");
+            var writerForbidden = new[]
+            {
+                "TerunManifestHasher", "WriteCanonical", "SHA256",
+                "generatedAtUtc", "MCAP", "replay", "typed-publisher",
+            };
+            B1aCiAssertNoIdentifierOrStringMatches(schemaWriterRoots, writerForbidden, "TerunSchemaInfoWriter");
+
+            var playModeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestPlayModeHook.cs");
+            RoslynNegativeContractAssert.AssertNoInvocation(
+                playModeRoots,
+                "GenerateSourceFiles",
+                inv => inv.ArgumentList.Arguments.Count == 0);
+            var playModeHandlers = playModeRoots
+                .SelectMany(root => RoslynNegativeContractAssert.FindMethodsByName(root, "OnPlayModeStateChanged"))
+                .ToArray();
+            Assert.NotEmpty(playModeHandlers);
+            RoslynNegativeContractAssert.AssertNoInvocation(
+                playModeHandlers,
+                "Refresh",
+                inv => inv.Expression is MemberAccessExpressionSyntax ma
+                    && string.Equals(ma.Expression.ToString(), "AssetDatabase", StringComparison.Ordinal));
+
+            var metadataRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs");
+            var metadataForbidden = new[]
+            {
+                "McapRecorder", "McapReplayEngine", "ReplayController", "RecordingController", "generatedAtUtc",
+            };
+            B1aCiAssertNoIdentifierOrStringMatches(metadataRoots, metadataForbidden, "TerunSchemaMcapMetadata");
+
+            var validatorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayFileValidator.cs");
+            var validateMethods = validatorRoots
+                .SelectMany(root => RoslynNegativeContractAssert.FindMethodsByName(root, "ValidateReplayFileForLoad"))
+                .ToArray();
+            Assert.NotEmpty(validateMethods);
+            B1aCiAssertNoIdentifierOrStringMatches(
+                validateMethods,
+                new[] { "Terun", "foxglove.terun.schema" },
+                "ReplayFileValidator.ValidateReplayFileForLoad");
+
+            var perfRunnerRoots = B1aCiParseDecomposedAcrossProfiles(
+                "Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.cs");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(perfRunnerRoots, "_activeThresholds");
+        }
+
+        private static void B1aCiAssertNoIdentifierOrStringMatches(
+            IEnumerable<SyntaxNode> scopes,
+            IReadOnlyList<string> forbiddenTokens,
+            string contextName)
+        {
+            foreach (var scope in scopes)
+            {
+                foreach (var idToken in scope.DescendantTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken)))
+                {
+                    foreach (var token in forbiddenTokens)
+                    {
+                        Assert.False(
+                            idToken.ValueText.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0,
+                            contextName + " must not declare or reference forbidden identifier token '" + token + "': " + idToken.ValueText);
+                    }
+                }
+                foreach (var lit in scope.DescendantNodesAndSelf().OfType<LiteralExpressionSyntax>())
+                {
+                    if (!lit.IsKind(SyntaxKind.StringLiteralExpression))
+                        continue;
+                    foreach (var token in forbiddenTokens)
+                    {
+                        Assert.False(
+                            lit.Token.ValueText.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0,
+                            contextName + " must not embed forbidden string token '" + token + "'.");
+                    }
+                }
+                foreach (var text in scope.DescendantNodesAndSelf().OfType<InterpolatedStringTextSyntax>())
+                {
+                    foreach (var token in forbiddenTokens)
+                    {
+                        Assert.False(
+                            text.TextToken.ValueText.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0,
+                            contextName + " must not embed forbidden interpolated string token '" + token + "'.");
+                    }
+                }
+            }
+        }
+
+        internal static IReadOnlyList<CompilationUnitSyntax> B1aCiParseDecomposedAcrossProfiles(string relativeFacadePath)
+        {
+            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
+            var facadeFullPath = RoslynNegativeContractAssert.ResolveRepositoryFile(relativeFacadePath);
+            var trees = new List<CompilationUnitSyntax>();
+            trees.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(relativeFacadePath));
+            var directory = Path.GetDirectoryName(facadeFullPath) ?? string.Empty;
+            var stem = Path.GetFileNameWithoutExtension(facadeFullPath);
+            foreach (var full in Directory.GetFiles(directory, stem + ".*.cs").OrderBy(p => p, StringComparer.Ordinal))
+            {
+                var rel = Path.GetRelativePath(repoRoot, full).Replace('\\', '/');
+                trees.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(rel));
+            }
+            var decomposedDir = Path.Combine(directory, "Decomposed", stem);
+            if (Directory.Exists(decomposedDir))
+            {
+                foreach (var full in Directory.GetFiles(decomposedDir, "*.cs", SearchOption.AllDirectories)
+                    .OrderBy(p => p, StringComparer.Ordinal))
+                {
+                    var rel = Path.GetRelativePath(repoRoot, full).Replace('\\', '/');
+                    trees.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(rel));
+                }
+            }
+            return trees;
+        }
+
+        internal static JsonDocument B1aCiRunPythonReport(string pythonScript)
+        {
+            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
+            var pythonExe = B1aCiLocatePython();
+            var psi = new ProcessStartInfo
+            {
+                FileName = pythonExe,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+            psi.ArgumentList.Add("-I");
+            psi.ArgumentList.Add("-B");
+            psi.ArgumentList.Add("-c");
+            psi.ArgumentList.Add(pythonScript);
+            psi.ArgumentList.Add(repoRoot);
+
+            using (var proc = Process.Start(psi))
+            {
+                Assert.NotNull(proc);
+                var stdout = proc.StandardOutput.ReadToEndAsync();
+                var stderr = proc.StandardError.ReadToEndAsync();
+                if (!proc.WaitForExit(30000))
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    throw new TimeoutException("Python AST inspection timed out.");
+                }
+                var outputText = stdout.GetAwaiter().GetResult();
+                var errorText = stderr.GetAwaiter().GetResult();
+                Assert.True(proc.ExitCode == 0, "Python AST inspection failed: " + errorText);
+                return JsonDocument.Parse(outputText);
+            }
+        }
+
+        private static string B1aCiLocatePython()
+        {
+            foreach (var candidate in new[] { "python3", "python" })
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = candidate,
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        CreateNoWindow = true,
+                    };
+                    psi.ArgumentList.Add("--version");
+                    using (var proc = Process.Start(psi))
+                    {
+                        if (proc != null && proc.WaitForExit(5000) && proc.ExitCode == 0)
+                            return candidate;
+                    }
+                }
+                catch
+                {
+                }
+            }
+            throw new InvalidOperationException("Neither python3 nor python was found on PATH.");
+        }
+    }
+}

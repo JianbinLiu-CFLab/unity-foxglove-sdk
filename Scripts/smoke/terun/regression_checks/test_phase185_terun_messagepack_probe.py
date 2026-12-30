@@ -32,7 +32,8 @@ ACCEPTANCE_SOURCES = (
     / "TestLog.MessagePack.cs",
     ROOT
     / "Packages"
-    / "dev.unity2foxglove.sdk"
+    / "backends"
+    / "dev.terun.foxglove"
     / "Samples~"
     / "FullDemoVisualization"
     / "Scripts"

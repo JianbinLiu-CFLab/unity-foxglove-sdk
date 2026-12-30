@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ThreadPoolMinThreads>64</ThreadPoolMinThreads>
+    <IsPackable>false</IsPackable>
+    <IncludeRos2Bridge>true</IncludeRos2Bridge>
+    <IncludeRos2ForUnityAdapter>false</IncludeRos2ForUnityAdapter>
+    <IncludeRos2ForUnityNative>false</IncludeRos2ForUnityNative>
+    <AssemblyName>Unity2Foxglove.Ros2Bridge.UnitTests</AssemblyName>
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\..\..\..\build\Tests\Ros2Bridge\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\..\..\..\build\Tests\Ros2Bridge\obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <Import Project="../../../../backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props" />
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="bin/**/*.cs;obj/**/*.cs" />
+    <Compile Include="../../Editor/Terun/Ros2CustomCdrEmitter.cs"
+             Link="Editor/Terun/Ros2CustomCdrEmitter.cs" />
+    <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs" />
+    <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs" />
+    <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs" />
+    <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs" />
+    <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs" />
+    <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DataModels.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DataModels.cs" />
+    <Compile Include="../../../../backends/dev.terun.foxglove/Tests/Unit/Harness/TerunAnalyzerTestComposition.cs"
+             Link="Harness/TerunAnalyzerTestComposition.cs" />
+    <Compile Include="../../../../backends/dev.terun.foxglove/Tests/Unit/Harness/Contracts/*.cs"
+             Exclude="../../../../backends/dev.terun.foxglove/Tests/Unit/Harness/Contracts/ContractFoundationSelfTests.cs"
+             LinkBase="Harness/Contracts" />
+    <Compile Include="../../../../backends/dev.terun.foxglove/Tests/Unit/Fixtures/UnityEngineMathTypes.cs"
+             Link="CompileStubs/UnityEngineMathTypes.cs" />
+    <Compile Include="../../../../../Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase186ManualInteractionState.cs"
+             Link="ManualAcceptance/Phase186ManualInteractionState.cs" />
+  </ItemGroup>
+</Project>

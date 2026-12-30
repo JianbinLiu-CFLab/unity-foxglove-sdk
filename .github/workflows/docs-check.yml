@@ -15,16 +15,16 @@ on:
       - "docs/research-*.md"
       - "docs/releases/**"
       - "THIRD_PARTY_NOTICES.md"
-      - "Packages/dev.unity2foxglove.sdk/README.md"
-      - "Packages/dev.unity2foxglove.ros2forunity/README.md"
-      - "Packages/dev.unity2foxglove.rerun/README.md"
-      - "Packages/dev.unity2foxglove.sdk/Documentation~/README.md"
-      - "Packages/dev.unity2foxglove.sdk/Documentation~/en/**"
-      - "Packages/dev.unity2foxglove.sdk/Documentation~/zh/**"
-      - "Packages/dev.unity2foxglove.sdk/Documentation~/deu/**"
-      - "Packages/dev.unity2foxglove.sdk/Samples~/**/README.md"
-      - "Packages/dev.unity2foxglove.rerun/Documentation~/**"
-      - "Packages/dev.unity2foxglove.rerun/Samples~/**/README.md"
+      - "Packages/backends/dev.terun.foxglove/README.md"
+      - "Packages/ros2/dev.terun.ros2.native/README.md"
+      - "Packages/backends/dev.terun.rerun/README.md"
+      - "Packages/backends/dev.terun.foxglove/Documentation~/README.md"
+      - "Packages/backends/dev.terun.foxglove/Documentation~/en/**"
+      - "Packages/backends/dev.terun.foxglove/Documentation~/zh/**"
+      - "Packages/backends/dev.terun.foxglove/Documentation~/deu/**"
+      - "Packages/backends/dev.terun.foxglove/Samples~/**/README.md"
+      - "Packages/backends/dev.terun.rerun/Documentation~/**"
+      - "Packages/backends/dev.terun.rerun/Samples~/**/README.md"
       - "Unity2Foxglove/README.md"
       - "Unity2Foxglove/Docs/**"
       - "Tools/foxglove-extensions/terun-publish-panel/README.md"
@@ -44,16 +44,16 @@ on:
       - "docs/research-*.md"
       - "docs/releases/**"
       - "THIRD_PARTY_NOTICES.md"
-      - "Packages/dev.unity2foxglove.sdk/README.md"
-      - "Packages/dev.unity2foxglove.ros2forunity/README.md"
-      - "Packages/dev.unity2foxglove.rerun/README.md"
-      - "Packages/dev.unity2foxglove.sdk/Documentation~/README.md"
-      - "Packages/dev.unity2foxglove.sdk/Documentation~/en/**"
-      - "Packages/dev.unity2foxglove.sdk/Documentation~/zh/**"
-      - "Packages/dev.unity2foxglove.sdk/Documentation~/deu/**"
-      - "Packages/dev.unity2foxglove.sdk/Samples~/**/README.md"
-      - "Packages/dev.unity2foxglove.rerun/Documentation~/**"
-      - "Packages/dev.unity2foxglove.rerun/Samples~/**/README.md"
+      - "Packages/backends/dev.terun.foxglove/README.md"
+      - "Packages/ros2/dev.terun.ros2.native/README.md"
+      - "Packages/backends/dev.terun.rerun/README.md"
+      - "Packages/backends/dev.terun.foxglove/Documentation~/README.md"
+      - "Packages/backends/dev.terun.foxglove/Documentation~/en/**"
+      - "Packages/backends/dev.terun.foxglove/Documentation~/zh/**"
+      - "Packages/backends/dev.terun.foxglove/Documentation~/deu/**"
+      - "Packages/backends/dev.terun.foxglove/Samples~/**/README.md"
+      - "Packages/backends/dev.terun.rerun/Documentation~/**"
+      - "Packages/backends/dev.terun.rerun/Samples~/**/README.md"
       - "Unity2Foxglove/README.md"
       - "Unity2Foxglove/Docs/**"
       - "Tools/foxglove-extensions/terun-publish-panel/README.md"
@@ -84,15 +84,15 @@ jobs:
             PAPER.md
             docs
             THIRD_PARTY_NOTICES.md
-            "Packages/dev.unity2foxglove.sdk/README.md"
-            "Packages/dev.unity2foxglove.rerun/README.md"
-            "Packages/dev.unity2foxglove.sdk/Documentation~/README.md"
-            "Packages/dev.unity2foxglove.sdk/Documentation~/en"
-            "Packages/dev.unity2foxglove.sdk/Documentation~/zh"
-            "Packages/dev.unity2foxglove.sdk/Documentation~/deu"
-            "Packages/dev.unity2foxglove.sdk/Samples~"
-            "Packages/dev.unity2foxglove.rerun/Documentation~"
-            "Packages/dev.unity2foxglove.rerun/Samples~"
+            "Packages/backends/dev.terun.foxglove/README.md"
+            "Packages/backends/dev.terun.rerun/README.md"
+            "Packages/backends/dev.terun.foxglove/Documentation~/README.md"
+            "Packages/backends/dev.terun.foxglove/Documentation~/en"
+            "Packages/backends/dev.terun.foxglove/Documentation~/zh"
+            "Packages/backends/dev.terun.foxglove/Documentation~/deu"
+            "Packages/backends/dev.terun.foxglove/Samples~"
+            "Packages/backends/dev.terun.rerun/Documentation~"
+            "Packages/backends/dev.terun.rerun/Samples~"
             "Unity2Foxglove/README.md"
             "Unity2Foxglove/Docs"
           )
@@ -136,16 +136,16 @@ jobs:
               Path("CONTRIBUTING.md"),
               Path("docs"),
               Path("THIRD_PARTY_NOTICES.md"),
-              Path("Packages/dev.unity2foxglove.sdk/README.md"),
-              Path("Packages/dev.unity2foxglove.ros2forunity/README.md"),
-              Path("Packages/dev.unity2foxglove.rerun/README.md"),
-              Path("Packages/dev.unity2foxglove.sdk/Documentation~/README.md"),
-              Path("Packages/dev.unity2foxglove.sdk/Documentation~/en"),
-              Path("Packages/dev.unity2foxglove.sdk/Documentation~/zh"),
-              Path("Packages/dev.unity2foxglove.sdk/Documentation~/deu"),
-              Path("Packages/dev.unity2foxglove.sdk/Samples~"),
-              Path("Packages/dev.unity2foxglove.rerun/Documentation~"),
-              Path("Packages/dev.unity2foxglove.rerun/Samples~"),
+              Path("Packages/backends/dev.terun.foxglove/README.md"),
+              Path("Packages/ros2/dev.terun.ros2.native/README.md"),
+              Path("Packages/backends/dev.terun.rerun/README.md"),
+              Path("Packages/backends/dev.terun.foxglove/Documentation~/README.md"),
+              Path("Packages/backends/dev.terun.foxglove/Documentation~/en"),
+              Path("Packages/backends/dev.terun.foxglove/Documentation~/zh"),
+              Path("Packages/backends/dev.terun.foxglove/Documentation~/deu"),
+              Path("Packages/backends/dev.terun.foxglove/Samples~"),
+              Path("Packages/backends/dev.terun.rerun/Documentation~"),
+              Path("Packages/backends/dev.terun.rerun/Samples~"),
               Path("Unity2Foxglove/README.md"),
               Path("Unity2Foxglove/Docs"),
               Path("Scripts"),

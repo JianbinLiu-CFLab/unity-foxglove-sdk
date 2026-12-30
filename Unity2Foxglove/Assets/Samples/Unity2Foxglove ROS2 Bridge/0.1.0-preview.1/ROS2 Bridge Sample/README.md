@@ -12,7 +12,7 @@ This sample demonstrates all three Terun directions through the optional
 
 The scene also retains the ordinary transform, scene, camera, laser-scan, and
 point-cloud publishers. The Bridge package depends only on
-`dev.unity2foxglove.sdk`; it does not install or require R2FU.
+`dev.terun.foxglove`; it does not install or require R2FU.
 
 ## Before Play Mode
 

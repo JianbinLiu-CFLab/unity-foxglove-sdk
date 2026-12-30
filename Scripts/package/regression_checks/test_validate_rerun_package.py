@@ -44,7 +44,7 @@ class ValidateRerunPackageTests(unittest.TestCase):
         tested = {"com.unity.collections": "2.5.7", "com.unity.modules.physics": "1.0.0"}
         for dependencies, accepted in (
             (tested, True),
-            ({**tested, "dev.unity2foxglove.sdk": "1.0.0"}, False),
+            ({**tested, "dev.terun.foxglove": "1.0.0"}, False),
             ({"com.unity.collections": "2.5.7"}, False),
             ({}, False),
         ):
@@ -57,7 +57,7 @@ class ValidateRerunPackageTests(unittest.TestCase):
         """A Unity sample asset without its meta sidecar is a release failure."""
         validator = load_validator()
         with tempfile.TemporaryDirectory() as temporary:
-            package = Path(temporary) / "dev.unity2foxglove.rerun"
+            package = Path(temporary) / "dev.terun.rerun"
             sample = package / "Samples~" / "BasicRrdRecording"
             sample.mkdir(parents=True)
             (sample / "Probe.cs").write_text("class Probe {}", encoding="utf-8")
@@ -70,21 +70,25 @@ class ValidateRerunPackageTests(unittest.TestCase):
     def test_missing_exclusivity_guard_is_rejected(self) -> None:
         """Both the compile guard and the composer conflict must name the Foxglove SDK."""
         validator = load_validator()
-        define = {"name": "dev.unity2foxglove.sdk", "expression": "", "define": "UNITY2FOXGLOVE_SDK_INSTALLED"}
-        conflicts = ["dev.unity2foxglove.sdk"]
+        define = {"name": "dev.terun.foxglove", "expression": "", "define": "TERUN_FOXGLOVE_BACKEND_INSTALLED"}
+        former = {**define, "name": "dev.unity2foxglove.sdk"}
+        conflicts = ["dev.terun.foxglove"]
         for version_defines, declared, accepted in (
-            ([define], conflicts, True),
+            ([define, former], conflicts, True),
             ([], conflicts, False),
-            ([{**define, "expression": "[2.0,3.0)"}], conflicts, False),
-            ([define], [], False),
+            ([define], conflicts, False),
+            ([former], conflicts, False),
+            ([{**define, "expression": "[2.0,3.0)"}, former], conflicts, False),
+            ([define, {**former, "define": "UNUSED"}], conflicts, False),
+            ([define, former], [], False),
         ):
             with self.subTest(version_defines=version_defines, declared=declared), \
                     tempfile.TemporaryDirectory() as temporary:
-                package = Path(temporary) / "dev.unity2foxglove.rerun"
+                package = Path(temporary) / "dev.terun.rerun"
                 write_json(package / "Runtime/Unity.RerunSDK.asmdef", {"versionDefines": version_defines})
                 results: list[tuple[str, bool, str]] = []
                 with mock.patch.object(validator, "PACKAGE", package):
-                    validator._check_exclusivity(results, {"unity2foxgloveConflicts": declared})
+                    validator._check_exclusivity(results, {"terunConflicts": declared})
                 self.assertEqual(accepted, results[-1][1])
 
     def test_stale_source_generator_is_rejected_until_updated(self) -> None:
@@ -112,16 +116,16 @@ class ValidateRerunPackageTests(unittest.TestCase):
         validator = load_validator()
         with tempfile.TemporaryDirectory() as temporary:
             packages = Path(temporary)
-            rerun = packages / "dev.unity2foxglove.rerun"
-            sdk = packages / "dev.unity2foxglove.sdk"
-            bridge = packages / "dev.unity2foxglove.ros2bridge"
+            rerun = packages / "dev.terun.rerun"
+            sdk = packages / "dev.terun.foxglove"
+            bridge = packages / "dev.terun.ros2.bridge"
             write_json(rerun / "package.json", {
                 "dependencies": {"com.unity.collections": "2.5.7"},
-                "unity2foxgloveConflicts": ["dev.unity2foxglove.sdk"],
+                "terunConflicts": ["dev.terun.foxglove"],
             })
             write_json(rerun / "Runtime/Unity.RerunSDK.asmdef", {
                 "name": "Unity.RerunSDK", "references": ["Google.Protobuf"],
-                "versionDefines": [{"name": "dev.unity2foxglove.sdk", "expression": "", "define": "X"}],
+                "versionDefines": [{"name": "dev.terun.foxglove", "expression": "", "define": "X"}],
             })
             (rerun / "Runtime/Unity.RerunSDK.asmdef.meta").write_text(
                 "fileFormatVersion: 2\nguid: 0123456789abcdef0123456789abcdef\n", encoding="utf-8")
@@ -129,7 +133,7 @@ class ValidateRerunPackageTests(unittest.TestCase):
                 "name": "Unity.RerunSDK.Editor", "references": ["Unity.RerunSDK"]})
             write_json(sdk / "package.json", {"dependencies": {}})
             write_json(sdk / "Runtime/Unity.FoxgloveSDK.asmdef", {"name": "Unity.FoxgloveSDK", "references": []})
-            write_json(bridge / "package.json", {"dependencies": {"dev.unity2foxglove.sdk": "1.0.0"}})
+            write_json(bridge / "package.json", {"dependencies": {"dev.terun.foxglove": "1.0.0"}})
             self.assertEqual([], validator.find_cross_references(packages))
 
             write_json(rerun / "Editor/Unity.RerunSDK.Editor.asmdef", {
@@ -137,12 +141,12 @@ class ValidateRerunPackageTests(unittest.TestCase):
             write_json(sdk / "Runtime/Unity.FoxgloveSDK.asmdef", {
                 "name": "Unity.FoxgloveSDK", "references": ["GUID:0123456789ABCDEF0123456789abcdef"]})
             write_json(sdk / "Tests/Rerun.asmref", {"reference": "Unity.RerunSDK"})
-            write_json(bridge / "package.json", {"dependencies": {"dev.unity2foxglove.rerun": "0.4.0"}})
+            write_json(bridge / "package.json", {"dependencies": {"dev.terun.rerun": "0.4.0"}})
             self.assertEqual([
-                "dev.unity2foxglove.rerun/Editor/Unity.RerunSDK.Editor.asmdef -> Unity.FoxgloveSDK",
-                "dev.unity2foxglove.ros2bridge/package.json -> dev.unity2foxglove.rerun",
-                "dev.unity2foxglove.sdk/Runtime/Unity.FoxgloveSDK.asmdef -> Unity.RerunSDK",
-                "dev.unity2foxglove.sdk/Tests/Rerun.asmref -> Unity.RerunSDK",
+                "dev.terun.foxglove/Runtime/Unity.FoxgloveSDK.asmdef -> Unity.RerunSDK",
+                "dev.terun.foxglove/Tests/Rerun.asmref -> Unity.RerunSDK",
+                "dev.terun.rerun/Editor/Unity.RerunSDK.Editor.asmdef -> Unity.FoxgloveSDK",
+                "dev.terun.ros2.bridge/package.json -> dev.terun.rerun",
             ], validator.find_cross_references(packages))
 
     def test_cross_references_are_reported_across_layer_folders(self) -> None:
@@ -150,12 +154,12 @@ class ValidateRerunPackageTests(unittest.TestCase):
         validator = load_validator()
         with tempfile.TemporaryDirectory() as temporary:
             packages = Path(temporary) / "Packages"
-            rerun = packages / "backends/dev.unity2foxglove.rerun"
+            rerun = packages / "backends/dev.terun.rerun"
             write_json(rerun / "package.json", {})
-            write_json(packages / "ros2/dev.unity2foxglove.ros2bridge/package.json", {
-                "dependencies": {"dev.unity2foxglove.rerun": "0.4.0"}})
+            write_json(packages / "ros2/dev.terun.ros2.bridge/package.json", {
+                "dependencies": {"dev.terun.rerun": "0.4.0"}})
             self.assertEqual([
-                "ros2/dev.unity2foxglove.ros2bridge/package.json -> dev.unity2foxglove.rerun",
+                "ros2/dev.terun.ros2.bridge/package.json -> dev.terun.rerun",
             ], validator.find_cross_references(packages))
 
     def test_release_check_scans_every_layer_folder(self) -> None:

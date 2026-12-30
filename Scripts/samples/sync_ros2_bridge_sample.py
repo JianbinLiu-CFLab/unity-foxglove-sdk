@@ -20,12 +20,12 @@ from pathlib import Path
 EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE_ID = "dev.unity2foxglove.ros2bridge"
+PACKAGE_ID = "dev.terun.ros2.bridge"
 PACKAGE_DISPLAY_NAME = "Unity2Foxglove ROS2 Bridge"
 SAMPLE_DISPLAY_NAME = "ROS2 Bridge Sample"
 SAMPLE_PACKAGE_PATH = Path("Samples~") / "Ros2BridgeSample"
 GENERATED_SCENE = Path("Scenes") / "Ros2BridgeSample.unity"
-DEFAULT_PACKAGE_ROOT = ROOT / "Packages" / PACKAGE_ID / SAMPLE_PACKAGE_PATH
+DEFAULT_PACKAGE_ROOT = ROOT / "Packages" / "ros2" / PACKAGE_ID / SAMPLE_PACKAGE_PATH
 
 
 @dataclass(frozen=True)
@@ -39,7 +39,7 @@ class Drift:
 def package_version(root: Path = ROOT) -> str:
     """Read the exact Bridge package version used by Unity's import path."""
 
-    manifest = root / "Packages" / PACKAGE_ID / "package.json"
+    manifest = root / "Packages" / "ros2" / PACKAGE_ID / "package.json"
     with manifest.open("r", encoding="utf-8") as handle:
         data = json.load(handle)
     version = data.get("version")

@@ -14,9 +14,9 @@ class Phase186AnalyzerMetadataTests:
             roots = {
                 key: packages / name
                 for key, name in {
-                    "sdk": "dev.unity2foxglove.sdk",
-                    "r2fu": "dev.unity2foxglove.ros2forunity",
-                    "bridge": "dev.unity2foxglove.ros2bridge",
+                    "sdk": "backends/dev.terun.foxglove",
+                    "r2fu": "ros2/dev.terun.ros2.native",
+                    "bridge": "ros2/dev.terun.ros2.bridge",
                 }.items()
             }
             for package in roots.values():
@@ -57,9 +57,9 @@ class Phase186AnalyzerMetadataTests:
             roots = {
                 key: packages / name
                 for key, name in {
-                    "sdk": "dev.unity2foxglove.sdk",
-                    "r2fu": "dev.unity2foxglove.ros2forunity",
-                    "bridge": "dev.unity2foxglove.ros2bridge",
+                    "sdk": "backends/dev.terun.foxglove",
+                    "r2fu": "ros2/dev.terun.ros2.native",
+                    "bridge": "ros2/dev.terun.ros2.bridge",
                 }.items()
             }
             specs = (

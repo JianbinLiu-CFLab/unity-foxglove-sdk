@@ -6,7 +6,7 @@ It is intentionally narrow. It does not add PointCloud2, MarkerArray, Camera/Ima
 
 ## Requirements
 
-- A Unity project with `dev.unity2foxglove.ros2forunity`.
+- A Unity project with `dev.terun.ros2.native`.
 - A ROS2 For Unity runtime package or external ROS2 For Unity import.
 - The compile symbol `UNITY2FOXGLOVE_ROS2_FOR_UNITY`.
 - A sourced ROS2 and RViz2 environment (on Windows, use `<ros2-root>\.pixi\envs\default\python.exe <ros2-root>\Scripts\ros2-script.py`).

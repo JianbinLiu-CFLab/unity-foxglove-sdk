@@ -1,7 +1,7 @@
 from pathlib import Path
 import unittest
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / 'Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeCommandRunner.cs'
+SRC = ROOT / 'Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Diagnostics/IRos2BridgeCommandRunner.cs'
 
 class H07CommandRunnerTests(unittest.TestCase):
     """R4.1 regression contract."""

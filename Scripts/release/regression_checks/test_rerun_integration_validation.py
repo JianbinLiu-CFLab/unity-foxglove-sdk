@@ -16,8 +16,8 @@ from Scripts.release.rerun_integration import checks, common, modes, project_fil
 
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
-_FOXGLOVE = "dev.unity2foxglove.sdk"
-_RERUN = "dev.unity2foxglove.rerun"
+_FOXGLOVE = "dev.terun.foxglove"
+_RERUN = "dev.terun.rerun"
 
 
 def _manifest(project: Path) -> dict:
@@ -73,7 +73,7 @@ class RerunIntegrationValidationTests(unittest.TestCase):
                 project = Path(temp) / "project"
                 project_files.create_project(project, mode.package)
                 dependencies = _manifest(project)["dependencies"]
-                products = [name for name in dependencies if name.startswith("dev.unity2")]
+                products = [name for name in dependencies if name.startswith("dev.terun.")]
                 self.assertEqual([mode.package], products)
                 source = Path(dependencies[mode.package].removeprefix("file:"))
                 self.assertEqual(
@@ -88,7 +88,7 @@ class RerunIntegrationValidationTests(unittest.TestCase):
             project_files.create_project(project, _RERUN)
             manifest = _manifest(project)
         declared = json.loads(
-            (_REPO_ROOT / "Packages" / _RERUN / "package.json").read_text(encoding="utf-8"))["dependencies"]
+            (_REPO_ROOT / "Packages" / "backends" / _RERUN / "package.json").read_text(encoding="utf-8"))["dependencies"]
         self.assertTrue(declared)
         self.assertEqual(set(), set(declared) & set(manifest["dependencies"]))
         self.assertNotIn("com.unity.burst", manifest["dependencies"])
@@ -109,7 +109,7 @@ class RerunIntegrationValidationTests(unittest.TestCase):
             dependencies = manifest["dependencies"]
             for name in ("com.cysharp.yetanotherhttphandler", "com.cysharp.yetanotherhttphandler.dependencies"):
                 self.assertTrue(dependencies[name].endswith("#1.11.5"), dependencies[name])
-            shipped = {path.name for path in (_REPO_ROOT / "Packages" / _RERUN / "Samples~").iterdir() if path.is_dir()}
+            shipped = {path.name for path in (_REPO_ROOT / "Packages" / "backends" / _RERUN / "Samples~").iterdir() if path.is_dir()}
             copied = {path.name for path in (project / "Assets/Samples/Rerun").iterdir() if path.is_dir()}
             self.assertEqual(6, len(shipped))
             self.assertEqual(shipped, copied)
@@ -128,7 +128,7 @@ class RerunIntegrationValidationTests(unittest.TestCase):
 
     def test_full_rerun_validation_rejects_the_foxglove_sdk(self) -> None:
         """The packages fail together with one clear error, and removing the SDK repairs the project."""
-        guard = ("Packages/dev.unity2foxglove.rerun/Runtime/PackageExclusivity.cs(8,8): error CS1029: #error: "
+        guard = ("Packages/backends/dev.terun.rerun/Runtime/PackageExclusivity.cs(8,8): error CS1029: #error: "
                  f"'Unity2Foxglove SDK ({_FOXGLOVE}) and Unity2Rerun SDK ({_RERUN}) cannot be installed in the "
                  "same project. Remove one of them in Window > Package Manager.'\n")
         other = "Packages/A.cs(1,1): error CS0433: The type 'B' exists in both 'C' and 'D'\n"

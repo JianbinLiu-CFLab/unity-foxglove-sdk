@@ -131,7 +131,7 @@ jobs:
 
       - name: Restore Windows ROS2 Native xUnit lane
         shell: pwsh
-        run: dotnet restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeRos2ForUnityNative=true
+        run: dotnet restore Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeRos2ForUnityNative=true
 
       - name: Download current hosted SDK test results
         id: hosted-test-results
@@ -147,7 +147,7 @@ jobs:
         env:
           HOSTED_RESULTS_READY: ${{ steps.hosted-test-results.outcome == 'success' }}
         run: |
-          $project = 'Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj'
+          $project = 'Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj'
           $native = '-p:IncludeRos2ForUnityNative=true'
           $results = 'build/TestResults/WindowsRos2Native'
           $report = 'unit-tests-windows-native.trx'

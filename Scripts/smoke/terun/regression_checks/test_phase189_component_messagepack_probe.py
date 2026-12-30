@@ -42,9 +42,9 @@ class Phase189ProbeTests(unittest.TestCase):
 
     def test_sensor_msgpack_success_gates_state_and_diagnostics(self):
         """Require camera, video, and point-cloud state to follow helper success."""
-        jpeg = (ROOT / "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs").read_text(encoding="utf-8")
-        video = (ROOT / "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs").read_text(encoding="utf-8")
-        pointcloud = (ROOT / "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Raw.cs").read_text(encoding="utf-8")
+        jpeg = (ROOT / "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs").read_text(encoding="utf-8")
+        video = (ROOT / "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs").read_text(encoding="utf-8")
+        pointcloud = (ROOT / "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Raw.cs").read_text(encoding="utf-8")
         self.assertGreaterEqual(jpeg.count("if (TryPublishComponentMessagePackImage("), 2)
         self.assertIn("if (TryPublishComponentMessagePackVideo(", video)
         self.assertIn("if (!msgPackPublished && !publishProvider)", pointcloud)

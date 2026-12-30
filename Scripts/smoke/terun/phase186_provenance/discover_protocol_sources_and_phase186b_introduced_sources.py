@@ -157,7 +157,7 @@ def _phase186b_introduced_sources(
                 repository,
             )
             added = [
-                item.decode("utf-8", errors="strict")
+                item.decode("utf-8", errors="strict").replace(_FORMER_BRIDGE_ROOT, _BRIDGE_ROOT, 1)
                 for item in added_raw.split(b"\0")
                 if item
             ]

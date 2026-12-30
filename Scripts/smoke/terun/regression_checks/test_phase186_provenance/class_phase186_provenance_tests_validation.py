@@ -92,7 +92,7 @@ class _Phase186ProvenanceTests_validation:
             revision = initialize_reference_checkout(reference)
             implementation = (
                 repository
-                / "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/Test.cs"
+                / "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Test.cs"
             )
             implementation.parent.mkdir(parents=True)
             implementation.write_text(
@@ -109,7 +109,7 @@ class _Phase186ProvenanceTests_validation:
                         "implementations": [
                             {
                                 "path": (
-                                    "Packages/dev.unity2foxglove.ros2bridge/"
+                                    "Packages/ros2/dev.terun.ros2.bridge/"
                                     "Runtime/Protocol/Test.cs"
                                 ),
                                 "sha256": hashlib.sha256(
@@ -146,7 +146,7 @@ class _Phase186ProvenanceTests_validation:
             revision = initialize_reference_checkout(reference)
             implementation = (
                 repository
-                / "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/Test.cs"
+                / "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Test.cs"
             )
             implementation.parent.mkdir(parents=True)
             implementation.write_text(
@@ -162,7 +162,7 @@ class _Phase186ProvenanceTests_validation:
                         "implementations": [
                             {
                                 "path": (
-                                    "Packages/dev.unity2foxglove.ros2bridge/"
+                                    "Packages/ros2/dev.terun.ros2.bridge/"
                                     "Runtime/Protocol/Test.cs"
                                 ),
                                 "sha256": hashlib.sha256(
@@ -214,7 +214,7 @@ class _Phase186ProvenanceTests_validation:
             revision = initialize_reference_checkout(reference)
             implementation = (
                 repository
-                / "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/Test.cs"
+                / "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Test.cs"
             )
             implementation.parent.mkdir(parents=True)
             implementation.write_text(distinctive, encoding="utf-8")
@@ -232,7 +232,7 @@ class _Phase186ProvenanceTests_validation:
                         "implementations": [
                             {
                                 "path": (
-                                    "Packages/dev.unity2foxglove.ros2bridge/"
+                                    "Packages/ros2/dev.terun.ros2.bridge/"
                                     "Runtime/Protocol/Test.cs"
                                 ),
                                 "sha256": hashlib.sha256(
@@ -273,7 +273,7 @@ class _Phase186ProvenanceTests_validation:
             revision = initialize_reference_checkout(reference)
             implementation = (
                 repository
-                / "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/Test.cs"
+                / "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Test.cs"
             )
             implementation.parent.mkdir(parents=True)
             implementation.write_text(
@@ -289,7 +289,7 @@ class _Phase186ProvenanceTests_validation:
                         "implementations": [
                             {
                                 "path": (
-                                    "Packages/dev.unity2foxglove.ros2bridge/"
+                                    "Packages/ros2/dev.terun.ros2.bridge/"
                                     "Runtime/Protocol/Test.cs"
                                 ),
                                 "sha256": hashlib.sha256(

@@ -13,7 +13,7 @@ import time
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PROJECT = ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Performance" / "FoxgloveSdk.Performance.csproj"
+PROJECT = ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Performance" / "FoxgloveSdk.Performance.csproj"
 
 
 def latest_result(directory: pathlib.Path) -> tuple[pathlib.Path, dict]:

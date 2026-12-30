@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
 
 from Scripts.package.package_catalog import PACKAGES, iter_package_roots  # noqa: E402
 
-MATRIX_ROOT = ROOT / PACKAGES["dev.unity2foxglove.sdk"].directory / "Tests/PackageMatrix"
+MATRIX_ROOT = ROOT / PACKAGES["dev.terun.foxglove"].directory / "Tests/PackageMatrix"
 PROJECTS = (
     ("sdk-only", "Unity2Foxglove.SdkOnly.Compile.csproj"),
     ("sdk-r2fu", "Unity2Foxglove.SdkR2fu.Compile.csproj"),
@@ -53,7 +53,7 @@ def _is_transient_build_failure(output: str) -> bool:
 PACKAGE_MATRIX_SPECS = (
     (
         "sdk",
-        "dev.unity2foxglove.sdk",
+        "dev.terun.foxglove",
         "1.9.8",
         {
             "com.unity.nuget.newtonsoft-json": "3.2.1",
@@ -64,21 +64,21 @@ PACKAGE_MATRIX_SPECS = (
     ),
     (
         "r2fu",
-        "dev.unity2foxglove.ros2forunity",
+        "dev.terun.ros2.native",
         "0.1.0-preview.1",
-        {"dev.unity2foxglove.sdk": "1.9.8"},
+        {"dev.terun.foxglove": "1.9.8"},
     ),
     (
         "bridge",
-        "dev.unity2foxglove.ros2bridge",
+        "dev.terun.ros2.bridge",
         "0.1.0-preview.1",
-        {"dev.unity2foxglove.sdk": "1.9.8"},
+        {"dev.terun.foxglove": "1.9.8"},
     ),
     (
         "remote_gateway",
-        "dev.unity2foxglove.remotegateway.win64",
+        "dev.terun.foxglove.gateway.win64",
         "0.1.0-preview.1",
-        {"dev.unity2foxglove.sdk": "1.9.8"},
+        {"dev.terun.foxglove": "1.9.8"},
     ),
 )
 
@@ -292,11 +292,11 @@ def validate_boundaries() -> list[str]:
     sdk = paths["sdk"]
     r2fu = paths["r2fu"]
     bridge = paths["bridge"]
-    if "dev.unity2foxglove.ros2bridge" in packages["sdk"].get(
+    if "dev.terun.ros2.bridge" in packages["sdk"].get(
         "dependencies", {}
     ):
         raise RuntimeError("SDK package depends back on Bridge")
-    if "dev.unity2foxglove.ros2bridge" in packages["r2fu"].get(
+    if "dev.terun.ros2.bridge" in packages["r2fu"].get(
         "dependencies", {}
     ):
         raise RuntimeError("R2FU package depends on Bridge")

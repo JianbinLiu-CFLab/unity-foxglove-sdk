@@ -188,7 +188,8 @@ def load_standard_schema_authority(
     catalog = (
         root
         / "Packages"
-        / "dev.unity2foxglove.ros2bridge"
+        / "ros2"
+        / "dev.terun.ros2.bridge"
         / "Runtime"
         / "Schemas"
         / "Ros2Msg"

@@ -328,16 +328,16 @@ class _Phase186BridgeAcceptanceTests_support:
         """Verify that package preflight rejects wrong ids or r2fu dependency."""
         with tempfile.TemporaryDirectory() as temp:
             repo = pathlib.Path(temp)
-            sdk = repo / 'Packages' / 'dev.unity2foxglove.sdk'
-            bridge = repo / 'Packages' / 'dev.unity2foxglove.ros2bridge'
+            sdk = repo / 'Packages' / 'backends' / 'dev.terun.foxglove'
+            bridge = repo / 'Packages' / 'ros2' / 'dev.terun.ros2.bridge'
             sdk.mkdir(parents=True)
             bridge.mkdir(parents=True)
-            (sdk / 'package.json').write_text(json.dumps({'name': 'dev.unity2foxglove.sdk'}), encoding='utf-8')
-            (bridge / 'package.json').write_text(json.dumps({'name': 'dev.unity2foxglove.ros2bridge', 'dependencies': {'dev.unity2foxglove.sdk': '1.9.6'}}), encoding='utf-8')
-            self.assertEqual('dev.unity2foxglove.ros2bridge', acceptance.validate_package_manifests(repo)['bridgePackage'])
-            for forbidden in ('dev.unity2foxglove.ros2forunity', 'dev.terun.ros2.interfaces.jazzy.win64'):
+            (sdk / 'package.json').write_text(json.dumps({'name': 'dev.terun.foxglove'}), encoding='utf-8')
+            (bridge / 'package.json').write_text(json.dumps({'name': 'dev.terun.ros2.bridge', 'dependencies': {'dev.terun.foxglove': '1.9.6'}}), encoding='utf-8')
+            self.assertEqual('dev.terun.ros2.bridge', acceptance.validate_package_manifests(repo)['bridgePackage'])
+            for forbidden in ('dev.terun.ros2.native', 'dev.terun.ros2.interfaces.jazzy.win64'):
                 with self.subTest(forbidden=forbidden):
-                    (bridge / 'package.json').write_text(json.dumps({'name': 'dev.unity2foxglove.ros2bridge', 'dependencies': {'dev.unity2foxglove.sdk': '1.9.6', forbidden: '0.9.0'}}), encoding='utf-8')
+                    (bridge / 'package.json').write_text(json.dumps({'name': 'dev.terun.ros2.bridge', 'dependencies': {'dev.terun.foxglove': '1.9.6', forbidden: '0.9.0'}}), encoding='utf-8')
                     with self.assertRaises(protocol.ProtocolFailure):
                         acceptance.validate_package_manifests(repo)
     def test_owned_bridge_only_project_contains_no_r2fu_or_typesupport_package(self) -> None:
@@ -350,8 +350,8 @@ class _Phase186BridgeAcceptanceTests_support:
             (base / 'ProjectSettings').mkdir(parents=True)
             (base / 'ProjectSettings' / 'ProjectVersion.txt').write_text('m_EditorVersion: 6000.3.14f1\n', encoding='utf-8')
             (base / 'Packages').mkdir()
-            (base / 'Packages' / 'manifest.json').write_text(json.dumps({'dependencies': {'com.unity.modules.jsonserialize': '1.0.0', 'com.unity.inputsystem': '1.19.0', 'dev.unity2foxglove.sdk': 'file:../../Packages/dev.unity2foxglove.sdk', 'dev.unity2foxglove.ros2bridge': 'file:../../Packages/dev.unity2foxglove.ros2bridge', 'dev.unity2foxglove.ros2forunity': 'file:../../Packages/dev.unity2foxglove.ros2forunity', 'dev.terun.ros2.interfaces': 'file:../../Packages/ros2/dev.terun.ros2.interfaces'}}), encoding='utf-8')
-            for package in ('dev.unity2foxglove.sdk', 'dev.unity2foxglove.ros2bridge'):
+            (base / 'Packages' / 'manifest.json').write_text(json.dumps({'dependencies': {'com.unity.modules.jsonserialize': '1.0.0', 'com.unity.inputsystem': '1.19.0', 'dev.terun.foxglove': 'file:../../Packages/backends/dev.terun.foxglove', 'dev.terun.ros2.bridge': 'file:../../Packages/ros2/dev.terun.ros2.bridge', 'dev.terun.ros2.native': 'file:../../Packages/ros2/dev.terun.ros2.native', 'dev.terun.ros2.interfaces': 'file:../../Packages/ros2/dev.terun.ros2.interfaces'}}), encoding='utf-8')
+            for package in ('backends/dev.terun.foxglove', 'ros2/dev.terun.ros2.bridge'):
                 (repository / 'Packages' / package).mkdir(parents=True)
             for relative_text in bridge_project._ASSET_PATHS:
                 source = repository / relative_text
@@ -359,7 +359,7 @@ class _Phase186BridgeAcceptanceTests_support:
                 source.write_text(relative_text, encoding='utf-8')
             owned = bridge_project.create_bridge_only_project(repository, 'phase186h-test-0123456789ab')
             evidence = bridge_project.validate_bridge_only_manifest(owned.path)
-            self.assertEqual(['dev.unity2foxglove.ros2bridge', 'dev.unity2foxglove.sdk'], evidence['productPackages'])
+            self.assertEqual(['dev.terun.foxglove', 'dev.terun.ros2.bridge'], evidence['productPackages'])
             manifest = json.loads((owned.path / 'Packages' / 'manifest.json').read_text(encoding='utf-8'))
             self.assertNotIn('com.unity.inputsystem', manifest['dependencies'])
             self.assertEqual('1.0.0', manifest['dependencies']['com.unity.modules.jsonserialize'])
@@ -390,7 +390,7 @@ class _Phase186BridgeAcceptanceTests_support:
             (project / 'ProjectSettings').mkdir(parents=True)
             (project / 'Packages').mkdir()
             (project / 'Packages' / 'manifest.json').write_text(json.dumps({'dependencies': {}}), encoding='utf-8')
-            for package in ('dev.unity2foxglove.sdk', 'dev.unity2foxglove.ros2bridge'):
+            for package in ('backends/dev.terun.foxglove', 'ros2/dev.terun.ros2.bridge'):
                 (repository / 'Packages' / package).mkdir(parents=True)
             asset = project / 'Assets' / 'required.cs'
             asset.parent.mkdir(parents=True)

@@ -1,0 +1,116 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsTestProject>true</IsTestProject>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>false</IsPackable>
+    <IncludeRos2ForUnityNative Condition="'$(IncludeRos2ForUnityNative)' == ''">false</IncludeRos2ForUnityNative>
+    <IncludeRos2ForUnityAdapter Condition="'$(IncludeRos2ForUnityNative)' == 'true' and '$(IncludeRos2ForUnityAdapter)' == ''">true</IncludeRos2ForUnityAdapter>
+    <IncludeRos2ForUnityAdapter Condition="'$(IncludeRos2ForUnityAdapter)' == ''">false</IncludeRos2ForUnityAdapter>
+    <IncludeRos2Bridge Condition="'$(IncludeRos2Bridge)' == ''">false</IncludeRos2Bridge>
+    <IncludeManagerProductionBoundary Condition="'$(IncludeManagerProductionBoundary)' == ''">false</IncludeManagerProductionBoundary>
+    <IncludeOpenH264EditorSurface
+      Condition="'$(IncludeOpenH264EditorSurface)' == '' and '$(IncludeRos2ForUnityAdapter)' != 'true' and '$(IncludeRos2ForUnityNative)' != 'true' and '$(IncludeRos2Bridge)' != 'true' and '$(IncludeManagerProductionBoundary)' != 'true'">true</IncludeOpenH264EditorSurface>
+    <IncludeOpenH264EditorSurface Condition="'$(IncludeOpenH264EditorSurface)' == ''">false</IncludeOpenH264EditorSurface>
+    <!-- Compile the reflection discovery boundary in the default focused lane;
+         optional analyzer lanes use a different Unity compile-stub surface. -->
+    <IncludeTerunEditorDiscoverySurface
+      Condition="'$(IncludeTerunEditorDiscoverySurface)' == '' and '$(IncludeRos2ForUnityAdapter)' != 'true' and '$(IncludeRos2ForUnityNative)' != 'true' and '$(IncludeRos2Bridge)' != 'true'">true</IncludeTerunEditorDiscoverySurface>
+    <IncludeTerunEditorDiscoverySurface Condition="'$(IncludeTerunEditorDiscoverySurface)' == ''">false</IncludeTerunEditorDiscoverySurface>
+    <!-- Execute the C9 manager client-event drain in the default focused lane;
+         optional analyzer lanes supply their own FoxgloveManager compile stubs. -->
+    <IncludeClientEventManagerSurface
+      Condition="'$(IncludeClientEventManagerSurface)' == '' and '$(IncludeRos2ForUnityAdapter)' != 'true' and '$(IncludeRos2ForUnityNative)' != 'true' and '$(IncludeRos2Bridge)' != 'true'">true</IncludeClientEventManagerSurface>
+    <IncludeClientEventManagerSurface Condition="'$(IncludeClientEventManagerSurface)' == ''">false</IncludeClientEventManagerSurface>
+    <IncludeClientEventManagerSurface Condition="'$(IncludeManagerProductionBoundary)' == 'true'">false</IncludeClientEventManagerSurface>
+    <DefineConstants Condition="'$(IncludeRos2ForUnityNative)' == 'true'">$(DefineConstants);UNITY2FOXGLOVE_ROS2_FOR_UNITY;UNITY_EDITOR_WIN</DefineConstants>
+    <DefineConstants Condition="'$(IncludeManagerProductionBoundary)' == 'true'">$(DefineConstants);MANAGER_PRODUCTION_BOUNDARY</DefineConstants>
+    <Phase179OptionalCompilationLane>default</Phase179OptionalCompilationLane>
+    <Phase179OptionalCompilationLane Condition="'$(IncludeRos2ForUnityAdapter)' == 'true'">adapter</Phase179OptionalCompilationLane>
+    <Phase179OptionalCompilationLane Condition="'$(IncludeRos2ForUnityNative)' == 'true'">native</Phase179OptionalCompilationLane>
+    <Phase179OptionalCompilationLane Condition="'$(IncludeManagerProductionBoundary)' == 'true'">manager-production-boundary</Phase179OptionalCompilationLane>
+    <AssemblyName Condition="'$(IncludeRos2ForUnityNative)' == 'true'">Unity2Foxglove.Ros2ForUnity.Native</AssemblyName>
+    <OutputPath>$(BaseOutputPath)$(Phase179OptionalCompilationLane)\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>$(BaseIntermediateOutputPath)$(Phase179OptionalCompilationLane)\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <!-- Shared SDK compile surface (single source of truth with the console runner). -->
+  <Import Project="../FoxgloveSdk.TestSurface.props" />
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="bin/**/*.cs;obj/**/*.cs;../NativeCompileStubs/**/*.cs;TestHelpers/Fixtures/**/*.cs" />
+    <Compile Remove="Fixtures/CertificateGeneratorUnityStubs.cs"
+             Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Remove="Fixtures/CertificateGeneratorUnityStubs.cs;Fixtures/FoxgloveManagerClientEventsCompileStubs.cs;Manager/ClientEventAdmissionStateTests.cs"
+             Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Remove="Fixtures/TerunEditorDiscoveryCompileStubs.cs;Terun/TerunAssemblyScannerTests.cs"
+             Condition="'$(IncludeTerunEditorDiscoverySurface)' != 'true'" />
+    <Compile Remove="Fixtures/FoxgloveManagerClientEventsCompileStubs.cs;Manager/ClientEventAdmissionStateTests.cs"
+             Condition="'$(IncludeClientEventManagerSurface)' != 'true'" />
+    <Compile Remove="Architecture/RemoteGatewayOptionsAbiTests.cs"
+             Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Remove="Harness/OpenH264InstallLocationTests.cs"
+             Condition="'$(IncludeOpenH264EditorSurface)' != 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Publishing/FoxglovePublisherBase.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/FoxgloveManager.ComponentPublishContracts.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/FoxgloveManager.TerunPublishing.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/FoxgloveManager.ComponentSessionWiring.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/FoxgloveManager.ReplayForwarders.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/FoxgloveManager.RuntimeForwarders.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/FoxgloveManager.Server.RemoteMcap.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/FoxgloveManager.Server.ReplayCursor.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/FoxgloveManager.Server.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/ManagerTimeSource.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Logging/FoxgloveLogger.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
+    <Compile Remove="Ros2ForUnity/**/*.cs;Decomposed/Ros2ForUnity/**/*.cs;Architecture/TerunRos2NativeBoundaryTests.cs;Manager/TerunRos2CustomTypesupportInspectorPresentationTests.cs;Terun/TerunRos2*.cs;Decomposed/Terun/TerunRos2*.cs;Terun/TerunCustomNativeContractDemandPolicyTests.cs;Decomposed/Terun/TerunCustomNativeContractDemandPolicyTests/**/*.cs;Terun/Fixtures/CustomInterfaceSampleFixture.cs;Harness/R2fuGuardHelperOptimizationTests.cs;Harness/SensorRos2OptimizationTests.cs"
+             Condition="'$(IncludeRos2ForUnityAdapter)' != 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
+    <Compile Remove="Ros2ForUnity/TerunAnalyzerCompositionContractTests.cs;Decomposed/Ros2ForUnity/TerunAnalyzerCompositionContractTests.cs"
+             Condition="'$(IncludeRos2Bridge)' != 'true'" />
+    <Compile Include="../AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Link="AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs" Link="NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../NativeCompileStubs/TerunCustomRos2InterfaceCompileStubs.cs" Link="NativeCompileStubs/TerunCustomRos2InterfaceCompileStubs.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs" Link="Ros2ForUnityEditor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityCustomTypesupportSelectionTransaction/*.cs" LinkBase="Ros2ForUnityEditor/Decomposed/Ros2ForUnityCustomTypesupportSelectionTransaction" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.native/Editor/Ros2ForUnityInteractiveSelectionState.cs" Link="Ros2ForUnityEditor/Ros2ForUnityInteractiveSelectionState.cs" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.native/Editor/Ros2ForUnityEditorDiagnostics.cs" Link="Ros2ForUnityEditor/Ros2ForUnityEditorDiagnostics.cs" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportDiscovery.cs" Link="Ros2ForUnityEditor/Ros2ForUnityCustomTypesupportDiscovery.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRepositoryPackages.cs" Link="Ros2ForUnityEditor/Ros2ForUnityRepositoryPackages.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportPreflight.cs" Link="Ros2ForUnityEditor/Ros2ForUnityCustomTypesupportPreflight.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.native/Editor/Ros2ForUnityEditorRestartRelay.cs" Link="Ros2ForUnityEditor/Ros2ForUnityEditorRestartRelay.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2Route.cs" Link="Ros2ForUnityRuntime/Native/Terun/TerunRos2Route.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.bridge/Editor/Terun/Ros2CustomCdrEmitter.cs" Link="Ros2BridgeEditor/Ros2CustomCdrEmitter.cs" Condition="'$(IncludeRos2Bridge)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs" Link="Ros2BridgeEditor/Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs" Condition="'$(IncludeRos2Bridge)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs" Link="Ros2BridgeEditor/Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs" Condition="'$(IncludeRos2Bridge)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs" Link="Ros2BridgeEditor/Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs" Condition="'$(IncludeRos2Bridge)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs" Link="Ros2BridgeEditor/Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs" Condition="'$(IncludeRos2Bridge)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs" Link="Ros2BridgeEditor/Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs" Condition="'$(IncludeRos2Bridge)' == 'true'" />
+    <Compile Include="../../../../ros2/dev.terun.ros2.bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DataModels.cs" Link="Ros2BridgeEditor/Decomposed/TerunBridgeSourceEmitter/DataModels.cs" Condition="'$(IncludeRos2Bridge)' == 'true'" />
+    <!-- Certificate transaction and its production generator are linked so the
+         test assembly exercises the same staging call sites as the Editor. -->
+    <Compile Include="../../Editor/Certificates/FoxgloveCertificatePairTransaction.cs" Link="Editor/Certificates/FoxgloveCertificatePairTransaction.cs" />
+    <Compile Include="../../Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs" Link="Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../../Runtime/Components/Manager/TerunTransportCoordinator.cs" Link="Runtime/Components/Manager/TerunTransportCoordinator.cs" />
+  </ItemGroup>
+
+  <Target Name="ValidatePhase179NativeCompileSurface" BeforeTargets="CoreCompile" DependsOnTargets="_ValidatePhase179NativeCompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
+
+  <Target Name="ValidatePhase181CustomRos2CompileSurface" BeforeTargets="CoreCompile" DependsOnTargets="_ValidatePhase181CustomRos2CompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
+  <ItemGroup Condition="'$(IncludeRos2ForUnityNative)' != 'true'">
+    <Compile Include="../../../dev.terun.foxglove.gateway.win64/Runtime/Native/RemoteGatewayHandle.cs" Link="RemoteGateway/RemoteGatewayHandle.cs" />
+    <Compile Include="../../../dev.terun.foxglove.gateway.win64/Runtime/Native/RemoteGatewayNativeMethods.cs" Link="RemoteGateway/RemoteGatewayNativeMethods.cs" />
+  </ItemGroup>
+</Project>

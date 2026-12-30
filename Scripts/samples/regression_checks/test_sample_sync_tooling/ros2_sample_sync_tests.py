@@ -13,7 +13,7 @@ class Ros2SampleSyncTests:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             src = root / "Unity2Foxglove" / "Assets" / "Scenes" / "SampleScene.unity"
-            dst = root / "Packages" / "dev.unity2foxglove.sdk" / "Samples~" / "FullDemoVisualization" / "Scenes" / "FullDemoVisualization.unity"
+            dst = root / "Packages" / "backends" / "dev.terun.foxglove" / "Samples~" / "FullDemoVisualization" / "Scenes" / "FullDemoVisualization.unity"
             src.parent.mkdir(parents=True)
             dst.parent.mkdir(parents=True)
             src.write_text("  _sharedToken: secret\n", encoding="utf-8")
@@ -50,7 +50,7 @@ class Ros2SampleSyncTests:
 
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            manifest = root / "Packages" / "dev.unity2foxglove.ros2forunity" / "package.json"
+            manifest = root / "Packages" / "ros2" / "dev.terun.ros2.native" / "package.json"
             manifest.parent.mkdir(parents=True)
             manifest.write_text(json.dumps({"version": "9.8.7-preview.6"}), encoding="utf-8")
 

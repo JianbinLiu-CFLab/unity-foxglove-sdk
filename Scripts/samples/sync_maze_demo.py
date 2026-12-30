@@ -3,10 +3,10 @@ from __future__ import annotations
 import argparse, filecmp, json, shutil, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-PACKAGE=ROOT/"Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo"
+PACKAGE=ROOT/"Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo"
 def version():
     """Read the SDK package version."""
-    return json.loads((ROOT/"Packages/dev.unity2foxglove.sdk/package.json").read_text(encoding="utf-8"))["version"]
+    return json.loads((ROOT/"Packages/backends/dev.terun.foxglove/package.json").read_text(encoding="utf-8"))["version"]
 def imported():
     """Return the imported Unity sample path."""
     return ROOT/"Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK"/version()/"Virtual LiDAR Maze Demo"

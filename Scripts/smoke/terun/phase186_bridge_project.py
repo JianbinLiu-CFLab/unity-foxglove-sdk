@@ -175,10 +175,10 @@ def _bridge_only_manifest(repository: pathlib.Path) -> bytes:
         if key.startswith("com.unity.modules.")
     }
     for package_id, relative in (
-        ("dev.unity2foxglove.sdk", "Packages/dev.unity2foxglove.sdk"),
+        ("dev.terun.foxglove", "Packages/backends/dev.terun.foxglove"),
         (
-            "dev.unity2foxglove.ros2bridge",
-            "Packages/dev.unity2foxglove.ros2bridge",
+            "dev.terun.ros2.bridge",
+            "Packages/ros2/dev.terun.ros2.bridge",
         ),
     ):
         try:
@@ -211,11 +211,11 @@ def validate_bridge_only_manifest(path: pathlib.Path) -> dict[str, object]:
     if not isinstance(dependencies, dict):
         raise BridgeOnlyProjectFailure("Bridge-only dependencies are malformed")
     product = sorted(
-        key for key in dependencies if key.startswith(("dev.unity2foxglove.", "dev.terun."))
+        key for key in dependencies if key.startswith("dev.terun.")
     )
     expected = [
-        "dev.unity2foxglove.ros2bridge",
-        "dev.unity2foxglove.sdk",
+        "dev.terun.foxglove",
+        "dev.terun.ros2.bridge",
     ]
     if product != expected:
         raise BridgeOnlyProjectFailure(

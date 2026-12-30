@@ -17,7 +17,8 @@ class SchemaToolingTests(unittest.TestCase):
         bridge_root = (
             ROOT
             / "Packages"
-            / "dev.unity2foxglove.ros2bridge"
+            / "ros2"
+            / "dev.terun.ros2.bridge"
             / "Runtime"
             / "Schemas"
             / "Ros2Msg"

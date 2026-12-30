@@ -60,12 +60,12 @@
   },
   "decomposedSources": [
     {
-      "originalPath": "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/U2R2ProtocolLimits.cs",
+      "originalPath": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2ProtocolLimits.cs",
       "sourceRevision": "53f8ae633910a0e03ac1fa64b0bdce6569373ab0",
       "originalSha256": "c4d30a3e4051fc0cebbea33314a8c5d2a435f6ebf507a7f66bbe2ce8715397ee",
       "parts": [
         {
-          "path": "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/Decomposed/U2R2ProtocolLimits/ResourceAccounting.cs",
+          "path": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Decomposed/U2R2ProtocolLimits/ResourceAccounting.cs",
           "sha256": "7232acc2f329b80fb23f190f1b4752438853f768f8c718c4324892e5f6c30171",
           "movedRange": {
             "startLine": 270,
@@ -75,12 +75,12 @@
       ]
     },
     {
-      "originalPath": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests.cs",
+      "originalPath": "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests.cs",
       "sourceRevision": "4a7bd01fd92df0f99c8639535a5c6116abe07898",
       "originalSha256": "9cf22c0d0903000816095fa7bd54e35edc6d933156e8be315b4db10601853133",
       "parts": [
         {
-          "path": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.AdmissionAndBudget.cs",
+          "path": "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.AdmissionAndBudget.cs",
           "sha256": "c142d5fea1849d3fb3337cb9c0fbb7b83cbb8000e0cc44442649fdc161ed27c2",
           "movedRange": {
             "startLine": 833,
@@ -88,7 +88,7 @@
           }
         },
         {
-          "path": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Cleanup.cs",
+          "path": "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Cleanup.cs",
           "sha256": "04daa5997ef9bbef7b77c358061d9fcb00f323c417eb5a317c48f7c4efbd8a08",
           "movedRange": {
             "startLine": 2885,
@@ -96,7 +96,7 @@
           }
         },
         {
-          "path": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Concurrency.cs",
+          "path": "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Concurrency.cs",
           "sha256": "97f0cfb178993cf155cd16fdc0a39d31d1fd82310ecfef81407c103f9718ab51",
           "movedRange": {
             "startLine": 1222,
@@ -104,7 +104,7 @@
           }
         },
         {
-          "path": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.CountersAndReplay.cs",
+          "path": "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.CountersAndReplay.cs",
           "sha256": "5ef060fe73fc19a1acdf18d1b206f7c89a59e8657eb1b95b21e90b77eee4a690",
           "movedRange": {
             "startLine": 1553,
@@ -112,7 +112,7 @@
           }
         },
         {
-          "path": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Identity.cs",
+          "path": "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Identity.cs",
           "sha256": "749330b99c51ecbf6152cdb55d3acd2b1b54de2bb14084d9b4826c8e061e5e10",
           "movedRange": {
             "startLine": 2160,
@@ -120,7 +120,7 @@
           }
         },
         {
-          "path": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Lifecycle.cs",
+          "path": "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Lifecycle.cs",
           "sha256": "51502dd1c951c4980bd3d4df068d5e033cb6e9051829d11b61d63c4b2786b9be",
           "movedRange": {
             "startLine": 2447,
@@ -128,7 +128,7 @@
           }
         },
         {
-          "path": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Limits.cs",
+          "path": "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Limits.cs",
           "sha256": "9798b437ae9cd466a9721754409239e0998cbc00d4e71813b141c21687b8f1ea",
           "movedRange": {
             "startLine": 1870,
@@ -136,7 +136,7 @@
           }
         },
         {
-          "path": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Scenarios.cs",
+          "path": "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Scenarios.cs",
           "sha256": "790b5638d7432195b8f94148cedf32c668adb6685e0baa4d9fb2feec4577baec",
           "movedRange": {
             "startLine": 381,
@@ -144,7 +144,7 @@
           }
         },
         {
-          "path": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.TestHelpers.cs",
+          "path": "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.TestHelpers.cs",
           "sha256": "4be69fbf7271ed2fba7aa01dc3c9407002f356d32d5f5ebf7a478f0fa4ea942e",
           "movedRange": {
             "startLine": 3062,
@@ -281,72 +281,72 @@
   ],
   "implementations": [
     {
-      "path": "Packages/dev.unity2foxglove.ros2bridge/Documentation~/en/U2R2_PROTOCOL.md",
-      "sha256": "bd258d8f56918bee91d2691d94e41ed0d5ed789839b726494e183b20274b73a1",
+      "path": "Packages/backends/dev.terun.foxglove/Tests/Unit/SdkRosBoundaryValidation/Fixtures/pre_move_sdk_ros_inventory.json",
+      "sha256": "5cee57f592d562a18c31475720e7df6ba2c108fdff0c1f58ff36ce2cfbcaa2b4",
+      "classification": "original",
+      "influence": "Original immutable Git-tree inventory of the pre-extraction SDK ROS ownership surface."
+    },
+    {
+      "path": "Packages/ros2/dev.terun.ros2.bridge/Documentation~/en/U2R2_PROTOCOL.md",
+      "sha256": "e837f2b51cf0a290ce2ab6bba936bee4788d5e2110fc699d0bc659f8fc5eeef1",
       "classification": "original",
       "influence": "Original package-facing protocol, limits, compatibility, and clean-room documentation."
     },
     {
-      "path": "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/U2R2ContractAuthority.cs",
+      "path": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2ContractAuthority.cs",
       "sha256": "cec0df3cc69b433c3cab960b0e374f4c32b93a2a98afd7503aaea9013b460c5d",
       "classification": "original",
       "influence": "Original C# contract identity and ordering authority.",
       "introducedIn": "3f1b47e973713bf77fe149d04472f4a8ecbe8b71"
     },
     {
-      "path": "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/U2R2OutboundAuthority.cs",
+      "path": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2OutboundAuthority.cs",
       "sha256": "ef7da12178b264d2f16a9b256232cb89035aa14a80af23f2473329cf475997a2",
       "classification": "original",
       "influence": "Original C# bounded outbound scheduling authority.",
       "introducedIn": "3f1b47e973713bf77fe149d04472f4a8ecbe8b71"
     },
     {
-      "path": "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/U2R2ProtocolCodec.cs",
+      "path": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2ProtocolCodec.cs",
       "sha256": "85f682f0c7beb7613b1fbdf1e15e784d13f00e544069b46d60b979290df6ac85",
       "classification": "original",
       "influence": "Original strict C# U2R2 v2 frame codec.",
       "introducedIn": "c66a694a1e2a1a229598837a5d593d71e93b2c86"
     },
     {
-      "path": "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/U2R2ProtocolLimits.cs",
+      "path": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2ProtocolLimits.cs",
       "sha256": "5ade991641109fea1dca91a6a350d8567739c5226aade5485d201665cad5da56",
       "classification": "original",
       "influence": "Original immutable C# protocol limit snapshot.",
       "introducedIn": "3f1b47e973713bf77fe149d04472f4a8ecbe8b71"
     },
     {
-      "path": "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/U2R2ProtocolModel.cs",
+      "path": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2ProtocolModel.cs",
       "sha256": "ce5141e937d60de481073967feb63976203449d87ee3b3bb38491d38e8c80f27",
       "classification": "original",
       "influence": "Original C# U2R2 v2 protocol and error model.",
       "introducedIn": "c66a694a1e2a1a229598837a5d593d71e93b2c86"
     },
     {
-      "path": "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/U2R2ReplayAuthority.cs",
+      "path": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2ReplayAuthority.cs",
       "sha256": "9c756418089e616ef9ff5171b190261261380d1f42a6a603ac9d023f4d732fbf",
       "classification": "original",
       "influence": "Original C# request replay and correlation authority.",
       "introducedIn": "3f1b47e973713bf77fe149d04472f4a8ecbe8b71"
     },
     {
-      "path": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests.cs",
+      "path": "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests.cs",
       "sha256": "08908a86c4f62609a08fa51b4cfb06cdf8958002215500d5a098726403cd193c",
       "classification": "original",
       "influence": "Original C# behavioral coverage for replay, ordering, queues, limits, and contracts.",
       "introducedIn": "3f1b47e973713bf77fe149d04472f4a8ecbe8b71"
     },
     {
-      "path": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/U2R2ProtocolV2Tests.cs",
+      "path": "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolV2Tests.cs",
       "sha256": "3307dc401d1a975d3ae0aee2fc749597f23803dda1fffa9c49688a85bcc65e8b",
       "classification": "original",
       "influence": "Original C# byte and state tests for the shared U2R2 v2 fixture.",
       "introducedIn": "c66a694a1e2a1a229598837a5d593d71e93b2c86"
-    },
-    {
-      "path": "Packages/dev.unity2foxglove.sdk/Tests/Unit/SdkRosBoundaryValidation/Fixtures/pre_move_sdk_ros_inventory.json",
-      "sha256": "5cee57f592d562a18c31475720e7df6ba2c108fdff0c1f58ff36ce2cfbcaa2b4",
-      "classification": "original",
-      "influence": "Original immutable Git-tree inventory of the pre-extraction SDK ROS ownership surface."
     },
     {
       "path": "Scripts/smoke/terun/phase186_provenance.py",
@@ -368,13 +368,13 @@
     },
     {
       "path": "Scripts/smoke/terun/phase186_provenance/discover_protocol_sources_and_phase186b_introduced_sources.py",
-      "sha256": "eec3f9c6fc5f39df4ec111fa0b708f70f00b6f6c2a8218f112a0d893d1b0f5e8",
+      "sha256": "bd046ff5d850b689bed11a9388deac7d3b3ec39462884dd04d02b22de9af2512",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
     {
       "path": "Scripts/smoke/terun/phase186_provenance/foundation.py",
-      "sha256": "f0a1803bb9f17a442d6f94330418cc41cf6d0204e950e215af2008eb561a7061",
+      "sha256": "a46aa8e4c743eb8a875f498b432e6fe4ed7373a8b6a581ba80e95480147ae6ff",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
@@ -392,13 +392,13 @@
     },
     {
       "path": "Scripts/smoke/terun/phase186_provenance/validate_pre_move_inventory_and_default_paths.py",
-      "sha256": "410aa6ef5485cc0e30e3afce77a861ecd5658d0cdcb3324163ca9259e72bae29",
+      "sha256": "985a74373c51427f9f6df952f8ef59eee30b376de096ecfc0e84676620c6482b",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
     {
       "path": "Scripts/smoke/terun/phase186_provenance/validate_repository_provenance_and_git_tree_paths.py",
-      "sha256": "9a052142795dab16d707d3fa8c872f05e77365697bb7395f2f1db4e8f38c2366",
+      "sha256": "fc91b192924d5573c59517c866216a674331af0bec70dcfdde2cc83d0dd6bc30",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
@@ -416,19 +416,19 @@
     },
     {
       "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_cleanup_and_phase186_provenance_tests_public.py",
-      "sha256": "17b09c8b99142c846c73e4e8a644c5d4ffbc88fc655d719373ab34ff5af68fea",
+      "sha256": "79761c74dfa7342ab85fd7f77c05617e746d71fe5aa6acf385e21a3af525685b",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
     {
       "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_fixtures.py",
-      "sha256": "33bdd1d2df45cd7249abf902437588f0283d063a13a999fda0bd156378b244c8",
+      "sha256": "ea748a9c7ab21aaa27b370b3c221aa48b2bf6514ae4c5d758690d941f9124de4",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
     {
       "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_runtime.py",
-      "sha256": "2736c680687e7bc6c3bc8a7f6d732fed1305bf77acece778b377123677108ccf",
+      "sha256": "965e4ad52da2ef0f7ad14427a23fa166e955a9ed666256ae73e407358ebb735f",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
@@ -440,13 +440,13 @@
     },
     {
       "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_validation.py",
-      "sha256": "18bfc07fcc90b8289c5067619a5ec5d81f7a4442a099e018189e0bfe58cd3bac",
+      "sha256": "a9adcd0b4db99c34a15e1be017f1ddd86ec49bcd1328e3c7d016c1a01717f430",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
     {
       "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/foundation.py",
-      "sha256": "4ab89438329aef31c981a8f4c7b0df9c53b6f0a5db647b666c84e781cfa274bc",
+      "sha256": "a3d169616675a9dd590fa835664f72176563a3193f67e8f451db68ed7b151c84",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },

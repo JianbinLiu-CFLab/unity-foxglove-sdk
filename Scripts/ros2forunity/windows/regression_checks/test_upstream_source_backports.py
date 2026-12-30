@@ -99,7 +99,7 @@ class UpstreamSourceBackportsTests(unittest.TestCase):
             self.assertFalse(record["nativeArtifactsChanged"])
 
         adoption = json.loads(
-            (ROOT / "Packages/dev.unity2foxglove.ros2forunity/Compliance/ros2-for-unity-adoption-manifest.json").read_text(
+            (ROOT / "Packages/ros2/dev.terun.ros2.native/Compliance/ros2-for-unity-adoption-manifest.json").read_text(
                 encoding="utf-8"
             )
         )

@@ -8,11 +8,11 @@
       "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
     },
     {
-      "byteLength": 780,
+      "byteLength": 761,
       "classification": "metadata",
       "path": "package.json",
       "role": "metadata",
-      "sha256": "1b9c81ab8eaaa3e975e421660588b9f00af6ddcd66c34b9a83995b2488a17e80"
+      "sha256": "16d3050f252efc4a1b56853108dffa9ede86a84f1bf5a1b4818564bbd1fecd6e"
     },
     {
       "byteLength": 321,
@@ -281,11 +281,11 @@
       "sha256": "adbd075e20cac48aa68f0bfcf144711a7839bbb1db74290be47c54fae33671af"
     },
     {
-      "byteLength": 22324,
+      "byteLength": 22379,
       "classification": "metadata",
       "path": "THIRD_PARTY_NOTICES.md",
       "role": "notice",
-      "sha256": "4014f918ad4efc0c803f902a0faf0f0f742962f3d47f513038e6e90574837a14"
+      "sha256": "ddf87db0edc5fc897ce80418e76b33a26a8fa1cb70f7d1c2a8262bccd427f354"
     }
   ],
   "schemaVersion": 1

@@ -14,8 +14,8 @@ DEFAULT_UNITY = Path(r"C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unit
 RERUN_CLI_VERSION = "0.31.4"
 CAPTURE_PREFIX = "capture-"
 
-FOXGLOVE_PACKAGE = "dev.unity2foxglove.sdk"
-RERUN_PACKAGE = "dev.unity2foxglove.rerun"
+FOXGLOVE_PACKAGE = "dev.terun.foxglove"
+RERUN_PACKAGE = "dev.terun.rerun"
 
 # Only what a new Unity project already contains: a missing package dependency must fail here.
 STANDARD_UNITY_PACKAGES = {

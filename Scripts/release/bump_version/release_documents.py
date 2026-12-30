@@ -85,17 +85,19 @@ class ReleaseDocumentUpdatesMixin:
 
     def update_install_doc_urls(self) -> None:
         """Pin SDK Git install URLs in README and localized quick-start docs to #v<version>."""
-        pattern = rf"({re.escape(SDK_GIT_URL_BASE)})(?:#v\d+\.\d+\.\d+)?(?=\s|$)"
+        pattern = rf"(?:{re.escape(SDK_GIT_URL_BASE)}|{re.escape(FORMER_SDK_GIT_URL_BASE)})(?:#v\d+\.\d+\.\d+)?(?=\s|$)"
         for relative in SDK_INSTALL_URL_DOC_PATHS:
             path = self.root / relative
             if not path.is_file():
                 continue
             text = self.read(path)
+            if f"{FORMER_SDK_GIT_URL_BASE}#v{self.version}" in text:
+                continue
             updated = self.sub_exactly_once(
                 path,
                 text,
                 pattern,
-                rf"\g<1>#v{self.version}",
+                f"{SDK_GIT_URL_BASE}#v{self.version}",
                 "SDK Git install URL",
             )
             self.write_if_changed(

@@ -25,7 +25,7 @@ import _ros2_windows_env as ros2env
 
 DEFAULT_ROS2_ROOT = ros2env.DEFAULT_ROS2_ROOT
 DEFAULT_RVIZ_CONFIG = pathlib.Path(
-    r"Packages\dev.unity2foxglove.ros2forunity\Samples~"
+    r"Packages\ros2\dev.terun.ros2.native\Samples~"
     r"\RViz2 PointCloud2 Acceptance\rviz2_pointcloud2.rviz"
 )
 NODE_NAME = "unity2foxglove_phase129_pointcloud2"

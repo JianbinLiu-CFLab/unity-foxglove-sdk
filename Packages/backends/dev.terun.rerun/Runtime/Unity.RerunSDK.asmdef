@@ -1,0 +1,40 @@
+{
+    "name": "Unity.RerunSDK",
+    "rootNamespace": "Unity.RerunSDK",
+    "references": [
+        "Apache.Arrow",
+        "Google.Protobuf",
+        "K4os.Compression.LZ4",
+        "K4os.Hash.xxHash",
+        "Grpc.Net.Client",
+        "Grpc.Core.Api",
+        "Grpc.Net.Common",
+        "System.Threading.Channels",
+        "Microsoft.Extensions.Logging.Abstractions",
+        "Microsoft.Extensions.DependencyInjection.Abstractions",
+        "Microsoft.Bcl.AsyncInterfaces",
+        "System.Diagnostics.DiagnosticSource"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [
+        "WebGL"
+    ],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "dev.terun.foxglove",
+            "expression": "",
+            "define": "TERUN_FOXGLOVE_BACKEND_INSTALLED"
+        },
+        {
+            "name": "dev.unity2foxglove.sdk",
+            "expression": "",
+            "define": "TERUN_FOXGLOVE_BACKEND_INSTALLED"
+        }
+    ],
+    "noEngineReferences": false
+}

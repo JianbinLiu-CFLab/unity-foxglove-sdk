@@ -34,7 +34,7 @@ public static class Phase179AcceptancePlayerBuilder
     private const string ExecutableName =
         "TerunRos2NativeSubscribeSample.exe";
     private const string SampleDirectoryAssetPath =
-        "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun ROS2 Native Subscribe";
+        "Packages/ros2/dev.terun.ros2.native/Samples~/Terun ROS2 Native Subscribe";
     private const string SampleMetadataStagingAssetPath =
         "Assets/__Phase179SampleMetadataStaging";
     private const string SampleMetadataStagingSampleAssetPath =

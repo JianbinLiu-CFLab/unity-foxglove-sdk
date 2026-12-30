@@ -4,7 +4,7 @@
 #
 # Purpose: Validate the optional ROS2 For Unity package boundary.
 # Usage: python Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package.py
-# Inputs: Packages/dev.unity2foxglove.ros2forunity package metadata and compliance manifest.
+# Inputs: Packages/ros2/dev.terun.ros2.native package metadata and compliance manifest.
 # Outputs: Prints package boundary checks and exits nonzero on failure.
 
 """Compatibility facade for the Phase192 decomposed source package."""

@@ -44,7 +44,7 @@ FULL_DEMO_VISUALIZATION_SCRIPTS = DEMO_ASSETS / "Scripts" / "FullDemoVisualizati
 TERUN_SCRIPTS = DEMO_ASSETS / "Scripts" / "Terun"
 
 # Destination root for the package sample that is shipped to Unity users.
-PACKAGE_SAMPLE = ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Samples~" / "FullDemoVisualization"
+PACKAGE_SAMPLE = ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Samples~" / "FullDemoVisualization"
 
 # Fields that are useful in the live demo during local acceptance testing but
 # must stay portable in the packaged/imported sample.

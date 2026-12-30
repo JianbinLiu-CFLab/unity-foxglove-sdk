@@ -1,6 +1,6 @@
 # Unity2Foxglove Demo Project
 
-This project demonstrates the [Unity2Foxglove SDK](../Packages/dev.unity2foxglove.sdk/README.md) in the Unity Editor and in a standalone Player.
+This project demonstrates the [Unity2Foxglove SDK](../Packages/backends/dev.terun.foxglove/README.md) in the Unity Editor and in a standalone Player.
 
 ## Purpose
 
@@ -10,7 +10,7 @@ This project demonstrates the [Unity2Foxglove SDK](../Packages/dev.unity2foxglov
 
 ## Application
 
-Use this project when you want a complete, ready-to-run demo instead of installing the package into a separate Unity project. For package integration guidance, start from `Packages/dev.unity2foxglove.sdk/Documentation~/README.md`.
+Use this project when you want a complete, ready-to-run demo instead of installing the package into a separate Unity project. For package integration guidance, start from `Packages/backends/dev.terun.foxglove/Documentation~/README.md`.
 
 ## Opening the project
 
@@ -129,6 +129,6 @@ See **[Docs/04 Troubleshooting](Docs/04%20Troubleshooting.md)** for common issue
 
 ## Notes
 
-- **This is a test/demo project, not a template for new projects.** To use the SDK in your own Unity project, import the `dev.unity2foxglove.sdk` package via Package Manager and refer to the samples under the Samples directory.
+- **This is a test/demo project, not a template for new projects.** To use the SDK in your own Unity project, import the `dev.terun.foxglove` package via Package Manager and refer to the samples under the Samples directory.
 - The demo resolves its local SDK packages from the repository checkout.
-- Each time the project opens, Unity recompiles scripts automatically. If you encounter compilation errors, first confirm that `dev.unity2foxglove.sdk` is correctly linked in Package Manager.
+- Each time the project opens, Unity recompiles scripts automatically. If you encounter compilation errors, first confirm that `dev.terun.foxglove` is correctly linked in Package Manager.

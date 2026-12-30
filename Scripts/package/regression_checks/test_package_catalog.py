@@ -55,14 +55,14 @@ class PackageCatalogTests(unittest.TestCase):
             for _package_id, directory in REGISTERED:
                 write_package(repository, directory)
             self.assertEqual(REGISTERED, package_locations(repository))
-            write_package(repository, "Packages/backends/dev.unity2foxglove.sdk")
+            write_package(repository, "Packages/dev.terun.foxglove")
             self.assertNotEqual(REGISTERED, package_locations(repository))
 
     def test_flat_and_nested_packages_are_found_once(self) -> None:
         """Layer folders are searched at any depth, but the inside of a package is not."""
         with tempfile.TemporaryDirectory() as temporary:
             packages = Path(temporary)
-            flat = write_package(packages, "dev.unity2foxglove.sdk")
+            flat = write_package(packages, "dev.example.flat")
             write_package(flat, "Tests/Fixtures/dev.example.fixture")
             backend = write_package(packages, "backends/dev.terun.foxglove")
             runtime = write_package(packages, "ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64")
@@ -98,7 +98,7 @@ class PackageCatalogTests(unittest.TestCase):
     def test_repository_paths_are_split_at_the_package(self) -> None:
         """The split works for flat, nested, and unregistered packages, and rejects other paths."""
         for path, expected in (
-            ("Packages/dev.unity2foxglove.sdk/package.json", ("Packages/dev.unity2foxglove.sdk", "package.json")),
+            ("Packages/backends/dev.terun.foxglove/package.json", ("Packages/backends/dev.terun.foxglove", "package.json")),
             (
                 "Packages/backends/dev.terun.foxglove/Runtime/Core/Clock.cs",
                 ("Packages/backends/dev.terun.foxglove", "Runtime/Core/Clock.cs"),
@@ -108,7 +108,7 @@ class PackageCatalogTests(unittest.TestCase):
                 ("Packages/ros2/runtimes/dev.example.unregistered", "Runtime/a.b/x.dll"),
             ),
             ("Packages/README.md", None),
-            ("Packages/dev.unity2foxglove.rerun.meta", None),
+            ("Packages/backends/dev.terun.rerun.meta", None),
             ("Packages/ros2/runtimes.meta", None),
             ("Unity2Foxglove/Packages/manifest.json", None),
             ("Scripts/package/package_catalog.py", None),

@@ -13,7 +13,7 @@ class _Phase186ProvenanceTests_cleanup:
         relevant_paths = [
             FIXTURE_PATH,
             (
-                "Packages/dev.unity2foxglove.ros2bridge/"
+                "Packages/ros2/dev.terun.ros2.bridge/"
                 "Documentation~/en/U2R2_PROTOCOL.md"
             ),
             "Tools/ros2_bridge/unity2foxglove_ros2_bridge/U2R2_PROTOCOL.md",

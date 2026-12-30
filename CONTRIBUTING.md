@@ -14,14 +14,14 @@
 3. Run the test suite before submitting:
 
    ```bash
-   dotnet test Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj
-   dotnet test Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Unity2Foxglove.Ros2Bridge.UnitTests.csproj
+   dotnet test Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj
+   dotnet test Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Unity2Foxglove.Ros2Bridge.UnitTests.csproj
    ```
    
 4. Ensure the Source Generator project builds:
 
 ```bash
-dotnet build Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj
+dotnet build Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj
 ```
    
 5. Open a PR against `main` with a clear description of the change
@@ -32,7 +32,7 @@ After cloning, run `python Scripts/setup/restore_third_party.py --restore` to re
 
 ## Testing
 
-- Add new unit, protocol, IO, and behavior tests as xUnit tests under [`Packages/dev.unity2foxglove.sdk/Tests/Unit/`](Packages/dev.unity2foxglove.sdk/Tests/Unit/) (ROS 2 Bridge tests go in `Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/`).
+- Add new unit, protocol, IO, and behavior tests as xUnit tests under [`Packages/backends/dev.terun.foxglove/Tests/Unit/`](Packages/backends/dev.terun.foxglove/Tests/Unit/) (ROS 2 Bridge tests go in `Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/`).
 - Place SDK tests in the **first matching** domain directory below:
 
   | Subject under test | Directory |
@@ -73,11 +73,11 @@ After cloning, run `python Scripts/setup/restore_third_party.py --restore` to re
 
   | Change scope | Local command | CI job |
   | --- | --- | --- |
-  | SDK logic | `dotnet test Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj --filter <TestClass>` | `linux-xunit`, `windows-xunit` |
-  | ROS 2 Bridge | `dotnet test Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Unity2Foxglove.Ros2Bridge.UnitTests.csproj --filter <TestClass>` | `linux-xunit` |
+  | SDK logic | `dotnet test Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj --filter <TestClass>` | `linux-xunit`, `windows-xunit` |
+  | ROS 2 Bridge | `dotnet test Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Unity2Foxglove.Ros2Bridge.UnitTests.csproj --filter <TestClass>` | `linux-xunit` |
   | R2FU adapter | Optional: `python -B Scripts/release/run_ci.py --only xunit-native` | `optional-ros2-native`, `windows-ros2-native` |
   | Unity components, Inspector, scenes | Relevant EditMode or PlayMode category | `unity-compile.yml` |
-  | Rerun package | `dotnet test Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/Unity.RerunSDK.Core.Tests.csproj --filter <TestClass>` | Rerun xUnit step, `unity-rerun-integration` |
+  | Rerun package | `dotnet test Packages/backends/dev.terun.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/Unity.RerunSDK.Core.Tests.csproj --filter <TestClass>` | Rerun xUnit step, `unity-rerun-integration` |
   | Repository scripts | Corresponding `regression_checks` module (or `python -B Scripts/release/run_ci.py --only <lane>`) | `linux-python-regressions` |
 
 - Manual MCAP, ROS 2 bridge, and remote data loader CLI utilities live in [`Tools/terun_dev_cli/TerunDevCli.csproj`](Tools/terun_dev_cli/TerunDevCli.csproj) (not run in CI test lanes).

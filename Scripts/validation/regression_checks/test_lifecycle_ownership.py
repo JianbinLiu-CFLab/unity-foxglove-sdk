@@ -134,10 +134,10 @@ class LifecycleOwnershipAuditTests(unittest.TestCase):
 
     def test_owner_source_requires_canonical_namespace_and_path(self) -> None:
         """A same-named type from another namespace or Runtime tree is rejected."""
-        fake = Path("Packages/dev.unity2foxglove.sdk/Runtime/FoxgloveManagerEvidence.cs")
+        fake = Path("Packages/backends/dev.terun.foxglove/Runtime/FoxgloveManagerEvidence.cs")
         fake_text = "namespace Evil { class FoxgloveManager { } }"
         self.assertFalse(lifecycle_ownership._owner_source_is_canonical(fake, "FoxgloveManager", fake_text))
-        canonical = Path("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Evidence.cs")
+        canonical = Path("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Evidence.cs")
         canonical_text = "namespace Unity.FoxgloveSDK.Components { public partial class FoxgloveManager { } }"
         self.assertTrue(lifecycle_ownership._owner_source_is_canonical(canonical, "FoxgloveManager", canonical_text))
         self.assertTrue(lifecycle_ownership.csharp_source.source_declares_type(canonical_text, {"FoxgloveManager"}))

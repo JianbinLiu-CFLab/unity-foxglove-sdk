@@ -29,10 +29,10 @@ class Phase186CrossPackageBoundaryTests:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             packages = root / "Packages"
-            sdk = packages / "dev.unity2foxglove.sdk"
-            r2fu = packages / "dev.unity2foxglove.ros2forunity"
-            bridge = packages / "dev.unity2foxglove.ros2bridge"
-            gateway = packages / "dev.unity2foxglove.remotegateway.win64"
+            sdk = packages / "backends/dev.terun.foxglove"
+            r2fu = packages / "ros2/dev.terun.ros2.native"
+            bridge = packages / "ros2/dev.terun.ros2.bridge"
+            gateway = packages / "backends/dev.terun.foxglove.gateway.win64"
             sibling = packages / "dev.terun.ros2.runtime.humble.win64"
             nested_sibling = packages / "ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64"
             unrelated = packages / "unrelated.package"
@@ -42,7 +42,7 @@ class Phase186CrossPackageBoundaryTests:
             (sdk / "package.json").write_text(
                 json.dumps(
                     {
-                        "name": "dev.unity2foxglove.sdk",
+                        "name": "dev.terun.foxglove",
                         "version": "1.9.8",
                         "dependencies": {
                             "com.unity.nuget.newtonsoft-json": "3.2.1",
@@ -57,9 +57,9 @@ class Phase186CrossPackageBoundaryTests:
             (r2fu / "package.json").write_text(
                 json.dumps(
                     {
-                        "name": "dev.unity2foxglove.ros2forunity",
+                        "name": "dev.terun.ros2.native",
                         "version": "0.1.0-preview.1",
-                        "dependencies": {"dev.unity2foxglove.sdk": "1.9.8"},
+                        "dependencies": {"dev.terun.foxglove": "1.9.8"},
                     }
                 ),
                 encoding="utf-8",
@@ -67,9 +67,9 @@ class Phase186CrossPackageBoundaryTests:
             (bridge / "package.json").write_text(
                 json.dumps(
                     {
-                        "name": "dev.unity2foxglove.ros2bridge",
+                        "name": "dev.terun.ros2.bridge",
                         "version": "0.1.0-preview.1",
-                        "dependencies": {"dev.unity2foxglove.sdk": "1.9.8"},
+                        "dependencies": {"dev.terun.foxglove": "1.9.8"},
                     }
                 ),
                 encoding="utf-8",
@@ -77,9 +77,9 @@ class Phase186CrossPackageBoundaryTests:
             (gateway / "package.json").write_text(
                 json.dumps(
                     {
-                        "name": "dev.unity2foxglove.remotegateway.win64",
+                        "name": "dev.terun.foxglove.gateway.win64",
                         "version": "0.1.0-preview.1",
-                        "dependencies": {"dev.unity2foxglove.sdk": "1.9.8"},
+                        "dependencies": {"dev.terun.foxglove": "1.9.8"},
                     }
                 ),
                 encoding="utf-8",
@@ -143,9 +143,9 @@ class Phase186CrossPackageBoundaryTests:
                 analyzer.parent.mkdir(parents=True, exist_ok=True)
                 analyzer.write_bytes(b"dll")
                 analyzer_guid = {
-                    "dev.unity2foxglove.sdk": "a" * 32,
-                    "dev.unity2foxglove.ros2forunity": "b" * 32,
-                    "dev.unity2foxglove.ros2bridge": "c" * 32,
+                    "dev.terun.foxglove": "a" * 32,
+                    "dev.terun.ros2.native": "b" * 32,
+                    "dev.terun.ros2.bridge": "c" * 32,
                 }[package.name]
                 Path(str(analyzer) + ".meta").write_text(
                     "fileFormatVersion: 2\nguid: "
@@ -203,7 +203,7 @@ class Phase186CrossPackageBoundaryTests:
                                 self.validator.validate_boundaries()
                         else:
                             checked = self.validator.validate_boundaries()
-                            self.assertIn("Packages/dev.unity2foxglove.ros2bridge/Bridge.asmdef", checked)
+                            self.assertIn("Packages/ros2/dev.terun.ros2.bridge/Bridge.asmdef", checked)
 
                 write_asmdef(
                     sdk / "Sdk.asmdef",

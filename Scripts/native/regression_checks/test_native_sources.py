@@ -30,7 +30,7 @@ class NativeSourceTests(unittest.TestCase):
 
     def test_openh264_header_provenance_hashes_match_committed_headers(self) -> None:
         """Committed OpenH264 headers should match the recorded provenance hashes."""
-        provenance = ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/v2.6.0/HEADER_PROVENANCE.md"
+        provenance = ROOT / "Packages/backends/dev.terun.foxglove/Editor/Native/OpenH264/v2.6.0/HEADER_PROVENANCE.md"
         text = provenance.read_text(encoding="utf-8")
         entries = re.findall(r"\| `(include/wels/[^`]+)` \| `([0-9a-f]{64})` \|", text)
         declared_rows = [
@@ -52,7 +52,7 @@ class NativeSourceTests(unittest.TestCase):
     def test_openh264_probe_bounds_frames_and_converts_broken_pipes_to_exit_codes(self) -> None:
         """Malformed geometry and a closed stdout consumer must remain defined failures."""
         script = ROOT / "Scripts/native/openh264_probe/openh264_probe_encoder.cpp"
-        package = ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/openh264_probe_encoder.cpp"
+        package = ROOT / "Packages/backends/dev.terun.foxglove/Editor/Native/OpenH264/openh264_probe_encoder.cpp"
         source = script.read_text(encoding="utf-8")
 
         self.assertEqual(script.read_bytes(), package.read_bytes())
@@ -68,7 +68,7 @@ class NativeSourceTests(unittest.TestCase):
     def test_openh264_utf8_path_conversion_handles_unicode_and_spaces_on_windows(self) -> None:
         """Exercise the Windows UTF-8 to UTF-16 OpenH264 path conversion."""
         script_header = ROOT / "Scripts/native/openh264_probe/openh264_utf8_path.h"
-        package_header = ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/openh264_utf8_path.h"
+        package_header = ROOT / "Packages/backends/dev.terun.foxglove/Editor/Native/OpenH264/openh264_utf8_path.h"
 
         self.assertTrue(script_header.is_file(), "the OpenH264 path conversion header must exist")
         self.assertEqual(script_header.read_bytes(), package_header.read_bytes())

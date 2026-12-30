@@ -317,7 +317,7 @@ Generated-code tests must cover both directions. A source file that compiles but
 | Output bus and sink fanout | `Runtime/Components/Terun/TerunTopicBus.cs`, `TerunTopicSinkRouter.cs`, `FoxgloveLogHub.cs` |
 | Input admission and routing | `Runtime/Components/Terun/FoxgloveInputHub.cs`, `TerunInputRouter.cs`, `TerunInputSource.cs` |
 | Schema and replay guard | `Runtime/Components/Terun/TerunSchemaInfoRegistry.cs`, `TerunSchemaMcapMetadata.cs` |
-| Optional ROS2 facade | `Packages/dev.unity2foxglove.ros2forunity/` |
+| Optional ROS2 facade | `Packages/ros2/dev.terun.ros2.native/` |
 
 The active Terun log hub owns source scheduling. The topic bus and additive sink router belong to the Play session. Consumers can keep their bus subscriptions and sink registrations when a scene hub is disabled or destroyed. They can detach through their original handles. Ending Play disposes session sinks, and subsystem registration starts the next session with fresh routing state.
 

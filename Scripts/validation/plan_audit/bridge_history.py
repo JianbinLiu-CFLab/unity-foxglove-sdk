@@ -16,11 +16,11 @@ from typing import Sequence
 from . import audit_lib
 
 
-PROJECT = audit_lib.ROOT / "Packages" / "dev.unity2foxglove.ros2bridge" / "Tests" / "Unit" / "Unity2Foxglove.Ros2Bridge.UnitTests.csproj"
+PROJECT = audit_lib.ROOT / "Packages" / "ros2" / "dev.terun.ros2.bridge" / "Tests" / "Unit" / "Unity2Foxglove.Ros2Bridge.UnitTests.csproj"
 TEST_NAME = "GeneratedSubscribersShareOnePhysicalLeaseAndApplyOnPumpThread"
 FULL_TEST_NAME = f"Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeConnectionTests.{TEST_NAME}"
 FILTER = f"FullyQualifiedName={FULL_TEST_NAME}"
-PROJECT_DISPLAY = "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Unity2Foxglove.Ros2Bridge.UnitTests.csproj"
+PROJECT_DISPLAY = "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Unity2Foxglove.Ros2Bridge.UnitTests.csproj"
 
 
 def _evidence(path: Path) -> str:
@@ -241,7 +241,7 @@ def _cache_identity(output: Path) -> tuple[str, str]:
     """Return the audited base SHA and bridge source tree SHA for cache validation."""
     marker = output / "base.txt"
     base_sha = marker.read_text(encoding="utf-8").strip() if marker.is_file() else audit_lib.resolve_revision()
-    source_tree_sha = _worktree_tree_sha(audit_lib.ROOT / "Packages" / "dev.unity2foxglove.ros2bridge")
+    source_tree_sha = _worktree_tree_sha(audit_lib.ROOT / "Packages" / "ros2" / "dev.terun.ros2.bridge")
     return base_sha, source_tree_sha
 
 

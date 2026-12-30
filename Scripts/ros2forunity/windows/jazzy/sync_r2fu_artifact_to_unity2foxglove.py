@@ -326,7 +326,7 @@ def main(argv: list[str] | None = None) -> int:
     timestamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
 
     artifact_info = assert_artifact_matches_manifest(artifact, args.artifact_manifest)
-    inventory_path = project_root / "Packages" / "dev.unity2foxglove.ros2forunity" / "Compliance" / "r2fu-jazzy-win64-runtime-inventory.json"
+    inventory_path = project_root / "Packages" / "ros2" / "dev.terun.ros2.native" / "Compliance" / "r2fu-jazzy-win64-runtime-inventory.json"
     package_path = project_root / "Packages" / "ros2" / "runtimes" / PACKAGE_NAME
     inspect_script = project_root / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "inspect_r2fu_runtime_artifact.py"
     build_script = project_root / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "build_r2fu_runtime_package.py"
@@ -345,7 +345,7 @@ def main(argv: list[str] | None = None) -> int:
         print("[DRY-RUN] lock has runtime package:", project_shape["lockHasRuntimePackage"])
         return 0
 
-    adoption_path = project_root / "Packages" / "dev.unity2foxglove.ros2forunity" / "Compliance" / "ros2-for-unity-adoption-manifest.json"
+    adoption_path = project_root / "Packages" / "ros2" / "dev.terun.ros2.native" / "Compliance" / "ros2-for-unity-adoption-manifest.json"
     transaction = DurableSnapshot(
         [package_path, inventory_path, adoption_path,
          project_root / "Unity2Foxglove" / "Packages" / "manifest.json",

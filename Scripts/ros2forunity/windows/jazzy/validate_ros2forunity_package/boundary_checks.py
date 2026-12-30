@@ -51,7 +51,7 @@ def check_core_boundary(results: list[CheckResult]) -> None:
     add(
         results,
         "core package does not depend on optional package",
-        isinstance(dependencies, dict) and "dev.unity2foxglove.ros2forunity" not in dependencies,
+        isinstance(dependencies, dict) and "dev.terun.ros2.native" not in dependencies,
         f"dependencies={dependencies!r}",
     )
 

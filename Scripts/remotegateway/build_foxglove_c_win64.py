@@ -26,7 +26,7 @@ CRATE = ROOT / FOXGLOVE_SOURCE_RELATIVE / "c"
 STAGING_RELATIVE = "build/remotegateway/foxglove-c-win64"
 STAGING = ROOT / STAGING_RELATIVE
 PACKAGE_PLUGIN_RELATIVE = (
-    "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/Plugins/Windows/x86_64"
+    "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/Plugins/Windows/x86_64"
 )
 PACKAGE_PLUGIN_DIR = (
     ROOT / PACKAGE_PLUGIN_RELATIVE

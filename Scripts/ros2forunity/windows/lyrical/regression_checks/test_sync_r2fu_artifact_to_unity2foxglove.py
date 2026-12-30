@@ -40,7 +40,7 @@ class SyncR2fuArtifactTests(unittest.TestCase):
         """Artifact sync updates adapter manifest and notices from generated runtime package data."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            compliance = root / "Packages" / "dev.unity2foxglove.ros2forunity" / "Compliance"
+            compliance = root / "Packages" / "ros2" / "dev.terun.ros2.native" / "Compliance"
             package = root / "Packages" / "ros2" / "runtimes" / self.sync.PACKAGE_NAME
             runtime_support = package / "RuntimeSupport"
             compliance.mkdir(parents=True)

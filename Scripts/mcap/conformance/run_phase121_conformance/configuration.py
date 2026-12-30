@@ -35,7 +35,7 @@ OFFICIAL_CONFORMANCE = OFFICIAL_ROOT / "tests/conformance"
 OVERLAY_ROOT = BUILD_ROOT / "mcap-overlay"
 DATA_DIR = BUILD_ROOT / "data"
 REPORT_PATH = BUILD_ROOT / "phase121-conformance-report.json"
-PROJECT_PATH = REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Tests/McapConformance/Unity2Foxglove.McapConformance.csproj"
+PROJECT_PATH = REPO_ROOT / "Packages/backends/dev.terun.foxglove/Tests/McapConformance/Unity2Foxglove.McapConformance.csproj"
 RUNNER_SOURCE_ROOT = REPO_ROOT / "Scripts/mcap/conformance/csharp-runners"
 RUNNER_ARRAY_DECLARATION = "const runners: readonly (IndexedReadTestRunner | StreamedReadTestRunner | WriteTestRunner)[] = ["
 CSHARP_RUNNER_INSERTION = (

@@ -325,7 +325,7 @@ class PerformanceToolingTests(unittest.TestCase):
         workflow = (ROOT / ".github" / "workflows" / "performance.yml").read_text(encoding="utf-8")
         self.assertTrue(performance_evidence._workflow_contract(workflow))
         mutated = workflow.replace(
-            "      - 'Packages/dev.unity2foxglove.sdk/Runtime/Protocol/**'\n",
+            "      - 'Packages/backends/dev.terun.foxglove/Runtime/Protocol/**'\n",
             "",
         )
         self.assertFalse(performance_evidence._workflow_contract(mutated))
@@ -350,7 +350,7 @@ class PerformanceToolingTests(unittest.TestCase):
             "LargePayloadFanout.Mcap",
         }
         for filename in ("performance-thresholds.json", "performance-thresholds.ci.json"):
-            data = json.loads((ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Performance" / filename).read_text(encoding="utf-8"))
+            data = json.loads((ROOT / "Packages/backends/dev.terun.foxglove/Tests/Performance" / filename).read_text(encoding="utf-8"))
             self.assertTrue(expected.issubset(data["scenarios"]))
             for mode in ("quick", "full"):
                 self.assertTrue(expected.issubset(data["modes"][mode]["scenarios"]))

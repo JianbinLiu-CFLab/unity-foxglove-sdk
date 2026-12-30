@@ -100,7 +100,7 @@ def is_generated_source(path: str) -> bool:
 def is_text_test_file(path: str) -> bool:
     """Return true for tracked SDK unit-test source files that can reference private paths."""
     normalized = path.replace("\\", "/")
-    return normalized.startswith("Packages/dev.unity2foxglove.sdk/Tests/Unit/") and normalized.endswith(".cs")
+    return normalized.startswith("Packages/backends/dev.terun.foxglove/Tests/Unit/") and normalized.endswith(".cs")
 
 
 def read_text(repo_root: Path, relative_path: str) -> str:

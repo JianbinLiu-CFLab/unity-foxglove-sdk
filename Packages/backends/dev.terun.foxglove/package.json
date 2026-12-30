@@ -1,0 +1,35 @@
+{
+  "name": "dev.terun.foxglove",
+  "version": "1.9.8",
+  "displayName": "Unity2Foxglove SDK",
+  "license": "Apache-2.0",
+  "description": "Real-time data streaming from Unity to Foxglove for visualization. Bundled runtime DLLs include MCAP compression dependencies and StbImageWriteSharp for async JPEG camera encoding.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.1",
+    "com.unity.burst": "1.8.18",
+    "com.unity.collections": "2.5.7",
+    "com.unity.mathematics": "1.3.2"
+  },
+  "keywords": ["foxglove", "visualization", "websocket", "robotics"],
+  "author": {
+    "name": "Unity2Foxglove"
+  },
+  "samples": [
+    {
+      "displayName": "Basic Visualization",
+      "description": "Minimal Unity scene for verifying Transform, SceneUpdate, Camera, and Foxglove layout.",
+      "path": "Samples~/BasicVisualization"
+    },
+    {
+      "displayName": "Full Demo Visualization",
+      "description": "Full demo scene mirroring the repository demo project, including Parameters, Services, Terun, MCAP, and playback workflows.",
+      "path": "Samples~/FullDemoVisualization"
+    },
+    {
+      "displayName": "Virtual LiDAR Maze Demo",
+      "description": "Procedurally builds a maze and a WASD-driven vehicle with a Virtual LiDAR streaming Draco-compressed point clouds to Foxglove via /unity/point_cloud_draco.",
+      "path": "Samples~/Virtual LiDAR Maze Demo"
+    }
+  ]
+}

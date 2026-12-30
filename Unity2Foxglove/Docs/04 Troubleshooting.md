@@ -34,7 +34,7 @@ Start here when Unity cannot open the demo, Foxglove cannot connect, `/debug/*` 
 
 **Troubleshooting steps**:
 
-1. Open **Window > Package Manager** and look for `dev.unity2foxglove.sdk` under **In Project**. The demo's [manifest](../Packages/manifest.json) points to `file:../../Packages/dev.unity2foxglove.sdk`. Check that the [SDK package manifest](../../Packages/dev.unity2foxglove.sdk/package.json) exists at that location.
+1. Open **Window > Package Manager** and look for `dev.terun.foxglove` under **In Project**. The demo's [manifest](../Packages/manifest.json) points to `file:../../Packages/backends/dev.terun.foxglove`. Check that the [SDK package manifest](../../Packages/backends/dev.terun.foxglove/package.json) exists at that location.
 
 2. If the errors mention Newtonsoft.Json, check that Unity resolved `com.unity.nuget.newtonsoft-json` in [packages-lock.json](../Packages/packages-lock.json). The SDK declares this dependency in its own package manifest.
 
@@ -166,4 +166,4 @@ If none of the above steps resolve the issue, collect the following information:
 - Relevant Unity Console messages for an Editor run, or the Player log for a standalone run
 - `.mcap` recording file (if there are recording issues)
 
-Then consult the SDK documentation (`Packages/dev.unity2foxglove.sdk/Documentation~/`) or file an issue.
+Then consult the SDK documentation (`Packages/backends/dev.terun.foxglove/Documentation~/`) or file an issue.

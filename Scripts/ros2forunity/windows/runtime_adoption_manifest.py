@@ -119,7 +119,7 @@ def sync_runtime_adoption_manifest(
     notices_relative_path: str | None = None,
 ) -> dict[str, object]:
     """Update one runtime row while preserving every other distro's metadata."""
-    compliance_dir = project_root / "Packages" / "dev.unity2foxglove.ros2forunity" / "Compliance"
+    compliance_dir = project_root / "Packages" / "ros2" / "dev.terun.ros2.native" / "Compliance"
     adoption_path = compliance_dir / "ros2-for-unity-adoption-manifest.json"
     runtime_manifest = read_json(package_path / "RuntimeSupport" / "runtime-manifest.json")
     _require_manifest_fields(runtime_manifest, CORE_ARTIFACT_KEYS)

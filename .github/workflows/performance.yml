@@ -3,16 +3,16 @@ name: performance evidence
 on:
   pull_request:
     paths:
-      - 'Packages/dev.unity2foxglove.sdk/Runtime/Transport/**'
-      - 'Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/**'
-      - 'Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/**'
-      - 'Packages/dev.unity2foxglove.sdk/Runtime/Core/**'
-      - 'Packages/dev.unity2foxglove.sdk/Runtime/Protocol/**'
-      - 'Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/**'
-      - 'Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/**'
-      - 'Packages/dev.unity2foxglove.sdk/Runtime/Schemas/**'
-      - 'Packages/dev.unity2foxglove.sdk/Runtime/IO/**'
-      - 'Packages/dev.unity2foxglove.sdk/Tests/Performance/**'
+      - 'Packages/backends/dev.terun.foxglove/Runtime/Transport/**'
+      - 'Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/**'
+      - 'Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/**'
+      - 'Packages/backends/dev.terun.foxglove/Runtime/Core/**'
+      - 'Packages/backends/dev.terun.foxglove/Runtime/Protocol/**'
+      - 'Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/**'
+      - 'Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/**'
+      - 'Packages/backends/dev.terun.foxglove/Runtime/Schemas/**'
+      - 'Packages/backends/dev.terun.foxglove/Runtime/IO/**'
+      - 'Packages/backends/dev.terun.foxglove/Tests/Performance/**'
       - 'Scripts/performance/**'
       - '.github/workflows/performance.yml'
   push:
@@ -35,7 +35,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Run performance baseline
-        run: python3 Scripts/performance/run_baseline.py --quick --thresholds Packages/dev.unity2foxglove.sdk/Tests/Performance/performance-thresholds.ci.json --output build/performance-ci
+        run: python3 Scripts/performance/run_baseline.py --quick --thresholds Packages/backends/dev.terun.foxglove/Tests/Performance/performance-thresholds.ci.json --output build/performance-ci
       - name: Upload performance report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

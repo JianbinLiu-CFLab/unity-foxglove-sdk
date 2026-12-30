@@ -42,19 +42,21 @@ GITHUB_REMOTE_URL_PATTERNS = (
     re.compile(r"^https?://(?:[^@/\s]+@)?github\.com/(?P<slug>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$"),
     re.compile(r"^(?:ssh://)?git@github\.com[:/](?P<slug>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$"),
 )
-SDK_PACKAGE = PACKAGES["dev.unity2foxglove.sdk"].directory
+SDK_PACKAGE = PACKAGES["dev.terun.foxglove"].directory
 SDK_DEPENDENT_PACKAGE_MANIFESTS = tuple(
     f"{PACKAGES[package_id].directory}/package.json"
     for package_id in (
-        "dev.unity2foxglove.ros2forunity",
-        "dev.unity2foxglove.ros2bridge",
-        "dev.unity2foxglove.remotegateway.win64",
+        "dev.terun.ros2.native",
+        "dev.terun.ros2.bridge",
+        "dev.terun.foxglove.gateway.win64",
     )
 )
 SDK_GIT_URL_BASE = (
     "https://github.com/Brotarbeiter/csharp-terun-sdk.git"
     f"?path=/{SDK_PACKAGE}"
 )
+# Folder that the install docs name until the first release after v1.9.8.
+FORMER_SDK_GIT_URL_BASE = SDK_GIT_URL_BASE.replace(SDK_PACKAGE, "Packages/dev.unity2foxglove.sdk")
 SDK_INSTALL_URL_DOC_PATHS = (
     "README.md",
     f"{SDK_PACKAGE}/Documentation~/en/02_Installation_and_Quick_Start.md",

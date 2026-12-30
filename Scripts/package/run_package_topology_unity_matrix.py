@@ -130,8 +130,8 @@ def _resolution_cases(root: Path) -> Iterable[tuple[str, Path, bool]]:
         missing_interface,
         {
             "com.unity.modules.jsonserialize": "1.0.0",
-            "dev.unity2foxglove.sdk": _reference(missing_interface, "dev.unity2foxglove.sdk"),
-            "dev.unity2foxglove.ros2forunity": _reference(missing_interface, "dev.unity2foxglove.ros2forunity"),
+            "dev.terun.foxglove": _reference(missing_interface, "dev.terun.foxglove"),
+            "dev.terun.ros2.native": _reference(missing_interface, "dev.terun.ros2.native"),
             f"dev.terun.ros2.runtime.{distro}.win64": _reference(
                 missing_interface, f"dev.terun.ros2.runtime.{distro}.win64"
             ),
@@ -147,7 +147,7 @@ def _resolution_cases(root: Path) -> Iterable[tuple[str, Path, bool]]:
         missing_file,
         {
             "com.unity.modules.jsonserialize": "1.0.0",
-            "dev.unity2foxglove.phase202.missing": "file:../../missing-package",
+            "dev.terun.phase202.missing": "file:../../missing-package",
         },
     )
     yield "missing-file-package", missing_file, True
@@ -155,7 +155,7 @@ def _resolution_cases(root: Path) -> Iterable[tuple[str, Path, bool]]:
 
 def _copy_sdk_sample_scripts(project: Path, package_root: Path = PACKAGE_ROOT) -> None:
     """Import SDK sample scripts into the R2FU-free core project so Unity compiles them."""
-    samples_root = package_root / "dev.unity2foxglove.sdk" / "Samples~"
+    samples_root = resolve_package_dir(package_root, "dev.terun.foxglove") / "Samples~"
     destination_root = project / "Assets" / "Samples" / "Unity2Foxglove SDK"
     for relative in (
         Path("FullDemoVisualization") / "Scripts",

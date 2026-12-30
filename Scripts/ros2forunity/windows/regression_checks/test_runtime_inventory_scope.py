@@ -64,7 +64,8 @@ class RuntimeInventoryScopeTests(unittest.TestCase):
                 compliance_path = (
                     ROOT
                     / "Packages"
-                    / "dev.unity2foxglove.ros2forunity"
+                    / "ros2"
+                    / "dev.terun.ros2.native"
                     / "Compliance"
                     / f"r2fu-{distro}-win64-runtime-inventory.json"
                 )

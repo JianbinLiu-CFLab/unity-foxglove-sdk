@@ -50,12 +50,13 @@ DEFAULT_ARTIFACT = ROOT / "r2fu-runtime-artifacts" / "jazzy" / "windows_x86_64" 
 DEFAULT_INVENTORY = (
     ROOT
     / "Packages"
-    / "dev.unity2foxglove.ros2forunity"
+    / "ros2"
+    / "dev.terun.ros2.native"
     / "Compliance"
     / "r2fu-jazzy-win64-runtime-inventory.json"
 )
 DEFAULT_PACKAGE = ROOT / "Packages" / "ros2" / "runtimes" / PACKAGE_NAME
-UPSTREAM_LICENSE = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Upstream" / "LICENSE.AL2"
+UPSTREAM_LICENSE = ROOT / "Packages" / "ros2" / "dev.terun.ros2.native" / "Upstream" / "LICENSE.AL2"
 
 UNITY_PACKAGE_PATH_PATCH_MARKER = "Unity2Foxglove package path support"
 LOCAL_PATCH_MARKER = "U2F-LOCAL-PATCH"

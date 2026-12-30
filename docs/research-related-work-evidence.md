@@ -144,13 +144,13 @@ The following tracked files provide project-side evidence for claims made in thi
 - `docs/research-shared-emitter-architecture.md` - Terun shared-generation-model, bidirectional shared-emitter, and dual-host generation architecture.
 - `docs/research-remote-timeline-scene-reproduction.md` - Foxglove-owned timeline and deterministic Unity scene-reproduction architecture.
 - `docs/research-related-work-evidence.md` - this citation map.
-- `Packages/dev.unity2foxglove.sdk/README.md` - package-level user-facing feature and setup summary.
-- `Packages/dev.unity2foxglove.sdk/Documentation~/en/10_Architecture.md` - runtime, protocol, MCAP, replay, Terun, transport, and security architecture.
-- `Packages/dev.unity2foxglove.sdk/Documentation~/en/13_Schema_Coverage.md` - public schema coverage and smoke MCAP explanation.
-- `Packages/dev.unity2foxglove.sdk/Documentation~/en/15_Secure_WSS.md` - local WSS/browser workflow and security boundary.
-- `Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunGenerationEquivalenceAndAnalyzerTests.cs` - reader-mediated Roslyn/reflection generation-model equivalence and analyzer DLL freshness validation.
-- `Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/OfficialProtobufSchemaCoverageTests.cs` - official schema coverage tests.
-- `Packages/dev.unity2foxglove.sdk/Tests/Unit/Transport/WebSocketSecurityAndTlsTests.cs` - WSS/origin/token/certificate validation.
+- `Packages/backends/dev.terun.foxglove/README.md` - package-level user-facing feature and setup summary.
+- `Packages/backends/dev.terun.foxglove/Documentation~/en/10_Architecture.md` - runtime, protocol, MCAP, replay, Terun, transport, and security architecture.
+- `Packages/backends/dev.terun.foxglove/Documentation~/en/13_Schema_Coverage.md` - public schema coverage and smoke MCAP explanation.
+- `Packages/backends/dev.terun.foxglove/Documentation~/en/15_Secure_WSS.md` - local WSS/browser workflow and security boundary.
+- `Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/TerunGenerationEquivalenceAndAnalyzerTests.cs` - reader-mediated Roslyn/reflection generation-model equivalence and analyzer DLL freshness validation.
+- `Packages/backends/dev.terun.foxglove/Tests/Unit/Schemas/OfficialProtobufSchemaCoverageTests.cs` - official schema coverage tests.
+- `Packages/backends/dev.terun.foxglove/Tests/Unit/Transport/WebSocketSecurityAndTlsTests.cs` - WSS/origin/token/certificate validation.
 
 ## Claim Boundary
 

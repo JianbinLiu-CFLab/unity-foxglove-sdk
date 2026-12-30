@@ -35,7 +35,7 @@ class Ros2ForUnityPackageValidatorTests(unittest.TestCase):
 
     def configure_package_paths(self, root: Path) -> None:
         """Redirect validator globals to a temporary package layout."""
-        package = root / "Packages" / "dev.unity2foxglove.ros2forunity"
+        package = root / "Packages" / "ros2" / "dev.terun.ros2.native"
         runtime = root / "Packages" / "ros2" / "runtimes" / self.validator.RUNTIME_PACKAGE_NAME
         self.validator.ROOT = root
         self.validator.PACKAGE = package
@@ -297,7 +297,7 @@ class Ros2ForUnityPackageValidatorTests(unittest.TestCase):
         """Check a package whose Editor folder is valid except for one .asmref file."""
         with tempfile.TemporaryDirectory() as temp:
             validator.ROOT = Path(temp)
-            validator.PACKAGE = validator.ROOT / "Packages" / "dev.unity2foxglove.ros2forunity"
+            validator.PACKAGE = validator.ROOT / "Packages" / "ros2" / "dev.terun.ros2.native"
             editor = validator.PACKAGE / "Editor"
             asmref = editor / relative
             asmref.parent.mkdir(parents=True)

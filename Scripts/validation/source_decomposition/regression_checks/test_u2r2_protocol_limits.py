@@ -12,7 +12,7 @@ class U2R2ProtocolLimitsSplitTests(unittest.TestCase):
     def test_sections_stay_below_source_split_threshold(self) -> None:
         """The facade and each decomposed section remain below 500 lines."""
         root = Path(__file__).resolve().parents[4]
-        facade = root / "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/U2R2ProtocolLimits.cs"
+        facade = root / "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2ProtocolLimits.cs"
         sections = sorted((facade.parent / "Decomposed" / facade.stem).glob("*.cs"))
         self.assertLess(len(facade.read_text(encoding="utf-8").splitlines()), 500)
         self.assertTrue(sections)

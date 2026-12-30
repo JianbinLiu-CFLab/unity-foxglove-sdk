@@ -4,7 +4,7 @@
 #
 # Purpose: Validate Unity package structure, public docs, and sample hygiene.
 # Usage: python Scripts/package/validate_unity_package.py
-# Inputs: Repository package files under Packages/dev.unity2foxglove.sdk.
+# Inputs: Repository package files under Packages/backends/dev.terun.foxglove.
 # Outputs: Prints release validation checks and exits nonzero on failure.
 
 """Validate Unity package structure, public docs, and sample hygiene."""
@@ -39,10 +39,10 @@ if str(ROOT) not in sys.path:
 
 from Scripts.package.package_catalog import PACKAGES  # noqa: E402
 
-PACKAGE = ROOT / PACKAGES["dev.unity2foxglove.sdk"].directory
-ROS2_FOR_UNITY_PACKAGE = ROOT / PACKAGES["dev.unity2foxglove.ros2forunity"].directory
-ROS2_BRIDGE_PACKAGE = ROOT / PACKAGES["dev.unity2foxglove.ros2bridge"].directory
-REMOTE_GATEWAY_PACKAGE = ROOT / PACKAGES["dev.unity2foxglove.remotegateway.win64"].directory
+PACKAGE = ROOT / PACKAGES["dev.terun.foxglove"].directory
+ROS2_FOR_UNITY_PACKAGE = ROOT / PACKAGES["dev.terun.ros2.native"].directory
+ROS2_BRIDGE_PACKAGE = ROOT / PACKAGES["dev.terun.ros2.bridge"].directory
+REMOTE_GATEWAY_PACKAGE = ROOT / PACKAGES["dev.terun.foxglove.gateway.win64"].directory
 CONSUMER_PACKAGES_LOCK = ROOT / "Unity2Foxglove" / "Packages" / "packages-lock.json"
 UNITY_SOURCE_PACKAGES = (
     PACKAGE,
@@ -61,9 +61,9 @@ ROS2_TYPESUPPORT_PACKAGES = (
     ROOT / PACKAGES["dev.terun.ros2.interfaces.lyrical.win64"].directory,
 )
 CONSUMER_LOCAL_DEPENDENCIES = (
-    "dev.unity2foxglove.sdk",
-    "dev.unity2foxglove.ros2bridge",
-    "dev.unity2foxglove.ros2forunity",
+    "dev.terun.foxglove",
+    "dev.terun.ros2.bridge",
+    "dev.terun.ros2.native",
     "dev.terun.ros2.interfaces.lyrical.win64",
     "dev.terun.ros2.interfaces",
     "dev.terun.ros2.runtime.lyrical.win64",

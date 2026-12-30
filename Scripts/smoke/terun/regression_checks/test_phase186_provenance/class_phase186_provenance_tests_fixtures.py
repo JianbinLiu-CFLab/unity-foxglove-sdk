@@ -22,7 +22,7 @@ class _Phase186ProvenanceTests_fixtures:
             validator.write_text("# original validator\n", encoding="utf-8")
             untracked = (
                 repository
-                / "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/Untracked.cs"
+                / "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Untracked.cs"
             )
             untracked.parent.mkdir(parents=True)
             untracked.write_text(
@@ -82,7 +82,7 @@ class _Phase186ProvenanceTests_fixtures:
             validator.write_text("# original validator\n", encoding="utf-8")
             nested = (
                 repository
-                / "Packages/dev.unity2foxglove.ros2bridge/Runtime/"
+                / "Packages/ros2/dev.terun.ros2.bridge/Runtime/"
                 "Protocol/Internal/Hidden.cs"
             )
             nested.parent.mkdir(parents=True)
@@ -140,7 +140,7 @@ class _Phase186ProvenanceTests_fixtures:
                 )
             nested = (
                 repository
-                / "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/Decomposed"
+                / "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Decomposed"
                 / "Nested.cs"
             )
             nested.parent.mkdir(parents=True)
@@ -175,7 +175,7 @@ class _Phase186ProvenanceTests_fixtures:
             )
             linked = (
                 repository
-                / "Packages/dev.unity2foxglove.ros2bridge/Runtime/"
+                / "Packages/ros2/dev.terun.ros2.bridge/Runtime/"
                 "Protocol/Linked"
             )
             linked.parent.mkdir(parents=True)
@@ -237,7 +237,7 @@ class _Phase186ProvenanceTests_fixtures:
             validator.write_text("# original validator\n", encoding="utf-8")
             hidden = (
                 repository
-                / "Packages/dev.unity2foxglove.ros2bridge/Runtime/"
+                / "Packages/ros2/dev.terun.ros2.bridge/Runtime/"
                 "Protocol/Internal/Hidden.CS"
             )
             hidden.parent.mkdir(parents=True)
@@ -299,7 +299,7 @@ class _Phase186ProvenanceTests_fixtures:
             validator.write_text("# original validator\n", encoding="utf-8")
             broken = (
                 repository
-                / "Packages/dev.unity2foxglove.ros2bridge/Runtime/"
+                / "Packages/ros2/dev.terun.ros2.bridge/Runtime/"
                 "Protocol/Broken"
             )
             broken.parent.mkdir(parents=True)
@@ -361,7 +361,7 @@ class _Phase186ProvenanceTests_fixtures:
             escaped.write_text("internal sealed class Escaped {}\n", encoding="utf-8")
             link = (
                 repository
-                / "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/Escaped.cs"
+                / "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Escaped.cs"
             )
             link.parent.mkdir(parents=True)
             try:
@@ -377,7 +377,7 @@ class _Phase186ProvenanceTests_fixtures:
                         "implementations": [
                             {
                                 "path": (
-                                    "Packages/dev.unity2foxglove.ros2bridge/"
+                                    "Packages/ros2/dev.terun.ros2.bridge/"
                                     "Runtime/Protocol/Escaped.cs"
                                 ),
                                 "sha256": hashlib.sha256(
@@ -420,14 +420,14 @@ class _Phase186ProvenanceTests_fixtures:
             run_git(repository, "commit", "--quiet", "-m", "baseline")
             revision = run_git(repository, "rev-parse", "HEAD")
             part = repository / (
-                "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/"
+                "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/"
                 "Decomposed/Unexpected.cs"
             )
             part.parent.mkdir(parents=True)
             part.write_text("line one\n", encoding="utf-8")
             original_path = "Protocol/Authority.cs"
             part_path = (
-                "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/"
+                "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/"
                 "Decomposed/Unexpected.cs"
             )
             payload = {
@@ -626,7 +626,7 @@ class _Phase186ProvenanceTests_fixtures:
         payload = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
         record = payload["decomposedSources"][0]
         path = (
-            "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Protocol/"
+            "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/"
             "Decomposed/U2R2ProtocolV2Tests/DecoderAndDialect.cs"
         )
         raw = (ROOT / pathlib.PurePosixPath(path)).read_bytes()
@@ -659,7 +659,7 @@ class _Phase186ProvenanceTests_fixtures:
             repository = pathlib.Path(temporary)
             initialize_git_repository(repository)
             unknown = repository / (
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/"
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/"
                 "Decomposed/Unexpected.cs"
             )
             unknown.parent.mkdir(parents=True)
@@ -673,7 +673,7 @@ class _Phase186ProvenanceTests_fixtures:
         self.assertEqual(
             [
                 "unknown decomposed protocol source: "
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/"
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/"
                 "Decomposed/Unexpected.cs"
             ],
             errors,
@@ -693,7 +693,7 @@ class _Phase186ProvenanceTests_fixtures:
             initialize_git_repository(repository)
             run_git(repository, "config", "core.quotePath", "true")
             unknown = repository / (
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/"
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/"
                 "Decomposed/Unexpectedé.cs"
             )
             unknown.parent.mkdir(parents=True)
@@ -707,7 +707,7 @@ class _Phase186ProvenanceTests_fixtures:
         self.assertEqual(
             [
                 "unknown decomposed protocol source: "
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/"
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/"
                 "Decomposed/Unexpectedé.cs"
             ],
             errors,
@@ -729,7 +729,7 @@ class _Phase186ProvenanceTests_fixtures:
             run_git(repository, "config", "core.quotePath", "true")
             root = (
                 repository
-                / "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/Decomposed"
+                / "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Decomposed"
             )
             names = [
                 "Unexpected with spaces.cs",

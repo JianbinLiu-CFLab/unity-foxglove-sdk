@@ -5,7 +5,7 @@
 # Purpose: Synchronize ROS2 For Unity package Samples~ files into the
 # checked-in Unity demo project's imported sample copies.
 # Usage: python Scripts/samples/sync_ros2_samples.py --dry-run
-# Inputs: Packages/dev.unity2foxglove.ros2forunity/Samples~ and the
+# Inputs: Packages/ros2/dev.terun.ros2.native/Samples~ and the
 # imported Unity2Foxglove/Assets/Samples copy.
 # Outputs: Reports drift, or copies package sample files when --apply is set.
 
@@ -27,12 +27,12 @@ EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
 
 ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
-DEFAULT_PACKAGE_ROOT = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Samples~"
+DEFAULT_PACKAGE_ROOT = ROOT / "Packages" / "ros2" / "dev.terun.ros2.native" / "Samples~"
 
 
 def package_version(root: Path = ROOT) -> str:
     """Read the ROS2 For Unity package version from package.json."""
-    manifest = root / "Packages" / "dev.unity2foxglove.ros2forunity" / "package.json"
+    manifest = root / "Packages" / "ros2" / "dev.terun.ros2.native" / "package.json"
     with manifest.open("r", encoding="utf-8") as handle:
         return str(json.load(handle)["version"])
 

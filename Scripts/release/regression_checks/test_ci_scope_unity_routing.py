@@ -112,9 +112,9 @@ class CiScopeUnityRoutingTests(unittest.TestCase):
         both = ("foxglove-only", "rerun-only")
         for changed_path, modes, il2cpp in (
             ("Scripts/release/ci_scope.py", both, False),
-            ("Packages/dev.unity2foxglove.rerun/Editor/RerunManagerEditor.cs", ("rerun-only",), False),
-            ("Packages/dev.unity2foxglove.rerun/package.json", ("rerun-only",), True),
-            ("Packages/dev.unity2foxglove.sdk/package.json", ("foxglove-only",), True),
+            ("Packages/backends/dev.terun.rerun/Editor/RerunManagerEditor.cs", ("rerun-only",), False),
+            ("Packages/backends/dev.terun.rerun/package.json", ("rerun-only",), True),
+            ("Packages/backends/dev.terun.foxglove/package.json", ("foxglove-only",), True),
             (entrypoint, both, True),
         ):
             with self.subTest(path=changed_path):
@@ -146,8 +146,8 @@ class CiScopeUnityRoutingTests(unittest.TestCase):
 
     def test_unity_per_distro_graphics_and_rerun_routing(self) -> None:
         """Distro, graphics, and per-product outputs trigger only for their real dependencies."""
-        sdk = "Packages/dev.unity2foxglove.sdk"
-        rerun = "Packages/dev.unity2foxglove.rerun"
+        sdk = "Packages/backends/dev.terun.foxglove"
+        rerun = "Packages/backends/dev.terun.rerun"
         both = ("foxglove-only", "rerun-only")
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp) / "repo"
@@ -250,7 +250,7 @@ class CiScopeUnityRoutingTests(unittest.TestCase):
                     "Sensors/Imu/A", "Components/Publishing/FoxglovePublisherBase", "Components/Manager/TerunTransportCoordinator")),
                 (
                     "ros2 bridge skips the product gate",
-                    {"Packages/dev.unity2foxglove.ros2bridge/Runtime/A.cs": "x"},
+                    {"Packages/ros2/dev.terun.ros2.bridge/Runtime/A.cs": "x"},
                     dict(unity_required=True, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
@@ -335,7 +335,7 @@ class CiScopeUnityRoutingTests(unittest.TestCase):
                           if (ref_info := package_parts(referenced)) is not None}
             (local_project if owner is None else dependencies[owner]).update(local_refs)
 
-        rerun = "dev.unity2foxglove.rerun"
+        rerun = "dev.terun.rerun"
         reachable = set()
         pending = set(local_project)
         while pending:
@@ -386,8 +386,8 @@ class CiScopeUnityRoutingTests(unittest.TestCase):
             "Unity2Foxglove/Assets/Settings/PC_RPAsset.asset",
             "Unity2Foxglove/Packages/packages-lock.json",
             "Unity2Foxglove/ProjectSettings/GraphicsSettings.asset",
-            "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs",
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs",
+            "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs",
+            "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs",
             "Scripts/release/push_evidence.py",
             "Scripts/release/ci_scope.py",
             ".github/workflows/unity-compile.yml",
@@ -406,7 +406,7 @@ class CiScopeUnityRoutingTests(unittest.TestCase):
             'using NUnit.Framework; [Category("GraphicsAcceptance")] public sealed class FrameResizeCases '
             '{ [Test] public void Resizes() {} }\n'
         )
-        mcap = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Common/McapCompression.cs"
+        mcap = "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Common/McapCompression.cs"
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp)
             subprocess.run(["git", "init", "-q", str(repo)], check=True)

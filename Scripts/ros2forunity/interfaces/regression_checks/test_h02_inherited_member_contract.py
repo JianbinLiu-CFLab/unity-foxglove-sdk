@@ -1,10 +1,10 @@
 from pathlib import Path
 import unittest
 ROOT = Path.cwd()
-REFLECTION = ROOT / 'Packages/dev.unity2foxglove.ros2forunity/Editor/Native/Terun/TerunReflectionRos2CustomDtoShapeBuilder.cs'
-ROSLYN = ROOT / 'Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/TerunRoslynRos2CustomDtoShapeBuilder.cs'
-REFLECTION_MSG = ROOT / 'Packages/dev.unity2foxglove.ros2forunity/Editor/Native/Terun/TerunReflectionRos2MessageShapeBuilder.cs'
-ROSLYN_MSG = ROOT / 'Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/TerunRoslynRos2MessageShapeBuilder.cs'
+REFLECTION = ROOT / 'Packages/ros2/dev.terun.ros2.native/Editor/Native/Terun/TerunReflectionRos2CustomDtoShapeBuilder.cs'
+ROSLYN = ROOT / 'Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/TerunRoslynRos2CustomDtoShapeBuilder.cs'
+REFLECTION_MSG = ROOT / 'Packages/ros2/dev.terun.ros2.native/Editor/Native/Terun/TerunReflectionRos2MessageShapeBuilder.cs'
+ROSLYN_MSG = ROOT / 'Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/TerunRoslynRos2MessageShapeBuilder.cs'
 
 class H02019InheritedMemberContractTests(unittest.TestCase):
     """R4.1 regression contract."""

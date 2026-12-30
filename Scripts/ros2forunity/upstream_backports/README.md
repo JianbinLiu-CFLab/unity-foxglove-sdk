@@ -10,7 +10,7 @@ This directory stores narrowly scoped, hash-verified upstream C# source backport
 - After applying a patch, the applier verifies the SHA-256 digest of every patched file.
 - Backports apply in the order of `ACTIVE_BACKPORT_IDS`. When two of them change the same file, the base digest of the later one is the patched digest of the earlier one, so the package contains the last patched digest.
 - The package builders adapt some sources after the backports (`runtime_source_layout.py`). A backported file that is adapted this way also records the digest of the packaged result as `expectedPackagedSha256` (`packagedSha256` in the provenance).
-- Applied backports are recorded separately under `sourceBackports` in each runtime package's `RuntimeSupport/runtime-manifest.json` and mirrored into `Packages/dev.unity2foxglove.ros2forunity/Compliance/ros2-for-unity-adoption-manifest.json`.
+- Applied backports are recorded separately under `sourceBackports` in each runtime package's `RuntimeSupport/runtime-manifest.json` and mirrored into `Packages/ros2/dev.terun.ros2.native/Compliance/ros2-for-unity-adoption-manifest.json`.
 - Legacy whole-file overlays (`LOCAL_PATCH_OVERLAY_FILES`) remain empty and disabled.
 
 ## Active Backports

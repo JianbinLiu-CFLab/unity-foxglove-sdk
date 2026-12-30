@@ -122,6 +122,7 @@ def load_static_interface_identity(repository: pathlib.Path) -> StaticInterfaceI
     lock_path = (
         pathlib.Path(repository)
         / "Packages"
+        / "ros2"
         / INTERFACE_PACKAGE_ID
         / LOCK_RELATIVE_PATH
     )

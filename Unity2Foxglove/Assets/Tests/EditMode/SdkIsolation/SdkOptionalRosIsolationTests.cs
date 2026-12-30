@@ -14,7 +14,7 @@ namespace Unity2Foxglove.Tests.EditMode
     [Category("DirectoryValidationMigration")]
     public sealed class SdkOptionalRosIsolationTests
     {
-        private const string PackagePath = "Packages/dev.unity2foxglove.sdk/";
+        private const string PackagePath = "Packages/dev.terun.foxglove/";
         private const string ReservedNamespace = "internal sealed class ROS2 { }";
 
         [Test]
@@ -96,11 +96,8 @@ namespace Unity2Foxglove.Tests.EditMode
         {
             foreach (var file in assembly.sourceFiles)
             {
-                var path = file.Replace('\\', '/');
-                if (path.StartsWith(PackagePath, StringComparison.Ordinal))
-                    yield return Path.Combine(ProjectPath, "..", path);
-                else
-                    yield return file;
+                var physical = FileUtil.GetPhysicalPath(file.Replace('\\', '/'));
+                yield return string.IsNullOrEmpty(physical) ? file : physical;
             }
         }
 

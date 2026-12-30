@@ -4,7 +4,7 @@
 #
 # Purpose: Validate the optional ROS2 For Unity package boundary.
 # Usage: python Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package.py
-# Inputs: Packages/dev.unity2foxglove.ros2forunity package metadata and compliance manifest.
+# Inputs: Packages/ros2/dev.terun.ros2.native package metadata and compliance manifest.
 # Outputs: Prints package boundary checks and exits nonzero on failure.
 
 """Validate the optional ROS2 For Unity package boundary."""
@@ -37,8 +37,8 @@ ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
 if not (ROOT / "Packages").is_dir() or not (ROOT / "Scripts").is_dir():
     raise RuntimeError(f"unexpected repository root resolved from {__file__}: {ROOT}")
 
-PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity"
-CORE_PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.sdk"
+PACKAGE = ROOT / "Packages" / "ros2" / "dev.terun.ros2.native"
+CORE_PACKAGE = ROOT / "Packages" / "backends" / "dev.terun.foxglove"
 MANIFEST = PACKAGE / "Compliance" / "ros2-for-unity-adoption-manifest.json"
 RUNTIME_INVENTORY = PACKAGE / "Compliance" / "r2fu-jazzy-win64-runtime-inventory.json"
 RUNTIME_NOTICES = PACKAGE / "Compliance" / "r2fu-jazzy-win64-runtime-notices.md"

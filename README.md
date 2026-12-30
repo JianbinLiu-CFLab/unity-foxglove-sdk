@@ -19,7 +19,7 @@ Unity2Foxglove does not require ROS for its core WebSocket, MCAP, Replay, or Ter
 1. Add the package in Unity Package Manager with `Add package from disk...` and select:
 
    ```text
-   Packages/dev.unity2foxglove.sdk/package.json
+   Packages/backends/dev.terun.foxglove/package.json
    ```
 
    Or use the Git URL:
@@ -109,13 +109,13 @@ MessagePack input permits ordinary fields or exactly one `TerunStream<T>` per
 topic, not a mixed or multi-stream topology; multi-member directions must also
 share one normalized schedule.
 
-The normal Foxglove WebSocket path needs only `dev.unity2foxglove.sdk`. Add
-`dev.unity2foxglove.ros2bridge` for loopback sidecar publish and subscribe; it
+The normal Foxglove WebSocket path needs only `dev.terun.foxglove`. Add
+`dev.terun.ros2.bridge` for loopback sidecar publish and subscribe; it
 does not require R2FU. Add the optional R2FU facade and exactly one runtime
 only for direct in-process ROS2 Native input or output. The Bridge sidecar is
 manually operated and is not a remote gateway.
 
-See the [Terun user guide](Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md)
+See the [Terun user guide](Packages/backends/dev.terun.foxglove/Documentation~/en/07_Terun_Zero_Code_Publishing.md)
 for Subscribe, Providers, delivery intent, triggers, full duplex, and stream examples, and
 the [shared-emitter architecture](docs/research-shared-emitter-architecture.md)
 for the AOT boundary.
@@ -132,7 +132,7 @@ Foxglove owns interactive time. Unity applies ordered forward ranges during norm
 
 ## Package Combinations
 
-**Most projects need only `dev.unity2foxglove.sdk`.** It is the complete
+**Most projects need only `dev.terun.foxglove`.** It is the complete
 ROS-free product for Foxglove WebSocket streaming, Terun over WebSocket, MCAP
 recording/replay, sensors, and services. Add the independent optional Bridge
 package only when the project needs the loopback ROS2 sidecar.
@@ -145,26 +145,26 @@ packages resolved by that project's `Packages/manifest.json` are active.
 
 | Role | Package | Add it only when you need it |
 | --- | --- | --- |
-| Core | `dev.unity2foxglove.sdk` | Always, except for a Rerun project. This is the normal and sufficient Foxglove installation. |
-| ROS2 Bridge | `dev.unity2foxglove.ros2bridge` | Loopback sidecar ROS2 publish and subscribe. It depends only on the core SDK and does not require R2FU. |
-| Remote gateway | `dev.unity2foxglove.remotegateway.win64` | Preview Windows x64 Foxglove Cloud remote-access gateway. It depends on the core SDK and needs a Foxglove Pro or Enterprise plan. |
-| ROS2 facade | `dev.unity2foxglove.ros2forunity` | Direct native ROS2 communication through ROS2 For Unity. It depends on the core SDK but has no runtime by itself. |
+| Core | `dev.terun.foxglove` | Always, except for a Rerun project. This is the normal and sufficient Foxglove installation. |
+| ROS2 Bridge | `dev.terun.ros2.bridge` | Loopback sidecar ROS2 publish and subscribe. It depends only on the core SDK and does not require R2FU. |
+| Remote gateway | `dev.terun.foxglove.gateway.win64` | Preview Windows x64 Foxglove Cloud remote-access gateway. It depends on the core SDK and needs a Foxglove Pro or Enterprise plan. |
+| ROS2 facade | `dev.terun.ros2.native` | Direct native ROS2 communication through ROS2 For Unity. It depends on the core SDK but has no runtime by itself. |
 | ROS2 runtime | One of `dev.terun.ros2.runtime.humble.win64`, `dev.terun.ros2.runtime.jazzy.win64`, or `dev.terun.ros2.runtime.lyrical.win64` | Direct native ROS2 on Windows x64. Select exactly one distro. Lyrical Fast DDS versus Zenoh is a communication-mode setting, not another package. |
 | Custom interface source | `dev.terun.ros2.interfaces` | Native ROS2 for generated custom Terun DTOs. This is a locked source and schema package, not a runtime. |
 | Custom typesupport | The matching `dev.terun.ros2.interfaces.<distro>.win64` | Only with the custom-interface source package and its same-distro runtime. Select exactly one add-on. |
-| Rerun (separate product) | `dev.unity2foxglove.rerun` | Rerun Viewer streaming and `.rrd` recording without Foxglove. It does not use the core SDK and cannot be installed with it: compilation stops when a project contains both. |
+| Rerun (separate product) | `dev.terun.rerun` | Rerun Viewer streaming and `.rrd` recording without Foxglove. It does not use the core SDK and cannot be installed with it: compilation stops when a project contains both. |
 
 Choose one active set rather than accumulating packages:
 
 | Goal | Packages the Unity project must resolve | Do not add for this goal |
 | --- | --- | --- |
-| Normal Unity-to-Foxglove, Terun/WebSocket input, MCAP, or Replay | `dev.unity2foxglove.sdk` | Bridge and native ROS2 packages. |
-| Loopback ROS2 sidecar publish and subscribe | Core + `dev.unity2foxglove.ros2bridge` | R2FU facade, runtime, static interface, and typesupport packages. |
-| Windows x64 remote gateway | Core + `dev.unity2foxglove.remotegateway.win64` | ROS2 packages unless the project also has a separate native ROS2 need. |
-| Direct native ROS2 using packaged standard messages | Core + `dev.unity2foxglove.ros2forunity` + exactly one matching runtime | Custom interface and custom typesupport packages. |
+| Normal Unity-to-Foxglove, Terun/WebSocket input, MCAP, or Replay | `dev.terun.foxglove` | Bridge and native ROS2 packages. |
+| Loopback ROS2 sidecar publish and subscribe | Core + `dev.terun.ros2.bridge` | R2FU facade, runtime, static interface, and typesupport packages. |
+| Windows x64 remote gateway | Core + `dev.terun.foxglove.gateway.win64` | ROS2 packages unless the project also has a separate native ROS2 need. |
+| Direct native ROS2 using packaged standard messages | Core + `dev.terun.ros2.native` + exactly one matching runtime | Custom interface and custom typesupport packages. |
 | Direct native ROS2 using generated custom Terun DTOs | Core + facade + exactly one runtime + `dev.terun.ros2.interfaces` + the exact matching typesupport add-on | Every other runtime and every other typesupport add-on. |
 | Existing external ROS2 For Unity import | Core + facade + the external ROS2 For Unity runtime | All packaged `dev.terun.ros2.runtime.*` packages. |
-| Rerun Viewer or `.rrd` recordings | `dev.unity2foxglove.rerun` | Core and every package above. |
+| Rerun Viewer or `.rrd` recordings | `dev.terun.rerun` | Core and every package above. |
 
 From a repository checkout, compose the selected row before opening Unity. The
 command writes the required `file:` references into the target project's
@@ -179,10 +179,10 @@ file is a working combined-project example, not a list to copy wholesale. As
 a fallback, use Unity Package Manager's **Add package from disk...** command
 for each `Packages/<package-id>/package.json` in the selected row. The Rerun row has
 no profile, so always add that package with Package Manager. See the
-[Rerun package guide](Packages/dev.unity2foxglove.rerun/README.md).
+[Rerun package guide](Packages/backends/dev.terun.rerun/README.md).
 For Lyrical, choose `Zenoh (rmw_zenoh_cpp)` in the FoxgloveManager Inspector at
 **Data Transport > ROS 2 Native Runtime (R2FU) — Shared** before entering Play
-Mode. The [ROS2 For Unity package guide](Packages/dev.unity2foxglove.ros2forunity/README.md)
+Mode. The [ROS2 For Unity package guide](Packages/ros2/dev.terun.ros2.native/README.md)
 has the native-runtime prerequisites and switching details.
 
 Never resolve two packaged ROS2 runtimes, two custom typesupport add-ons, or a
@@ -208,17 +208,17 @@ The matrix below describes the maintained package paths. Each supported cell poi
 
 | Path | Standard messages out / in | Terun generated DTOs out / in | Terun custom interfaces | High-bandwidth outbound | High-bandwidth inbound | QoS control | RMW choice | Lifecycle and recovery |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Native R2FU (Windows x64) | Out: `sensor_msgs/msg/Image`, `CompressedImage`, `CameraInfo`, `PointCloud2`, and IMU/transform builders in `Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/`. In: `PointCloud2`, `CompressedImage`, and `Imu` bridges in the same directory; raw `Image` and generic standard-message inbound are not supported. | Supported in both directions by `Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/Ros2ForUnityTerunPublisherBackend.cs`, `Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/Ros2ForUnityTerunInboundBackend.cs`, and the native Terun lifecycle tests. | Supported only with the facade, one matching runtime, source package, and same-distro typesupport add-on; the readiness and catalog contracts are covered by `Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/TerunRos2NativeBoundaryTests.cs` and `Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/R2fuRuntimeCapabilityNormalizationTests.cs`. | IMU, camera, point cloud, and transform outbound paths are implemented by `Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuNativeBridge.cs`, the camera bindings, `Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs`, and `Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs`. | `PointCloud2` and `CompressedImage` use bounded latest-wins handoff; `Imu` uses a bounded FIFO handoff with a per-frame dispatch cap in `Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2InboundBridge.cs`, `Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCompressedImageInboundBridge.cs`, and `Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs`. At low Unity frame rates with sustained high-rate IMU input, the dispatch cap can let the FIFO grow and eventually drop oldest frames; drops are reported in bridge statistics. Transform inbound is not supported. | `Packages/dev.unity2foxglove.ros2forunity/Runtime/TerunRos2Qos.cs` and `Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/Ros2ForUnityNativeQosMapper.cs` expose default, sensor-data, and resolved QoS fields; bridge behavior tests cover resolution and mapping. | Fast DDS and Zenoh are selectable through the chosen R2FU runtime and the FoxgloveManager ROS2 Native Runtime setting; see the runtime package guide. Other RMW combinations are unverified. | `Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs`, `Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeRecovery.cs`, and each native bridge's cleanup path cover enable/disable, runtime loss, and teardown. |
-| `ros2bridge` loopback sidecar | Out: bundled CDR mappings for `sensor_msgs/msg/CompressedImage`, `CameraInfo`, and `PointCloud2` in `Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Mapping.cs` and the sensor CDR builders. In: no generic public standard-message subscriber; inbound is available through emitted Terun CDR bindings only, so arbitrary standard-message inbound is not supported. | Supported in both directions for DTO shapes accepted by the bridge analyzer and CDR emitter; `Ros2BridgeSampleDuplex.cs`, `BridgePackageBoundaryTests.cs`, and `TerunRos2CustomCdrBehaviorTests` exercise the generated publish/subscribe contract. | Not supported: the sidecar path does not load the R2FU typesupport add-on. The bridge boundary test explicitly keeps the bridge analyzer independent from `dev.unity2foxglove.ros2forunity`. | Camera and point cloud neutral DTOs map to CDR; Foxglove transform schemas use the generated CDR registries. A dedicated IMU mapping is not supported. | Dedicated high-bandwidth inbound is not supported on the sidecar path; use the native R2FU bridges or a future sidecar inbound extension. | Generated Terun contracts carry resolved QoS through `Ros2BridgeV2SessionCodec`; preparation and reconnect behavior are covered by `Ros2BridgePublisherPreparationTests`. | The Unity package does not select the sidecar process's RMW implementation; configure that process separately. Cross-RMW behavior is unverified here. | `Ros2BridgeRuntime`, `Ros2BridgeSessionState`, and generated-source registration provide reconnect, session retirement, and main-thread inbound pumping; live ROS2 sidecar acceptance remains unverified in hosted CI. |
+| Native R2FU (Windows x64) | Out: `sensor_msgs/msg/Image`, `CompressedImage`, `CameraInfo`, `PointCloud2`, and IMU/transform builders in `Packages/ros2/dev.terun.ros2.native/Runtime/Native/`. In: `PointCloud2`, `CompressedImage`, and `Imu` bridges in the same directory; raw `Image` and generic standard-message inbound are not supported. | Supported in both directions by `Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/Ros2ForUnityTerunPublisherBackend.cs`, `Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/Ros2ForUnityTerunInboundBackend.cs`, and the native Terun lifecycle tests. | Supported only with the facade, one matching runtime, source package, and same-distro typesupport add-on; the readiness and catalog contracts are covered by `Packages/backends/dev.terun.foxglove/Tests/Unit/Architecture/TerunRos2NativeBoundaryTests.cs` and `Packages/backends/dev.terun.foxglove/Tests/Unit/Ros2ForUnity/R2fuRuntimeCapabilityNormalizationTests.cs`. | IMU, camera, point cloud, and transform outbound paths are implemented by `Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityImuNativeBridge.cs`, the camera bindings, `Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs`, and `Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs`. | `PointCloud2` and `CompressedImage` use bounded latest-wins handoff; `Imu` uses a bounded FIFO handoff with a per-frame dispatch cap in `Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityPointCloud2InboundBridge.cs`, `Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCompressedImageInboundBridge.cs`, and `Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityImuInboundBridge.cs`. At low Unity frame rates with sustained high-rate IMU input, the dispatch cap can let the FIFO grow and eventually drop oldest frames; drops are reported in bridge statistics. Transform inbound is not supported. | `Packages/ros2/dev.terun.ros2.native/Runtime/TerunRos2Qos.cs` and `Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/Ros2ForUnityNativeQosMapper.cs` expose default, sensor-data, and resolved QoS fields; bridge behavior tests cover resolution and mapping. | Fast DDS and Zenoh are selectable through the chosen R2FU runtime and the FoxgloveManager ROS2 Native Runtime setting; see the runtime package guide. Other RMW combinations are unverified. | `Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs`, `Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityNativeBridgeRecovery.cs`, and each native bridge's cleanup path cover enable/disable, runtime loss, and teardown. |
+| `ros2bridge` loopback sidecar | Out: bundled CDR mappings for `sensor_msgs/msg/CompressedImage`, `CameraInfo`, and `PointCloud2` in `Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Mapping.cs` and the sensor CDR builders. In: no generic public standard-message subscriber; inbound is available through emitted Terun CDR bindings only, so arbitrary standard-message inbound is not supported. | Supported in both directions for DTO shapes accepted by the bridge analyzer and CDR emitter; `Ros2BridgeSampleDuplex.cs`, `BridgePackageBoundaryTests.cs`, and `TerunRos2CustomCdrBehaviorTests` exercise the generated publish/subscribe contract. | Not supported: the sidecar path does not load the R2FU typesupport add-on. The bridge boundary test explicitly keeps the bridge analyzer independent from `dev.terun.ros2.native`. | Camera and point cloud neutral DTOs map to CDR; Foxglove transform schemas use the generated CDR registries. A dedicated IMU mapping is not supported. | Dedicated high-bandwidth inbound is not supported on the sidecar path; use the native R2FU bridges or a future sidecar inbound extension. | Generated Terun contracts carry resolved QoS through `Ros2BridgeV2SessionCodec`; preparation and reconnect behavior are covered by `Ros2BridgePublisherPreparationTests`. | The Unity package does not select the sidecar process's RMW implementation; configure that process separately. Cross-RMW behavior is unverified here. | `Ros2BridgeRuntime`, `Ros2BridgeSessionState`, and generated-source registration provide reconnect, session retirement, and main-thread inbound pumping; live ROS2 sidecar acceptance remains unverified in hosted CI. |
 
 ## Documentation
 
 | Goal | Document |
 | --- | --- |
-| Install and use the reusable package | [Package documentation](Packages/dev.unity2foxglove.sdk/Documentation~/README.md) |
+| Install and use the reusable package | [Package documentation](Packages/backends/dev.terun.foxglove/Documentation~/README.md) |
 | Run the full Unity demo | [Demo project guide](Unity2Foxglove/README.md) |
-| Import the minimal sample | [Basic Visualization](Packages/dev.unity2foxglove.sdk/Samples~/BasicVisualization/README.md) |
-| Import the full sample | [Full Demo Visualization](Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/README.md) |
+| Import the minimal sample | [Basic Visualization](Packages/backends/dev.terun.foxglove/Samples~/BasicVisualization/README.md) |
+| Import the full sample | [Full Demo Visualization](Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/README.md) |
 | Understand subsystem boundaries | [Architecture patterns](docs/architecture-patterns.md) |
 | See completed and remaining work | [Roadmap](ROADMAP.md) |
 
@@ -240,7 +240,7 @@ Release and compliance: [v1.9.8 release notes](docs/releases/RELEASE_NOTES_v1.9.
 - WSS can load a project-supplied PFX. Verify generated CA fingerprints before trusting them.
 - The shared query token is suitable only as a lightweight trusted-local/LAN gate.
 - Do not expose parameter, service, client-publish, or replay-control surfaces to an untrusted network without an external production security boundary.
-- Native ROS2 For Unity inbound bridges trust every participant that can publish their topics. The RMW allocates incoming messages before SDK size checks run, so use publisher authorization such as SROS2 and a verified RMW size limit when publishers are not trusted. See the [ROS2 For Unity IMU inbound security boundary](Packages/dev.unity2foxglove.ros2forunity/README.md#imu-inbound-security-boundary).
+- Native ROS2 For Unity inbound bridges trust every participant that can publish their topics. The RMW allocates incoming messages before SDK size checks run, so use publisher authorization such as SROS2 and a verified RMW size limit when publishers are not trusted. See the [ROS2 For Unity IMU inbound security boundary](Packages/ros2/dev.terun.ros2.native/README.md#imu-inbound-security-boundary).
 
 ## Contributor Verification
 

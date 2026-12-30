@@ -120,7 +120,7 @@ def _coverage(checks: list[audit_lib.Check], output: Path, workstream: str, term
 
 def _w2_mutation(checks: list[audit_lib.Check], output: Path) -> None:
     """Require camera resize acceptance to fail when retired render textures release immediately."""
-    source = audit_lib.ROOT / "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs"
+    source = audit_lib.ROOT / "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs"
     evidence = output / "logs" / "w2-mutation.log"
     command = [
         sys.executable,
@@ -160,7 +160,7 @@ def _w2_mutation(checks: list[audit_lib.Check], output: Path) -> None:
 
 def _w3_mutation(checks: list[audit_lib.Check], output: Path) -> None:
     """Require the elapsed-physics-time test to fail under nominal-tick mutation."""
-    source = audit_lib.ROOT / "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs"
+    source = audit_lib.ROOT / "Packages/backends/dev.terun.foxglove/Runtime/Sensors/Lidar/VirtualLidar.cs"
     evidence = output / "logs" / "w3-mutation.log"
     command = [
         sys.executable,
