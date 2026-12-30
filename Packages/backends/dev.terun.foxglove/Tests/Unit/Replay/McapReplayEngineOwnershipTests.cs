@@ -6,6 +6,7 @@
 
 using System;
 using System.IO;
+using System.Reflection;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
@@ -56,8 +57,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
 
                 var engine = new McapReplayEngine();
                 engine.Load(path);
+                var readerField = typeof(McapReplayEngine).GetField("_reader", BindingFlags.Instance | BindingFlags.NonPublic);
+                var bufferField = typeof(McapReader).GetField("_recordContentBuffer", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.NotNull(readerField);
+                Assert.NotNull(bufferField);
+                var reader = Assert.IsType<McapReader>(readerField.GetValue(engine));
+                Assert.NotNull(bufferField.GetValue(reader));
+
                 engine.Dispose();
 
+                Assert.Null(bufferField.GetValue(reader));
                 using var exclusive = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
                 Assert.True(exclusive.Length > 0);
             }

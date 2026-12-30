@@ -5,6 +5,7 @@
 // Purpose: CRC32 null rejection and lazy McapDecodedMessage.Problems behavior tests.
 
 using System;
+using System.Reflection;
 using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Util;
 using Xunit;
@@ -15,22 +16,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
     public sealed class McapDecodeLazyProblemTests
     {
         [Fact]
-                public void Crc32ByteArrayOverloadRejectsNull()
-                {
-                    Assert.Throws<ArgumentNullException>(() => Crc32Helper.Compute((byte[])null));
-                }
+        public void Crc32ByteArrayOverloadRejectsNull()
+        {
+            Assert.Throws<ArgumentNullException>(() => Crc32Helper.Compute((byte[])null));
+        }
 
         [Fact]
-                public void McapDecodedMessageProblemsAreLazyUntilNeeded()
-                {
-                    var decoded = new McapDecodedMessage
-                    {
-                        Payload = McapDecodedPayload.Raw(Array.Empty<byte>())
-                    };
+        public void McapDecodedMessageProblemsAreLazyUntilNeeded()
+        {
+            var decoded = new McapDecodedMessage
+            {
+                Payload = McapDecodedPayload.Raw(Array.Empty<byte>())
+            };
 
-                    Assert.Empty(decoded.Problems);
-                    decoded.Problems.Add(new McapDecodeProblem { Code = "phase173-086" });
-                    Assert.Single(decoded.Problems);
-                }
+            var backingField = typeof(McapDecodedMessage).GetField("_problems", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(backingField);
+            Assert.Null(backingField.GetValue(decoded));
+            Assert.False(decoded.IsDecoded);
+            Assert.Null(backingField.GetValue(decoded));
+
+            Assert.Empty(decoded.Problems);
+            Assert.NotNull(backingField.GetValue(decoded));
+            decoded.Problems.Add(new McapDecodeProblem { Code = "lazy-decode" });
+            Assert.Single(decoded.Problems);
+        }
     }
 }

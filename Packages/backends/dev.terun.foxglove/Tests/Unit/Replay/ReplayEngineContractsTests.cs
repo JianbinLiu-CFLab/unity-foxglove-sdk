@@ -50,6 +50,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
             Assert.NotEmpty(snapshotMethods);
             RoslynNegativeContractAssert.AssertNoInvocation(snapshotMethods, "OrderBy");
             RoslynNegativeContractAssert.AssertNoInvocation(snapshotMethods, "ThenBy");
+
+            var resetMethods = replayRoots
+                .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "ResetLoadedState"))
+                .ToArray();
+            Assert.NotEmpty(resetMethods);
+            var readerDisposeExpr = SyntaxFactory.ParseExpression("_reader?.Dispose()");
+            var streamDisposeExpr = SyntaxFactory.ParseExpression("_stream?.Dispose()");
+            foreach (var reset in resetMethods)
+            {
+                var calls = reset.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>().ToArray();
+                var readerDispose = calls.FirstOrDefault(c => SyntaxFactory.AreEquivalent(c, readerDisposeExpr));
+                var streamDispose = calls.FirstOrDefault(c => SyntaxFactory.AreEquivalent(c, streamDisposeExpr));
+                Assert.NotNull(readerDispose);
+                Assert.NotNull(streamDispose);
+                Assert.True(
+                    readerDispose.SpanStart < streamDispose.SpanStart,
+                    "McapReplayEngine.ResetLoadedState must dispose _reader before _stream.");
+            }
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> ParseWithPartials(string primaryRelativePath)
