@@ -14,6 +14,7 @@ from collections import Counter
 from functools import partial
 from pathlib import Path
 from . import audit_lib
+from . import base_paths
 from . import csharp_source
 
 FIELD_DECLARATION_PATTERN = csharp_source.FIELD_DECLARATION_PATTERN
@@ -160,16 +161,6 @@ def _bound_lifecycle_refs(
 ) -> tuple[list[str], list[str]]:
     """Return lock and lifecycle references bound to declared owner fields."""
     return csharp_source.bound_lifecycle_refs(text, relative, masked_text, scopes, field_names, LIFETIME_WORDS, approved_method_signatures)
-
-
-def _owner_base_paths(owner: str, base_revision: str) -> set[str] | None:
-    """Return owner paths of the audit base and the new paths that the base itself lists for owner files that are gone now."""
-    try:
-        tracked = set(_git_output(["git", "ls-tree", "-r", "--name-only", base_revision, "--", OWNER_PATH_PREFIXES[owner], OWNER_RENAMES_REL]).splitlines())
-        renames = json.loads(_git_output(["git", "show", f"{base_revision}:{OWNER_RENAMES_REL}"])) if OWNER_RENAMES_REL in tracked else {}
-    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        return None
-    return tracked | {new for old, new in renames.items() if old in tracked and not (audit_lib.ROOT / old).is_file()}
 
 
 def _writer_refs(
@@ -553,7 +544,7 @@ def _canonical_test_source_issues(base_sha: str) -> list[str]:
         return issues
     source_text = source_path.read_text(encoding="utf-8", errors="replace")
     project_text = project_path.read_text(encoding="utf-8", errors="replace")
-    issues.extend(csharp_source.imported_project_issues(project_path, project_text, audit_lib.ROOT, lambda relative: _git_output(["git", "show", f"{base_sha}:{relative}"])))
+    issues.extend(csharp_source.imported_project_issues(project_path, project_text, audit_lib.ROOT, lambda relative: base_paths.read_base(base_sha, relative, _git_output)))
     if not re.search(rf"\bnamespace\s+{re.escape(CANONICAL_TEST_NAMESPACE)}\b", source_text):
         issues.append("canonical namespace missing")
     if not re.search(rf"\bclass\s+{re.escape(CANONICAL_TEST_CLASS)}\b", source_text):
@@ -564,8 +555,8 @@ def _canonical_test_source_issues(base_sha: str) -> list[str]:
     if '**/*.cs' not in project_text:
         issues.append("unit project does not include the canonical test tree")
     try:
-        base_source = _git_output(["git", "show", f"{base_sha}:{TEST_REL}"])
-        base_project = _git_output(["git", "show", f"{base_sha}:{TEST_PROJECT_REL}"])
+        base_source = base_paths.read_base(base_sha, TEST_REL, _git_output)
+        base_project = base_paths.read_base(base_sha, TEST_PROJECT_REL, _git_output)
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
         issues.append(f"canonical base unavailable:{exc}")
     else:
@@ -779,8 +770,8 @@ def _owner_map(base_sha: str | None = None) -> audit_lib.Check:
     files = [Path(path) for path in _git_output(["git", "ls-files", "*.cs"]).splitlines() if _is_production_source(path)]
     payload: dict[str, object] = {}
     for owner, pattern in OWNER_PATTERNS.items():
-        base_paths = _owner_base_paths(owner, base_revision)
-        if base_paths is None:
+        trusted_paths = base_paths.owner_base_paths(OWNER_PATH_PREFIXES[owner], OWNER_RENAMES_REL, base_revision, audit_lib.ROOT, _git_output)
+        if trusted_paths is None:
             return _check(
                 "197-W1-ownermap",
                 "Plan/197... § 2 W1.2 and Appendix B",
@@ -797,7 +788,7 @@ def _owner_map(base_sha: str | None = None) -> audit_lib.Check:
             if not filename_match:
                 continue
             text = (audit_lib.ROOT / path).read_text(encoding="utf-8", errors="replace")
-            if path.as_posix() in base_paths and _owner_source_is_canonical(path, owner, _mask_csharp_source(text)):
+            if path.as_posix() in trusted_paths and _owner_source_is_canonical(path, owner, _mask_csharp_source(text)):
                 matched.append(path)
             elif csharp_source.source_declares_type(_mask_csharp_source(text), {owner}):
                 untrusted_files.append(path.as_posix())
@@ -805,7 +796,7 @@ def _owner_map(base_sha: str | None = None) -> audit_lib.Check:
         for path in files:
             if path.name in support_names and path not in matched:
                 text = (audit_lib.ROOT / path).read_text(encoding="utf-8", errors="replace")
-                if path.as_posix() in base_paths and _owner_source_is_canonical(path, owner, _mask_csharp_source(text)):
+                if path.as_posix() in trusted_paths and _owner_source_is_canonical(path, owner, _mask_csharp_source(text)):
                     matched.append(path)
                 elif csharp_source.source_declares_type(_mask_csharp_source(text), {owner, *(Path(name).stem for name in support_names)}):
                     untrusted_files.append(path.as_posix())
