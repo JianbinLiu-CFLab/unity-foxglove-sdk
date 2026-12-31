@@ -25,7 +25,7 @@ from typing import Any, BinaryIO
 
 import psutil
 
-from Scripts.smoke.terun import phase184_profile_acceptance as process_support
+from Scripts.smoke.terun import terun_profile_acceptance as process_support
 from Scripts.smoke.terun import ros2_bridge_acceptance_protocol as protocol
 from Scripts.smoke.terun import ros2_bridge_build as bridge_build
 from Scripts.smoke.terun import ros2_bridge_live_peer as live_peer

@@ -22,8 +22,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         public void AcceptanceThrottlesStableTransportClientEvidence()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
-                + "Phase184TerunProfileAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunProfileAcceptance/"
+                + "TerunProfileAcceptance.cs");
             var syntaxRoot = CSharpSyntaxTree.ParseText(source).GetRoot();
 
             Assert.True(syntaxRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
@@ -45,10 +45,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 
             var acceptance = syntaxRoot.DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
-                .Single(type => type.Identifier.ValueText == "Phase184TerunProfileAcceptance");
+                .Single(type => type.Identifier.ValueText == "TerunProfileAcceptance");
             var routeBase = syntaxRoot.DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
-                .Single(type => type.Identifier.ValueText == "Phase184AcceptanceRoute");
+                .Single(type => type.Identifier.ValueText == "TerunProfileAcceptanceRoute");
 
             var transportMaximum = acceptance.Members
                 .OfType<FieldDeclarationSyntax>()
@@ -176,7 +176,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.True(emitBinaries.Any(b => b.IsKind(SyntaxKind.AddExpression) && SyntaxFactory.AreEquivalent(b.Right, SyntaxFactory.ParseExpression("_selectedCase")))
                 && emitMethod.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression) && string.Equals(lit.Token.ValueText, "case=", StringComparison.Ordinal)));
             Assert.True(emitMethod.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
-                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("Phase184AcceptanceText.SafeMarker(_runToken)")))
+                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("TerunProfileAcceptanceText.SafeMarker(_runToken)")))
                 && emitMethod.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression) && string.Equals(lit.Token.ValueText, " token=", StringComparison.Ordinal)));
             Assert.True(emitMethod.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression) && string.Equals(lit.Token.ValueText, " active=", StringComparison.Ordinal))
                 && emitMethod.DescendantNodes().OfType<IdentifierNameSyntax>().Any(id => string.Equals(id.Identifier.ValueText, "active", StringComparison.Ordinal)));
@@ -185,7 +185,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 
             var decision = syntaxRoot.DescendantNodes()
                 .OfType<StructDeclarationSyntax>()
-                .Single(type => type.Identifier.ValueText == "Phase184TransportClientMarkerDecision");
+                .Single(type => type.Identifier.ValueText == "TerunProfileClientMarkerDecision");
             Assert.True(decision.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.ReadOnlyKeyword)));
             Assert.True(acceptance.Members.OfType<FieldDeclarationSyntax>().Any(field =>
                 field.Declaration.Variables.Any(variable => variable.Identifier.ValueText == "_transportClientMarkerState")
@@ -197,11 +197,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 
             foreach (var (typeName, fieldName) in new[]
                      {
-                         ("Phase184FoxgloveProfileRoute", "_foxgloveProfile"),
-                         ("Phase184MultiTargetRoute", "_multiTarget"),
-                         ("Phase184DegradedTargetRoute", "_degradedTarget"),
-                         ("Phase184QosContractRoute", "_qosContract"),
-                         ("Phase184StreamRoute", "_stream"),
+                         ("TerunProfileFoxgloveRoute", "_foxgloveProfile"),
+                         ("TerunProfileMultiTargetRoute", "_multiTarget"),
+                         ("TerunProfileDegradedTargetRoute", "_degradedTarget"),
+                         ("TerunProfileQosContractRoute", "_qosContract"),
+                         ("TerunProfileStreamRoute", "_stream"),
                      })
             {
                 Assert.True(acceptance.Members.OfType<FieldDeclarationSyntax>().Any(f =>
@@ -217,9 +217,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         public void TransportClientMarkerStateRejectsTornAndUnstablePairs()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
-                + "Phase184TerunProfileAcceptance.cs");
-            var probe = new Phase184TransportClientMarkerStateProbe(source, 8);
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunProfileAcceptance/"
+                + "TerunProfileAcceptance.cs");
+            var probe = new TerunProfileClientMarkerStateProbe(source, 8);
 
             Assert.True(probe.KindType.IsEnum);
             Assert.True(probe.DecisionType.IsValueType);

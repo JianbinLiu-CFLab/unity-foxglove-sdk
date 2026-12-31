@@ -286,7 +286,7 @@ class _WorkflowContractTests:
             "Scripts.smoke.test_core_smoke_scripts",
             "Scripts.smoke.ros2.regression_checks.test_lyrical_zenoh_player_smoke",
             "Scripts.smoke.ros2.regression_checks.test_ros2_windows_env",
-            "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
+            "Scripts.smoke.terun.regression_checks.test_terun_messagepack_probe",
             "Scripts.smoke.terun.regression_checks.test_ros2_bridge_manual",
             "Scripts.validation.conformance.regression_checks.test_conformance_validators",
             "Scripts.validation.conformance.regression_checks.test_conformance_script_documentation",

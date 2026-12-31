@@ -148,22 +148,22 @@ PHASE181_ROS2_LINUX_PEER_REGRESSION = (
     "Scripts.smoke.ros2.regression_checks.test_custom_ros2_linux_peer"
 )
 PHASE184_PROFILE_ACCEPTANCE_PROTOCOL_REGRESSION = (
-    "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance_protocol"
+    "Scripts.smoke.terun.regression_checks.test_terun_profile_acceptance_protocol"
 )
 PHASE184_PROFILE_ACCEPTANCE_ORCHESTRATOR_REGRESSION = (
-    "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance"
+    "Scripts.smoke.terun.regression_checks.test_terun_profile_acceptance"
 )
 PHASE184_FOXGLOVE_DESKTOP_LIVE_PROTOCOL_REGRESSION = (
-    "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_protocol"
+    "Scripts.smoke.terun.regression_checks.test_foxglove_desktop_live_protocol"
 )
 PHASE184_FOXGLOVE_CLI_INSTALL_REGRESSION = (
-    "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_cli_install"
+    "Scripts.smoke.terun.regression_checks.test_foxglove_cli_install"
 )
 PHASE184_WINDOWS_JOB_OWNER_REGRESSION = (
-    "Scripts.smoke.terun.regression_checks.test_phase184_windows_job_owner"
+    "Scripts.smoke.terun.regression_checks.test_windows_job_owner"
 )
 PHASE184_FOXGLOVE_DESKTOP_LIVE_ACCEPTANCE_REGRESSION = (
-    "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_acceptance"
+    "Scripts.smoke.terun.regression_checks.test_foxglove_desktop_live_acceptance"
 )
 PHASE186_BRIDGE_TOOLING_REGRESSIONS = (
     "Scripts.smoke.terun.regression_checks.test_ros2_bridge_acceptance_protocol",
@@ -220,7 +220,7 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.smoke.test_core_smoke_scripts",
     "Scripts.smoke.ros2.regression_checks.test_lyrical_zenoh_player_smoke",
     "Scripts.smoke.ros2.regression_checks.test_ros2_windows_env",
-    "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
+    "Scripts.smoke.terun.regression_checks.test_terun_messagepack_probe",
     "Scripts.smoke.terun.regression_checks.test_ros2_bridge_manual",
     "Scripts.validation.conformance.regression_checks.test_conformance_validators",
     "Scripts.validation.conformance.regression_checks.test_conformance_script_documentation",
