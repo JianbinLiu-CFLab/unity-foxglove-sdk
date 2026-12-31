@@ -12,6 +12,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
@@ -47,7 +48,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 Assert.True(headerLines.Any(l => l.Trim().StartsWith("// Purpose:", StringComparison.Ordinal)));
             }
 
-            UnitPublisherTimelineEvidenceAndClosureContractsTests.EnforcePointCloudDiagnosticsPartialBoundary();
+            PointCloudPartialBoundaryHelper.EnforcePointCloudDiagnosticsPartialBoundary();
         }
 
         private static string Text(string relativePath)

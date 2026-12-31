@@ -16,6 +16,7 @@ using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
@@ -40,7 +41,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Fact]
         public void PublishPanelValidatesTheMaintainedCatalogFieldNames()
         {
-            UnitSourceCompositionAndBoundaryContractsTests.EnforceTerunPublishPanelCatalogFieldTypes();
+            TerunCatalogBoundaryHelper.EnforceTerunPublishPanelCatalogFieldTypes();
             PackageToolingAstContractsTests.EnforcePublishPanelNoLegacyContractFields();
         }
 
@@ -114,7 +115,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Fact]
         public void ManagerCatalogReadsOneFrozenSnapshotWithEffectiveProviderGating()
         {
-            UnitSourceCompositionAndBoundaryContractsTests.EnforceTerunManagerSubscriptionCatalogSnapshot();
+            TerunCatalogBoundaryHelper.EnforceTerunManagerSubscriptionCatalogSnapshot();
             Unity.FoxgloveSDK.UnitTests.Terun.TerunBoundaryContractsTests.EnforceManagerCatalogSnapshotNoLegacyPolicyReads();
         }
 
