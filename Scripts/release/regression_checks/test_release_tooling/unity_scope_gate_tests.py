@@ -233,6 +233,31 @@ class _UnityScopeGateTests:
         self.assertNotIn("Checkout pull request head for read-only scope detection", workflow)
         self.assertNotIn("Fetch trusted pull request base", workflow)
 
+    def test_unity_required_accepts_inline_tests_only_when_compile_job_succeeded(self) -> None:
+        """Inline Unity test completion satisfies unity-required only alongside a green unity-compile."""
+        for label, inline, unity_result, test_result, expect_ok in (
+            ("inline pass", "true", "success", "skipped", True),
+            ("inline compile failed", "true", "failure", "skipped", False),
+            ("not inline with skipped tests", "false", "success", "skipped", False),
+            ("empty inline with skipped tests", "", "success", "skipped", False),
+            ("separate pass", "false", "success", "success", True),
+        ):
+            with self.subTest(label=label):
+                res = run_unity_gate_step(
+                    ROOT, "unity_required", EVENT_NAME="pull_request", SCOPE_RESULT="success",
+                    PR_DRAFT="false", HEAD_REPOSITORY="o/r", BASE_REPOSITORY="o/r",
+                    GITHUB_ACTOR="owner", REPOSITORY_OWNER="owner", RUNNER_ENABLED="enabled",
+                    UNITY_REQUIRED="true", GRAPHICS_REQUIRED="false",
+                    DISTRO_REQUIRED="false", RERUN_REQUIRED="false",
+                    UNITY_RESULT=unity_result, TEST_RESULT=test_result, TEST_INLINE=inline,
+                    DISTRO_RESULT="skipped", RERUN_RESULT="skipped",
+                )
+                if expect_ok:
+                    self.assertEqual(0, res.returncode, res.stderr)
+                    self.assertEqual("UNITY_GATE_PASS", res.stdout.strip())
+                else:
+                    self.assertNotEqual(0, res.returncode)
+
     def test_unity_scope_disables_rename_detection(self) -> None:
         """Renames must report both paths so moving compiled code cannot bypass the gate."""
         with tempfile.TemporaryDirectory() as temp:

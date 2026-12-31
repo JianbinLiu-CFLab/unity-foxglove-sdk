@@ -105,7 +105,9 @@ jobs:
               && github.event.pull_request.head.repo.full_name == github.repository
               && github.actor == github.repository_owner))
     runs-on: [self-hosted, Windows, X64, unity2foxglove-phase186-live]
-    timeout-minutes: 90
+    timeout-minutes: 150
+    outputs:
+      tests_inline: ${{ steps.inline_tests_done.outputs.inline }}
     steps:
       - &require_node24_runner
         name: Require Node 24-capable Actions runner
@@ -173,6 +175,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check --no-input psutil==7.0.0
 
       - name: Run exact Unity batch import and compile gate
+        id: batch_compile
         shell: pwsh
         run: python -B Scripts/release/run_unity_batch_compile.py --project-path Unity2Foxglove --timeout-seconds 3600
 
@@ -184,11 +187,150 @@ jobs:
           path: build/unity-batch-compile
           if-no-files-found: warn
 
+      - name: Select inline Unity test execution mode
+        id: tests_mode
+        if: >-
+          steps.batch_compile.outcome == 'success'
+          && needs.unity_scope.outputs.distro_compile == 'false'
+          && needs.unity_scope.outputs.rerun_integration == 'false'
+        shell: pwsh
+        run: Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value 'inline=true' -Encoding utf8
+
+      - name: Require preinstalled .NET 10 SDK
+        if: steps.tests_mode.outputs.inline == 'true' && needs.unity_scope.outputs.packaged_typesupport == 'true'
+        shell: pwsh
+        run: |
+          $dotnetPath = (Get-Command dotnet -ErrorAction Stop).Source
+          Write-Host "Using dotnet: $dotnetPath"
+          $version = dotnet --version
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to query dotnet --version (exit $LASTEXITCODE)."
+          }
+          Write-Host "Default dotnet SDK version: $version"
+          $sdks = dotnet --list-sdks
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to query dotnet --list-sdks (exit $LASTEXITCODE)."
+          }
+          $sdks
+          if (-not ($sdks | Where-Object { $_ -match '^10\.' })) {
+            throw '.NET 10 SDK is required on the self-hosted runner.'
+          }
+
+      - name: Verify Jazzy packaged typesupport on the runner path (inline)
+        id: inline_jazzy_typesupport
+        if: steps.tests_mode.outputs.inline == 'true' && needs.unity_scope.outputs.packaged_typesupport == 'true'
+        shell: pwsh
+        run: python -B Scripts/smoke/ros2/run_packaged_typesupport.py --distro jazzy
+
+      - name: Run Unity EditMode tests (inline)
+        id: inline_editmode_tests
+        if: >-
+          !cancelled()
+          && steps.tests_mode.outputs.inline == 'true'
+          && (needs.unity_scope.outputs.packaged_typesupport != 'true' || steps.inline_jazzy_typesupport.outcome == 'success')
+        shell: pwsh
+        env:
+          U2F_R2FU_TEST_RMW: ${{ needs.unity_scope.outputs.packaged_typesupport == 'true' && 'rmw_fastrtps_cpp' || '' }}
+        run: >-
+          python -B Scripts/release/run_unity_tests.py
+          --project-path Unity2Foxglove
+          --test-platform EditMode
+          --test-results build/unity-tests/editmode/results.xml
+          --log-file build/unity-tests/editmode/unity.log
+          --timeout-seconds 3600
+          --test-category "!GraphicsAcceptance"
+          --nographics
+
+      - name: Run Unity PlayMode tests (inline)
+        id: inline_playmode_tests
+        if: >-
+          always()
+          && !cancelled()
+          && steps.tests_mode.outputs.inline == 'true'
+          && (needs.unity_scope.outputs.packaged_typesupport != 'true' || steps.inline_jazzy_typesupport.outcome == 'success')
+        shell: pwsh
+        env:
+          U2F_R2FU_TEST_RMW: ${{ needs.unity_scope.outputs.packaged_typesupport == 'true' && 'rmw_fastrtps_cpp' || '' }}
+        run: >-
+          python -B Scripts/release/run_unity_tests.py
+          --project-path Unity2Foxglove
+          --test-platform PlayMode
+          --test-results build/unity-tests/playmode/results.xml
+          --log-file build/unity-tests/playmode/unity.log
+          --timeout-seconds 3600
+          --test-category "!^(GraphicsAcceptance|ReplayReadinessExperiment)$"
+          --nographics
+
+      - name: Verify migrated EditMode behavior tests (inline)
+        id: inline_verify_editmode
+        if: steps.inline_editmode_tests.outcome == 'success'
+        shell: pwsh
+        run: python -I -B Scripts/validation/verify_required_behavior_runs.py unity-editmode build/unity-tests/editmode/results.xml
+
+      - name: Verify migrated PlayMode behavior tests (inline)
+        id: inline_verify_playmode
+        if: steps.inline_playmode_tests.outcome == 'success'
+        shell: pwsh
+        run: python -I -B Scripts/validation/verify_required_behavior_runs.py unity-playmode build/unity-tests/playmode/results.xml
+
+      - name: Run Unity graphics acceptance tests (inline)
+        id: inline_graphics_acceptance
+        if: >-
+          !cancelled()
+          && steps.tests_mode.outputs.inline == 'true'
+          && needs.unity_scope.outputs.graphics_required == 'true'
+          && (needs.unity_scope.outputs.packaged_typesupport != 'true' || steps.inline_jazzy_typesupport.outcome == 'success')
+        shell: pwsh
+        run: >-
+          python -B Scripts/release/run_unity_tests.py
+          --project-path Unity2Foxglove
+          --test-platform PlayMode
+          --test-category GraphicsAcceptance
+          --test-results build/unity-tests/graphics/playmode/results.xml
+          --log-file build/unity-tests/graphics/playmode/unity.log
+          --timeout-seconds 3600
+
+      - name: Upload Unity graphics acceptance diagnostics (inline)
+        if: >-
+          always() && (steps.inline_graphics_acceptance.outcome == 'success'
+          || steps.inline_graphics_acceptance.outcome == 'failure' || steps.inline_graphics_acceptance.outcome == 'cancelled')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unity-graphics-tests-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/unity-tests/graphics
+          if-no-files-found: warn
+
+      - name: Upload Unity Test Runner diagnostics (inline)
+        if: always() && steps.tests_mode.outputs.inline == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unity-tests-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/unity-tests
+            build/smoke/ros2/packaged-typesupport/jazzy/*.log
+          if-no-files-found: warn
+
+      - name: Mark inline Unity tests passed
+        id: inline_tests_done
+        if: >-
+          !cancelled()
+          && steps.tests_mode.outputs.inline == 'true'
+          && steps.batch_compile.outcome == 'success'
+          && steps.inline_editmode_tests.outcome == 'success'
+          && steps.inline_playmode_tests.outcome == 'success'
+          && steps.inline_verify_editmode.outcome == 'success'
+          && steps.inline_verify_playmode.outcome == 'success'
+          && (needs.unity_scope.outputs.graphics_required != 'true' || steps.inline_graphics_acceptance.outcome == 'success')
+          && (needs.unity_scope.outputs.packaged_typesupport != 'true' || steps.inline_jazzy_typesupport.outcome == 'success')
+        shell: pwsh
+        run: Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value 'inline=true' -Encoding utf8
+
   unity-tests:
     name: unity-tests
     needs: [unity_scope, unity_compile, unity_distro_compile, unity_rerun_integration]
     if: >-
       needs.unity_compile.result == 'success'
+      && needs.unity_compile.outputs.tests_inline != 'true'
       && !cancelled()
       && vars.UNITY_SELF_HOSTED_RUNNER == 'enabled'
       && (github.event_name != 'pull_request'
@@ -619,6 +761,7 @@ jobs:
           GRAPHICS_REQUIRED: ${{ needs.unity_scope.outputs.graphics_required }}
           UNITY_RESULT: ${{ needs.unity_compile.result }}
           TEST_RESULT: ${{ needs['unity-tests'].result }}
+          TEST_INLINE: ${{ needs.unity_compile.outputs.tests_inline }}
           DISTRO_RESULT: ${{ needs.unity_distro_compile.result }}
           DISTRO_REQUIRED: ${{ needs.unity_scope.outputs.distro_compile }}
           RERUN_RESULT: ${{ needs.unity_rerun_integration.result }}
@@ -683,7 +826,7 @@ jobs:
             echo "::error::unity-rerun-integration result: $RERUN_RESULT"
             exit 1
           fi
-          if [ "$UNITY_REQUIRED" = "true" ] && [ "$TEST_RESULT" != "success" ]; then
+          if [ "$UNITY_REQUIRED" = "true" ] && [ "${TEST_INLINE:-}" != "true" ] && [ "$TEST_RESULT" != "success" ]; then
             echo "::error::unity-tests result: $TEST_RESULT"
             exit 1
           fi

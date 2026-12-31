@@ -134,6 +134,50 @@ class PushEvidenceTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual("covered=false\n", self._covered(self.base, responses)[0])
 
+    def test_cancelled_duplicate_pr_run_falls_back_only_past_cancelled_runs(self) -> None:
+        """A cancelled duplicate run skips to the next run, while running or failed runs stay blocking."""
+        self._merge_feature()
+        passed = {"jobs": [{"name": JOB, "conclusion": "success"}]}
+        failed = {"jobs": [{"name": JOB, "conclusion": "failure"}]}
+        for label, runs, job_responses, expected in (
+            (
+                "cancelled duplicate ahead of pass",
+                [
+                    {"id": 9, "status": "completed", "conclusion": "cancelled"},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [passed],
+                "true",
+            ),
+            (
+                "failed newer run ahead of pass",
+                [
+                    {"id": 9, "status": "completed", "conclusion": "failure"},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [failed],
+                "false",
+            ),
+            (
+                "in-progress newer run ahead of pass",
+                [
+                    {"id": 9, "status": "in_progress", "conclusion": None},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [],
+                "false",
+            ),
+            (
+                "only cancelled runs",
+                [{"id": 9, "status": "completed", "conclusion": "cancelled"}],
+                [],
+                "false",
+            ),
+        ):
+            with self.subTest(label=label):
+                output, _ = self._covered(self.base, [{"workflow_runs": runs}, *job_responses])
+                self.assertEqual(f"covered={expected}\n", output)
+
     def test_merge_that_combines_new_main_content_is_not_covered(self) -> None:
         """A merged tree that the pull request head never had needs its own run."""
         before = self._commit_file("main-only.txt")
