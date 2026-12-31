@@ -15,15 +15,15 @@
     <NoWarn>$(NoWarn);RS2000;RS2008</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="src\Shared\FoxgloveLogSourceGenerator.cs;src\Shared\Decomposed\FoxgloveLogSourceGenerator\CandidateDiscovery.cs;src\Shared\Decomposed\FoxgloveLogSourceGenerator\MemberExtraction.cs;src\Shared\Decomposed\FoxgloveLogSourceGenerator\GenerationAndDiagnostics.cs;src\Shared\Decomposed\FoxgloveLogSourceGenerator\Services.cs;src\Shared\Decomposed\FoxgloveLogSourceGenerator\Utilities.cs;src\Shared\FoxgloveLogSourceGenerator.Models.cs;src\Shared\TerunCanonicalTypeNormalizer.cs;src\Shared\TerunEmissionTypeNameFormatter.cs;src\Shared\TerunGenerationDescriptorConstants.cs;src\Shared\TerunGenerationModel.cs;src\Shared\Decomposed\TerunGenerationModel\TerunGenerationModel.cs;src\Shared\Decomposed\TerunGenerationModel\TerunGenerationType.cs;src\Shared\Decomposed\TerunGenerationModel\TerunGenerationMember.cs;src\Shared\TerunGenerationModelValidator.cs;src\Shared\Decomposed\TerunGenerationModelValidator\ValidationRules.cs;src\Shared\Decomposed\TerunGenerationModelValidator\ValidationTopology.cs;src\Shared\TerunProtobufFieldNumber.cs;src\Shared\TerunRoslynGenerationModelLowerer.cs;src\Shared\TerunRoslynTypeShapeBuilder.cs;src\Shared\TerunTypeShape.cs;src\Shared\TerunServiceDtoRules.cs;src\Shared\TerunServiceDtoTypeNames.cs;src\Shared\TerunServiceRoslynTypeHelpers.cs;src\Shared\IdentifierUtils.cs" />
-    <Compile Include="..\Terun\Ros2CustomCdrEmitter.cs"
+    <Compile Include="src\Shared\FoxgloveLogSourceGenerator\FoxgloveLogSourceGenerator.cs;src\Shared\FoxgloveLogSourceGenerator\FoxgloveLogSourceGenerator.Discovery.cs;src\Shared\FoxgloveLogSourceGenerator\FoxgloveLogSourceGenerator.Members.cs;src\Shared\FoxgloveLogSourceGenerator\FoxgloveLogSourceGenerator.Generation.cs;src\Shared\FoxgloveLogSourceGenerator\FoxgloveLogSourceGenerator.Services.cs;src\Shared\FoxgloveLogSourceGenerator\FoxgloveLogSourceGenerator.Utilities.cs;src\Shared\FoxgloveLogSourceGenerator.Models.cs;src\Shared\TerunCanonicalTypeNormalizer.cs;src\Shared\TerunEmissionTypeNameFormatter.cs;src\Shared\TerunGenerationDescriptorConstants.cs;src\Shared\TerunGenerationModel.cs;src\Shared\TerunGenerationType.cs;src\Shared\TerunGenerationMember.cs;src\Shared\TerunGenerationModelValidator.cs;src\Shared\TerunGenerationModelValidator.Rules.cs;src\Shared\TerunGenerationModelValidator.Topology.cs;src\Shared\TerunProtobufFieldNumber.cs;src\Shared\TerunRoslynGenerationModelLowerer.cs;src\Shared\TerunRoslynTypeShapeBuilder.cs;src\Shared\TerunTypeShape.cs;src\Shared\TerunServiceDtoRules.cs;src\Shared\TerunServiceDtoTypeNames.cs;src\Shared\TerunServiceRoslynTypeHelpers.cs;src\Shared\IdentifierUtils.cs" />
+    <Compile Include="..\Terun\TerunBridgeSourceEmitter\TerunBridgeSourceEmitter.cs"
              Link="Bridge\TerunBridgeSourceEmitter.cs" />
-    <Compile Include="..\Terun\Decomposed\TerunBridgeSourceEmitter\DispatchEmission.cs" Link="Bridge\Decomposed\DispatchEmission.cs" />
-    <Compile Include="..\Terun\Decomposed\TerunBridgeSourceEmitter\CdrReaders.cs" Link="Bridge\Decomposed\CdrReaders.cs" />
-    <Compile Include="..\Terun\Decomposed\TerunBridgeSourceEmitter\CdrWriters.cs" Link="Bridge\Decomposed\CdrWriters.cs" />
-    <Compile Include="..\Terun\Decomposed\TerunBridgeSourceEmitter\ShapeProjection.cs" Link="Bridge\Decomposed\ShapeProjection.cs" />
-    <Compile Include="..\Terun\Decomposed\TerunBridgeSourceEmitter\NamingAndValidation.cs" Link="Bridge\Decomposed\NamingAndValidation.cs" />
-    <Compile Include="..\Terun\Decomposed\TerunBridgeSourceEmitter\DataModels.cs" Link="Bridge\Decomposed\DataModels.cs" />
+    <Compile Include="..\Terun\TerunBridgeSourceEmitter\TerunBridgeSourceEmitter.Dispatch.cs" Link="Bridge\TerunBridgeSourceEmitter.Dispatch.cs" />
+    <Compile Include="..\Terun\TerunBridgeSourceEmitter\TerunBridgeSourceEmitter.CdrReaders.cs" Link="Bridge\TerunBridgeSourceEmitter.CdrReaders.cs" />
+    <Compile Include="..\Terun\TerunBridgeSourceEmitter\TerunBridgeSourceEmitter.CdrWriters.cs" Link="Bridge\TerunBridgeSourceEmitter.CdrWriters.cs" />
+    <Compile Include="..\Terun\TerunBridgeSourceEmitter\TerunBridgeSourceEmitter.Shapes.cs" Link="Bridge\TerunBridgeSourceEmitter.Shapes.cs" />
+    <Compile Include="..\Terun\TerunBridgeSourceEmitter\TerunBridgeSourceEmitter.Naming.cs" Link="Bridge\TerunBridgeSourceEmitter.Naming.cs" />
+    <Compile Include="..\Terun\TerunBridgeSourceEmitter\TerunBridgeSourceEmitter.DataModels.cs" Link="Bridge\TerunBridgeSourceEmitter.DataModels.cs" />
     <Compile Include="src\TerunBridgeAnalyzerPipeline.cs" />
     <Compile Include="src\TerunBridgeDiagnostics.cs" />
     <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />

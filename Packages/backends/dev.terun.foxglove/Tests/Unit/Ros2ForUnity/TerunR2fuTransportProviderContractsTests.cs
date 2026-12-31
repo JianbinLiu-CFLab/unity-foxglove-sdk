@@ -211,7 +211,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             Assert.Equal(2, constants.Intersect(new[] { "TERUN_R2FU_ANALYZER", "TERUN_PROVIDER_ANALYZER" }).Count());
             Assert.Equal(2, compiled.Intersect(new[]
             {
-                "src/Shared/FoxgloveLogSourceGenerator.cs",
+                "src/Shared/FoxgloveLogSourceGenerator/FoxgloveLogSourceGenerator.cs",
                 "src/TerunR2fuAnalyzerPipeline.cs"
             }).Count());
             Assert.All(compiled, path => Assert.False(

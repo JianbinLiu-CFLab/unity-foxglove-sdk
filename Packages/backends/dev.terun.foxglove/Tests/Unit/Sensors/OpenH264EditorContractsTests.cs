@@ -150,13 +150,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "compressedDownloadName"
                     && inv.ArgumentList.Arguments[1].Expression is IdentifierNameSyntax id && id.Identifier.ValueText == "_");
 
-            var downloadPart = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/Decomposed/OpenH264OfficialBinaryInstaller/Download.cs");
+            var downloadPart = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryInstaller.Download.cs");
             Assert.Contains(downloadPart.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "FoxgloveEditorProcessRunner.Run");
             Assert.Contains(downloadPart.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 oc => oc.Type.ToString() == "HttpClient");
 
-            var helperPart = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/Decomposed/OpenH264OfficialBinaryInstaller/Helper.cs");
+            var helperPart = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryInstaller.Helper.cs");
             Assert.Contains(GetStringLiterals(helperPart),
                 s => s.Contains("Could not delete temporary OpenH264 installer file", StringComparison.Ordinal));
 
@@ -397,10 +397,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 Path.GetDirectoryName(fullPath) ?? string.Empty,
                 "Decomposed",
                 Path.GetFileNameWithoutExtension(fullPath));
-            if (!Directory.Exists(decomposedDir))
+            var partPaths = Directory.Exists(decomposedDir)
+                ? Directory.GetFiles(decomposedDir, "*.cs").OrderBy(p => p, StringComparer.Ordinal).ToArray()
+                : Directory.GetFiles(
+                    Path.GetDirectoryName(fullPath) ?? string.Empty,
+                    Path.GetFileNameWithoutExtension(fullPath) + ".*.cs",
+                    SearchOption.TopDirectoryOnly).OrderBy(p => p, StringComparer.Ordinal).ToArray();
+            if (partPaths.Length == 0)
                 return mainRoot;
 
-            var parts = Directory.GetFiles(decomposedDir, "*.cs").OrderBy(p => p, StringComparer.Ordinal)
+            var parts = partPaths
                 .Select(p => CSharpSyntaxTree.ParseText(File.ReadAllText(p), options, path: p).GetCompilationUnitRoot())
                 .ToArray();
             var usings = mainRoot.Usings.AddRange(parts.SelectMany(p => p.Usings));

@@ -244,14 +244,14 @@ print('OK')
                      })
             {
                 Assert.True(File.Exists(P49CmpResolveFile(
-                    "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/MessagePackInputDispatchEmitter/" + section)));
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/" + section)));
             }
             var mpSectionTrees = new[]
             {
                 "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs",
-                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/MessagePackInputDispatchEmitter/MessagePackInputDispatchEmitter.Core.cs",
-                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/MessagePackInputDispatchEmitter/MessagePackInputDispatchEmitter.Readers.cs",
-                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/MessagePackInputDispatchEmitter/MessagePackInputDispatchEmitter.Shapes.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.Core.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.Readers.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.Shapes.cs",
             }.Select(p => P49CmpParseSingle(p)).ToList();
             var mpAllLits = mpSectionTrees
                 .SelectMany(t => t.DescendantTokens())

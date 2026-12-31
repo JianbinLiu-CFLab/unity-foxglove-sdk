@@ -14,7 +14,6 @@ namespace Unity.FoxgloveSDK.Editor
     /// JSON payload dictionary from member values and calls
     /// <c>FoxgloveManager.PublishJson</c> for each topic index.
     /// </summary>
-    /// <remarks>Phase192 source sections: PublishDispatchEmitter.Dispatch.cs, PublishDispatchEmitter.Json.cs, PublishDispatchEmitter.JsonValues.cs</remarks>
     internal static partial class PublishDispatchEmitter
     {
         private const int ChangePolicy = 2;

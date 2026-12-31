@@ -94,7 +94,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                      && lit.IsKind(SyntaxKind.StringLiteralExpression)
                      && lit.Token.ValueText == "IFoxgloveTopicSinkSource");
 
-            var pubEmitter = ParseStructural("Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Dispatch.cs");
+            var pubEmitter = ParseStructural("Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.Dispatch.cs");
             var pubEmitterTexts = pubEmitter.DescendantNodes().OfType<InterpolatedStringExpressionSyntax>().Select(s => s.ToString()).ToArray();
             Assert.Contains(pubEmitterTexts, s => s.Contains("IFoxgloveTopicSinkSource.FoxgloveLog_PublishToSinks(int topicIndex, TerunTopicSinkRouter router, ulong nowNs)", StringComparison.Ordinal));
             Assert.Contains(pubEmitterTexts, s => s.Contains("if (router == null || !router.HasSinks)", StringComparison.Ordinal));

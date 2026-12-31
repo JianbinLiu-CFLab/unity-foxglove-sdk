@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed class TerunGenerationHostContractsTests
     {
         private const string GeneratorDecomposed =
-            "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/Decomposed/FoxgloveLogSourceGenerator/";
+            "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator/";
 
         /// <summary>
         /// Verifies candidate filtering, semantic attribute matching, member appending,
@@ -34,14 +34,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Fact]
         public void RoslynGeneratorHotPathAndReviewContractsHold()
         {
-            var candidateTree = ParseTree(GeneratorDecomposed + "CandidateDiscovery.cs");
+            var candidateTree = ParseTree(GeneratorDecomposed + "FoxgloveLogSourceGenerator.Discovery.cs");
             var isTerunCandidate = FindMethod(candidateTree, "IsTerunCandidate");
             Assert.Contains(isTerunCandidate.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.GreaterThanExpression)
                     && b.Left.ToString().EndsWith("AttributeLists.Count", StringComparison.Ordinal)
                     && b.Right.ToString() == "0");
 
-            var extractionTree = ParseTree(GeneratorDecomposed + "MemberExtraction.cs");
+            var extractionTree = ParseTree(GeneratorDecomposed + "FoxgloveLogSourceGenerator.Members.cs");
             var extractMember = FindMethod(extractionTree, "ExtractMember");
             Assert.Contains(extractMember.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.EqualsExpression)
@@ -59,7 +59,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "result");
 
-            var generateTree = ParseTree(GeneratorDecomposed + "GenerationAndDiagnostics.cs");
+            var generateTree = ParseTree(GeneratorDecomposed + "FoxgloveLogSourceGenerator.Generation.cs");
             var generate = FindMethod(generateTree, "Generate");
             Assert.Contains(generate.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "members"
@@ -78,11 +78,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 b => b.IsKind(SyntaxKind.CoalesceExpression)
                     && SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("location ?? Location.None")));
 
-            var utilitiesTree = ParseTree(GeneratorDecomposed + "Utilities.cs");
+            var utilitiesTree = ParseTree(GeneratorDecomposed + "FoxgloveLogSourceGenerator.Utilities.cs");
             VerifyConstantReadCatchFilter(FindMethod(utilitiesTree, "TryReadFloatConstant"), requireAllThree: true);
             VerifyConstantReadCatchFilter(FindMethod(utilitiesTree, "TryReadIntConstant"), requireAllThree: false);
 
-            var servicesTree = ParseTree(GeneratorDecomposed + "Services.cs");
+            var servicesTree = ParseTree(GeneratorDecomposed + "FoxgloveLogSourceGenerator.Services.cs");
             var generateServices = FindMethod(servicesTree, "GenerateServices");
             Assert.Contains(generateServices.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "servicesByName"

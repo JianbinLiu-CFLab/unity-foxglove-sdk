@@ -7,7 +7,6 @@
 
 namespace Unity.FoxgloveSDK.Editor
 {
-    /// <remarks>Phase192 source sections: ValidationRules.cs, ValidationTopology.cs</remarks>
     public static partial class TerunGenerationModelValidator
     {
     }

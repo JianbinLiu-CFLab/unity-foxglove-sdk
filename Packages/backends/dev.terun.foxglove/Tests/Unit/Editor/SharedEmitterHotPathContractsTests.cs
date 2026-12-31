@@ -19,10 +19,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Editor
         [Fact]
         public void SharedEmitterHotPathsAvoidAllocationsAndLinq()
         {
-            var validatorRoot = EditorEmitterParse("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs");
+            var validatorRoot = EditorEmitterParse("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.Rules.cs");
             EditorEmitterAssertField(validatorRoot, "UnityNativeContainerPrefixes", "string[]", SyntaxKind.PrivateKeyword, expectStatic: true, expectReadOnly: true);
 
-            var modelRoot = EditorEmitterParse("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModel/GenerationMember.cs");
+            var modelRoot = EditorEmitterParse("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationMember.cs");
             var selectCanonical = EditorEmitterFindMethod(modelRoot, "SelectCanonicalSourceType");
             Assert.True(selectCanonical.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword)));
             Assert.Equal("string", selectCanonical.ReturnType.ToString());

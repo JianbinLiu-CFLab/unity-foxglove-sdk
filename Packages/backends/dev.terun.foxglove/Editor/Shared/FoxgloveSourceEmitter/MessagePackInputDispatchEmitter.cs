@@ -12,7 +12,6 @@ using System.Text;
 
 namespace Unity.FoxgloveSDK.Editor
 {
-    /// <remarks>Phase192 source sections: MessagePackInputDispatchEmitter.Core.cs, MessagePackInputDispatchEmitter.Readers.cs, MessagePackInputDispatchEmitter.Shapes.cs</remarks>
     internal static partial class MessagePackInputDispatchEmitter
     {
         private sealed class TransactionTopic

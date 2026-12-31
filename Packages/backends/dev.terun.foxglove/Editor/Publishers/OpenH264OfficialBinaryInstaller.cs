@@ -29,7 +29,6 @@ namespace Unity.FoxgloveSDK.Editor
 
     public static partial class OpenH264OfficialBinaryInstaller
     {
-        /// <remarks>Phase192 source sections: Download.cs, Helper.cs</remarks>
         private const int DownloadBodyTimeoutMs = 60000;
 
         private enum InstallPhase

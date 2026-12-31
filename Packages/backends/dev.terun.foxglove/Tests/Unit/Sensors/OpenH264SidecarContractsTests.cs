@@ -39,7 +39,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
             // Downloader bounds body copy with safe file handle, timeout CTS, and MaxCompressedAssetBytes.
             var downloadRoot = ParseOpenH264ContractCSharp(
-                "Packages/backends/dev.terun.foxglove/Editor/Publishers/Decomposed/OpenH264OfficialBinaryInstaller/Download.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryInstaller.Download.cs");
             var downloadFile = Assert.Single(
                 downloadRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "DownloadFile");

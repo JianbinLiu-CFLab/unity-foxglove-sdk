@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         public void TerunTypeIdentityProjectAndFixtureContractsHold()
         {
             var memberRoot = Parse(
-                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModel/GenerationMember.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationMember.cs");
             foreach (var fieldName in new[] { "EmissionTypeName", "RawObservedTypeName" })
             {
                 var field = memberRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
