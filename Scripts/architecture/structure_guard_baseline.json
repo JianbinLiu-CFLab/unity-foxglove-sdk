@@ -11,8 +11,8 @@
     "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.Core|FoxgloveSession": 2812,
     "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.Editor|FoxgloveManagerEditor": 2740,
     "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.Editor|TerunCodeGenerator": 2012,
-    "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.UnitTests.Terun|TerunTypeShapeTests": 2358,
-    "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.UnitTests.Ros2ForUnity|TerunRos2NativeSubscriptionAdapterTests": 2480
+    "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.UnitTests.Terun|TerunTypeShapeTests": 2334,
+    "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.UnitTests.Ros2ForUnity|TerunRos2NativeSubscriptionAdapterTests": 2476
   },
   "phase_paths": [
     "Packages/backends/dev.terun.foxglove/Tests/Performance/Phase188ReplayPerformanceMetrics.cs",
