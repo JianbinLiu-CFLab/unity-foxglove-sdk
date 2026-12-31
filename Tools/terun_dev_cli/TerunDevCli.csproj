@@ -24,7 +24,7 @@
     <Compile Include="../../Packages/backends/dev.terun.foxglove/Runtime/Components/TerunService/FoxgloveGeneratedServiceDescriptor.cs" Link="SdkComponents/TerunService/FoxgloveGeneratedServiceDescriptor.cs" />
     <Compile Include="../../Packages/backends/dev.terun.foxglove/Runtime/Components/TerunService/IFoxgloveServiceSource.cs" Link="SdkComponents/TerunService/IFoxgloveServiceSource.cs" />
     <Compile Include="../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Terun*.cs"
-             Exclude="../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInboundJson.cs;../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunProtobufWire.cs"
+             Exclude="../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInboundJson.cs;../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunProtobufWire.cs;../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInboundProtobuf.cs"
              LinkBase="SdkComponents/Terun" />
     <Compile Include="../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/ITerun*.cs" LinkBase="SdkComponents/Terun" />
     <Compile Include="../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/*.cs" LinkBase="SdkComponents/Terun/Transport" />

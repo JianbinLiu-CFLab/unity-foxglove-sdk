@@ -11,32 +11,6 @@ using Unity.FoxgloveSDK.Util;
 
 namespace Unity.FoxgloveSDK.IO
 {
-    /// <summary>Options for <see cref="McapStrictValidator"/>.</summary>
-    public sealed class McapStrictValidationOptions
-    {
-        /// <summary>Validate every non-zero data, chunk, attachment, and summary CRC.</summary>
-        public bool ValidateCrcs = true;
-
-        /// <summary>
-        /// Reject trailing fields not defined by the current MCAP record
-        /// version. Disable this only when structural validation must remain
-        /// forward-compatible with additive record fields.
-        /// </summary>
-        public bool RequireCurrentVersionRecordLengths = true;
-
-        /// <summary>Maximum accepted top-level record content size.</summary>
-        public ulong RecordSizeLimit = McapReader.DefaultRecordSizeLimit;
-
-        /// <summary>Maximum accepted uncompressed Chunk records payload size.</summary>
-        public ulong ChunkUncompressedSizeLimit = McapReader.DefaultChunkUncompressedSizeLimit;
-
-        /// <summary>Maximum cumulative summary section size.</summary>
-        public ulong SummarySizeLimit = McapReader.DefaultSummarySizeLimit;
-
-        /// <summary>Maximum number of Chunk validation states retained during one validation.</summary>
-        public int MaxValidatedChunks = 100000;
-    }
-
     /// <summary>
     /// Explicit MCAP conformance validator. Normal replay readers remain
     /// forward-compatible and tolerant; this entry point additionally rejects

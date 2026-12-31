@@ -22,17 +22,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Certificates
         public void CertificateGeneratorUsesPairTransactionAndValidMeta()
         {
             var repoRoot = TestRepoRootLocator.FindRepoRoot();
-            var genPath = Path.Combine(
-                repoRoot,
-                "Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs".Replace('/', Path.DirectorySeparatorChar));
-            var genRoot = CSharpSyntaxTree.ParseText(File.ReadAllText(genPath)).GetRoot();
-            Assert.True(genRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+            var genPaths = new[]
+            {
+                "Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Certificates/MonoSecurityLocalDevCertificateBackend.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Certificates/OpenSslLocalDevCertificateBackend.cs",
+            }.Select(p => Path.Combine(repoRoot, p.Replace('/', Path.DirectorySeparatorChar)));
+            var genNodes = genPaths
+                .SelectMany(p => CSharpSyntaxTree.ParseText(File.ReadAllText(p)).GetRoot().DescendantNodes())
+                .ToArray();
+            Assert.True(genNodes.OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "FoxgloveCertificatePairTransaction.Begin"));
-            Assert.True(genRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+            Assert.True(genNodes.OfType<MemberAccessExpressionSyntax>()
                 .Any(ma => ma.ToString() == "transaction.PfxTempPath"));
-            Assert.True(genRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+            Assert.True(genNodes.OfType<MemberAccessExpressionSyntax>()
                 .Any(ma => ma.ToString() == "transaction.RootCaTempPath"));
-            Assert.True(genRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+            Assert.True(genNodes.OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "transaction.Commit"
                     && inv.ArgumentList.Arguments.Count == 0));
 

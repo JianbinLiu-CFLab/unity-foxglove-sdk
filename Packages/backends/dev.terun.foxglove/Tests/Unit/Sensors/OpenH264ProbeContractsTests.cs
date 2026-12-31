@@ -25,19 +25,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void SafeProcessHealthAndHygieneContracts()
         {
             var cert = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
-            AssertFieldExists(cert, "OpenSslToolTimeoutMs");
-            AssertInvokedMethod(cert, "Run", receiver: "FoxgloveEditorProcessRunner");
-            Assert.Contains(cert.DescendantNodes().OfType<InterpolatedStringTextSyntax>(),
+            var openSslBackend = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Certificates/OpenSslLocalDevCertificateBackend.cs");
+            var monoBackend = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Certificates/MonoSecurityLocalDevCertificateBackend.cs");
+            AssertFieldExists(openSslBackend, "OpenSslToolTimeoutMs");
+            AssertInvokedMethod(openSslBackend, "Run", receiver: "FoxgloveEditorProcessRunner");
+            Assert.Contains(openSslBackend.DescendantNodes().OfType<InterpolatedStringTextSyntax>(),
                 t => t.TextToken.ValueText.Contains("timed out after", StringComparison.Ordinal));
-            AssertMemberAccess(cert, "result.Stderr");
-            AssertMemberAccess(cert, "result.Stdout");
-            Assert.NotNull(GetMethod(cert, "RequiresLegacyPkcs12Option"));
-            AssertAssignment(cert, "Arguments", "\"version\"");
-            AssertHasStringLiteralContaining(cert, " -legacy");
+            AssertMemberAccess(openSslBackend, "result.Stderr");
+            AssertMemberAccess(openSslBackend, "result.Stdout");
+            Assert.NotNull(GetMethod(openSslBackend, "RequiresLegacyPkcs12Option"));
+            AssertAssignment(openSslBackend, "Arguments", "\"version\"");
+            AssertHasStringLiteralContaining(openSslBackend, " -legacy");
             Assert.NotNull(GetMethod(cert, "IsSafeDnsName"));
             AssertHasStringLiteralContaining(cert, "letters, digits, dots, or hyphens");
-            Assert.NotNull(GetMethod(cert, "ParametersMatch"));
-            Assert.Contains(cert.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+            Assert.NotNull(GetMethod(monoBackend, "ParametersMatch"));
+            Assert.Contains(monoBackend.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => IsInvokedMethodName(i.Expression, "ParametersMatch")
                      && i.ArgumentList.Arguments.Select(a => a.ToString()).SequenceEqual(new[] { "method.GetParameters()", "args" }));
 

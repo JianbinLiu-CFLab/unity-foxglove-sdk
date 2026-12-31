@@ -171,6 +171,11 @@
          test assembly exercises the same staging call sites as the Editor. -->
     <Compile Include="../../Editor/Certificates/FoxgloveCertificatePairTransaction.cs" Link="Editor/Certificates/FoxgloveCertificatePairTransaction.cs" />
     <Compile Include="../../Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs" Link="Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs" />
+    <Compile Include="../../Editor/Certificates/FoxgloveLocalDevCertificateOptions.cs" Link="Editor/Certificates/FoxgloveLocalDevCertificateOptions.cs" />
+    <Compile Include="../../Editor/Certificates/BuiltInLocalDevCertificateBackend.cs" Link="Editor/Certificates/BuiltInLocalDevCertificateBackend.cs" />
+    <Compile Include="../../Editor/Certificates/MonoSecurityLocalDevCertificateBackend.cs" Link="Editor/Certificates/MonoSecurityLocalDevCertificateBackend.cs" />
+    <Compile Include="../../Editor/Certificates/OpenSslLocalDevCertificateBackend.cs" Link="Editor/Certificates/OpenSslLocalDevCertificateBackend.cs" />
+    <Compile Include="../../Editor/Certificates/OpenSslResolver.cs" Link="Editor/Certificates/OpenSslResolver.cs" />
   </ItemGroup>
 
   <ItemGroup>

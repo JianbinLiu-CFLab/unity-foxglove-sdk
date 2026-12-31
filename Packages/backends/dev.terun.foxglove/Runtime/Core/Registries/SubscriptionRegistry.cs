@@ -506,27 +506,4 @@ namespace Unity.FoxgloveSDK.Core
             return false;
         }
     }
-    public readonly struct SubscriptionRegistryChange
-    {
-
-        public SubscriptionRegistryChange(
-            uint subscriptionId,
-            uint channelId,
-            bool hadPrevious,
-            uint previousChannelId)
-        {
-            SubscriptionId = subscriptionId;
-            ChannelId = channelId;
-            HadPrevious = hadPrevious;
-            PreviousChannelId = previousChannelId;
-        }
-
-        public uint SubscriptionId { get; }
-
-        public uint ChannelId { get; }
-
-        public bool HadPrevious { get; }
-
-        public uint PreviousChannelId { get; }
-    }
 }

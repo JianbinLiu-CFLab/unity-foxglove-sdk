@@ -97,6 +97,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/SchemaManifest/**/*.cs" LinkBase="Shared/SchemaManifest" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunManifestWriter.cs" Link="Editor/Terun/TerunManifestWriter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunSchemaInfoWriter.cs" Link="Editor/Terun/TerunSchemaInfoWriter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunSchemaInfoWriteResult.cs" Link="Editor/Terun/TerunSchemaInfoWriteResult.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunReflectionGenerationModelLowerer.cs" Link="Editor/Terun/TerunReflectionGenerationModelLowerer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunReflectionTypeShapeBuilder.cs" Link="Editor/Terun/TerunReflectionTypeShapeBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunMemberData.cs" Link="Editor/Terun/TerunMemberData.cs" />

@@ -11,26 +11,6 @@ using Terun;
 
 namespace Unity.FoxgloveSDK.Components
 {
-    public sealed class TerunTopicSinkFault
-    {
-        public TerunTopicSinkFault(
-            string sinkName,
-            string topic,
-            string operation,
-            Exception exception)
-        {
-            SinkName = sinkName ?? string.Empty;
-            Topic = topic ?? string.Empty;
-            Operation = operation ?? string.Empty;
-            Exception = exception;
-        }
-
-        public string SinkName { get; }
-        public string Topic { get; }
-        public string Operation { get; }
-        public Exception Exception { get; }
-    }
-
     /// <summary>
     /// Main-thread additive fanout. Transport Providers use the dedicated
     /// Provider SPI; this router remains available for observers, recorders,

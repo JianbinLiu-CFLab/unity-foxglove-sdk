@@ -286,7 +286,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void BuiltInCertificateBackendAndDemoDefaultsContracts()
         {
-            var certRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
+            var certRoots = new[]
+            {
+                "Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateOptions.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Certificates/BuiltInLocalDevCertificateBackend.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Certificates/MonoSecurityLocalDevCertificateBackend.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Certificates/OpenSslLocalDevCertificateBackend.cs",
+                "Packages/backends/dev.terun.foxglove/Editor/Certificates/OpenSslResolver.cs",
+            }.Select(p => ParseContractCSharp(p)).ToArray();
+            var certRoot = SyntaxFactory.CompilationUnit()
+                .AddMembers(certRoots.SelectMany(r => ((CompilationUnitSyntax)r).Members).ToArray());
             var certStrings = ContractStringLiterals(certRoot);
             var certTypes = certRoot.DescendantNodes().OfType<TypeDeclarationSyntax>().Select(t => t.Identifier.ValueText).ToHashSet(StringComparer.Ordinal);
             var certIsTypes = certRoot.DescendantNodes().OfType<BinaryExpressionSyntax>()

@@ -28,14 +28,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Editor
         public void EditorHelpersAndBuildContractsHold()
         {
             var certGen = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
+            var openSslBackend = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Certificates/OpenSslLocalDevCertificateBackend.cs");
             AssertConstString(certGen, "RelativeCertificateDirectory", "UserSettings/Unity2Foxglove/Certificates");
             Assert.Contains(certGen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Path.Combine"
                      && i.ArgumentList.Arguments.Count == 2
                      && i.ArgumentList.Arguments[0].ToString() == "ProjectRoot"
                      && i.ArgumentList.Arguments[1].ToString() == "RelativeCertificateDirectory");
-            AssertInvokedMethodWithArg(certGen, "TryDelete", "keyPath");
-            AssertInvokedMethodWithArg(certGen, "TryDelete", "configPath");
+            AssertInvokedMethodWithArg(openSslBackend, "TryDelete", "keyPath");
+            AssertInvokedMethodWithArg(openSslBackend, "TryDelete", "configPath");
 
             var gitignorePath = Path.Combine(TestSources.RepoRoot, ".gitignore");
             Assert.Contains(File.ReadAllLines(gitignorePath), line => line.Replace('\\', '/').Trim().EndsWith("UserSettings/", StringComparison.Ordinal));
