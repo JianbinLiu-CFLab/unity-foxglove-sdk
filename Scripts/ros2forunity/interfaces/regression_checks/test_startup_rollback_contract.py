@@ -4,7 +4,7 @@ ROOT = Path(__file__).resolve().parents[4]
 SRC = ROOT / 'Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeConnection.cs'
 SOURCE_PARTS = (
     SRC,
-    SRC.parent / 'Decomposed' / 'Ros2BridgeConnection' / 'SessionLifecycle.cs',
+    SRC.parent / 'Ros2BridgeConnection.SessionLifecycle.cs',
 )
 
 def source_text():
