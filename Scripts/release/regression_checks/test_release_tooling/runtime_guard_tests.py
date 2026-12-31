@@ -473,4 +473,39 @@ class _RuntimeGuardTests:
                     )
                 self.assertEqual(expected, actual)
 
+    def test_mediafoundation_native_smoke_prints_trx_failure_detail_on_truncated_output(self) -> None:
+        """Smoke failures must surface TRX Message and StackTrace even when stdout is truncated."""
+        with tempfile.TemporaryDirectory() as temp:
+            trx_path = Path(temp) / "mediafoundation-native-smoke.trx"
+            trx_path.write_text(
+                '<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">'
+                '<Results><UnitTestResult testName="Unity.FoxgloveSDK.UnitTests.Sensors.'
+                'H264AccessUnitValidationBehaviorTests.'
+                'MediaFoundationNativeSmokeProducesLowLatencyAccessUnits" outcome="Failed">'
+                '<Output><ErrorInfo>'
+                '<Message>mf-smoke-root-cause</Message>'
+                '<StackTrace>at H264AccessUnitValidationBehaviorTests.cs:line 64</StackTrace>'
+                '</ErrorInfo></Output></UnitTestResult></Results></TestRun>',
+                encoding="utf-8",
+            )
+            fake = self.run_ci.CapturedCommandResult(
+                label="mf-smoke",
+                ok=False,
+                returncode=1,
+                stdout="... <output truncated at 262144 characters> ...\n",
+                stderr="",
+                elapsed_seconds=0.5,
+            )
+            with mock.patch.object(self.run_ci, "run_captured", return_value=fake), mock.patch(
+                "sys.stdout", new_callable=io.StringIO
+            ) as stdout:
+                actual = self.run_ci.run_mediafoundation_native_smoke(
+                    ["dotnet", "test"], ["dotnet", "test"], "mf-smoke", trx_path=trx_path
+                )
+
+        rendered = stdout.getvalue()
+        self.assertEqual((False, False), actual)
+        self.assertIn("mf-smoke-root-cause", rendered)
+        self.assertIn("at H264AccessUnitValidationBehaviorTests.cs:line 64", rendered)
+
 __all__ = ['_RuntimeGuardTests']

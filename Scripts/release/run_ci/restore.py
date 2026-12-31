@@ -31,6 +31,39 @@ def _classify_mediafoundation_trx(trx_path: Path) -> tuple[bool, bool, str]:
         return True, False, "passed in TRX"
     return False, False, f"unexpected TRX outcomes: {outcomes}"
 
+
+def _print_mediafoundation_trx_failures(trx_path: Path | None) -> None:
+    """Print failure Message and StackTrace entries from the Media Foundation smoke TRX."""
+    if trx_path is None or not trx_path.is_file():
+        return
+    try:
+        root = ET.parse(trx_path).getroot()
+    except (OSError, ET.ParseError) as exc:
+        print(red(f"{FAIL} Media Foundation TRX unreadable ({trx_path}): {exc}"))
+        return
+    for elem in root.iter():
+        if elem.tag.rsplit("}", 1)[-1] != "UnitTestResult":
+            continue
+        test_name = elem.attrib.get("testName", "")
+        outcome = elem.attrib.get("outcome", "")
+        if _MEDIAFOUNDATION_SMOKE_TEST_NAME not in test_name:
+            continue
+        if outcome in ("Passed", "NotExecuted"):
+            continue
+        print(red(f"{FAIL} TRX result: {test_name} (outcome={outcome})"))
+        message = ""
+        stack_trace = ""
+        for child in elem.iter():
+            tag = child.tag.rsplit("}", 1)[-1]
+            if tag == "Message" and child.text:
+                message = child.text.strip()
+            elif tag == "StackTrace" and child.text:
+                stack_trace = child.text.strip()
+        if message:
+            print(f"  Message: {message}")
+        if stack_trace:
+            print(f"  StackTrace:\n{stack_trace}")
+
 def restore_with_ignoring_failed_sources(
     project: str,
     label: str,
@@ -109,12 +142,14 @@ def run_mediafoundation_native_smoke(
                 print(red(f"{FAIL} {label} timed out after {result.timeout_seconds}s ({result.elapsed_seconds:.1f}s)"))
             else:
                 print(red(f"{FAIL} {label} (exit {result.returncode}) ({result.elapsed_seconds:.1f}s)"))
+            _print_mediafoundation_trx_failures(trx_path)
             return False, False
 
         if trx_path is not None:
             passed, skipped, detail = _classify_mediafoundation_trx(trx_path)
             if not passed:
                 print(red(f"{FAIL} {label}: {detail} ({result.elapsed_seconds:.1f}s)"))
+                _print_mediafoundation_trx_failures(trx_path)
                 return False, False
             if skipped:
                 print(f"{SKIP} {label}: {detail} ({result.elapsed_seconds:.1f}s)")
@@ -142,6 +177,7 @@ def run_mediafoundation_native_smoke(
         return False, False
     if not _is_restore_state_failure(first):
         print(red(f"{FAIL} {label}: refusing restore retry for non-restore failure"))
+        _print_mediafoundation_trx_failures(trx_path)
         return False, False
     return finish(run_captured(fallback_cmd, f"{label} (retry with restore)"))
 
