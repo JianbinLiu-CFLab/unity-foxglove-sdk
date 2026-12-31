@@ -202,7 +202,7 @@ print('OK')
             "Scripts/smoke/ros2/regression_checks/test_ros2_smoke_rviz_and_bridge_script_contracts.py";
 
         private const string SmokeScriptSha256 =
-            "270a56b6435b109a7a9a8295f46ac6e1fbeead7b0ada43268b2b670de20ed442";
+            "6ad5b09368c4d88dccab8ee212a1e18ae079c2748ac62d65b5e3e8963a898efc";
 
         private static readonly string[] EditorR2fuWinSymbols =
         {

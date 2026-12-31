@@ -37,13 +37,13 @@ class _CiEntrypointAndBoundaryTests:
     )
 
     PHASE186_BRIDGE_TOOLING_SUITES = (
-        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_acceptance_protocol",
-        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_acceptance",
-        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_live",
-        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_certification",
-        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_build",
-        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_capability_probe",
-        "Scripts.smoke.terun.regression_checks.test_phase186_provenance",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_acceptance_protocol",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_acceptance",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_live",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_certification",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_build",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_capability_probe",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_provenance",
     )
 
     def setUp(self) -> None:

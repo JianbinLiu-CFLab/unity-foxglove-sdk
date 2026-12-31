@@ -22,7 +22,7 @@ class _RuntimeGuardTests:
             self.run_ci.PACKAGE_LANE_REGRESSION_MODULES,
         )
         self.assertIn(
-            "Scripts.smoke.terun.regression_checks.test_phase186_bridge_manual",
+            "Scripts.smoke.terun.regression_checks.test_ros2_bridge_manual",
             self.run_ci.PACKAGE_LANE_REGRESSION_MODULES,
         )
 
@@ -249,7 +249,7 @@ class _RuntimeGuardTests:
             ]
             + [
                 [sys.executable, "Scripts/package/validate_package_matrix.py"],
-                [sys.executable, "-m", "Scripts.smoke.terun.phase186_provenance"],
+                [sys.executable, "-m", "Scripts.smoke.terun.ros2_bridge_provenance"],
             ],
             commands,
         )
@@ -258,21 +258,21 @@ class _RuntimeGuardTests:
             [
                 sys.executable,
                 "-m",
-                "Scripts.smoke.terun.phase186_bridge_certification",
+                "Scripts.smoke.terun.ros2_bridge_certification",
             ],
             commands,
         )
-        self.assertNotIn("phase186_bridge_acceptance --case", flattened)
+        self.assertNotIn("ros2_bridge_acceptance --case", flattened)
 
         provenance_call = next(
             call
             for call in run.call_args_list
-            if call.args[0][-1] == "Scripts.smoke.terun.regression_checks.test_phase186_provenance"
+            if call.args[0][-1] == "Scripts.smoke.terun.regression_checks.test_ros2_bridge_provenance"
         )
         self.assertEqual(self.run_ci.job_timeout_seconds(), provenance_call.kwargs["timeout_seconds"])
         for call in run.call_args_list:
             command = call.args[0]
-            if command[-1] not in self.PHASE186_BRIDGE_TOOLING_SUITES or command[-1] == "Scripts.smoke.terun.regression_checks.test_phase186_provenance":
+            if command[-1] not in self.PHASE186_BRIDGE_TOOLING_SUITES or command[-1] == "Scripts.smoke.terun.regression_checks.test_ros2_bridge_provenance":
                 continue
             self.assertIsNot(True, call.kwargs.get("disable_timeout", False))
 
@@ -295,7 +295,7 @@ class _RuntimeGuardTests:
             [
                 sys.executable,
                 "-m",
-                "Scripts.smoke.terun.phase186_bridge_certification",
+                "Scripts.smoke.terun.ros2_bridge_certification",
                 "--expected-head",
                 head,
                 "--output-root",

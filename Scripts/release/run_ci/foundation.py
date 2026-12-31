@@ -166,17 +166,17 @@ PHASE184_FOXGLOVE_DESKTOP_LIVE_ACCEPTANCE_REGRESSION = (
     "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_acceptance"
 )
 PHASE186_BRIDGE_TOOLING_REGRESSIONS = (
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_acceptance_protocol",
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_acceptance",
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_live",
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_certification",
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_build",
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_capability_probe",
-    "Scripts.smoke.terun.regression_checks.test_phase186_provenance",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_acceptance_protocol",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_acceptance",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_live",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_certification",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_build",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_capability_probe",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_provenance",
 )
 PHASE186_PACKAGE_MATRIX_VALIDATOR = "Scripts/package/validate_package_matrix.py"
-PHASE186_PROVENANCE_MODULE = "Scripts.smoke.terun.phase186_provenance"
-PHASE186_CERTIFICATION_MODULE = "Scripts.smoke.terun.phase186_bridge_certification"
+PHASE186_PROVENANCE_MODULE = "Scripts.smoke.terun.ros2_bridge_provenance"
+PHASE186_CERTIFICATION_MODULE = "Scripts.smoke.terun.ros2_bridge_certification"
 PHASE181_INTERFACE_TOOLING_REGRESSIONS = (
     "Scripts.ros2forunity.interfaces.regression_checks.test_interface_digest",
     "Scripts.ros2forunity.interfaces.regression_checks.test_characterize_terun_custom_interface",
@@ -221,7 +221,7 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.smoke.ros2.regression_checks.test_lyrical_zenoh_player_smoke",
     "Scripts.smoke.ros2.regression_checks.test_ros2_windows_env",
     "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_manual",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_manual",
     "Scripts.validation.conformance.regression_checks.test_conformance_validators",
     "Scripts.validation.conformance.regression_checks.test_conformance_script_documentation",
     "Scripts.validation.conformance.regression_checks.test_run_conformance",
