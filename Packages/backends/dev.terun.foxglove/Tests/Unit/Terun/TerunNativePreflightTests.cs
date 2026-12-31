@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
-                + "Phase179TerunRos2NativeSubscribeAcceptance.cs");
+                + "TerunRos2NativeSubscribeAcceptance.cs");
             var root = CSharpSyntaxTree.ParseText(source).GetRoot();
             var evaluate = root.DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()

@@ -124,16 +124,16 @@ R2FU_PACKAGE_VALIDATORS = tuple(
 TERUN_PUBLISH_PANEL_DIR = "Tools/foxglove-extensions/terun-publish-panel"
 NPM_EXECUTABLE = "npm.cmd" if sys.platform == "win32" else "npm"
 PHASE179_ROS2_INBOUND_ACCEPTANCE_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_inbound_acceptance"
+    "Scripts.smoke.ros2.regression_checks.test_terun_ros2_inbound_acceptance"
 )
 PHASE179_ROS2_PLAYER_HOST_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_player_host"
+    "Scripts.smoke.ros2.regression_checks.test_terun_ros2_player_host"
 )
 PHASE179_ROS2_MATRIX_PROFILES_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_matrix_profiles"
+    "Scripts.smoke.ros2.regression_checks.test_terun_ros2_matrix_profiles"
 )
 PHASE179_ZENOH_TOPOLOGY_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase179_zenoh_topology"
+    "Scripts.smoke.ros2.regression_checks.test_zenoh_topology"
 )
 PHASE181_ROS2_PEER_PROTOCOL_REGRESSION = (
     "Scripts.smoke.ros2.regression_checks.test_custom_ros2_peer_protocol"

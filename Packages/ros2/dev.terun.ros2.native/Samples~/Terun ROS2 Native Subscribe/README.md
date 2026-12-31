@@ -13,10 +13,10 @@ fixed by the sample:
 
 | ROS2 type | Topic | Official QoS profile |
 | --- | --- | --- |
-| `std_msgs/msg/String` | `/terun/phase179/string` | `Default` |
-| `geometry_msgs/msg/Twist` | `/terun/phase179/twist` | `Default` |
-| `sensor_msgs/msg/Joy` | `/terun/phase179/joy` | `SensorData` |
-| `sensor_msgs/msg/Imu` | `/terun/phase179/imu` | `SensorData` |
+| `std_msgs/msg/String` | `/terun/ros2_inbound/string` | `Default` |
+| `geometry_msgs/msg/Twist` | `/terun/ros2_inbound/twist` | `Default` |
+| `sensor_msgs/msg/Joy` | `/terun/ros2_inbound/joy` | `SensorData` |
+| `sensor_msgs/msg/Imu` | `/terun/ros2_inbound/imu` | `SensorData` |
 
 These are ordinary latest-wins fields. The generated binding owns each latest
 typed message copy, while the sample copies only bounded strings, scalar
