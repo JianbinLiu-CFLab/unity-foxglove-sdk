@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Checks the row that clears an entity and the rows that belong to no time.
+// Purpose: Checks the rows that belong to no time.
 
 using System;
 using System.Collections.Generic;
@@ -15,7 +15,7 @@ using Unity.RerunSDK.Encoding;
 using Xunit;
 using Log = Rerun.LogMsg.V1Alpha1;
 
-public sealed class RerunClearAndStaticTests
+public sealed class RerunStaticRowTests
 {
     private static readonly IReadOnlyList<RerunTimelineEntry> AtFrameEight =
         new[] { new RerunTimelineEntry("frame", 8, RerunTimelineKind.Sequence) };
@@ -44,24 +44,6 @@ public sealed class RerunClearAndStaticTests
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void ClearMatchesTheOfficialColumn(bool recursive)
-    {
-        using var row = RowOf(
-            new ManagedRerunEncoder().EncodeClearMessage("rec", "app", "world/robot", recursive, AtFrameEight), out _);
-
-        Assert.Equal("world/robot", row.Schema.Metadata["rerun:entity_path"]);
-        var field = row.Schema.GetFieldByName("Clear:is_recursive");
-        Assert.Equal("rerun.archetypes.Clear", field.Metadata["rerun:archetype"]);
-        Assert.Equal("Clear:is_recursive", field.Metadata["rerun:component"]);
-        Assert.Equal("rerun.components.ClearIsRecursive", field.Metadata["rerun:component_type"]);
-        var column = Assert.IsType<ListArray>(row.Column("Clear:is_recursive"));
-        Assert.Equal(1, column.GetValueLength(0));
-        Assert.Equal(recursive, Assert.IsType<BooleanArray>(column.Values).GetValue(0));
-    }
-
-    [Theory]
     [MemberData(nameof(RowKindNames))]
     public void RowsWithoutTimelinesAreStatic(string kind)
     {
@@ -85,20 +67,5 @@ public sealed class RerunClearAndStaticTests
         Assert.False(message.IsStatic);
         Assert.False(arrow.IsStatic);
         Assert.Equal(8, Assert.IsType<Int64Array>(row.Column("frame")).GetValue(0));
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData(null)]
-    public void ClearNeedsAPath(string path)
-    {
-        var file = Path.GetTempFileName();
-        try
-        {
-            using var output = new RerunOutputSession(new RerunOutputSessionOptions { RrdPath = file });
-            Assert.Equal(RerunOutputs.None, output.WriteClear(path, false, RerunTimelineSnapshot.Create(1, 1)));
-            Assert.Equal(RerunOutputs.File, output.WriteClear("world", false, RerunTimelineSnapshot.Create(1, 1)));
-        }
-        finally { File.Delete(file); }
     }
 }

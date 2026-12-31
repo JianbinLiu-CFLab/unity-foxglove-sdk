@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from Scripts.validation.source_decomposition.source_layout import read_split_csharp_source
+from Scripts.validation.source_layout.source_layout import read_split_csharp_source
 
 import os
 import shutil

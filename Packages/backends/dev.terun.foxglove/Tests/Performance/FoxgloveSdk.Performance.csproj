@@ -23,6 +23,10 @@
     <Compile Include="ReplayPerformanceScenarios.cs" />
     <Compile Include="FakePerformanceTransport.cs" />
     <Compile Include="../Unit/Fixtures/UnityEngineMathTypes.cs" Link="Fixtures/UnityEngineMathTypes.cs" />
-    <Compile Include="Decomposed/**/*.cs" />
+    <Compile Include="PerformanceRunner.Fixtures.cs" />
+    <Compile Include="HighBandwidthScenarioRunner.cs" />
+    <Compile Include="PerformanceRunner.DataLoader.cs" />
+    <Compile Include="PerformanceRunner.Recording.cs" />
+    <Compile Include="SegmentedPerformanceTransport.cs" />
   </ItemGroup>
 </Project>

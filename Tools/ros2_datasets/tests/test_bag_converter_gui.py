@@ -447,7 +447,7 @@ class ConvertPageTests(WindowTestCase):
 
 class PlayPageTests(WindowTestCase):
     def play(self, bag: str, *argv: str, exit_code: int = 0) -> int:
-        with mock.patch.object(gui.play_and_rviz, "run", return_value=exit_code) as run:
+        with mock.patch.object(gui.replay_bag_rviz, "run", return_value=exit_code) as run:
             code = self.run_page("play", "--bag", bag, "--ros2", str(self.repo / "ros2"), *argv)
         self.args = run.call_args.args[0] if run.called else None
         return code
@@ -552,7 +552,7 @@ class PlayPageTests(WindowTestCase):
             root = self.repo / name / "ros2-windows"
             root.mkdir(parents=True)
             if name != "ros2_lyrical":
-                python = gui.play_and_rviz.pixi_python(root)
+                python = gui.replay_bag_rviz.pixi_python(root)
                 python.parent.mkdir(parents=True)
                 python.touch()
         found = [str(self.repo / f"ros2_{name}" / "ros2-windows") for name in ("humble", "jazzy")]
@@ -563,7 +563,7 @@ class PlayPageTests(WindowTestCase):
     def test_supported_and_linked_installations_are_offered(self):
         places = ["ros2_Jazzy/ros2-windows", "ros2_humble/ros2-windows", "ros2_rolling/ros2-windows"]
         for place in (*places, "elsewhere/lyrical"):
-            python = gui.play_and_rviz.pixi_python(self.repo / place)
+            python = gui.replay_bag_rviz.pixi_python(self.repo / place)
             python.parent.mkdir(parents=True)
             python.touch()
         links = self.repo / "ros2-windows"

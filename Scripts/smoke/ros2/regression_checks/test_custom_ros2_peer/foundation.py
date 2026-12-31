@@ -18,7 +18,7 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest import mock
-from Scripts.validation.source_decomposition.source_layout import load_fresh_module as __load_fresh_module
+from Scripts.validation.source_layout.source_layout import load_fresh_module as __load_fresh_module
 from Scripts.test_support.repo_temp_dir import temporary_directory
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 PEER_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "custom_ros2_peer.py"

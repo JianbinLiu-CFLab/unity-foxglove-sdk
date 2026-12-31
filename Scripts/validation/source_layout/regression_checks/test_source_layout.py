@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from Scripts.validation.source_decomposition import source_layout
+from Scripts.validation.source_layout import source_layout
 
 
 class SourceLayoutTests(unittest.TestCase):
@@ -373,7 +373,7 @@ class SourceLayoutTests(unittest.TestCase):
                 "from . import live\nfrom . import live\n", encoding="utf-8"
             )
             (package / "live.py").write_text("LIVE = 1\n__all__ = [name for name in globals() if not name.startswith('__')]\n", encoding="utf-8")
-            from Scripts.validation.source_decomposition.source_layout import section_modules
+            from Scripts.validation.source_layout.source_layout import section_modules
             with self.assertRaises(ValueError):
                 section_modules(package)
 
@@ -391,7 +391,7 @@ class SourceLayoutTests(unittest.TestCase):
                 "unity_build",
                 "ros2forunity",
                 "validation",
-                "validation/source_decomposition",
+                "validation/source_layout",
             )
             checkouts = []
             for marker in ("A", "B"):
@@ -416,7 +416,7 @@ class SourceLayoutTests(unittest.TestCase):
                     "from Scripts.smoke.terun import MARKER as TERUN_MARKER\n"
                     "from Scripts.unity_build import MARKER as UNITY_BUILD_MARKER\n"
                     "from Scripts.ros2forunity import MARKER as ROS2FORUNITY_MARKER\n"
-                    "from Scripts.validation.source_decomposition import MARKER as PHASE192_MARKER\n"
+                    "from Scripts.validation.source_layout import MARKER as PHASE192_MARKER\n"
                     "VALUE = (SCRIPTS_MARKER, PACKAGE_MARKER, SMOKE_MARKER, FOXGLOVE_MARKER, TERUN_MARKER, UNITY_BUILD_MARKER, ROS2FORUNITY_MARKER, PHASE192_MARKER)\n",
                     encoding="utf-8",
                 )
@@ -432,7 +432,7 @@ class SourceLayoutTests(unittest.TestCase):
                 "Scripts.unity_build",
                 "Scripts.ros2forunity",
                 "Scripts.validation",
-                "Scripts.validation.source_decomposition",
+                "Scripts.validation.source_layout",
             ]
             saved_modules = dict(sys.modules)
             for name in names:

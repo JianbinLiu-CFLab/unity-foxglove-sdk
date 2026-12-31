@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Purpose: Play a ROS 2 bag with ROS 2 for Windows, optionally with RViz2.
-# Usage:   python Tools/ros2_datasets/play_and_rviz.py --bag <name> --rviz
+# Usage:   python Tools/ros2_datasets/replay_bag_rviz.py --bag <name> --rviz
 
 """Play a ROS 2 bag as if its sensors were online, and optionally show it in RViz2."""
 

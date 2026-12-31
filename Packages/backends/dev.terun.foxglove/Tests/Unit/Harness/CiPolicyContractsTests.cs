@@ -153,9 +153,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var runnerFiles = new[]
             {
                 "Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.cs",
-                "Packages/backends/dev.terun.foxglove/Tests/Performance/Decomposed/PerformanceRunner/ResolveElapsedMilliseconds.cs",
-                "Packages/backends/dev.terun.foxglove/Tests/Performance/Decomposed/PerformanceRunner/RunMcapDataLoaderInitializeIndexed.cs",
-                "Packages/backends/dev.terun.foxglove/Tests/Performance/Decomposed/PerformanceRunner/RunMcapRecord.cs"
+                "Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.Fixtures.cs",
+                "Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.DataLoader.cs",
+                "Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.Recording.cs"
             }.Select(path => ParseCSharp(path)).ToList();
 
             var runnerStrings = runnerFiles.SelectMany(r => GetStringLiterals(r)).ToHashSet(StringComparer.Ordinal);

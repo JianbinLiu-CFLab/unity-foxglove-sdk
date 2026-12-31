@@ -531,7 +531,7 @@ jobs:
             "Scripts.smoke.ros2.regression_checks.test_schema_and_timeline_script_contracts",
             "Scripts.smoke.ros2.regression_checks.test_schema_sample_and_r2fu_builder_contracts",
             "Scripts.smoke.ros2.regression_checks.test_smoke_probe_and_msgpack_contracts",
-            "Scripts.validation.regression_checks.test_smoke_and_governance_contracts",
+            "Scripts.validation.regression_checks.test_governance_script_contracts",
         }
         self.assertEqual(expected, set(portable_lane))
         self.assertEqual({}, regression_inventory.EXPLICIT_EXCLUSIONS)

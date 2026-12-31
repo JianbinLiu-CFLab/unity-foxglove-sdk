@@ -635,7 +635,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 
-from .manifest_and_inventory import (
+from .manifest_validation import (
     check_runtime_manifest,
     inventory_category_counts_match,
     fresh_project_acceptance_status,
