@@ -345,7 +345,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 Assert.Contains(schema, ps1Strings);
 
             var providerRoots = P46BrParseWithPartials(
-                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.cs",
                 "UNITY_5_3_OR_NEWER");
             Assert.Contains(providerRoots.SelectMany(r => r.DescendantNodes().OfType<IdentifierNameSyntax>()),
                 id => id.Identifier.ValueText == "ITerunOrdinaryPayloadMapper");

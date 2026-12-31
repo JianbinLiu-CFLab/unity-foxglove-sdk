@@ -91,7 +91,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 contribution = new TerunTransportSchemaContribution(
                     ProviderId + "/" + schema.SchemaName,
                     schema.SchemaName,
-                    Ros2BridgeMcapCodecs.SchemaEncoding,
+                    Ros2BridgeMessageCodec.SchemaEncoding,
                     System.Text.Encoding.UTF8.GetBytes(schema.Content));
                 reason = string.Empty;
                 return true;
@@ -164,7 +164,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
             public IMcapMessageDecoderFactory CreateFactory()
                 => new CompositeMcapDecoderFactory(
-                    Ros2BridgeMcapCodecs.CreateFactories());
+                    Ros2BridgeMessageCodec.CreateMcapDecoderFactories());
 
             internal Ros2BridgeStatsSnapshot GetStatsSnapshot()
                 => _runtime?.GetStatsSnapshot()
@@ -327,7 +327,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 }
                 if (!string.Equals(
                         route.MessageEncoding,
-                        Ros2BridgeMcapCodecs.MessageEncoding,
+                        Ros2BridgeMessageCodec.MessageEncoding,
                         StringComparison.Ordinal))
                 {
                     return TerunTransportPublishResult.Rejected(
@@ -341,7 +341,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 if (!string.IsNullOrEmpty(route.SchemaEncoding)
                     && !string.Equals(
                         route.SchemaEncoding,
-                        Ros2BridgeMcapCodecs.SchemaEncoding,
+                        Ros2BridgeMessageCodec.SchemaEncoding,
                         StringComparison.Ordinal))
                 {
                     return TerunTransportPublishResult.Rejected(
@@ -366,7 +366,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     var frame = Ros2BridgeFrame.CreateOwned(
                         route.Topic,
                         route.LogicalSchemaName,
-                        Ros2BridgeMcapCodecs.MessageEncoding,
+                        Ros2BridgeMessageCodec.MessageEncoding,
                         route.LogTimeNs,
                         route.Sequence,
                         payload,

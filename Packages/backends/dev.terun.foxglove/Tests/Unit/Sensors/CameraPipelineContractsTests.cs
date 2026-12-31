@@ -45,13 +45,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             }
 
             var providerTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.cs");
             var providerPaths = providerTrees
                 .Select(t => (t.SyntaxTree.FilePath ?? string.Empty).Replace('\\', '/'))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
-            Assert.Contains(providerPaths, p => p.EndsWith("/Decomposed/Ros2BridgeTransportProvider/Mapping.cs", StringComparison.OrdinalIgnoreCase));
-            Assert.Contains(providerPaths, p => p.EndsWith("/Decomposed/Ros2BridgeTransportProvider/Session.cs", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(providerPaths, p => p.EndsWith("/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.Mapping.cs", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(providerPaths, p => p.EndsWith("/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.Session.cs", StringComparison.OrdinalIgnoreCase));
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(providerTrees, "_ros2BridgeEnabled");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(providerTrees, "TerunEndpoint");
             RoslynNegativeContractAssert.AssertNoInvocation(providerTrees, "TryMapFoxgloveSchema");

@@ -35,7 +35,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 && inv.ArgumentList.Arguments[1].ToString() == "typeof(SensorCameraInfoFrame).FullName"));
 
             var providerRoot = ReviewBridgeParse(
-                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.cs",
                 "UNITY_5_3_OR_NEWER");
             var providerClass = providerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "Ros2BridgeTransportProvider");
@@ -46,7 +46,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.NotNull(ReviewBridgeFindMethod(providerClass, "TryCaptureSession"));
 
             var sessionRoot = ReviewBridgeParse(
-                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Session.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.Session.cs",
                 "UNITY_5_3_OR_NEWER");
             var dispose = sessionRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Dispose"
@@ -80,14 +80,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Contains("SchemaEncoding", codecIds);
 
             var bridgeProviderTrees = P44RbParseWithPartials(
-                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.cs",
                 "UNITY_5_3_OR_NEWER");
             Assert.Contains(
                 bridgeProviderTrees.SelectMany(t => t.DescendantNodes().OfType<BaseTypeSyntax>()),
                 b => b.Type.ToString() == "ITerunOrdinaryPayloadMapper");
             Assert.Contains(
                 bridgeProviderTrees.SelectMany(t => t.DescendantNodes().OfType<MemberAccessExpressionSyntax>()),
-                m => m.ToString() == "Ros2BridgeMcapCodecs.MessageEncoding");
+                m => m.ToString() == "Ros2BridgeMessageCodec.MessageEncoding");
 
             var ros2Catalog = P44RbParse(
                 "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/FoxgloveRos2MsgSchemaCatalog.cs");
@@ -250,7 +250,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             }
 
             var providerSession = ParseSyntax(
-                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Session.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.Session.cs",
                 new[] { "UNITY_5_3_OR_NEWER" });
             Assert.Contains(providerSession.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => !f.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))

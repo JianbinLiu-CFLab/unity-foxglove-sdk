@@ -12,14 +12,17 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
+using System.Text;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Editor;
+using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
 using Unity2Foxglove.Ros2Bridge;
+using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -235,6 +238,95 @@ namespace Unity2Foxglove.Tests.EditMode.RuntimeContracts
 
                 if (Directory.Exists(tempRoot))
                     Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+
+        [Test]
+        public void BridgeProviderCreatesMcapDecoderInEditModeWithoutPlayMode()
+        {
+            Assert.That(Application.isPlaying, Is.False);
+            var bridgeProvider = _host.AddComponent<Ros2BridgeTransportProvider>();
+            var factory = bridgeProvider.CreateFactory();
+            Assert.That(FoxgloveRos2MsgSchemaCatalog.TryGet("foxglove_msgs/msg/Log", out var schemaEntry), Is.True);
+            var schema = new McapSchema
+            {
+                Id = 1,
+                Name = schemaEntry.SchemaName,
+                Encoding = FoxgloveRos2MsgSchemaCatalog.SchemaEncoding,
+                Data = Encoding.UTF8.GetBytes(schemaEntry.Content)
+            };
+            var channel = new McapChannel
+            {
+                Id = 1,
+                SchemaId = 1,
+                Topic = "/editmode/log",
+                MessageEncoding = Ros2BridgeMcapCodecs.MessageEncoding
+            };
+
+            var decoder = factory.TryCreate(schema, channel);
+            Assert.That(decoder, Is.Not.Null);
+            var sample = new Foxglove.Log
+            {
+                Timestamp = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(DateTimeOffset.FromUnixTimeSeconds(1700000000)),
+                Level = Foxglove.Log.Types.Level.Info,
+                Message = "editmode-decoder"
+            };
+            var raw = Ros2CdrSerializerRegistry.Serialize("foxglove_msgs/msg/Log", sample);
+            var decoded = decoder.Decode(new McapDataLoaderMessage
+            {
+                ChannelId = 1,
+                SchemaId = 1,
+                Topic = "/editmode/log",
+                MessageEncoding = Ros2BridgeMcapCodecs.MessageEncoding,
+                Data = raw
+            });
+            Assert.That(decoded.Value, Is.InstanceOf<Foxglove.Log>());
+            Assert.That(((Foxglove.Log)decoded.Value).Message, Is.EqualTo("editmode-decoder"));
+        }
+
+        [Test]
+        public void MissingBridgeMessageCodecFailsClosedReturnsEmptyFactoriesAndWarnsOnce()
+        {
+            var codecType = typeof(Ros2BridgeTransportProvider).Assembly
+                .GetType("Unity2Foxglove.Ros2Bridge.Ros2BridgeMessageCodec", throwOnError: true);
+            var currentField = codecType.GetField("_current", NonPublicStatic);
+            var warnedField = codecType.GetField("_missingCodecWarningLogged", NonPublicStatic);
+            Assert.That(currentField, Is.Not.Null);
+            Assert.That(warnedField, Is.Not.Null);
+
+            var previousCodec = currentField.GetValue(null);
+            var previousWarned = warnedField.GetValue(null);
+            var warningCount = 0;
+            void OnLog(string message, string stackTrace, LogType type)
+            {
+                if (type == LogType.Warning && message.Contains("ROS2 Bridge generated message codec is not registered"))
+                    warningCount++;
+            }
+
+            Application.logMessageReceived += OnLog;
+            try
+            {
+                currentField.SetValue(null, null);
+                warnedField.SetValue(null, 0);
+
+                var tryEncode = codecType.GetMethod("TryEncodeProtobuf", NonPublicStatic);
+                var createFactories = codecType.GetMethod("CreateMcapDecoderFactories", NonPublicStatic);
+                var args = new object[] { "foxglove.Log", new Foxglove.Log(), null, null, null };
+                var encoded = (bool)tryEncode.Invoke(null, args);
+                Assert.That(encoded, Is.False);
+                Assert.That(string.IsNullOrWhiteSpace((string)args[4]), Is.False);
+
+                var encodedAgain = (bool)tryEncode.Invoke(null, new object[] { "foxglove.Log", new Foxglove.Log(), null, null, null });
+                Assert.That(encodedAgain, Is.False);
+                var factories = (IReadOnlyList<IMcapMessageDecoderFactory>)createFactories.Invoke(null, null);
+                Assert.That(factories, Is.Empty);
+                Assert.That(warningCount, Is.EqualTo(1));
+            }
+            finally
+            {
+                Application.logMessageReceived -= OnLog;
+                currentField.SetValue(null, previousCodec);
+                warnedField.SetValue(null, previousWarned);
             }
         }
 
