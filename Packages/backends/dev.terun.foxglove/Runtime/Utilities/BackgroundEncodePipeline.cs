@@ -10,12 +10,6 @@ using System.Threading;
 
 namespace Unity.FoxgloveSDK.Util
 {
-    /// <summary>Request contract for generation-guarded background encode pipelines.</summary>
-    internal interface IBackgroundEncodeRequest
-    {
-        int Generation { get; set; }
-    }
-
     /// <summary>
     /// Last-value-wins background encode pipeline with bounded completed results.
     /// The encode delegate runs on a background thread; drain and stop are called

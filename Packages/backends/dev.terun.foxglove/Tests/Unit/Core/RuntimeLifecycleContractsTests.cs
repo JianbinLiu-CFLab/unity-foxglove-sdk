@@ -80,7 +80,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             B3R1AssertContainsLine(changelogLines, "[Foxglove][Warning]", StringComparison.Ordinal);
 
             var certGenRoots = B3R1ParseRequiredSourceSet(
-                "Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs",
+                new[]
+                {
+                    "FoxgloveLocalDevCertificateOptions.cs",
+                    "BuiltInLocalDevCertificateBackend.cs",
+                    "MonoSecurityLocalDevCertificateBackend.cs",
+                    "OpenSslLocalDevCertificateBackend.cs",
+                    "OpenSslResolver.cs",
+                });
             B3R1AssertNoSyncProcessStreamReadToEnd(certGenRoots);
 
             var openH264Readme = MarkdownContractDocument.LoadRepositoryFile("Scripts/native/openh264_probe/README.md");

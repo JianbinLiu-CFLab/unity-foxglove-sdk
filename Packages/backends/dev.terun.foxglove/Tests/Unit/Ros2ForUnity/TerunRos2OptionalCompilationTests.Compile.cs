@@ -404,6 +404,8 @@ namespace Demo
                     "TerunEncoding.cs",
                     Path.Combine("..", "Terun", "Transport", "TerunTransportId.cs"),
                     Path.Combine("..", "Terun", "Transport", "TerunTransportContracts.cs"),
+                    Path.Combine("..", "Terun", "Transport", "TerunTransportStatusSnapshot.cs"),
+                    Path.Combine("..", "Terun", "Transport", "TerunTransportRouteResults.cs"),
                     Path.Combine("..", "Terun", "Transport", "TerunGeneratedMemberAccess.cs")
                 }
                 .Select(file => CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(attributeRoot, file))));

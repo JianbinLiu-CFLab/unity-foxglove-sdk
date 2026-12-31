@@ -45,8 +45,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Certificates
             Assert.Contains(wssDocLines, l => l.IndexOf("official Foxglove SDK", StringComparison.Ordinal) >= 0);
             Assert.Contains(wssDocLines, l => l.IndexOf("WSS is not required for hosted Foxglove Web on local loopback", StringComparison.Ordinal) >= 0);
 
-            var certGenRoots = R2RcbParseWithPartials(
-                CoreRoot + "/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
+            var certGenRoots = new[]
+                {
+                    CoreRoot + "/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs",
+                    CoreRoot + "/Editor/Certificates/FoxgloveLocalDevCertificateOptions.cs",
+                    CoreRoot + "/Editor/Certificates/BuiltInLocalDevCertificateBackend.cs",
+                    CoreRoot + "/Editor/Certificates/MonoSecurityLocalDevCertificateBackend.cs",
+                    CoreRoot + "/Editor/Certificates/OpenSslLocalDevCertificateBackend.cs",
+                    CoreRoot + "/Editor/Certificates/OpenSslResolver.cs",
+                }
+                .SelectMany(R2RcbParseWithPartials)
+                .ToArray();
             foreach (var forbiddenOrdinal in new[] { "certutil", "security add-trusted-cert", "update-ca-certificates" })
                 R2RcbAssertNoTokenOrLiteral(certGenRoots, forbiddenOrdinal, StringComparison.Ordinal);
             foreach (var forbiddenIgnoreCase in new[] { "winget", "choco", "brew install", "apt install" })

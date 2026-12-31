@@ -9,48 +9,6 @@ using System.Collections.Generic;
 
 namespace Unity.FoxgloveSDK.Components
 {
-    public readonly struct TerunTopicRegistrationResult
-    {
-        public TerunTopicRegistrationResult(bool accepted, string diagnostic)
-        {
-            Accepted = accepted;
-            Diagnostic = diagnostic ?? string.Empty;
-        }
-
-        public bool Accepted { get; }
-        public string Diagnostic { get; }
-    }
-
-    public sealed class TerunTopicSubscriberFault
-    {
-        public TerunTopicSubscriberFault(string topic, string origin, Exception exception)
-        {
-            Topic = topic ?? string.Empty;
-            Origin = origin ?? string.Empty;
-            Exception = exception;
-        }
-
-        public string Topic { get; }
-        public string Origin { get; }
-        public Exception Exception { get; }
-    }
-
-    /// <summary>Aggregate result from one typed local-bus publication.</summary>
-    public readonly struct TerunTopicPublishResult
-    {
-        internal TerunTopicPublishResult(int matched, int succeeded, int failed)
-        {
-            Matched = matched;
-            Succeeded = succeeded;
-            Failed = failed;
-        }
-
-        public int Matched { get; }
-        public int Succeeded { get; }
-        public int Failed { get; }
-        public bool AllSucceeded => Matched > 0 && Succeeded == Matched && Failed == 0;
-    }
-
     /// <summary>Process-local typed bus for Terun topic envelopes.</summary>
     /// <remarks>Not thread-safe. Register, subscribe, publish, and unsubscribe from the Unity main thread only.</remarks>
     public sealed class TerunTopicBus

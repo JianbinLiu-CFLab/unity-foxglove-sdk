@@ -142,8 +142,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 
             var coreEmitterRoots = B2BrParseWithPartials(
                 "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
-            var fanoutRoots = B2BrParseWithPartials(
-                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/TerunTransportContributions.cs");
+            var fanoutRoots = new[]
+                {
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/TerunTransportContributions.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/TerunGeneratedTransportFanout.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/TerunOrdinaryTransportFanout.cs",
+                }
+                .SelectMany(B2BrParseWithPartials)
+                .ToArray();
             foreach (var forbidden in new[] { "Ros2Bridge", "Ros2Cdr", "U2R2" })
             {
                 B2BrAssertNoSymbolOrLiteralContaining(coreEmitterRoots, forbidden, StringComparison.Ordinal);

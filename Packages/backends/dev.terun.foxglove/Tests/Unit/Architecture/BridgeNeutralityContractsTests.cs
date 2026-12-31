@@ -192,7 +192,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var coreFiles = CollectCSharpFiles(
                 "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs",
                 "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/ClassFrameEmitter.cs",
-                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/TerunTransportContributions.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/TerunTransportContributions.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/TerunGeneratedTransportFanout.cs");
             var coreRoots = coreFiles.Select(f => ParseSyntax(f, Array.Empty<string>())).ToList();
 
             Assert.Contains(coreRoots.SelectMany(r => r.DescendantNodes().OfType<ClassDeclarationSyntax>()),

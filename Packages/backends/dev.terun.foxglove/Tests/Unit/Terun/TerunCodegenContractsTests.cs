@@ -81,9 +81,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "(asm.GetName().Name, ns, type.Name)");
 
             var schemaWriterRoot = ParseTree_S02(CoreRoot_S02 + "/Editor/Terun/TerunSchemaInfoWriter.cs");
+            var schemaWriteResultRoot = ParseTree_S02(CoreRoot_S02 + "/Editor/Terun/TerunSchemaInfoWriteResult.cs");
             Assert.Contains(schemaWriterRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "WriteGeneratedInfoFilesWithResult");
-            var writeResultClass = schemaWriterRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
+            var writeResultClass = schemaWriteResultRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .First(c => c.Identifier.ValueText == "TerunSchemaInfoWriteResult");
             foreach (var propName in new[] { "SourceChanged", "AnyChanged" })
             {
