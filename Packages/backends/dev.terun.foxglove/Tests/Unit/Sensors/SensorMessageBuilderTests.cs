@@ -11,6 +11,7 @@ using Foxglove;
 using Google.Protobuf;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
+using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas;
 using Xunit;
 
@@ -333,5 +334,31 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.True(PointCloudMessageBuilder.SerializeProtobuf(frame)
                 .SequenceEqual(PointCloudMessageBuilder.SerializeProtobuf(frame, layout)));
         }
-    }
+
+        [Fact]
+        public void LaserScanGuardsAndPointCloudOutputModeContractsHold()
+        {
+            Assert.Throws<ArgumentNullException>(() => LaserScanMessageBuilder.CreateJson(1UL, "laser", 0.0, 1.0, null));
+            Assert.Throws<ArgumentNullException>(() => LaserScanMessageBuilder.SerializeProtobuf(1UL, "laser", 0.0, 1.0, null));
+            Assert.Throws<ArgumentOutOfRangeException>(() => LaserScanMessageBuilder.CreateJson(1UL, "laser", double.NaN, 1.0, new[] { 1.0 }));
+            Assert.Empty(LaserScanMessageBuilder.CreateJson(1UL, "laser", 0.0, 1.0, new[] { 1.0 }, null).Intensities);
+            Assert.Single(LaserScanMessageBuilder.CreateJson(1UL, "laser", 0.0, 0.0, new[] { 1.0 }).Ranges);
+
+            Assert.Equal(0, (int)PointCloudOutputMode.Raw);
+            Assert.Equal(1, (int)PointCloudOutputMode.Draco);
+            Assert.Throws<ArgumentOutOfRangeException>(() => PointCloudOutputProfile.ForMode((PointCloudOutputMode)999));
+        }
+
+        [Fact]
+        public void LaserScanCopiesInputListsHold()
+        {
+            var ranges = new System.Collections.Generic.List<double> { 1.0, 2.0 };
+            var intensities = new System.Collections.Generic.List<double> { 0.1, 0.2 };
+            var scan = LaserScanMessageBuilder.CreateJson(1UL, "laser", 0.0, 1.0, ranges, intensities);
+            ranges[0] = 99.0;
+            intensities[1] = 88.0;
+            Assert.Equal(1.0, scan.Ranges[0]);
+            Assert.Equal(0.2, scan.Intensities[1]);
+        }
+}
 }

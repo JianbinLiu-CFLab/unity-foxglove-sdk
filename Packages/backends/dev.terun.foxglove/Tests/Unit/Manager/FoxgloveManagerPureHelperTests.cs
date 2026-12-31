@@ -118,5 +118,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
                 WarningDebouncer.ShouldEmitKeyedCooldown(key, lastKey, lastTicks, nowTicks, intervalTicks));
         }
 
-    }
+        [Fact]
+        public void ManagerConfigValidatorRejectsUnsupportedBindHostsBeforeStartup()
+        {
+            Assert.True(ManagerConfigValidator.IsSupportedBindHost("localhost"));
+            Assert.True(ManagerConfigValidator.IsSupportedBindHost("0.0.0.0"));
+            Assert.True(ManagerConfigValidator.IsSupportedBindHost("::"));
+            Assert.False(ManagerConfigValidator.IsSupportedBindHost("mymachine.local"));
+        }
+}
 }

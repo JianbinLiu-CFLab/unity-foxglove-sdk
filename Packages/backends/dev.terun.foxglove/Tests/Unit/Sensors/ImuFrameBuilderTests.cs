@@ -1,4 +1,8 @@
 using System;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis;
+using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using Foxglove.Schemas;
@@ -102,5 +106,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             }
             return result;
         }
-    }
+
+        [Fact]
+        public void ImuBuilderValidatesFiniteVectorsContractHolds()
+        {
+            var imuBuilderRoot = UsvParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs");
+            Assert.True(imuBuilderRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(inv => inv.Expression.ToString() == "double.IsNaN"));
+            Assert.True(imuBuilderRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(inv => inv.Expression.ToString() == "double.IsInfinity"));
+            Assert.True(imuBuilderRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Any(m => m.Identifier.ValueText == "ValidateFiniteVector"));
+        }
+
+        private static SyntaxNode UsvParse(string relativePath)
+        {
+            var full = Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            Assert.True(File.Exists(full), "Missing file: " + full);
+            return CSharpSyntaxTree.ParseText(File.ReadAllText(full)).GetRoot();
+        }
+}
 }

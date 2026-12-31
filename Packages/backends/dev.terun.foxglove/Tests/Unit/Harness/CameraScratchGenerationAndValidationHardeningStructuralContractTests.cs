@@ -437,21 +437,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var allocFiles = new[]
             {
                 CoreRoot + "/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
-                CoreRoot + "/Tests/Unit/Decomposed/Sensors/PointCloudHotPathAllocationTests/PackedPointCloudFrameTracksValidCountSeparatelyFromPublishedPointSlots.cs",
-                CoreRoot + "/Tests/Unit/Decomposed/Sensors/PointCloudHotPathAllocationTests/PointCloudPackedByteBufferPoolRemovesEmptyExactSizeBuckets.cs",
+                CoreRoot + "/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.Frame.cs",
+                CoreRoot + "/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.Pool.cs",
             };
             var allocFragmentDir = Path.Combine(
                 RepoRoot,
                 CoreRoot.Replace('/', Path.DirectorySeparatorChar),
                 "Tests",
                 "Unit",
-                "Decomposed",
-                "Sensors",
-                "PointCloudHotPathAllocationTests");
+                "Sensors");
             var expectedAllocFragments = allocFiles.Skip(1)
                 .Select(f => Path.GetRelativePath(allocFragmentDir, Path.Combine(RepoRoot, f.Replace('/', Path.DirectorySeparatorChar))))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var actualAllocFragments = Directory.GetFiles(allocFragmentDir, "*.cs", SearchOption.AllDirectories)
+            var actualAllocFragments = Directory.GetFiles(allocFragmentDir, "PointCloudHotPathAllocationTests.*.cs", SearchOption.TopDirectoryOnly)
                 .Select(p => Path.GetRelativePath(allocFragmentDir, p))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
             Assert.True(expectedAllocFragments.SetEquals(actualAllocFragments),
@@ -477,7 +475,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(enforceDraco.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
                     && lit.Token.ValueText == "xyz.Length");
-            var poolContractRoot = ParseTree(CoreRoot + "/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs");
+            var poolContractRoot = ParseTree(CoreRoot + "/Tests/Unit/Sensors/DracoNativeEncoderContractsTests.cs");
             var dracoContract = FindMethod(poolContractRoot, "DracoNativeEncoderAndMsgPackContractsHold");
             Assert.Contains(dracoContract.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Assert.True"
