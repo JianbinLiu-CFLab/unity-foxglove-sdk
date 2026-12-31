@@ -7,7 +7,7 @@ from __future__ import annotations
 from .foundation import *
 
 from pathlib import Path as _Phase192Path
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase160_humble_lidar_deskew_acceptance.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "humble_lidar_deskew_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 

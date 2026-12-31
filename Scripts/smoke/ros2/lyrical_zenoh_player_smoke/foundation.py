@@ -25,7 +25,7 @@ import time
 from datetime import datetime
 
 from _ros2_windows_env import build_ros_env, default_ros2_root, validate_ros2_root
-import phase138u_lidar_deskew_rviz2_acceptance as phase138u
+import lidar_deskew_rviz2_acceptance as phase138u
 
 
 DEFAULT_RMW = "rmw_zenoh_cpp"
@@ -35,7 +35,7 @@ DEFAULT_MESSAGE_TYPE = "sensor_msgs/msg/PointCloud2"
 DEFAULT_FIXED_FRAME = "map"
 
 from pathlib import Path as _Phase192Path
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase162_lyrical_zenoh_player_smoke.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "lyrical_zenoh_player_smoke.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 DEFAULT_EXPECTED_FRAME_ID = "os_lidar"

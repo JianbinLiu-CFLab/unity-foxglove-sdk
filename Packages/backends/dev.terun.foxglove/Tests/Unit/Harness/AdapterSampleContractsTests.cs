@@ -38,20 +38,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var symbols in new[] { EditorR2fuSymbols, PlayerR2fuSymbols })
             {
-                var factory = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContextFactory.cs", symbols);
+                var factory = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityLocalFacadeContextFactory.cs", symbols);
                 var create = GetMethod(factory, "Create");
                 Assert.Single(create.ParameterList.Parameters);
                 Assert.Equal("GameObject", create.ParameterList.Parameters[0].Type?.ToString());
                 Assert.Contains(create.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
-                    oc => oc.Type.ToString() == "Phase109Ros2ForUnityContext");
+                    oc => oc.Type.ToString() == "Ros2ForUnityLocalFacadeContext");
 
-                var ctx = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContext.cs", symbols);
+                var ctx = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityLocalFacadeContext.cs", symbols);
                 Assert.Contains(ctx.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                     b => b.Kind() == SyntaxKind.EqualsExpression
                         && b.Left.ToString() == "typeof(T)"
                         && b.Right.ToString() == "typeof(std_msgs.msg.String)");
                 Assert.Contains(GetStringLiterals(ctx),
-                    s => s.Contains("Unsupported Phase109 ROS2 message type", StringComparison.Ordinal));
+                    s => s.Contains("Unsupported local facade ROS2 message type", StringComparison.Ordinal));
                 Assert.Contains(ctx.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                     inv => inv.Expression.ToString() == "_host.GetComponent<ROS2UnityComponent>");
                 Assert.Contains(ctx.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -67,7 +67,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && inv.ArgumentList.Arguments.Count == 1
                         && inv.ArgumentList.Arguments[0].Expression.ToString() == "normalizedName");
                 Assert.Contains(ctx.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
-                    oc => oc.Type.ToString() == "Phase109Ros2ForUnityNode"
+                    oc => oc.Type.ToString() == "LocalFacadeRos2Node"
                         && oc.ArgumentList != null
                         && oc.ArgumentList.Arguments.Count == 3
                         && oc.ArgumentList.Arguments[2].Expression.ToString() == "normalizedName");
@@ -76,12 +76,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(ctx.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                     m => m.Identifier.ValueText == "DrainPendingCallbacks");
 
-                var smoke = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityStringSmoke.cs", symbols);
+                var smoke = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityBidirectionalStringSmoke.cs", symbols);
                 var smokeStrings = GetStringLiterals(smoke).ToList();
                 Assert.Contains("/unity2foxglove/phase109/out", smokeStrings);
                 Assert.Contains("/unity2foxglove/phase109/in", smokeStrings);
                 Assert.Contains(smokeStrings, s => s.Contains("phase109 unity tick", StringComparison.Ordinal));
-                Assert.Contains(smokeStrings, s => s.Contains("[Phase109Ros2ForUnityStringSmoke] received:", StringComparison.Ordinal));
+                Assert.Contains(smokeStrings, s => s.Contains("[Ros2ForUnityBidirectionalStringSmoke] received:", StringComparison.Ordinal));
                 foreach (var field in new[] { "_publishedCount", "_receivedCount", "_lastReceived", "_statusMessage" })
                 {
                     Assert.Contains(smoke.DescendantNodes().OfType<FieldDeclarationSyntax>(),
@@ -247,8 +247,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && a.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
                      && lit.Token.ValueText == "Use Direct Runtime");
 
-            var p106Root = ParseR2fuCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase106Ros2ForUnityAcceptance.cs");
-            var p106Class = Assert.Single(p106Root.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Phase106Ros2ForUnityAcceptance");
+            var p106Root = ParseR2fuCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityStandaloneAcceptance.cs");
+            var p106Class = Assert.Single(p106Root.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Ros2ForUnityStandaloneAcceptance");
             AssertInvokedMethod(Assert.Single(p106Class.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "OnDisable"), "DisposeRos2Endpoints");
             AssertInvokedMethod(Assert.Single(p106Class.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "OnDestroy"), "DisposeRos2Endpoints");
             var p106Dispose = Assert.Single(p106Class.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "DisposeRos2Endpoints");
@@ -256,7 +256,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertGenericInvocation(p106Dispose, "RemovePublisher", "std_msgs.msg.String");
             AssertIdentifier(p106Class, "_ownsRos2UnityComponent");
 
-            var p109Root = ParseR2fuCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContext.cs");
+            var p109Root = ParseR2fuCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityLocalFacadeContext.cs");
             AssertIdentifier(p109Root, "MaxPendingCallbacks");
             AssertGenericInvocation(p109Root, "RemovePublisher", "std_msgs.msg.String");
             AssertGenericInvocation(p109Root, "RemoveSubscription", "std_msgs.msg.String");
@@ -650,7 +650,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "Scripts/smoke/ros2/regression_checks/test_ros2_smoke_rviz_and_bridge_script_contracts.py";
 
         private const string SmokeScriptSha256 =
-            "5285c917315612359fa64d917b269a9e9ebb8c4b3139c06e246c6bdce9e25b67";
+            "270a56b6435b109a7a9a8295f46ac6e1fbeead7b0ada43268b2b670de20ed442";
 
         private static void AssertPinnedScriptHash()
         {

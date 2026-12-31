@@ -10,22 +10,22 @@ import sys as _phase192_sys
 import types as _phase192_types
 
 if __package__:
-    from .phase160_humble_lidar_deskew_acceptance import *
-    _phase192_package_module = _phase192_sys.modules.get(__package__ + ".phase160_humble_lidar_deskew_acceptance")
+    from .humble_lidar_deskew_acceptance import *
+    _phase192_package_module = _phase192_sys.modules.get(__package__ + ".humble_lidar_deskew_acceptance")
 else:
     from pathlib import Path as _Phase192Path
     _phase192_parent = _Phase192Path(__file__).resolve().parent
     if str(_phase192_parent) not in _phase192_sys.path:
         _phase192_sys.path.insert(0, str(_phase192_parent))
-    _phase192_self = _phase192_sys.modules.get(__name__) if __name__ == "phase160_humble_lidar_deskew_acceptance" else None
+    _phase192_self = _phase192_sys.modules.get(__name__) if __name__ == "humble_lidar_deskew_acceptance" else None
     if _phase192_self is not None:
-        _phase192_sys.modules.pop("phase160_humble_lidar_deskew_acceptance", None)
+        _phase192_sys.modules.pop("humble_lidar_deskew_acceptance", None)
     try:
-        from phase160_humble_lidar_deskew_acceptance import *
-        _phase192_package_module = _phase192_sys.modules.get("phase160_humble_lidar_deskew_acceptance")
+        from humble_lidar_deskew_acceptance import *
+        _phase192_package_module = _phase192_sys.modules.get("humble_lidar_deskew_acceptance")
     finally:
         if _phase192_self is not None:
-            _phase192_sys.modules["phase160_humble_lidar_deskew_acceptance"] = _phase192_self
+            _phase192_sys.modules["humble_lidar_deskew_acceptance"] = _phase192_self
 
 class _Phase192FacadeModule(_phase192_types.ModuleType):
     """Mirror facade attribute updates into the decomposed package."""

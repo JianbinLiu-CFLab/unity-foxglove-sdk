@@ -92,7 +92,7 @@ class _RuntimeGuardTests:
 
     def test_phase162_bounded_runner_does_not_turn_timeout_into_success(self) -> None:
         """A timed-out ROS2 helper must return a nonzero status even if the child lingers."""
-        facade = ROOT / "Scripts" / "smoke" / "ros2" / "phase162_lyrical_zenoh_player_smoke.py"
+        facade = ROOT / "Scripts" / "smoke" / "ros2" / "lyrical_zenoh_player_smoke.py"
         package = facade.with_suffix("")
         sources = [facade]
         if package.is_dir():

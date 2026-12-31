@@ -10,16 +10,16 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase138s_imu_native_dds_acceptance.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "imu_native_dds_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:
     _phase192_sys.path.insert(0, str(_PHASE192_PARENT))
 
 from . import foundation as _phase192_section_0
-from . import parsing_and_validation as _phase192_section_1
+from . import imu_parsing as _phase192_section_1
 from . import ros_runtime as _phase192_section_2
-from . import subscription_and_entrypoint as _phase192_section_3
+from . import subscriber_cli as _phase192_section_3
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,

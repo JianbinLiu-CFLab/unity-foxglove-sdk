@@ -2,11 +2,11 @@
 
 This source-only sample publishes one animated cube scene marker through the optional ROS2 For Unity route. It maps deterministic Unity marker state to `visualization_msgs/msg/MarkerArray` and publishes it on `/markers`.
 
-The marker frame is fixed directly in `map`. The sample also publishes one minimal `/tf` transform, `map -> phase130_marker_origin`, so RViz2's Fixed Frame can resolve `map` without a persistent fixed-frame warning:
+The marker frame is fixed directly in `map`. The sample also publishes one minimal `/tf` transform, `map -> marker_origin`, so RViz2's Fixed Frame can resolve `map` without a persistent fixed-frame warning:
 
 ```text
 frame_id = map
-tf = map -> phase130_marker_origin
+tf = map -> marker_origin
 topic = /markers
 type = visualization_msgs/msg/MarkerArray
 ```
@@ -48,7 +48,7 @@ Repository maintainers can also run the automated Windows acceptance helpers doc
 
 ## PASS Criteria
 
-- `/tf` has a publisher endpoint from `unity2foxglove_phase130_markerarray` and echoes `map -> phase130_marker_origin`.
-- `/markers` has a publisher endpoint from `unity2foxglove_phase130_markerarray`.
+- `/tf` has a publisher endpoint from `unity2foxglove_markerarray` and echoes `map -> marker_origin`.
+- `/markers` has a publisher endpoint from `unity2foxglove_markerarray`.
 - `/markers` echo contains `frame_id: map`, namespace `unity2foxglove`, type `CUBE`, and zero marker lifetime.
 - RViz2 shows the Grid and MarkerArray display without persistent fixed-frame or stale marker errors.

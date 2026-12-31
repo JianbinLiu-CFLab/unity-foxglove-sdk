@@ -203,7 +203,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.True(pubSidecar.Modifiers.Any(SyntaxKind.PrivateKeyword) && pubSidecar.ReturnType.ToString() == "bool");
 
             var smoke = CSharpSyntaxTree.ParseText(
-                File.ReadAllText(P45McPath("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs")),
+                File.ReadAllText(P45McPath("Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs")),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR", "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN")).GetCompilationUnitRoot();
             var batchRunner = smoke.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "BatchRunner");

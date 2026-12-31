@@ -14,7 +14,7 @@ Start Unity Play Mode first with:
 
 Then run:
 
-    python Scripts/smoke/ros2/launch_phase138t_camera_raw_rviz2.py
+    python Scripts/smoke/ros2/launch_rviz2_camera_raw.py
 
 The helper writes a runtime RViz2 config under build/rviz2 and launches RViz2
 using the pinned Windows ROS2 Jazzy environment. It shows raw Image, PointCloud2,
@@ -33,7 +33,7 @@ import time
 import _ros2_windows_env as ros2env
 
 from pathlib import Path as _Phase192Path
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "launch_phase138t_camera_raw_rviz2.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "launch_rviz2_camera_raw.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 

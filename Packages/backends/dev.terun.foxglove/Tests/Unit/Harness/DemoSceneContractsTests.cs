@@ -100,7 +100,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var acceptanceDocs = P48CamParseUnityYamlDocuments("Unity2Foxglove/Assets/Scenes/ManualAcceptance/Ros2ExternalAdapterAcceptance.unity");
             foreach (var classId in new[]
                      {
-                         "Assembly-CSharp::Phase106Ros2ForUnityAcceptance",
+                         "Assembly-CSharp::Ros2ForUnityStandaloneAcceptance",
                          "Assembly-CSharp::Ros2ForUnityStringPublishSample",
                      })
             {
@@ -240,7 +240,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var phase127Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs");
             foreach (var root in phase127Roots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>(), ca =>
@@ -273,7 +273,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             .Any(t => Regex.IsMatch(t.TextToken.ValueText, @"^\[TerunTriggerSmoke\]", RegexOptions.CultureInvariant))));
 
             var phase109Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContext.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityLocalFacadeContext.cs");
             foreach (var propName in new[] { "IsAvailable", "Status", "StatusMessage" })
             {
                 var props = phase109Roots

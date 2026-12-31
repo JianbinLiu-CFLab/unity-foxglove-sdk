@@ -28,7 +28,7 @@ DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\ros2\dev.terun.ros2.native\Samples~"
     r"\RViz2 MarkerArray Acceptance\rviz2_markerarray.rviz"
 )
-NODE_NAME = "unity2foxglove_phase130_markerarray"
+NODE_NAME = "unity2foxglove_markerarray"
 TF_TOPIC = "/tf"
 TF_MSG_TYPE = "tf2_msgs/msg/TFMessage"
 MARKERS_TOPIC = "/markers"
@@ -144,7 +144,7 @@ def echo_markerarray_until_add(
 def validate_tf_echo(output: str) -> None:
     """Validate the minimal TF that makes RViz2 fixed frame map valid."""
 
-    required = ["transforms:", "frame_id: map", "child_frame_id: phase130_marker_origin"]
+    required = ["transforms:", "frame_id: map", "child_frame_id: marker_origin"]
     missing = [token for token in required if token not in output]
     if missing:
         raise RuntimeError(f"TF echo missing required token(s): {', '.join(missing)}\n{output}")

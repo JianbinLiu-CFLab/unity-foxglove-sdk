@@ -235,7 +235,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                            && txt.TextToken.ValueText.StartsWith("[TerunTriggerSmoke]", StringComparison.Ordinal)));
 
             var p109CtxRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContext.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityLocalFacadeContext.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 p109CtxRoots,
                 "CreateNode",
@@ -248,8 +248,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var runInBgPath in new[]
             {
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityStringSmoke.cs",
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs",
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityBidirectionalStringSmoke.cs",
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs",
             })
             {
                 var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(runInBgPath);
@@ -257,7 +257,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var p110BatchRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2StringSmokeBatchAcceptance.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(p110BatchRoots, "GetPrivateField");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(p110BatchRoots, "SetPrivateField");
 

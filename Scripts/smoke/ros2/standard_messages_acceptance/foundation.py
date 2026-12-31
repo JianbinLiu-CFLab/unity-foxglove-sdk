@@ -31,7 +31,7 @@ DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\ros2\dev.terun.ros2.native\Samples~"
     r"\ROS2 Standard Message Expansion\rviz2_standard_messages.rviz"
 )
-NODE_NAME = "unity2foxglove_phase132_standard_messages"
+NODE_NAME = "unity2foxglove_standard_messages"
 TOPICS = [
     ("/camera/camera_info", "sensor_msgs/msg/CameraInfo"),
     ("/camera/image_raw", "sensor_msgs/msg/Image"),
@@ -40,13 +40,13 @@ TOPICS = [
     ("/pose", "geometry_msgs/msg/PoseStamped"),
     ("/fix", "sensor_msgs/msg/NavSatFix"),
 ]
-PHASE132_RCLPY_PROBE_PATH = pathlib.Path(__file__).resolve().parents[1] / "_phase132_rclpy_probe.py"
+PHASE132_RCLPY_PROBE_PATH = pathlib.Path(__file__).resolve().parents[1] / "_standard_messages_rclpy_probe.py"
 YAML_NUMBER_RE = r"-?(?:(?:[0-9]+(?:\.[0-9]*)?)|(?:\.[0-9]+))(?:[eE][+-]?[0-9]+)?"
 
 
 
 from pathlib import Path as _Phase192Path
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase132_standard_messages_acceptance.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "standard_messages_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 

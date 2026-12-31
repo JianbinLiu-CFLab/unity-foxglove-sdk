@@ -122,12 +122,12 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
     def test_lyrical_zenoh_smoke_and_rviz_qos_contracts(self) -> None:
         """Verify Lyrical Zenoh smoke helper controls, router cleanup, QoS flags, and RViz QoS."""
         smoke = _parse_group(
-            "Scripts/smoke/ros2/phase162_lyrical_zenoh_player_smoke.py",
-            "Scripts/smoke/ros2/phase162_lyrical_zenoh_player_smoke/__main__.py",
-            "Scripts/smoke/ros2/phase162_lyrical_zenoh_player_smoke/command_builders.py",
-            "Scripts/smoke/ros2/phase162_lyrical_zenoh_player_smoke/foundation.py",
-            "Scripts/smoke/ros2/phase162_lyrical_zenoh_player_smoke/process_support.py",
-            "Scripts/smoke/ros2/phase162_lyrical_zenoh_player_smoke/runtime_and_entrypoint.py",
+            "Scripts/smoke/ros2/lyrical_zenoh_player_smoke.py",
+            "Scripts/smoke/ros2/lyrical_zenoh_player_smoke/__main__.py",
+            "Scripts/smoke/ros2/lyrical_zenoh_player_smoke/command_builders.py",
+            "Scripts/smoke/ros2/lyrical_zenoh_player_smoke/foundation.py",
+            "Scripts/smoke/ros2/lyrical_zenoh_player_smoke/process_support.py",
+            "Scripts/smoke/ros2/lyrical_zenoh_player_smoke/runner_cli.py",
         )
         strings = _string_constants(smoke)
         funcs = _function_names(smoke)
@@ -168,7 +168,7 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
         imported_rviz = any(
             isinstance(node, ast.Import)
             and any(
-                alias.name == "phase138u_lidar_deskew_rviz2_acceptance"
+                alias.name == "lidar_deskew_rviz2_acceptance"
                 and alias.asname == "phase138u"
                 for alias in node.names
             )
@@ -177,7 +177,7 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
         )
         self.assertTrue(imported_rviz)
 
-        rviz = _parse_group("Scripts/smoke/ros2/launch_phase138u_lidar_deskew_rviz2.py")
+        rviz = _parse_group("Scripts/smoke/ros2/launch_rviz2_lidar_deskew.py")
         rviz_strings = _string_constants(rviz)
         self.assertTrue(any("Reliability Policy: Best Effort" in s for s in rviz_strings))
         self.assertTrue(any("Depth: 1" in s for s in rviz_strings))
@@ -256,11 +256,11 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
         self.assertEqual(getattr(build_consts["PACKAGE_NAME"], "value", None), "dev.terun.ros2.runtime.humble.win64")
 
         smoke = _parse_group(
-            "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance/cli.py",
-            "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance/foundation.py",
-            "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance/probe_runtime.py",
-            "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance/rviz_config.py",
-            "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance/validation.py",
+            "Scripts/smoke/ros2/humble_lidar_deskew_acceptance/cli.py",
+            "Scripts/smoke/ros2/humble_lidar_deskew_acceptance/foundation.py",
+            "Scripts/smoke/ros2/humble_lidar_deskew_acceptance/probe_runtime.py",
+            "Scripts/smoke/ros2/humble_lidar_deskew_acceptance/rviz_config.py",
+            "Scripts/smoke/ros2/humble_lidar_deskew_acceptance/validation.py",
         )
         smoke_consts = _top_level_constants(smoke)
         self.assertEqual(getattr(smoke_consts.get("RESULT_MARKER"), "value", None), "PHASE160_RESULT_JSON:")
@@ -270,7 +270,7 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
         self.assertTrue(any("phase160_humble_" in s for s in smoke_strings))
         self.assertTrue(any("ros2-windows/ros2_humble" in s for s in smoke_strings))
         self.assertIn("launch_rviz", _all_identifiers(smoke))
-        self.assertFalse(any("phase138u_lidar_deskew_rviz2_acceptance" in s for s in smoke_strings))
+        self.assertFalse(any("lidar_deskew_rviz2_acceptance" in s for s in smoke_strings))
         called_humble = any(
             isinstance(node, ast.Call)
             and (

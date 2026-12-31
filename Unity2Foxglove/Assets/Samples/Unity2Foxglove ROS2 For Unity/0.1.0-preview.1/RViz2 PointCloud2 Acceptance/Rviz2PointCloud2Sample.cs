@@ -19,7 +19,7 @@ using ROS2;
 public sealed class Rviz2PointCloud2Sample : MonoBehaviour
 {
     private const string LogPrefix = "[Rviz2PointCloud2Sample]";
-    private const string NodeName = "unity2foxglove_phase129_pointcloud2";
+    private const string NodeName = "unity2foxglove_pointcloud2";
     private const string TfTopic = "/tf";
     private const string PointsTopic = "/points";
     private const string FrameMap = "map";

@@ -1,6 +1,6 @@
 from __future__ import annotations
 from .command_builders import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase162_lyrical_zenoh_player_smoke.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "lyrical_zenoh_player_smoke.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 

@@ -118,7 +118,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
         private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_and_timeline_script_contracts";
 
-        private const string ScriptTestSha256 = "a4f0902041fe00f3f228799eb23c14f9e7e966ac50b9ddca4cae1d329ea99678";
+        private const string ScriptTestSha256 = "54abe80c70dbfd86959247ed61884ecec9ea4547c5b23688fa291b80afd6390b";
 
         private static readonly string[] R2fuEditorSymbols =
         {

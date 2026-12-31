@@ -252,8 +252,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 
             return body
                 + "root = pathlib.Path(sys.argv[1])\n"
-                + "p128 = ast.parse((root / 'Scripts/smoke/ros2/phase128_rviz2_acceptance.py').read_text(encoding='utf-8'), filename='phase128_rviz2_acceptance.py')\n"
-                + "p131 = ast.parse((root / 'Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py').read_text(encoding='utf-8'), filename='phase131_standard_visualization_acceptance.py')\n"
+                + "p128 = ast.parse((root / 'Scripts/smoke/ros2/rviz2_tf_laserscan_acceptance.py').read_text(encoding='utf-8'), filename='rviz2_tf_laserscan_acceptance.py')\n"
+                + "p131 = ast.parse((root / 'Scripts/smoke/ros2/standard_visualization_acceptance.py').read_text(encoding='utf-8'), filename='standard_visualization_acceptance.py')\n"
                 + "print(json.dumps({\n"
                 + "    'p128_no_run_rviz2': not has_run_rviz2_seq(p128),\n"
                 + "    'p128_no_forced_subnet': not has_forced_subnet_env(p128),\n"

@@ -13,7 +13,7 @@ Start Unity Play Mode first with:
 
 Then run:
 
-    python Scripts/smoke/ros2/launch_phase138m_rviz2.py
+    python Scripts/smoke/ros2/launch_rviz2_camera_image.py
 
 The helper opens RViz2 with Image, PointCloud2, TF, and Grid displays. By
 default the Image display uses RViz2's `compressed` transport against the
@@ -35,7 +35,7 @@ import time
 import _ros2_windows_env as ros2env
 
 from pathlib import Path as _Phase192Path
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "launch_phase138m_rviz2.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "launch_rviz2_camera_image.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 

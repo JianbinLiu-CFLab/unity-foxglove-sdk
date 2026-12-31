@@ -12,8 +12,8 @@ using ROS2;
 #endif
 
 [DisallowMultipleComponent]
-[AddComponentMenu("Foxglove/Manual Acceptance/Phase106 ROS2 For Unity Acceptance")]
-public sealed class Phase106Ros2ForUnityAcceptance : MonoBehaviour
+[AddComponentMenu("Foxglove/Manual Acceptance/ROS2 For Unity Standalone Acceptance")]
+public sealed class Ros2ForUnityStandaloneAcceptance : MonoBehaviour
 {
     [SerializeField, Min(0.1f)] private float _publishIntervalSeconds = 1f;
     [SerializeField] private bool _logPublishedMessages = true;
@@ -90,7 +90,7 @@ public sealed class Phase106Ros2ForUnityAcceptance : MonoBehaviour
             return;
 
         _warnedMissingDefine = true;
-        Debug.LogWarning("[Phase106Ros2ForUnityAcceptance] Import ROS2 For Unity and add UNITY2FOXGLOVE_ROS2_FOR_UNITY before running this smoke.");
+        Debug.LogWarning("[Ros2ForUnityStandaloneAcceptance] Import ROS2 For Unity and add UNITY2FOXGLOVE_ROS2_FOR_UNITY before running this smoke.");
     }
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
@@ -121,7 +121,7 @@ public sealed class Phase106Ros2ForUnityAcceptance : MonoBehaviour
         catch (Exception ex)
         {
             _initializationFailed = true;
-            Debug.LogWarning("[Phase106Ros2ForUnityAcceptance] ROS2 For Unity initialization failed: " + ex.Message);
+            Debug.LogWarning("[Ros2ForUnityStandaloneAcceptance] ROS2 For Unity initialization failed: " + ex.Message);
             return false;
         }
     }
@@ -141,7 +141,7 @@ public sealed class Phase106Ros2ForUnityAcceptance : MonoBehaviour
             OnRos2StringReceived);
         _publisher = _ros2Node.CreatePublisher<std_msgs.msg.String>("/unity2foxglove/phase106/out");
 
-        Debug.Log("[Phase106Ros2ForUnityAcceptance] ROS2 node ready: unity2foxglove_phase106");
+        Debug.Log("[Ros2ForUnityStandaloneAcceptance] ROS2 node ready: unity2foxglove_phase106");
     }
 
     private void PublishIfDue()
@@ -164,12 +164,12 @@ public sealed class Phase106Ros2ForUnityAcceptance : MonoBehaviour
         _publisher.Publish(message);
 
         if (_logPublishedMessages)
-            Debug.Log("[Phase106Ros2ForUnityAcceptance] published: " + message.Data);
+            Debug.Log("[Ros2ForUnityStandaloneAcceptance] published: " + message.Data);
     }
 
     private void OnRos2StringReceived(std_msgs.msg.String message)
     {
-        Debug.Log("[Phase106Ros2ForUnityAcceptance] received: " + message.Data);
+        Debug.Log("[Ros2ForUnityStandaloneAcceptance] received: " + message.Data);
     }
 
     private void DisposeRos2Endpoints()
@@ -185,7 +185,7 @@ public sealed class Phase106Ros2ForUnityAcceptance : MonoBehaviour
             catch (Exception ex)
             {
                 cleanupFailed = true;
-                Debug.LogWarning("[Phase106] subscription cleanup failed; retaining handle for retry: " + ex.Message);
+                Debug.LogWarning("[Ros2ForUnityStandaloneAcceptance] subscription cleanup failed; retaining handle for retry: " + ex.Message);
             }
         }
 
@@ -199,7 +199,7 @@ public sealed class Phase106Ros2ForUnityAcceptance : MonoBehaviour
             catch (Exception ex)
             {
                 cleanupFailed = true;
-                Debug.LogWarning("[Phase106] publisher cleanup failed; retaining handle for retry: " + ex.Message);
+                Debug.LogWarning("[Ros2ForUnityStandaloneAcceptance] publisher cleanup failed; retaining handle for retry: " + ex.Message);
             }
         }
 
@@ -212,7 +212,7 @@ public sealed class Phase106Ros2ForUnityAcceptance : MonoBehaviour
             catch (Exception ex)
             {
                 cleanupFailed = true;
-                Debug.LogWarning("[Phase106] node cleanup failed; retaining handle for retry: " + ex.Message);
+                Debug.LogWarning("[Ros2ForUnityStandaloneAcceptance] node cleanup failed; retaining handle for retry: " + ex.Message);
             }
         }
 

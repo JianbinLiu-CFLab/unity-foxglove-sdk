@@ -20,10 +20,10 @@ using ROS2;
 #endif
 
 [DisallowMultipleComponent]
-[AddComponentMenu("Foxglove/Manual Acceptance/Phase127 R2FU Real Project Smoke")]
-public sealed class Phase127R2FURealProjectSmoke : MonoBehaviour
+[AddComponentMenu("Foxglove/Manual Acceptance/R2FU Real Project Smoke")]
+public sealed class R2fuRealProjectSmoke : MonoBehaviour
 {
-    private const string LogPrefix = "[Phase127R2FURealProjectSmoke]";
+    private const string LogPrefix = "[R2fuRealProjectSmoke]";
     private const string NodeName = "unity2foxglove_phase127";
     private const string OutTopic = "/unity2foxglove/phase127/out";
     private const string InTopic = "/unity2foxglove/phase127/in";

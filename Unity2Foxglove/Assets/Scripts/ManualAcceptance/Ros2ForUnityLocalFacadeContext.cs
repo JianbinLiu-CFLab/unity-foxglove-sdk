@@ -12,13 +12,13 @@ using UnityEngine;
 using ROS2;
 #endif
 
-public sealed class Phase109Ros2ForUnityContext : IUnity2FoxgloveRos2Context
+public sealed class Ros2ForUnityLocalFacadeContext : IUnity2FoxgloveRos2Context
 {
     private const string UnavailableMessage =
         "Phase109 ROS2 For Unity manual adapter is unavailable. Import ROS2 For Unity and define UNITY2FOXGLOVE_ROS2_FOR_UNITY.";
 
     private readonly GameObject _host;
-    private readonly List<Phase109Ros2ForUnityNode> _nodes = new List<Phase109Ros2ForUnityNode>();
+    private readonly List<LocalFacadeRos2Node> _nodes = new List<LocalFacadeRos2Node>();
     private bool _disposed;
     private string _statusMessage = UnavailableMessage;
 
@@ -28,7 +28,7 @@ public sealed class Phase109Ros2ForUnityContext : IUnity2FoxgloveRos2Context
     private bool _initializationFailed;
 #endif
 
-    public Phase109Ros2ForUnityContext(GameObject host)
+    public Ros2ForUnityLocalFacadeContext(GameObject host)
     {
         _host = host;
     }
@@ -129,7 +129,7 @@ public sealed class Phase109Ros2ForUnityContext : IUnity2FoxgloveRos2Context
         try
         {
             var ros2Node = _ros2Unity.CreateNode(normalizedName);
-            var node = new Phase109Ros2ForUnityNode(_ros2Unity, ros2Node, normalizedName);
+            var node = new LocalFacadeRos2Node(_ros2Unity, ros2Node, normalizedName);
             _nodes.Add(node);
             return node;
         }
@@ -252,14 +252,14 @@ public sealed class Phase109Ros2ForUnityContext : IUnity2FoxgloveRos2Context
     }
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
-    private sealed class Phase109Ros2ForUnityNode : IUnity2FoxgloveRos2Node
+    private sealed class LocalFacadeRos2Node : IUnity2FoxgloveRos2Node
     {
         private readonly ROS2UnityComponent _ros2Unity;
         private readonly ROS2Node _ros2Node;
-        private readonly List<IPhase109DrainableSubscription> _subscriptions =
-            new List<IPhase109DrainableSubscription>();
+        private readonly List<IDrainableLocalSubscription> _subscriptions =
+            new List<IDrainableLocalSubscription>();
 
-        public Phase109Ros2ForUnityNode(ROS2UnityComponent ros2Unity, ROS2Node ros2Node, string name)
+        public LocalFacadeRos2Node(ROS2UnityComponent ros2Unity, ROS2Node ros2Node, string name)
         {
             _ros2Unity = ros2Unity;
             _ros2Node = ros2Node;
@@ -291,7 +291,7 @@ public sealed class Phase109Ros2ForUnityContext : IUnity2FoxgloveRos2Context
 
             return new UnavailablePublisher<T>(
                 NormalizeTopic(topic),
-                "Unsupported Phase109 ROS2 message type. Only std_msgs/msg/String is implemented.");
+                "Unsupported local facade ROS2 message type. Only std_msgs/msg/String is implemented.");
         }
 
         public IUnity2FoxgloveRos2Subscription CreateSubscription<T>(string topic, Action<T> callback)
@@ -312,7 +312,7 @@ public sealed class Phase109Ros2ForUnityContext : IUnity2FoxgloveRos2Context
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogWarning("[Phase109Ros2ForUnityContext] subscription creation failed: " + ex.Message);
+                    Debug.LogWarning("[Ros2ForUnityLocalFacadeContext] subscription creation failed: " + ex.Message);
                     return new UnavailableSubscription(NormalizeTopic(topic));
                 }
             }
@@ -346,7 +346,7 @@ public sealed class Phase109Ros2ForUnityContext : IUnity2FoxgloveRos2Context
             }
             catch (Exception ex)
             {
-                Debug.LogWarning("[Phase109Ros2ForUnityContext] node cleanup failed; retaining ownership for retry: " + ex.Message);
+                Debug.LogWarning("[Ros2ForUnityLocalFacadeContext] node cleanup failed; retaining ownership for retry: " + ex.Message);
                 return;
             }
 
@@ -355,7 +355,7 @@ public sealed class Phase109Ros2ForUnityContext : IUnity2FoxgloveRos2Context
         }
     }
 
-    private interface IPhase109DrainableSubscription : IDisposable
+    private interface IDrainableLocalSubscription : IDisposable
     {
         bool IsDisposed { get; }
 
@@ -413,14 +413,14 @@ public sealed class Phase109Ros2ForUnityContext : IUnity2FoxgloveRos2Context
             }
             catch (Exception ex)
             {
-                Debug.LogWarning("[Phase109Ros2ForUnityContext] publisher cleanup failed; retaining ownership for retry: " + ex.Message);
+                Debug.LogWarning("[Ros2ForUnityLocalFacadeContext] publisher cleanup failed; retaining ownership for retry: " + ex.Message);
             }
         }
     }
 
     private sealed class StringSubscription :
         IUnity2FoxgloveRos2Subscription,
-        IPhase109DrainableSubscription
+        IDrainableLocalSubscription
     {
         private const int MaxPendingCallbacks = 32;
 
@@ -519,7 +519,7 @@ public sealed class Phase109Ros2ForUnityContext : IUnity2FoxgloveRos2Context
             }
             catch (Exception ex)
             {
-                Debug.LogWarning("[Phase109Ros2ForUnityContext] subscription cleanup failed; retaining ownership for retry: " + ex.Message);
+                Debug.LogWarning("[Ros2ForUnityLocalFacadeContext] subscription cleanup failed; retaining ownership for retry: " + ex.Message);
                 return;
             }
 

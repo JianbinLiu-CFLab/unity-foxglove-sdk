@@ -31,15 +31,6 @@ class BridgeSampleSyncTests:
             source = source_path.read_text(encoding="utf-8")
             self.assertIn(expected, source, source_path)
 
-    def test_phase138c_helper_labels_diagnostic_mirror_not_product_gate(self) -> None:
-        """The Phase138C helper must not present its duplicate publisher as product proof."""
-        source = (ROOT / "Scripts/smoke/ros2/phase138c_pointcloud2_mirror_acceptance.py").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn("DIAGNOSTIC_MIRROR_GREEN", source)
-        self.assertIn("PRODUCT_GATE_REQUIRED", source)
-        self.assertNotIn("GREEN: /points external ROS2 acceptance checks completed", source)
-
     def test_ros2_bridge_sample_import_root_tracks_package_version(self) -> None:
         """The checked-in imported copy must follow the Bridge manifest version."""
         module = load_module(

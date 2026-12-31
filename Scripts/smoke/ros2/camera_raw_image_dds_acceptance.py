@@ -270,7 +270,7 @@ def capture(msg):
     )
 
 rclpy.init(args=None)
-node = rclpy.create_node("u2f_phase138t_camera_raw_image_dds_acceptance")
+node = rclpy.create_node("u2f_camera_raw_image_dds_acceptance")
 qos_reliable = QoSProfile(depth=10)
 qos_best_effort = QoSProfile(
     history=HistoryPolicy.KEEP_LAST,

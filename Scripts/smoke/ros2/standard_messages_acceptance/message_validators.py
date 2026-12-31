@@ -1,5 +1,5 @@
 from __future__ import annotations
-from .arguments_and_collection import *
+from .cli_collection import *
 
 def validate_camera_info(output: str) -> None:
     """Validate CameraInfo echo contains meaningful calibration data."""

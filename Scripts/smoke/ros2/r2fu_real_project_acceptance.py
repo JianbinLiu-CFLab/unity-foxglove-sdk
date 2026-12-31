@@ -7,7 +7,7 @@
 
 """Run the external ROS2 side of the Phase127 real-project smoke.
 
-Start Unity manually first, add/enable Phase127R2FURealProjectSmoke in the
+Start Unity manually first, add/enable R2fuRealProjectSmoke in the
 Phase106Acceptance scene, and press Play. This script then sets a Windows ROS2
 Jazzy environment and validates the external data path:
 
@@ -159,7 +159,7 @@ def wait_for_subscription(
     ).stdout
     raise TimeoutError(
         f"Timed out waiting for Unity subscription on {IN_TOPIC}.\n"
-        "Make sure Unity is in Play mode and Phase127R2FURealProjectSmoke is enabled.\n"
+        "Make sure Unity is in Play mode and R2fuRealProjectSmoke is enabled.\n"
         f"Current topic list:\n{topic_list}\n"
         f"Last output:\n{last_output}"
     )

@@ -11,7 +11,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[4]
-SCRIPT = ROOT / "Scripts" / "smoke" / "ros2" / "launch_phase138l_rviz2.py"
+SCRIPT = ROOT / "Scripts" / "smoke" / "ros2" / "launch_rviz2_pointcloud2_native.py"
 
 
 def load_module():

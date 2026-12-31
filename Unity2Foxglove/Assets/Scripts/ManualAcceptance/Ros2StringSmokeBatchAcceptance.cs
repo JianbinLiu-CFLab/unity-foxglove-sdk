@@ -20,9 +20,9 @@ using ROS2;
 #endif
 
 [DisallowMultipleComponent]
-public sealed class Phase110StringSmokeBatchAcceptance : MonoBehaviour
+public sealed class Ros2StringSmokeBatchAcceptance : MonoBehaviour
 {
-    private const string LogPrefix = "[Phase110StringSmokeBatchAcceptance]";
+    private const string LogPrefix = "[Ros2StringSmokeBatchAcceptance]";
     private const string ScenePath = "Assets/Scenes/ManualAcceptance/Ros2ExternalAdapterAcceptance.unity";
     private const string NodeName = "unity2foxglove_phase110";
     private const string OutTopic = "/unity2foxglove/ros2forunity/string/out";

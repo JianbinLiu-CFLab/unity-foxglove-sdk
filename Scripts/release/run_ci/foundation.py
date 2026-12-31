@@ -218,7 +218,7 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.package.regression_checks.test_validate_rerun_package",
     "Scripts.schema.regression_checks.test_schema_tooling",
     "Scripts.smoke.test_core_smoke_scripts",
-    "Scripts.smoke.ros2.regression_checks.test_phase162_lyrical_zenoh_player_smoke",
+    "Scripts.smoke.ros2.regression_checks.test_lyrical_zenoh_player_smoke",
     "Scripts.smoke.ros2.regression_checks.test_ros2_windows_env",
     "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
     "Scripts.smoke.terun.regression_checks.test_phase186_bridge_manual",

@@ -10,7 +10,7 @@
 Start Unity Play Mode first with ROS2 Native (R2FU), PointCloud2 Native mode,
 and PointCloud Motion Compensation enabled in RawAndDeskewedTopic mode. Then run:
 
-    python Scripts/smoke/ros2/phase138u_lidar_deskew_rviz2_acceptance.py
+    python Scripts/smoke/ros2/lidar_deskew_rviz2_acceptance.py
 
 The script launches RViz2 by default for visual comparison and uses direct rclpy
 subscribers as the hard DDS acceptance gate. Pass --no-rviz when only the DDS
@@ -30,7 +30,7 @@ import struct
 import sys
 
 import _ros2_windows_env as ros2env
-import launch_phase138u_lidar_deskew_rviz2 as rviz2launch
+import launch_rviz2_lidar_deskew as rviz2launch
 
 
 POINTCLOUD2_MSG_TYPE = "sensor_msgs/msg/PointCloud2"

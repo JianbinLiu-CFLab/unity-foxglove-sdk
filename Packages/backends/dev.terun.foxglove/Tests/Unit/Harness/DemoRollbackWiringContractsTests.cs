@@ -74,13 +74,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].ToString() == "wiringGeneration"));
             }
 
-            var batchRoot = ClosureGuardParse("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs", "UNITY_EDITOR", "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN");
+            var batchRoot = ClosureGuardParse("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2StringSmokeBatchAcceptance.cs", "UNITY_EDITOR", "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN");
             Assert.True(batchRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Any(f => f.Declaration.Type.ToString() == "RunInBackgroundLease"));
             Assert.True(batchRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Any(f => f.Declaration.Type.ToString() == "OptionalStartExecutorGate"));
 
-            var phase127Root = ClosureGuardParse("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs", "UNITY_EDITOR", "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN");
+            var phase127Root = ClosureGuardParse("Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs", "UNITY_EDITOR", "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN");
             Assert.True(phase127Root.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Any(f => f.Declaration.Type.ToString() == "OptionalStartExecutorGate"));
         }

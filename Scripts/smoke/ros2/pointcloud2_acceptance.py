@@ -28,7 +28,7 @@ DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\ros2\dev.terun.ros2.native\Samples~"
     r"\RViz2 PointCloud2 Acceptance\rviz2_pointcloud2.rviz"
 )
-NODE_NAME = "unity2foxglove_phase129_pointcloud2"
+NODE_NAME = "unity2foxglove_pointcloud2"
 TF_TOPIC = "/tf"
 POINTS_TOPIC = "/points"
 TF_MSG_TYPE = "tf2_msgs/msg/TFMessage"

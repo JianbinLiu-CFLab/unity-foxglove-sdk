@@ -55,7 +55,7 @@ class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
 
     def test_string_smoke_ros2_script_contracts(self) -> None:
         """Verify string smoke script constants, CLI defaults, subscription wait, and pub/echo wiring."""
-        rel_path = "Scripts/smoke/ros2/phase110_string_smoke_acceptance.py"
+        rel_path = "Scripts/smoke/ros2/string_smoke_acceptance.py"
         module = _parse_module(rel_path)
 
         default_root = _find_assign_value(module, "DEFAULT_ROS2_ROOT")
@@ -153,7 +153,7 @@ class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
 
     def test_rviz_qos_and_zenoh_mirror_script_contracts(self) -> None:
         """Verify PointCloud2 QoS, Zenoh config mirror checks, and RViz sample boundary contracts."""
-        p160_rel = "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance/foundation.py"
+        p160_rel = "Scripts/smoke/ros2/humble_lidar_deskew_acceptance/foundation.py"
         p160_text = (REPO_ROOT / p160_rel).read_text(encoding="utf-8")
         p160_module = ast.parse(p160_text, filename=p160_rel)
         fn = _find_function(p160_module, "pointcloud_display")

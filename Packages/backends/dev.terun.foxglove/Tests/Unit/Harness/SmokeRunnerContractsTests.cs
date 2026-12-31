@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertPinnedScriptHash();
 
             var root = ParseSyntax(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs",
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2StringSmokeBatchAcceptance.cs",
                 EditorR2fuWinSymbols);
 
             AssertStringConst(root, "ScenePath", "Assets/Scenes/ManualAcceptance/Ros2ExternalAdapterAcceptance.unity");
@@ -98,7 +98,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void RealProjectSmokeAndTypedPublisherBindingContractsHold()
         {
             var p127 = ParseTree(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs",
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs",
                 "UNITY_5_3_OR_NEWER",
                 "UNITY_EDITOR",
                 "UNITY_EDITOR_WIN",
@@ -202,7 +202,7 @@ print('OK')
             "Scripts/smoke/ros2/regression_checks/test_ros2_smoke_rviz_and_bridge_script_contracts.py";
 
         private const string SmokeScriptSha256 =
-            "5285c917315612359fa64d917b269a9e9ebb8c4b3139c06e246c6bdce9e25b67";
+            "270a56b6435b109a7a9a8295f46ac6e1fbeead7b0ada43268b2b670de20ed442";
 
         private static readonly string[] EditorR2fuWinSymbols =
         {

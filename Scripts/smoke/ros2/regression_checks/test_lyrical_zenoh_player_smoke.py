@@ -16,7 +16,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[4]
-SMOKE_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "phase162_lyrical_zenoh_player_smoke.py"
+SMOKE_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "lyrical_zenoh_player_smoke.py"
 
 
 def load_smoke_module():
@@ -24,7 +24,7 @@ def load_smoke_module():
     smoke_dir = str(SMOKE_PATH.parent)
     if smoke_dir not in sys.path:
         sys.path.insert(0, smoke_dir)
-    spec = importlib.util.spec_from_file_location("phase162_lyrical_zenoh_player_smoke", SMOKE_PATH)
+    spec = importlib.util.spec_from_file_location("lyrical_zenoh_player_smoke", SMOKE_PATH)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     assert spec.loader is not None

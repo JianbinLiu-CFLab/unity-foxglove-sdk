@@ -33,14 +33,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(disableNormal.Initializer.Value.IsKind(SyntaxKind.TrueLiteralExpression));
 
             var symbols = new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };
-            var phase110 = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs", symbols);
+            var phase110 = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2StringSmokeBatchAcceptance.cs", symbols);
             var warned110 = VerifyMutableInstanceField(phase110, "_warnedMissingStartExecutor", "bool", SyntaxKind.PrivateKeyword);
             Assert.True(warned110.Initializer == null || warned110.Initializer.Value.IsKind(SyntaxKind.FalseLiteralExpression));
             var literals110 = GatherStringLiterals(phase110);
             Assert.Contains(literals110, s => s.Contains("StartExecutor reflection hook was not found", StringComparison.Ordinal)
                 && s.Contains("continuing without explicit executor start", StringComparison.Ordinal));
 
-            var phase127 = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs", symbols);
+            var phase127 = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs", symbols);
             var warned127 = VerifyMutableInstanceField(phase127, "_warnedMissingStartExecutor", "bool", SyntaxKind.PrivateKeyword);
             Assert.True(warned127.Initializer == null || warned127.Initializer.Value.IsKind(SyntaxKind.FalseLiteralExpression));
             var literals127 = GatherStringLiterals(phase127);
@@ -83,7 +83,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword))
                     && m.ReturnType.ToString() == "void");
 
-            var context = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContext.cs");
+            var context = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityLocalFacadeContext.cs");
             Assert.Contains(context.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "IsAvailable"
                     && p.Type.ToString() == "bool"

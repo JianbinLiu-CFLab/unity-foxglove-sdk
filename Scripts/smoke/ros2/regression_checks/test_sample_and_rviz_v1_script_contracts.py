@@ -12,7 +12,7 @@ import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
 ENV_DIR = REPO_ROOT / "Scripts/smoke/ros2/_ros2_windows_env"
-P132_DIR = REPO_ROOT / "Scripts/smoke/ros2/phase132_standard_messages_acceptance"
+P132_DIR = REPO_ROOT / "Scripts/smoke/ros2/standard_messages_acceptance"
 R2FU_VAL_DIR = REPO_ROOT / "Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package"
 SDK_VAL_DIR = REPO_ROOT / "Scripts/package/validate_unity_package"
 
@@ -165,15 +165,15 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
 
     def test_phase131_script_contracts(self) -> None:
         """Validate Phase 131 consolidated RViz2 v1 acceptance, launcher, and validator contracts."""
-        script = _parse_ast(REPO_ROOT / "Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py")
-        launcher = _parse_ast(REPO_ROOT / "Scripts/smoke/ros2/launch_phase131_rviz2.py")
+        script = _parse_ast(REPO_ROOT / "Scripts/smoke/ros2/standard_visualization_acceptance.py")
+        launcher = _parse_ast(REPO_ROOT / "Scripts/smoke/ros2/launch_rviz2_standard_visualization.py")
         env_trees = {name: _parse_ast(ENV_DIR / name) for name in ("environment.py", "foundation.py", "process.py", "rviz.py")}
 
         self.assertIn("ros2env", _imported_names(script))
         assigns = _assign_targets(script)
-        self.assertEqual(ast.literal_eval(assigns["NODE_128"]), "unity2foxglove_phase128_rviz2")
-        self.assertEqual(ast.literal_eval(assigns["NODE_129"]), "unity2foxglove_phase129_pointcloud2")
-        self.assertEqual(ast.literal_eval(assigns["NODE_130"]), "unity2foxglove_phase130_markerarray")
+        self.assertEqual(ast.literal_eval(assigns["NODE_128"]), "unity2foxglove_tf_laserscan")
+        self.assertEqual(ast.literal_eval(assigns["NODE_129"]), "unity2foxglove_pointcloud2")
+        self.assertEqual(ast.literal_eval(assigns["NODE_130"]), "unity2foxglove_markerarray")
 
         lits = _string_constants(script)
         for token in (
@@ -265,13 +265,13 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
         """Validate Phase 132 standard message expansion script, launcher, and validator contracts."""
         trees = {
             name: _parse_ast(P132_DIR / name)
-            for name in ("foundation.py", "arguments_and_collection.py", "message_validators.py", "entrypoint.py")
+            for name in ("foundation.py", "cli_collection.py", "message_validators.py", "entrypoint.py")
         }
-        launcher = _parse_ast(REPO_ROOT / "Scripts/smoke/ros2/launch_phase132_rviz2.py")
+        launcher = _parse_ast(REPO_ROOT / "Scripts/smoke/ros2/launch_rviz2_standard_messages.py")
 
         self.assertIn("ros2env", _imported_names(trees["foundation.py"]))
         f_assigns = _assign_targets(trees["foundation.py"])
-        self.assertEqual(ast.literal_eval(f_assigns["NODE_NAME"]), "unity2foxglove_phase132_standard_messages")
+        self.assertEqual(ast.literal_eval(f_assigns["NODE_NAME"]), "unity2foxglove_standard_messages")
         self.assertIn("DEFAULT_RVIZ_CONFIG", f_assigns)
         self.assertIn("rviz2_standard_messages.rviz", ast.unparse(f_assigns["DEFAULT_RVIZ_CONFIG"]))
 
@@ -294,7 +294,7 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
             "phase132 helper must not call bare subprocess.run(['ros2', ...])",
         )
 
-        parse_fn = _get_func(trees["arguments_and_collection.py"], "parse_args")
+        parse_fn = _get_func(trees["cli_collection.py"], "parse_args")
         self._assert_ros2_root_default_arg(parse_fn)
         self.assertTrue(
             any(
@@ -560,7 +560,7 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
         meta_tree = _parse_ast(R2FU_VAL_DIR / "package_metadata.py")
         self.assertIn("STANDARD_MESSAGES_SAMPLE", _assign_targets(core_tree))
         self.assertIn("ROS2 Standard Message Expansion", _string_constants(core_tree))
-        self.assertIn("phase132_standard_messages_acceptance.py", _string_constants(_parse_ast(R2FU_VAL_DIR / "sample_checks.py")))
+        self.assertIn("standard_messages_acceptance.py", _string_constants(_parse_ast(R2FU_VAL_DIR / "sample_checks.py")))
         self.assertTrue(any(isinstance(n, ast.Compare) and ast.unparse(n) == "len(samples) >= 6" for n in ast.walk(meta_tree)))
 
     def test_phase134_23_release_validator_contracts(self) -> None:

@@ -34,9 +34,9 @@ DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\ros2\dev.terun.ros2.native\Samples~"
     r"\RViz2 Standard Visualization v1\rviz2_standard_visualization.rviz"
 )
-NODE_128 = "unity2foxglove_phase128_rviz2"
-NODE_129 = "unity2foxglove_phase129_pointcloud2"
-NODE_130 = "unity2foxglove_phase130_markerarray"
+NODE_128 = "unity2foxglove_tf_laserscan"
+NODE_129 = "unity2foxglove_pointcloud2"
+NODE_130 = "unity2foxglove_markerarray"
 TF_TOPIC = "/tf"
 SCAN_TOPIC = "/scan"
 POINTS_TOPIC = "/points"

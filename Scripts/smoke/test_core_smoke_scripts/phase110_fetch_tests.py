@@ -18,7 +18,7 @@ class Phase110FetchTests:
         """Importing the helper as a module should not terminate a composite runner."""
         module = load_smoke_module(
             "phase110_import_under_test",
-            "ros2/phase110_string_smoke_acceptance.py",
+            "ros2/string_smoke_acceptance.py",
             include_sibling_path=False,
             excluded_paths=(SMOKE / "ros2",),
         )
@@ -27,7 +27,7 @@ class Phase110FetchTests:
 
     def test_phase110_string_payload_preserves_apostrophes(self) -> None:
         """The ROS2 YAML argument must preserve the exact requested String data."""
-        module = load_smoke_module("phase110_payload_under_test", "ros2/phase110_string_smoke_acceptance.py")
+        module = load_smoke_module("phase110_payload_under_test", "ros2/string_smoke_acceptance.py")
 
         encoded = module.build_string_message_argument("it's a test")
 
@@ -35,7 +35,7 @@ class Phase110FetchTests:
 
     def test_phase110_subscription_poll_sleep_respects_deadline(self) -> None:
         """The final subscription poll must not overshoot its remaining budget."""
-        module = load_smoke_module("phase110_sleep_under_test", "ros2/phase110_string_smoke_acceptance.py")
+        module = load_smoke_module("phase110_sleep_under_test", "ros2/string_smoke_acceptance.py")
         with mock.patch.object(module.time, "monotonic", return_value=9.75):
             with mock.patch.object(module.time, "sleep") as sleep:
                 module.sleep_before_subscription_retry(10.0)

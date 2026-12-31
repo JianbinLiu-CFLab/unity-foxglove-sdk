@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
     {
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_and_rviz_v1_script_contracts.py";
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts";
-        private const string ScriptContractTestSha256 = "f7bf65aa7df5e7790159a640255f490d97b540e40e05c95719083b1d1b3ad132";
+        private const string ScriptContractTestSha256 = "980932f7dc8fd753527a32915045b2714f44ff77fd3b33220f5d3aa8cc05cd8e";
         private const string FullDemoScripts = "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scripts";
         private const string BridgeSampleScripts = "Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/Scripts";
 

@@ -10,8 +10,8 @@ import runpy
 import unittest
 from unittest import mock
 
-from Scripts.smoke.ros2.phase138u_lidar_deskew_rviz2_acceptance import acceptance_cli
-from Scripts.smoke.ros2.phase138u_lidar_deskew_rviz2_acceptance import pointcloud_metrics
+from Scripts.smoke.ros2.lidar_deskew_rviz2_acceptance import acceptance_cli
+from Scripts.smoke.ros2.lidar_deskew_rviz2_acceptance import pointcloud_metrics
 
 
 class Phase138UFollowupTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class Phase138UFollowupTests(unittest.TestCase):
         with mock.patch.object(acceptance_cli, "main", side_effect=side_effect):
             try:
                 runpy.run_module(
-                    "Scripts.smoke.ros2.phase138u_lidar_deskew_rviz2_acceptance.__main__",
+                    "Scripts.smoke.ros2.lidar_deskew_rviz2_acceptance.__main__",
                     run_name="__main__",
                 )
             except BaseException as exc:

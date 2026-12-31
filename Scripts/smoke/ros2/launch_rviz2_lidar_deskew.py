@@ -10,7 +10,7 @@
 Start Unity Play Mode first with ROS2 Native (R2FU), PointCloud2 Native mode,
 and PointCloud Motion Compensation enabled in RawAndDeskewedTopic mode. Then run:
 
-    python Scripts/smoke/ros2/launch_phase138u_lidar_deskew_rviz2.py
+    python Scripts/smoke/ros2/launch_rviz2_lidar_deskew.py
 
 The helper writes a runtime RViz2 config under build/rviz2 and uses the pinned
 Windows ROS2 Jazzy environment. It keeps TF visible because TF correctness is

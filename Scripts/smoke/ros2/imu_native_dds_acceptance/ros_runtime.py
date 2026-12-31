@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .parsing_and_validation import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase138s_imu_native_dds_acceptance.py"
+from .imu_parsing import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "imu_native_dds_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 import sys
 
 import _ros2_windows_env as ros2env
-import phase138u_lidar_deskew_rviz2_acceptance as phase138u
+import lidar_deskew_rviz2_acceptance as phase138u
 
 
 DEFAULT_LYRICAL_ROOT = str(ros2env.default_ros2_root("lyrical"))

@@ -56,7 +56,7 @@ class SchemaAndTimelineScriptContractTests(unittest.TestCase):
 
     def test_rviz_launcher_keeps_probe_non_blocking_and_static_tf_opt_in(self) -> None:
         """Verify RViz launcher handles timeouts gracefully and keeps static TF opt-in."""
-        tree = _parse_module("Scripts/smoke/ros2/launch_phase138l_rviz2.py")
+        tree = _parse_module("Scripts/smoke/ros2/launch_rviz2_pointcloud2_native.py")
         handled_timeout = any(
             isinstance(node, ast.ExceptHandler)
             and isinstance(node.type, ast.Attribute)

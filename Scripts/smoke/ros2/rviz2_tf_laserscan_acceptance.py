@@ -29,7 +29,7 @@ DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\ros2\dev.terun.ros2.native\Samples~"
     r"\RViz2 Standard Visualization Acceptance\rviz2_tf_laserscan.rviz"
 )
-NODE_NAME = "unity2foxglove_phase128_rviz2"
+NODE_NAME = "unity2foxglove_tf_laserscan"
 TF_TOPIC = "/tf"
 SCAN_TOPIC = "/scan"
 TF_MSG_TYPE = "tf2_msgs/msg/TFMessage"

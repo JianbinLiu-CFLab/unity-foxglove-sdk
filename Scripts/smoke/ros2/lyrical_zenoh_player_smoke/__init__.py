@@ -10,7 +10,7 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase162_lyrical_zenoh_player_smoke.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "lyrical_zenoh_player_smoke.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:
@@ -19,7 +19,7 @@ if str(_PHASE192_PARENT) not in _phase192_sys.path:
 from . import foundation as _phase192_section_0
 from . import process_support as _phase192_section_1
 from . import command_builders as _phase192_section_2
-from . import runtime_and_entrypoint as _phase192_section_3
+from . import runner_cli as _phase192_section_3
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,

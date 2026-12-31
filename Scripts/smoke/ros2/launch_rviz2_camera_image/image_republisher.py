@@ -7,7 +7,7 @@ from __future__ import annotations
 from .foundation import *
 
 from pathlib import Path as _Phase192Path
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "launch_phase138m_rviz2.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "launch_rviz2_camera_image.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 

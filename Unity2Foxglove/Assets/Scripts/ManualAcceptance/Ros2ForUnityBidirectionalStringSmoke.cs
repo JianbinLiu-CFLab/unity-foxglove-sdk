@@ -12,8 +12,8 @@ using ROS2;
 #endif
 
 [DisallowMultipleComponent]
-[AddComponentMenu("Foxglove/Manual Acceptance/Phase109 ROS2 For Unity String Smoke")]
-public sealed class Phase109Ros2ForUnityStringSmoke : MonoBehaviour
+[AddComponentMenu("Foxglove/Manual Acceptance/ROS2 For Unity Bidirectional String Smoke")]
+public sealed class Ros2ForUnityBidirectionalStringSmoke : MonoBehaviour
 {
     private const string OutTopic = "/unity2foxglove/phase109/out";
     private const string InTopic = "/unity2foxglove/phase109/in";
@@ -28,7 +28,7 @@ public sealed class Phase109Ros2ForUnityStringSmoke : MonoBehaviour
     private bool _warnedMissingDefine;
     private bool _loggedFirstPublish;
     private RunInBackgroundLease _runInBackgroundLease;
-    private Phase109Ros2ForUnityContext _context;
+    private Ros2ForUnityLocalFacadeContext _context;
     private IUnity2FoxgloveRos2Node _node;
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
@@ -49,7 +49,7 @@ public sealed class Phase109Ros2ForUnityStringSmoke : MonoBehaviour
         _loggedFirstPublish = false;
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
-        _context = Phase109Ros2ForUnityContextFactory.Create(gameObject);
+        _context = Ros2ForUnityLocalFacadeContextFactory.Create(gameObject);
         _statusMessage = _context.StatusMessage;
 #else
         WarnMissingDefine();
@@ -60,7 +60,7 @@ public sealed class Phase109Ros2ForUnityStringSmoke : MonoBehaviour
     {
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
         if (_context == null)
-            _context = Phase109Ros2ForUnityContextFactory.Create(gameObject);
+            _context = Ros2ForUnityLocalFacadeContextFactory.Create(gameObject);
 
         _context.DrainPendingCallbacks();
         if (!_context.TryEnsureReady())
@@ -107,7 +107,7 @@ public sealed class Phase109Ros2ForUnityStringSmoke : MonoBehaviour
             return;
 
         _warnedMissingDefine = true;
-        Debug.LogWarning("[Phase109Ros2ForUnityStringSmoke] " + _statusMessage);
+        Debug.LogWarning("[Ros2ForUnityBidirectionalStringSmoke] " + _statusMessage);
     }
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
@@ -130,7 +130,7 @@ public sealed class Phase109Ros2ForUnityStringSmoke : MonoBehaviour
         }
         catch (System.Exception ex)
         {
-            _statusMessage = "Phase109 endpoint creation failed: " + ex.Message;
+            _statusMessage = "Bidirectional string smoke endpoint creation failed: " + ex.Message;
             throw;
         }
     }
@@ -161,7 +161,7 @@ public sealed class Phase109Ros2ForUnityStringSmoke : MonoBehaviour
         if (!_loggedFirstPublish)
         {
             _loggedFirstPublish = true;
-            Debug.Log("[Phase109Ros2ForUnityStringSmoke] first publish: " + message.Data);
+            Debug.Log("[Ros2ForUnityBidirectionalStringSmoke] first publish: " + message.Data);
         }
     }
 
@@ -170,7 +170,7 @@ public sealed class Phase109Ros2ForUnityStringSmoke : MonoBehaviour
         _receivedCount++;
         _lastReceived = message.Data;
         _statusMessage = "Received " + _receivedCount + " Phase109 string message(s).";
-        Debug.Log("[Phase109Ros2ForUnityStringSmoke] received: " + message.Data);
+        Debug.Log("[Ros2ForUnityBidirectionalStringSmoke] received: " + message.Data);
     }
 #endif
 }
