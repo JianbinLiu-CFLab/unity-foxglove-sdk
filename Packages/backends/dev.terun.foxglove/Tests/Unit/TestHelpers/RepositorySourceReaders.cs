@@ -129,6 +129,11 @@ namespace Unity.FoxgloveSDK.Tests
                 return SplitSourceReaders.ReadRos2ForUnityCustomTypesupportSelectionTransactionSources();
             if (string.Equals(
                     normalized,
+                    "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs",
+                    StringComparison.Ordinal))
+                return SplitSourceReaders.ReadRos2ForUnityRuntimeSelectionSources();
+            if (string.Equals(
+                    normalized,
                     "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
                     StringComparison.Ordinal))
                 return SplitSourceReaders.ReadCameraPublisherEditorSources();

@@ -221,6 +221,59 @@ namespace Unity.FoxgloveSDK.Tests
             return string.Join(Environment.NewLine, new[] { facadePath }.Concat(fragmentPaths).Select(File.ReadAllText));
         }
 
+        public static string ReadRos2ForUnityRuntimeSelectionSources()
+        {
+            return ReadRos2ForUnityRuntimeSelectionSources(RepositorySourceReaders.FindRequiredRepoRoot());
+        }
+
+        public static string ReadRos2ForUnityRuntimeSelectionSources(string root)
+        {
+            const string facade =
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs";
+            var facadePath = Path.Combine(root, facade.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(facadePath))
+                throw new FileNotFoundException("Missing R2FU runtime selection facade: " + facadePath, facadePath);
+
+            var editorDirectory = Path.Combine(
+                root,
+                "Packages",
+                "ros2", "dev.terun.ros2.native",
+                "Editor");
+            var expectedFragments = new[]
+            {
+                "Ros2ForUnityRuntimeSelection.Communication.cs",
+                "Ros2ForUnityRuntimeSelection.Discovery.cs",
+                "Ros2ForUnityRuntimeSelection.Manifest.cs",
+                "Ros2ForUnityRuntimeSelection.RestartPolicy.cs",
+            };
+            var helperNames = new[]
+            {
+                "Ros2ForUnityEditorEnvironmentLease.cs",
+            };
+            if (!Directory.Exists(editorDirectory))
+                throw new DirectoryNotFoundException("R2FU runtime selection directory was not found: " + editorDirectory);
+
+            var actualFragments = Directory.GetFiles(editorDirectory, "Ros2ForUnityRuntimeSelection.*.cs", SearchOption.TopDirectoryOnly)
+                .Select(path => Path.GetRelativePath(editorDirectory, path).Replace('\\', '/'))
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .ToArray();
+            if (!expectedFragments.OrderBy(path => path, StringComparer.Ordinal).SequenceEqual(actualFragments, StringComparer.Ordinal))
+                throw new InvalidDataException(
+                    "R2FU runtime selection source set mismatch. Expected: "
+                    + string.Join(", ", expectedFragments)
+                    + "; actual: " + string.Join(", ", actualFragments));
+
+            var helperPaths = helperNames.Select(name => Path.Combine(editorDirectory, name)).ToArray();
+            foreach (var helperPath in helperPaths)
+                if (!File.Exists(helperPath))
+                    throw new FileNotFoundException("Missing R2FU runtime selection helper: " + helperPath, helperPath);
+
+            var fragmentPaths = expectedFragments.Select(name => Path.Combine(editorDirectory, name));
+            return string.Join(
+                Environment.NewLine,
+                new[] { facadePath }.Concat(fragmentPaths).Concat(helperPaths).Select(File.ReadAllText));
+        }
+
         public static string ReadCameraPublisherSources()
         {
             var root = RepositorySourceReaders.FindRequiredRepoRoot();

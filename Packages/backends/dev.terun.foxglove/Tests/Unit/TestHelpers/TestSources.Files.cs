@@ -70,6 +70,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 return Unity.FoxgloveSDK.Tests.SplitSourceReaders.ReadRos2ForUnityCustomTypesupportSelectionTransactionSources(RepoRoot);
             if (string.Equals(
                     normalized,
+                    "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs",
+                    StringComparison.Ordinal))
+                return Unity.FoxgloveSDK.Tests.SplitSourceReaders.ReadRos2ForUnityRuntimeSelectionSources(RepoRoot);
+            if (string.Equals(
+                    normalized,
                     "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunProfileAcceptance/TerunProfileAcceptance.cs",
                     StringComparison.Ordinal))
                 return Phase184AcceptanceSources();
