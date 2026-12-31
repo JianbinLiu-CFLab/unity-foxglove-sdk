@@ -79,10 +79,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
         private sealed class PassiveRuntimeTransport : IFoxgloveTransport
                 {
                     public bool IsRunning { get; private set; }
-                    public event Action<uint> OnClientConnected;
-                    public event Action<uint> OnClientDisconnected;
-                    public event Action<uint, string> OnTextReceived;
-                    public event Action<uint, byte[]> OnBinaryReceived;
+                    public event Action<uint> OnClientConnected { add { } remove { } }
+                    public event Action<uint> OnClientDisconnected { add { } remove { } }
+                    public event Action<uint, string> OnTextReceived { add { } remove { } }
+                    public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
 
                     public void Start(string host, int port) => IsRunning = true;
                     public void Stop() => IsRunning = false;
@@ -92,10 +92,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
                     public void BroadcastBinary(byte[] data) { }
                     public void Dispose()
                     {
-                        OnClientConnected = null;
-                        OnClientDisconnected = null;
-                        OnTextReceived = null;
-                        OnBinaryReceived = null;
                     }
                 }
     }

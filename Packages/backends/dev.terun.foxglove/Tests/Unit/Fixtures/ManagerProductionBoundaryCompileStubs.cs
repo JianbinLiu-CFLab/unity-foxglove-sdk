@@ -250,7 +250,9 @@ namespace Unity.FoxgloveSDK.Components
         private string _certificatePfxPath = string.Empty;
         private bool _rootCaDistributorEnabled;
         private int _rootCaDistributorPort = 8766;
+#pragma warning disable CS0414 // Compile stub field usage varies by compile surface.
         private bool _startServerAfterTransportCapture;
+#pragma warning restore CS0414
         private readonly WarningDebounceState _warningDebounceState = new WarningDebounceState();
         private readonly FoxgloveSharedSensorClock _sharedSensorClock = new FoxgloveSharedSensorClock();
         private readonly Dictionary<(string topic, string schemaName, string encoding, string schemaEncoding), uint> _channelCache
