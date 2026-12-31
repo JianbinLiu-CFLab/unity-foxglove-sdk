@@ -15,10 +15,18 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
-    internal static partial class PhaseValidationSourceHelpers
+    internal static class PythonSourceReaders
     {
+        private static readonly HashSet<string> PythonSectionKeywords = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "False", "None", "True", "and", "as", "assert", "async", "await", "break",
+            "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from",
+            "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass",
+            "raise", "return", "try", "while", "with", "yield",
+        };
+
         public static string ReadSplitPythonSource(string relativePath)
-            => ReadSplitPythonSourcePath(RepoPath(relativePath));
+            => ReadSplitPythonSourcePath(RepositorySourceReaders.RepoPath(relativePath));
         internal static string ReadSplitPythonSourcePath(string facadePath)
         {
             var packagePath = Path.Combine(

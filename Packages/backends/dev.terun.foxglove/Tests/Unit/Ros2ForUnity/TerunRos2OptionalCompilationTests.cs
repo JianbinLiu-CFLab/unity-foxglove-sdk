@@ -139,7 +139,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void CustomPublisherHubStopsOnSynchronousPublishSessionEnd()
         {
-            var root = ParseR2fuEditorCSharp(PhaseValidationSourceHelpers.ReadTerunRos2CustomPublisherHubSources());
+            var root = ParseR2fuEditorCSharp(SplitSourceReaders.ReadTerunRos2CustomPublisherHubSources());
             var update = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Update" && m.ParameterList.Parameters.Count == 0);
             var updateInvocations = update.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();

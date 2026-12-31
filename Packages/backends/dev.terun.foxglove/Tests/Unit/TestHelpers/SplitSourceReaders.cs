@@ -15,8 +15,38 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
-    internal static partial class PhaseValidationSourceHelpers
+    internal static class SplitSourceReaders
     {
+        private static readonly string[] ManagedWsBackendSourceFileNames =
+        {
+            "ManagedWsBackend.cs",
+            "Decomposed/ManagedWsBackend/ManagedWsBackend.AdmissionAndHandshake.cs",
+            "Decomposed/ManagedWsBackend/ManagedWsBackend.LifecycleAndMessaging.cs",
+            "Decomposed/ManagedWsBackend/ManagedWsBackend.PublicationAndShutdown.cs",
+            "Decomposed/ManagedWsBackend/ManagedWsBackend.ReceiveAndDisconnect.cs",
+        };
+        private static readonly string[] Ros2BridgeRuntimeSourceFileNames =
+        {
+            "Ros2BridgeRuntime.cs",
+            "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
+            "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
+            "Decomposed/Ros2BridgeWorkerLease/ConnectionHandshake.cs",
+            "Decomposed/Ros2BridgeWorkerLease/PreparationFlow.cs",
+            "Decomposed/Ros2BridgeWorkerLease/Retirement.cs",
+            "Decomposed/Ros2BridgeWorkerLease/DisposalAndDiagnostics.cs",
+            "Decomposed/Ros2BridgeWorkerLease/ValueTypes.cs",
+        };
+        private static readonly string[] Ros2CustomCdrEmitterSourceFileNames =
+        {
+            "Ros2CustomCdrEmitter.cs",
+            "Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs",
+            "Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs",
+            "Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs",
+            "Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs",
+            "Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs",
+            "Decomposed/TerunBridgeSourceEmitter/DataModels.cs",
+        };
+
         public static string ReadRegisteredCSharpSource(
             string facadeRelativePath,
             params string[] fragmentRelativePaths)
@@ -28,7 +58,7 @@ namespace Unity.FoxgloveSDK.Tests
                 .Concat(fragmentRelativePaths ?? Array.Empty<string>())
                 .ToArray();
             var allPaths = allRelativePaths
-                .Select(RepoPath)
+                .Select(RepositorySourceReaders.RepoPath)
                 .ToArray();
             var fragmentPaths = allPaths.Skip(1).ToArray();
             foreach (var group in fragmentPaths.GroupBy(Path.GetDirectoryName))
@@ -51,7 +81,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         public static string ReadTerunRos2SubscriptionBindingSources()
         {
-            return ReadTerunRos2SubscriptionBindingSources(FindRequiredRepoRoot());
+            return ReadTerunRos2SubscriptionBindingSources(RepositorySourceReaders.FindRequiredRepoRoot());
         }
         public static string ReadTerunRos2SubscriptionBindingSources(string root)
         {
@@ -97,7 +127,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         public static string ReadTerunRos2CustomPublisherHubSources()
         {
-            return ReadTerunRos2CustomPublisherHubSources(FindRequiredRepoRoot());
+            return ReadTerunRos2CustomPublisherHubSources(RepositorySourceReaders.FindRequiredRepoRoot());
         }
 
         public static string ReadTerunRos2CustomPublisherHubSources(string root)
@@ -144,7 +174,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         public static string ReadRos2ForUnityCustomTypesupportSelectionTransactionSources()
         {
-            return ReadRos2ForUnityCustomTypesupportSelectionTransactionSources(FindRequiredRepoRoot());
+            return ReadRos2ForUnityCustomTypesupportSelectionTransactionSources(RepositorySourceReaders.FindRequiredRepoRoot());
         }
 
         public static string ReadRos2ForUnityCustomTypesupportSelectionTransactionSources(string root)
@@ -188,7 +218,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         public static string ReadCameraPublisherSources()
         {
-            var root = FindRequiredRepoRoot();
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
 
             var dir = Path.Combine(
                 root,
@@ -217,7 +247,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         public static string ReadCameraPublisherEditorSources()
         {
-            return ReadCameraPublisherEditorSources(FindRequiredRepoRoot());
+            return ReadCameraPublisherEditorSources(RepositorySourceReaders.FindRequiredRepoRoot());
         }
 
         public static string ReadCameraPublisherEditorSources(string root)
@@ -255,7 +285,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         public static string ReadCursorBridgeSources()
         {
-            return ReadCursorBridgeSources(FindRequiredRepoRoot());
+            return ReadCursorBridgeSources(RepositorySourceReaders.FindRequiredRepoRoot());
         }
 
         public static string ReadCursorBridgeSources(string root)
@@ -304,7 +334,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         public static string ReadManagedWsBackendSources()
         {
-            var root = FindRequiredRepoRoot();
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
             var transportRoot = Path.Combine(
                 root,
                 "Packages",
@@ -349,7 +379,7 @@ namespace Unity.FoxgloveSDK.Tests
             return source.ToString();
         }
         public static string ReadRos2BridgeRuntimeSources()
-            => ReadRos2BridgeRuntimeSources(FindRequiredRepoRoot());
+            => ReadRos2BridgeRuntimeSources(RepositorySourceReaders.FindRequiredRepoRoot());
         public static string ReadRos2BridgeRuntimeSources(string root)
         {
             var runtimeRoot = Path.Combine(
@@ -417,7 +447,7 @@ namespace Unity.FoxgloveSDK.Tests
             return source.ToString();
         }
         public static string ReadRos2CustomCdrEmitterSources()
-            => ReadRos2CustomCdrEmitterSources(FindRequiredRepoRoot());
+            => ReadRos2CustomCdrEmitterSources(RepositorySourceReaders.FindRequiredRepoRoot());
         public static string ReadRos2CustomCdrEmitterSources(string root)
         {
             var emitterRoot = Path.Combine(
@@ -580,7 +610,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         public static string ReadMcapDataLoaderSources()
         {
-            var root = FindRequiredRepoRoot();
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
 
             var dir = Path.Combine(
                 root,

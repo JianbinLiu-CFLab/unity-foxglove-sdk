@@ -453,7 +453,7 @@ namespace Demo
             => new string((value ?? string.Empty).Where(character => !char.IsWhiteSpace(character)).ToArray());
 
         private static string Text(string relativePath)
-            => Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
+            => Unity.FoxgloveSDK.Tests.RepositorySourceReaders.ReadRequiredRepoText(relativePath);
 
         private static string FindRepoRoot()
         {

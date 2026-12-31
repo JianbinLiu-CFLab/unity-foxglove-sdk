@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         private static Task VerifyFoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethodsAsync()
         {
             var repoRoot = FindRepoRoot();
-            var source = Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadFoxgloveSessionSources();
+            var source = Unity.FoxgloveSDK.Tests.RepositorySourceReaders.ReadFoxgloveSessionSources();
             var syntax = CSharpSyntaxTree.ParseText(source);
 
             Assert.False(syntax.GetDiagnostics().Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));

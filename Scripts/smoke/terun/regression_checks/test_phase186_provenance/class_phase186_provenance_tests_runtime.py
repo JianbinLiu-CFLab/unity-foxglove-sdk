@@ -55,7 +55,7 @@ class _Phase186ProvenanceTests_runtime:
             )
             canonical = (
                 repository
-                / "Packages/backends/dev.terun.foxglove/Tests/Unit/SdkRosBoundaryValidation/"
+                / "Packages/backends/dev.terun.foxglove/Tests/Unit/Architecture/"
                 "Fixtures/pre_move_sdk_ros_inventory.json"
             )
             canonical.parent.mkdir(parents=True)

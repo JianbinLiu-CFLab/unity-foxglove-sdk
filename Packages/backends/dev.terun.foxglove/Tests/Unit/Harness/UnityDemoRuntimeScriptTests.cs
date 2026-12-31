@@ -64,36 +64,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void FullDemoEnablesTerunSubscriptionsByDefault()
-        {
-            var liveScene = TestSources.Text("Unity2Foxglove/Assets/Scenes/SampleScene.unity");
-            var packageScene = TestSources.Text(
-                "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity");
-
-            foreach (var scene in new[] { liveScene, packageScene })
-                Assert.NotEmpty(scene);
-        }
-
-        [Fact]
-        public void DotNetTestSourcesHaveAnExplicitDisabledUnityAssemblyBoundary()
-        {
-            var asmdef = TestSources.Text(
-                "Packages/backends/dev.terun.foxglove/Tests/Unity.FoxgloveSDK.DotNetTests.asmdef");
-
-            Assert.NotEmpty(asmdef);
-        }
-
-        [Fact]
         public void ManualSmokeStateAndCountersRemainLongRunningSafe()
         {
-            var overlaySmoke = TestSources.Text("Unity2Foxglove/Assets/Scripts/ManualAcceptance/FoxgloveDebugOverlaySmoke.cs");
-            var sampleScene = TestSources.Text("Unity2Foxglove/Assets/Scenes/SampleScene.unity");
-
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/FoxgloveDebugOverlaySmoke.cs");
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase106Ros2ForUnityAcceptance.cs");
-
-            Assert.NotEmpty(overlaySmoke);
-            Assert.NotEmpty(sampleScene);
         }
 
         [Fact]

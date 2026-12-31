@@ -15,10 +15,23 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
-    internal static partial class PhaseValidationSourceHelpers
+    internal static class MediaFoundationSourceReaders
     {
+        private const string FoxgloveRuntimeTrailingGateMarker =
+            "    /// <summary>Shared executable generation predicate for main-thread client events.";
+        private static readonly string[] FoxgloveRuntimeSourceFileNames =
+        {
+            "FoxgloveRuntime.cs",
+            "FoxgloveRuntime.Lifecycle.cs",
+            "FoxgloveRuntime.Publishing.cs",
+            "FoxgloveRuntime.RecordingAndReplay.cs",
+            "FoxgloveRuntime.RuntimeAndSchema.cs",
+            "FoxgloveRuntime.ReplaySuppression.cs",
+            "FoxgloveRuntime.SchemaRegistration.cs",
+        };
+
         public static string ReadMediaFoundationH264EncoderSidecarSources()
-            => ReadMediaFoundationH264EncoderSidecarSources(FindRequiredRepoRoot());
+            => ReadMediaFoundationH264EncoderSidecarSources(RepositorySourceReaders.FindRequiredRepoRoot());
 
         public static string ReadMediaFoundationH264EncoderSidecarSources(string root)
         {
@@ -77,7 +90,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         public static string ReadFoxgloveServiceHubSources()
         {
-            var root = FindRequiredRepoRoot();
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
 
             var dir = Path.Combine(
                 root,
@@ -110,7 +123,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         public static string ReadReplayControllerSources()
         {
-            var root = FindRequiredRepoRoot();
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
 
             var dir = Path.Combine(
                 root,
@@ -138,7 +151,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         public static string ReadFoxgloveRuntimeSources()
         {
-            var root = FindRequiredRepoRoot();
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
             var dir = Path.Combine(
                 root,
                 "Packages",
@@ -186,7 +199,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         public static string ReadMcapRecorderSources()
         {
-            var root = FindRequiredRepoRoot();
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
 
             var dir = Path.Combine(
                 root,
@@ -256,7 +269,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         public static string ReadRemoteMcapHttpRouterSources()
         {
-            var root = FindRequiredRepoRoot();
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
 
             var dir = Path.Combine(
                 root,
@@ -290,7 +303,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         public static string ReadFoxgloveLogSourceGeneratorSources()
         {
-            var root = FindRequiredRepoRoot();
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
 
             var dir = Path.Combine(
                 root,
@@ -318,7 +331,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         public static string ReadFoxgloveManagerEditorSources()
         {
-            var root = FindRequiredRepoRoot();
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
 
             var dir = Path.Combine(
                 root,
@@ -345,7 +358,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         public static string ReadFoxgloveManagerPublishingSources()
         {
-            var root = FindRequiredRepoRoot();
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
 
             var dir = Path.Combine(
                 root,
@@ -373,7 +386,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         public static string ReadFoxgloveManagerServerSources()
         {
-            var root = FindRequiredRepoRoot();
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
 
             var dir = Path.Combine(
                 root,

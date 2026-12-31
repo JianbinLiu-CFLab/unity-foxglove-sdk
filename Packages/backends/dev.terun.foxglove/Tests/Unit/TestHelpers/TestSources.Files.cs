@@ -27,12 +27,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var normalized = relativePath.Replace('\\', '/');
             if (normalized.StartsWith("Scripts/", StringComparison.Ordinal)
                 && normalized.EndsWith(".py", StringComparison.OrdinalIgnoreCase))
-                return Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadSplitPythonSource(normalized);
+                return Unity.FoxgloveSDK.Tests.PythonSourceReaders.ReadSplitPythonSource(normalized);
             if (string.Equals(
                     normalized,
                     "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp",
                     StringComparison.Ordinal))
-                return Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadUnity2FoxgloveRos2BridgeSources(RepoRoot);
+                return Unity.FoxgloveSDK.Tests.RepositorySourceReaders.ReadUnity2FoxgloveRos2BridgeSources(RepoRoot);
             if (string.Equals(
                     normalized,
                     "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Replay/McapReplayEngine.cs",
@@ -52,12 +52,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     normalized,
                     "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
                     StringComparison.Ordinal))
-                return Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadCameraPublisherEditorSources(RepoRoot);
+                return Unity.FoxgloveSDK.Tests.SplitSourceReaders.ReadCameraPublisherEditorSources(RepoRoot);
             if (string.Equals(
                     normalized,
                     "Tools/foxglove-extensions/unity-cursor-bridge/src/index.ts",
                     StringComparison.Ordinal))
-                return Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadCursorBridgeSources(RepoRoot);
+                return Unity.FoxgloveSDK.Tests.SplitSourceReaders.ReadCursorBridgeSources(RepoRoot);
             if (string.Equals(
                     normalized,
                     "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs",
@@ -67,7 +67,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     normalized,
                     "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs",
                     StringComparison.Ordinal))
-                return Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadRos2ForUnityCustomTypesupportSelectionTransactionSources(RepoRoot);
+                return Unity.FoxgloveSDK.Tests.SplitSourceReaders.ReadRos2ForUnityCustomTypesupportSelectionTransactionSources(RepoRoot);
             if (string.Equals(
                     normalized,
                     "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase184TerunProfileAcceptance.cs",

@@ -15,8 +15,20 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
-    internal static partial class PhaseValidationSourceHelpers
+    internal static class RepositorySourceReaders
     {
+        private static readonly string[] FoxgloveSessionSourceFileNames =
+        {
+            "FoxgloveSession.cs",
+            "Decomposed/FoxgloveSession/FoxgloveSession.Lifecycle.cs",
+            "Decomposed/FoxgloveSession/FoxgloveSession.Channels.cs",
+            "Decomposed/FoxgloveSession/FoxgloveSession.SchemaChannels.cs",
+            "Decomposed/FoxgloveSession/FoxgloveSession.Publishing.cs",
+            "Decomposed/FoxgloveSession/FoxgloveSession.ServiceRegistration.cs",
+            "Decomposed/FoxgloveSession/FoxgloveSession.TimeAndEncoding.cs",
+            "Decomposed/FoxgloveSession/FoxgloveSession.TransportEvents.cs",
+        };
+
         public static string FindRequiredRepoRoot()
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -47,7 +59,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var normalized = relativePath.Replace('\\', '/');
             if (IsPythonFacadePath(normalized))
-                return ReadSplitPythonSourcePath(Path.Combine(
+                return PythonSourceReaders.ReadSplitPythonSourcePath(Path.Combine(
                     root,
                     normalized.Replace('/', Path.DirectorySeparatorChar)));
 
@@ -72,13 +84,13 @@ namespace Unity.FoxgloveSDK.Tests
                     normalized,
                     "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs",
                     StringComparison.Ordinal))
-                return ReadMediaFoundationH264EncoderSidecarSources(root);
+                return MediaFoundationSourceReaders.ReadMediaFoundationH264EncoderSidecarSources(root);
 
             if (string.Equals(
                     normalized,
                     "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs",
                     StringComparison.Ordinal))
-                return ReadFoxgloveRuntimeSources();
+                return MediaFoundationSourceReaders.ReadFoxgloveRuntimeSources();
             if (string.Equals(
                     normalized,
                     "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs",
@@ -88,7 +100,7 @@ namespace Unity.FoxgloveSDK.Tests
                     normalized,
                     "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/ManagedWsBackend.cs",
                     StringComparison.Ordinal))
-                return ReadManagedWsBackendSources();
+                return SplitSourceReaders.ReadManagedWsBackendSources();
             if (string.Equals(
                     normalized,
                     "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeOutboundScheduler.cs",
@@ -98,12 +110,12 @@ namespace Unity.FoxgloveSDK.Tests
                     normalized,
                     "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeRuntime.cs",
                     StringComparison.Ordinal))
-                return ReadRos2BridgeRuntimeSources();
+                return SplitSourceReaders.ReadRos2BridgeRuntimeSources();
             if (string.Equals(
                     normalized,
                     "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/Ros2CustomCdrEmitter.cs",
                     StringComparison.Ordinal))
-                return ReadRos2CustomCdrEmitterSources();
+                return SplitSourceReaders.ReadRos2CustomCdrEmitterSources();
             if (string.Equals(
                     normalized,
                     "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs",
@@ -113,17 +125,17 @@ namespace Unity.FoxgloveSDK.Tests
                     normalized,
                     "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs",
                     StringComparison.Ordinal))
-                return ReadRos2ForUnityCustomTypesupportSelectionTransactionSources();
+                return SplitSourceReaders.ReadRos2ForUnityCustomTypesupportSelectionTransactionSources();
             if (string.Equals(
                     normalized,
                     "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",
                     StringComparison.Ordinal))
-                return ReadCameraPublisherEditorSources();
+                return SplitSourceReaders.ReadCameraPublisherEditorSources();
             if (string.Equals(
                     normalized,
                     "Tools/foxglove-extensions/unity-cursor-bridge/src/index.ts",
                     StringComparison.Ordinal))
-                return ReadCursorBridgeSources();
+                return SplitSourceReaders.ReadCursorBridgeSources();
 
             return ReadGenericCSharpSource(relativePath);
         }

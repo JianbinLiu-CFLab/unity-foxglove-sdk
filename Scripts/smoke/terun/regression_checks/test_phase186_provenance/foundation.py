@@ -33,7 +33,7 @@ INVENTORY_PATH = (
     / "dev.terun.foxglove"
     / "Tests"
     / "Unit"
-    / "SdkRosBoundaryValidation"
+    / "Architecture"
     / "Fixtures"
     / "pre_move_sdk_ros_inventory.json"
 )

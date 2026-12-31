@@ -15,7 +15,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Unity.FoxgloveSDK.Tests
 {
-    internal static partial class PhaseValidationSourceHelpers
+    internal static class SourceMethodInspectors
     {
         public static bool SourceMethodContains(string source, string methodName, string needle)
             => RequiredSourceMethod(source, methodName).Contains(needle, StringComparison.Ordinal);

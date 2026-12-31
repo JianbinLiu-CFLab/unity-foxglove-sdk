@@ -40,7 +40,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         facade = item.Item1,
                         kind = item.Item2,
                         symbol = item.Item3,
-                        text = PhaseValidationSourceHelpers.ReadRequiredRepoText(item.Item1),
+                        text = RepositorySourceReaders.ReadRequiredRepoText(item.Item1),
                     }).ToArray());
 
                 const string script = @"
@@ -103,7 +103,7 @@ print('OK')
             public void SchemaGeneratorFacadeDoesNotHideSectionMarkers()
             {
                 var facadeLines = File.ReadAllText(Path.Combine(
-                    PhaseValidationSourceHelpers.FindRequiredRepoRoot(),
+                    RepositorySourceReaders.FindRequiredRepoRoot(),
                     "Scripts/schema/generate_ros2_cdr_serializers.py"))
                     .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
                 Assert.False(facadeLines.Any(l => l.TrimStart().StartsWith("_SOURCE_READER_MARKERS", StringComparison.Ordinal)));
@@ -111,7 +111,7 @@ print('OK')
                 Assert.False(facadeLines.Any(l => l.TrimStart().StartsWith("def writer_for_field", StringComparison.Ordinal)));
                 Assert.False(facadeLines.Any(l => l.TrimStart().StartsWith("def generate_serializers", StringComparison.Ordinal)));
 
-                var sourceLines = PhaseValidationSourceHelpers.ReadSplitPythonSource("Scripts/schema/generate_ros2_cdr_serializers.py")
+                var sourceLines = PythonSourceReaders.ReadSplitPythonSource("Scripts/schema/generate_ros2_cdr_serializers.py")
                     .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
                 Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def capacity_hint_for_schema", StringComparison.Ordinal)));
                 Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def writer_for_field", StringComparison.Ordinal)));
@@ -122,7 +122,7 @@ print('OK')
             {
                 const string facadePath = "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs";
                 var facade = TestSources.Text(facadePath);
-                var source = PhaseValidationSourceHelpers.ReadRequiredRepoText(facadePath);
+                var source = RepositorySourceReaders.ReadRequiredRepoText(facadePath);
                 var facadeSections = ExtractDeclaredPhase192Sections(facade);
                 var composedSections = ExtractDeclaredPhase192Sections(source);
                 var expectedSections = new HashSet<string>(StringComparer.Ordinal)
@@ -146,7 +146,7 @@ print('OK')
             [Fact]
             public void RuntimePythonReadersUseTheSplitAwareSourceEntryPoint()
             {
-                var root = Path.Combine(PhaseValidationSourceHelpers.FindRequiredRepoRoot(), "Packages");
+                var root = Path.Combine(RepositorySourceReaders.FindRequiredRepoRoot(), "Packages");
                 var violations = new List<string>();
                 foreach (var path in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
                              .Where(path => !IsGeneratedSourcePath(root, path)))
@@ -200,9 +200,9 @@ print('OK')
                 var root = CSharpSyntaxTree.ParseText(source).GetRoot();
                 var splitHelperCalls = new[]
                 {
-                    SyntaxFactory.ParseExpression("PhaseValidationSourceHelpers.ReadRequiredRepoText"),
-                    SyntaxFactory.ParseExpression("PhaseValidationSourceHelpers.ReadSplitPythonSource"),
-                    SyntaxFactory.ParseExpression("PhaseValidationSourceHelpers.ReadSplitPythonSourcePath"),
+                    SyntaxFactory.ParseExpression("RepositorySourceReaders.ReadRequiredRepoText"),
+                    SyntaxFactory.ParseExpression("PythonSourceReaders.ReadSplitPythonSource"),
+                    SyntaxFactory.ParseExpression("PythonSourceReaders.ReadSplitPythonSourcePath"),
                 };
                 foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 {
@@ -331,7 +331,7 @@ print('OK')
             [Fact]
             public void FoxgloveRuntimeCompositionFailsClosedAndPreservesTrailingGateOrder()
             {
-                var helperMethod = CSharpSyntaxTree.ParseText(TestSources.TestHelper("PhaseValidationSourceHelpers.cs"))
+                var helperMethod = CSharpSyntaxTree.ParseText(TestSources.TestHelper("MediaFoundationSourceReaders.cs"))
                     .GetRoot()
                     .DescendantNodes()
                     .OfType<MethodDeclarationSyntax>()
@@ -532,7 +532,7 @@ print('OK')
                         Path.Combine(fragmentDirectory, "Unregistered.cs"),
                         "internal sealed partial class TerunRos2SubscriptionBinding<T> { }");
                     Assert.Throws<InvalidDataException>(
-                        () => PhaseValidationSourceHelpers.ReadTerunRos2SubscriptionBindingSources(root));
+                        () => SplitSourceReaders.ReadTerunRos2SubscriptionBindingSources(root));
                 }
                 finally
                 {
@@ -556,7 +556,7 @@ print('OK')
             [Fact]
             public void Ros2CustomCdrEmitterCompositionIgnoresTrailingBlankLines()
             {
-                var helperRoot = CSharpSyntaxTree.ParseText(TestSources.TestHelper("PhaseValidationSourceHelpers.cs")).GetRoot();
+                var helperRoot = CSharpSyntaxTree.ParseText(TestSources.TestHelper("SplitSourceReaders.cs")).GetRoot();
                 var method = helperRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                     .Single(m => m.Identifier.ValueText == "FindRos2CustomCdrEmitterBodyEnd");
 
@@ -598,7 +598,7 @@ print('OK')
                 {
                     File.WriteAllText(extra, "internal sealed partial class Ros2BridgeWorkerLease { }");
                     Assert.Throws<InvalidDataException>(
-                        () => PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources(root));
+                        () => SplitSourceReaders.ReadRos2BridgeRuntimeSources(root));
                 }
                 finally
                 {
@@ -630,7 +630,7 @@ print('OK')
                         Path.Combine(runtimeRoot, "ExtraRuntime.cs"),
                         "internal sealed partial class Ros2BridgeWorkerLease { }");
                     Assert.Throws<InvalidDataException>(
-                        () => PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources(root));
+                        () => SplitSourceReaders.ReadRos2BridgeRuntimeSources(root));
                 }
                 finally
                 {
@@ -662,7 +662,7 @@ print('OK')
                         Path.Combine(runtimeRoot, "ConditionalWorker.cs"),
                         "#if UNDECLARED_RUNTIME_SYMBOL\ninternal sealed partial class Ros2BridgeWorkerLease { }\n#endif");
                     Assert.Throws<InvalidDataException>(
-                        () => PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources(root));
+                        () => SplitSourceReaders.ReadRos2BridgeRuntimeSources(root));
                 }
                 finally
                 {
@@ -694,7 +694,7 @@ print('OK')
                         Path.Combine(runtimeRoot, "ConjunctiveWorker.cs"),
                         "#if EXTRA_WORKER_A && EXTRA_WORKER_B\ninternal sealed partial class Ros2BridgeWorkerLease { }\n#endif");
                     Assert.Throws<InvalidDataException>(
-                        () => PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources(root));
+                        () => SplitSourceReaders.ReadRos2BridgeRuntimeSources(root));
                 }
                 finally
                 {
@@ -726,7 +726,7 @@ print('OK')
                         Path.Combine(runtimeRoot, "NegatedConjunctiveWorker.cs"),
                         "#if EXTRA_WORKER_A && !EXTRA_WORKER_B\ninternal sealed partial class Ros2BridgeWorkerLease { }\n#endif");
                     Assert.Throws<InvalidDataException>(
-                        () => PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources(root));
+                        () => SplitSourceReaders.ReadRos2BridgeRuntimeSources(root));
                 }
                 finally
                 {
@@ -759,7 +759,7 @@ print('OK')
                 {
                     File.Delete(fragment);
                     Assert.Throws<FileNotFoundException>(
-                        () => PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources(root));
+                        () => SplitSourceReaders.ReadRos2BridgeRuntimeSources(root));
                 }
                 finally
                 {
@@ -793,7 +793,7 @@ print('OK')
                     Directory.CreateDirectory(nestedDirectory);
                     File.WriteAllText(duplicate, "internal partial class TerunBridgeSourceEmitter { }");
                     Assert.Throws<InvalidDataException>(
-                        () => PhaseValidationSourceHelpers.ReadRos2CustomCdrEmitterSources(root));
+                        () => SplitSourceReaders.ReadRos2CustomCdrEmitterSources(root));
                 }
                 finally
                 {
@@ -839,7 +839,7 @@ print('OK')
                             Environment.NewLine + Environment.NewLine,
                             Encoding.UTF8);
 
-                    var source = PhaseValidationSourceHelpers.ReadRos2CustomCdrEmitterSources(root);
+                    var source = SplitSourceReaders.ReadRos2CustomCdrEmitterSources(root);
                     var diagnostics = CSharpSyntaxTree.ParseText(source)
                         .GetDiagnostics()
                         .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
@@ -853,7 +853,7 @@ print('OK')
             }
             private static string CreateSourceFixture(string relativeRoot, params string[] relativeFiles)
             {
-                var repositoryRoot = PhaseValidationSourceHelpers.FindRequiredRepoRoot();
+                var repositoryRoot = RepositorySourceReaders.FindRequiredRepoRoot();
                 var fixtureRoot = Path.Combine(
                     Path.GetTempPath(),
                     "phase192-source-fixture-" + Guid.NewGuid().ToString("N"));
@@ -889,7 +889,7 @@ print('OK')
             public void RestoredSdkTestIdSetRemainsExplicit()
             {
                 var source = TestSources.Text(
-                    "Packages/backends/dev.terun.foxglove/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/FoxgloveRuntimeSourceCompositionTests.cs");
+                    "Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/FoxgloveRuntimeSourceCompositionTests.cs");
                 var expected = new HashSet<string>(new[]
                 {
                     "RequiredRepoTextReadsPythonFacadesWithTheirSections",

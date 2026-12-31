@@ -44,7 +44,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RegisteredCSharpSourceEnumerationIsRecursive()
         {
-            var root = CSharpSyntaxTree.ParseText(TestSources.TestHelper("PhaseValidationSourceHelpers.cs")).GetRoot();
+            var root = CSharpSyntaxTree.ParseText(TestSources.TestHelper("SplitSourceReaders.cs")).GetRoot();
             var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => string.Equals(m.Identifier.ValueText, "ReadRegisteredCSharpSource", StringComparison.Ordinal));
 
@@ -70,7 +70,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
                 var error = Assert.Throws<InvalidDataException>(() =>
                 {
-                    PhaseValidationSourceHelpers.ReadMediaFoundationH264EncoderSidecarSources(fixtureRoot);
+                    MediaFoundationSourceReaders.ReadMediaFoundationH264EncoderSidecarSources(fixtureRoot);
                 });
                 Assert.True(Regex.IsMatch(error.Message, Regex.Escape("Missing:"), RegexOptions.CultureInvariant), error.Message);
             }
@@ -100,7 +100,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
                 var error = Assert.Throws<InvalidDataException>(() =>
                 {
-                    PhaseValidationSourceHelpers.ReadMediaFoundationH264EncoderSidecarSources(fixtureRoot);
+                    MediaFoundationSourceReaders.ReadMediaFoundationH264EncoderSidecarSources(fixtureRoot);
                 });
                 Assert.True(Regex.IsMatch(error.Message, Regex.Escape("unexpected:"), RegexOptions.CultureInvariant), error.Message);
             }
@@ -127,7 +127,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
                 var error = Assert.Throws<InvalidDataException>(() =>
                 {
-                    PhaseValidationSourceHelpers.ReadIncludedCppSource(
+                    RepositorySourceReaders.ReadIncludedCppSource(
                         fixtureRoot,
                         "Tools/ros2_bridge/unity2foxglove_ros2_bridge/test/test_bridge_smoke.cpp");
                 });
@@ -156,7 +156,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
                 var error = Assert.Throws<InvalidDataException>(() =>
                 {
-                    PhaseValidationSourceHelpers.ReadIncludedCppSource(
+                    RepositorySourceReaders.ReadIncludedCppSource(
                         fixtureRoot,
                         "Tools/ros2_bridge/unity2foxglove_ros2_bridge/test/test_bridge_smoke.cpp");
                 });
@@ -262,7 +262,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             File.WriteAllText(Path.Combine(sourceRoot, "subdir", "production.ts"), "export {};");
 
             var error = Assert.Throws<InvalidDataException>(
-                () => PhaseValidationSourceHelpers.ReadCursorBridgeSources(temporary.Path));
+                () => SplitSourceReaders.ReadCursorBridgeSources(temporary.Path));
 
             Assert.True(Regex.IsMatch(error.Message, Regex.Escape("source set mismatch"), RegexOptions.CultureInvariant), error.Message);
             Assert.True(Regex.IsMatch(error.Message, Regex.Escape("subdir/production.ts"), RegexOptions.CultureInvariant), error.Message);
@@ -279,7 +279,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             File.WriteAllText(Path.Combine(sourceRoot, "subdir", "unexpected.test.ts"), "export {};");
 
             var error = Assert.Throws<InvalidDataException>(
-                () => PhaseValidationSourceHelpers.ReadCursorBridgeSources(temporary.Path));
+                () => SplitSourceReaders.ReadCursorBridgeSources(temporary.Path));
 
             Assert.True(Regex.IsMatch(error.Message, Regex.Escape("unknown test files"), RegexOptions.CultureInvariant), error.Message);
             Assert.True(Regex.IsMatch(error.Message, Regex.Escape("subdir/unexpected.test.ts"), RegexOptions.CultureInvariant), error.Message);

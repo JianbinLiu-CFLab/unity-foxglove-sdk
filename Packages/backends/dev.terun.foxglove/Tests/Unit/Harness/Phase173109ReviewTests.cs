@@ -141,7 +141,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void McapDataLoaderPartitionKeepsFacadeAndMovedHelpersVisible()
         {
-            var sourceHelpers = TestSources.TestHelper("PhaseValidationSourceHelpers.cs");
+            var sourceHelpers = TestSources.TestHelper("SplitSourceReaders.cs");
             var helpersRoot = CSharpSyntaxTree.ParseText(sourceHelpers).GetRoot();
             var helperLiterals = helpersRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .Where(lit => lit.IsKind(SyntaxKind.StringLiteralExpression))

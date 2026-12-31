@@ -17,11 +17,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             const string second = "public int Measure(int n) { var closing = \"}\"; return n; }";
             const string property = "public int FeatureCount => 2;";
             const string code = "class Example { " + first + second + property + " }";
-            Assert.Throws<InvalidOperationException>(() => PhaseValidationSourceHelpers.SourceMethod(code, "Measure"));
-            Assert.Throws<InvalidOperationException>(() => PhaseValidationSourceHelpers.SourceMethod(code, "Missing"));
-            Assert.Equal(first, PhaseValidationSourceHelpers.SourceMethod(code, "public int Measure()"));
-            Assert.Equal(second, PhaseValidationSourceHelpers.SourceMethod(code, "public int Measure(int n)"));
-            Assert.Equal(property, PhaseValidationSourceHelpers.SourceProperty(code, "FeatureCount"));
+            Assert.Throws<InvalidOperationException>(() => SourceMethodInspectors.SourceMethod(code, "Measure"));
+            Assert.Throws<InvalidOperationException>(() => SourceMethodInspectors.SourceMethod(code, "Missing"));
+            Assert.Equal(first, SourceMethodInspectors.SourceMethod(code, "public int Measure()"));
+            Assert.Equal(second, SourceMethodInspectors.SourceMethod(code, "public int Measure(int n)"));
+            Assert.Equal(property, SourceMethodInspectors.SourceProperty(code, "FeatureCount"));
         }
 
         [Fact]
@@ -50,7 +50,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         Dangerous();
     }
 }";
-            var method = PhaseValidationSourceHelpers.SourceMethod(source, "Target");
+            var method = SourceMethodInspectors.SourceMethod(source, "Target");
             Assert.StartsWith("void Target()", method.TrimStart(), StringComparison.Ordinal);
             Assert.Contains("Other();", method, StringComparison.Ordinal);
             Assert.DoesNotContain("Dangerous();", method, StringComparison.Ordinal);
@@ -60,7 +60,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     void Target() { ExactName(); }
     void TargetExtended() { ExtendedName(); }
 }";
-            var exactPrefix = PhaseValidationSourceHelpers.SourceMethod(prefixedNames, "void Target");
+            var exactPrefix = SourceMethodInspectors.SourceMethod(prefixedNames, "void Target");
             Assert.Contains("ExactName();", exactPrefix, StringComparison.Ordinal);
             Assert.DoesNotContain("ExtendedName();", exactPrefix, StringComparison.Ordinal);
 
@@ -75,7 +75,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         Dangerous();
     }";
             Assert.Throws<InvalidOperationException>(() =>
-                PhaseValidationSourceHelpers.SourceMethodContains(unbalanced, "Target", "Dangerous();"));
+                SourceMethodInspectors.SourceMethodContains(unbalanced, "Target", "Dangerous();"));
 
             const string properties = @"class Sample
 {
@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         set { Dangerous(); }
     }
 }";
-            var property = PhaseValidationSourceHelpers.SourceProperty(properties, "Target");
+            var property = SourceMethodInspectors.SourceProperty(properties, "Target");
             Assert.Contains("InsideTarget();", property, StringComparison.Ordinal);
             Assert.DoesNotContain("Dangerous();", property, StringComparison.Ordinal);
         }
@@ -102,9 +102,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             const string other = "public int Measure() => 1;";
             var code = string.Join(Environment.NewLine, "class Example {", "#if UNITY_EDITOR && FEATURE",
                 active, "#else", other, "#endif", "}");
-            Assert.Equal(active, PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
+            Assert.Equal(active, SourceMethodInspectors.SourceMethodWithPreprocessorSymbols(
                 code, "Measure", "UNITY_EDITOR", "FEATURE"));
-            Assert.Equal(other, PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
+            Assert.Equal(other, SourceMethodInspectors.SourceMethodWithPreprocessorSymbols(
                 code, "Measure", "UNITY_EDITOR"));
         }
 

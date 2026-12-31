@@ -64,7 +64,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     "TerunRos2TransportProvider.cs")),
                 parseOptions).GetRoot();
             var publisherHubRoot = CSharpSyntaxTree.ParseText(
-                PhaseValidationSourceHelpers.ReadTerunRos2CustomPublisherHubSources(root),
+                SplitSourceReaders.ReadTerunRos2CustomPublisherHubSources(root),
                 parseOptions).GetRoot();
             var subscriptionHubRoot = CSharpSyntaxTree.ParseText(
                 File.ReadAllText(Path.Combine(

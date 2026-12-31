@@ -270,7 +270,7 @@ public sealed partial class FoxgloveRuntimeStateTests
             => string.IsNullOrEmpty(value) ? 0 : source.Split(new[] { value }, StringSplitOptions.None).Length - 1;
 
         private static string SourceMethod(string source, string signature)
-            => Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.SourceMethod(source, signature);
+            => Unity.FoxgloveSDK.Tests.SourceMethodInspectors.SourceMethod(source, signature);
 
         private sealed class ThrowingStopTransport : IFoxgloveTransport
         {

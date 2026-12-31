@@ -17,8 +17,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RequiredReaderDelegateReturnsExactBytesAndRejectsMissingPaths()
         {
-            Func<string, string> reader = PhaseValidationSourceHelpers.ReadRequiredRepoText;
-            var root = PhaseValidationSourceHelpers.FindRequiredRepoRoot();
+            Func<string, string> reader = RepositorySourceReaders.ReadRequiredRepoText;
+            var root = RepositorySourceReaders.FindRequiredRepoRoot();
             var expected = File.ReadAllText(Path.Combine(root, PackageJsonPath.Replace('/', Path.DirectorySeparatorChar)));
             Assert.Equal(expected, reader(PackageJsonPath));
             Assert.Throws<FileNotFoundException>(() => reader("Packages/fixture/missing.txt"));
@@ -28,35 +28,35 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SharedReaderAndSourceMethodDelegatesReturnBehavioralResults()
         {
             var source = "public class Fixture { public void Target() { } }";
-            Func<string, string, string> sourceMethod = PhaseValidationSourceHelpers.SourceMethod;
-            Func<string, string, string, bool> sourceMethodContains = PhaseValidationSourceHelpers.SourceMethodContains;
+            Func<string, string, string> sourceMethod = SourceMethodInspectors.SourceMethod;
+            Func<string, string, string, bool> sourceMethodContains = SourceMethodInspectors.SourceMethodContains;
             Func<string, string, string[], string> sourceMethodWithSymbols =
-                (text, method, symbols) => PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(text, method, symbols);
+                (text, method, symbols) => SourceMethodInspectors.SourceMethodWithPreprocessorSymbols(text, method, symbols);
             Assert.Contains("Target", sourceMethod(source, "Target"), StringComparison.Ordinal);
             Assert.True(sourceMethodContains(source, "Target", "Target"));
             Assert.Contains("Target", sourceMethodWithSymbols(source, "Target", new[] { "UNITY_EDITOR" }), StringComparison.Ordinal);
 
-            Func<string> replayReader = PhaseValidationSourceHelpers.ReadReplayControllerSources;
-            Func<string> logReader = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources;
-            Func<string> editorReader = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources;
-            Func<string> bridgeReader = PhaseValidationSourceHelpers.ReadRos2BridgeRuntimeSources;
-            Func<string> serviceReader = PhaseValidationSourceHelpers.ReadFoxgloveServiceHubSources;
+            Func<string> replayReader = MediaFoundationSourceReaders.ReadReplayControllerSources;
+            Func<string> logReader = MediaFoundationSourceReaders.ReadFoxgloveLogSourceGeneratorSources;
+            Func<string> editorReader = MediaFoundationSourceReaders.ReadFoxgloveManagerEditorSources;
+            Func<string> bridgeReader = SplitSourceReaders.ReadRos2BridgeRuntimeSources;
+            Func<string> serviceReader = MediaFoundationSourceReaders.ReadFoxgloveServiceHubSources;
             Assert.NotEmpty(replayReader());
             Assert.NotEmpty(logReader());
             Assert.NotEmpty(editorReader());
             Assert.NotEmpty(bridgeReader());
             Assert.NotEmpty(serviceReader());
 
-            Func<string, string> pythonReader = PhaseValidationSourceHelpers.ReadSplitPythonSource;
-            Func<string, string> pythonPathReader = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath;
+            Func<string, string> pythonReader = PythonSourceReaders.ReadSplitPythonSource;
+            Func<string, string> pythonPathReader = PythonSourceReaders.ReadSplitPythonSourcePath;
             var pythonPath = Path.Combine(
-                PhaseValidationSourceHelpers.FindRequiredRepoRoot(),
+                RepositorySourceReaders.FindRequiredRepoRoot(),
                 "Scripts/smoke/websocket/phase185_terun_messagepack_probe.py".Replace('/', Path.DirectorySeparatorChar));
             Assert.NotEmpty(pythonReader("Scripts/smoke/websocket/phase185_terun_messagepack_probe.py"));
             Assert.NotEmpty(pythonPathReader(pythonPath));
 
             Func<string, string[], string> registeredReader =
-                (facade, fragments) => PhaseValidationSourceHelpers.ReadRegisteredCSharpSource(facade, fragments);
+                (facade, fragments) => SplitSourceReaders.ReadRegisteredCSharpSource(facade, fragments);
             Assert.NotEmpty(registeredReader(
                 "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInputRouter.cs",
                 new[]
@@ -65,7 +65,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/TerunInputRouter/Lifetime.cs",
                 }));
 
-            PhaseValidationSourceHelpers.ReadRegisteredCSharpSource(
+            SplitSourceReaders.ReadRegisteredCSharpSource(
                 "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs",
                 "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
                 "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs");
@@ -88,7 +88,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var (root, facade) = CreateSplitPythonFixture(initSource);
             try
             {
-                var sections = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade)
+                var sections = PythonSourceReaders.ReadSplitPythonSourcePath(facade)
                     .Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
                 foreach (var marker in expected)
                     Assert.Contains(marker, sections);
@@ -115,7 +115,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var (root, facade) = CreateSplitPythonFixture(initSource);
             try
             {
-                Assert.Throws<InvalidOperationException>(() => PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade));
+                Assert.Throws<InvalidOperationException>(() => PythonSourceReaders.ReadSplitPythonSourcePath(facade));
             }
             finally
             {
@@ -130,7 +130,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var (root, facade) = CreateSplitPythonFixture("from . import live\nfrom . import missing\n");
             try
             {
-                Assert.Throws<FileNotFoundException>(() => PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade));
+                Assert.Throws<FileNotFoundException>(() => PythonSourceReaders.ReadSplitPythonSourcePath(facade));
             }
             finally
             {
