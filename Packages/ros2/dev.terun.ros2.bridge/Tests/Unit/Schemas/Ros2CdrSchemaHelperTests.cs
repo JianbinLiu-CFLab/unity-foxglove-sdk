@@ -453,7 +453,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
                 }
                 var received = serverTask.GetAwaiter().GetResult();
                 Assert.Equal("/unity/tf", received.Topic);
-                Assert.Equal(frame.PayloadMemory.ToArray(), received.PayloadMemory.ToArray());
+                Assert.Equal(frame.PayloadMemory.ToArray(), received.Payload);
             }
 
             var fakeSink = new FakeBridgeSink();
