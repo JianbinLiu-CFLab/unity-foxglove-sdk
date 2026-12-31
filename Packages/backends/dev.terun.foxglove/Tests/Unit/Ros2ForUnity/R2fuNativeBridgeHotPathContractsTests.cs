@@ -28,9 +28,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         private static readonly string[] SubscriptionHubFiles =
         {
             NativeDir + "/Terun/TerunRos2SubscriptionHub.cs",
-            NativeDir + "/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
-            NativeDir + "/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
-            NativeDir + "/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs",
+            NativeDir + "/Terun/TerunRos2SubscriptionHub.Scanning.cs",
+            NativeDir + "/Terun/TerunRos2SubscriptionHub.Lifecycle.cs",
+            NativeDir + "/Terun/TerunRos2SubscriptionHub.Bindings.cs",
         };
 
         [Fact]

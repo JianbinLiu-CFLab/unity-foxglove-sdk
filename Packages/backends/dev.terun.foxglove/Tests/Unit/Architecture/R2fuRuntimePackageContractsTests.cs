@@ -67,10 +67,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             VerifyNativeAsmdef(AdapterPackage + "/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
 
             var selector = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.cs", R2fuEditorSymbols);
-            var selectorDiscovery = ParseTree(AdapterPackage + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Discovery.cs", R2fuEditorSymbols);
-            var selectorManifest = ParseTree(AdapterPackage + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Manifest.cs", R2fuEditorSymbols);
-            var selectorSession = ParseTree(AdapterPackage + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/SessionAndCommunication.cs", R2fuEditorSymbols);
-            var selectorRestart = ParseTree(AdapterPackage + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/RestartAndEnvironment.cs", R2fuEditorSymbols);
+            var selectorDiscovery = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.Discovery.cs", R2fuEditorSymbols);
+            var selectorManifest = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.Manifest.cs", R2fuEditorSymbols);
+            var selectorSession = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.Communication.cs", R2fuEditorSymbols);
+            var selectorRestart = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.RestartPolicy.cs", R2fuEditorSymbols);
             var selectorIds = CollectIdentifiers(selector);
             var discoveryIds = CollectIdentifiers(selectorDiscovery);
             var manifestIds = CollectIdentifiers(selectorManifest);
@@ -433,7 +433,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             }
 
             var selector = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.cs", R2fuEditorSymbols);
-            var selectorDiscovery = ParseTree(AdapterPackage + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Discovery.cs", R2fuEditorSymbols);
+            var selectorDiscovery = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.Discovery.cs", R2fuEditorSymbols);
             var selectorIds = CollectIdentifiers(selector);
             var discoveryIds = CollectIdentifiers(selectorDiscovery);
             Assert.Contains("RuntimePackagePrefix", selectorIds);

@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             var resolveCalls = 0;
             Action resolve = () => resolveCalls++;
 
-            var result = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
+            var result = Ros2ForUnityTypesupportTransaction.Apply(
                 fixture.ProjectDirectory,
                 fixture.HumbleRuntimePackage,
                 requestedAddOnPackage: null,
@@ -47,7 +47,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             var original = File.ReadAllText(fixture.ManifestPath);
             fixture.WriteManifest(fixture.HumbleRuntimePackage);
 
-            Ros2ForUnityCustomTypesupportSelectionTransaction.RestoreManifest(
+            Ros2ForUnityTypesupportTransaction.RestoreManifest(
                 fixture.ProjectDirectory,
                 original);
 
@@ -64,7 +64,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 "dev.terun.ros2.interfaces.jazzy.win64");
             var resolveCalls = 0;
 
-            var result = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
+            var result = Ros2ForUnityTypesupportTransaction.Apply(
                 fixture.ProjectDirectory,
                 fixture.HumbleRuntimePackage,
                 requestedAddOnPackage: null,
@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             fixture.WriteEmptyManifest();
             var resolveCalls = 0;
 
-            var result = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
+            var result = Ros2ForUnityTypesupportTransaction.Apply(
                 fixture.ProjectDirectory,
                 fixture.HumbleRuntimePackage,
                 requestedAddOnPackage: null,
@@ -113,7 +113,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             fixture.WritePackagesLock("Unity generated lock fixture");
             var originalLock = File.ReadAllText(fixture.PackagesLockPath);
 
-            var result = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
+            var result = Ros2ForUnityTypesupportTransaction.Apply(
                 fixture.ProjectDirectory,
                 fixture.HumbleRuntimePackage,
                 addOn,
@@ -136,23 +136,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             var addOn = fixture.WriteAddOn("humble", valid: true);
             fixture.WriteManifest(fixture.JazzyRuntimePackage);
 
-            var applied = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
+            var applied = Ros2ForUnityTypesupportTransaction.Apply(
                 fixture.ProjectDirectory,
                 fixture.HumbleRuntimePackage,
                 requestedAddOnPackage: null,
                 resolveAndConfirm: () => true);
-            var active = Ros2ForUnityCustomTypesupportSelectionTransaction.EvaluateActive(
+            var active = Ros2ForUnityTypesupportTransaction.EvaluateActive(
                 fixture.ProjectDirectory,
                 fixture.HumbleRuntimePackage);
 
-            Assert.Equal(new[] { addOn }, Ros2ForUnityCustomTypesupportSelectionTransaction.DiscoverCandidatePackageIds(fixture.ProjectDirectory));
+            Assert.Equal(new[] { addOn }, Ros2ForUnityTypesupportTransaction.DiscoverCandidatePackageIds(fixture.ProjectDirectory));
             Assert.Equal(Ros2ForUnityCustomTypesupportSelectionCode.Ready, applied.Code);
             Assert.Equal(Ros2ForUnityCustomTypesupportSelectionCode.Ready, active.Code);
             foreach (var package in new[] { fixture.HumbleRuntimePackage, fixture.StaticInterfacePackage, addOn })
                 Assert.Equal("file:../../" + fixture.PackageReference(package), fixture.ManifestReference(package));
             var plugins = Path.GetFullPath(Path.Combine(fixture.PackageDirectory(addOn), "Runtime/Ros2ForUnity/Plugins/Windows/x86_64"));
             Assert.Equal(plugins, Path.GetFullPath(active.NativePluginDirectory));
-            Assert.Equal(plugins, Path.GetFullPath(Ros2ForUnityCustomTypesupportSelectionTransaction.PluginDirectory(fixture.ProjectDirectory, addOn)));
+            Assert.Equal(plugins, Path.GetFullPath(Ros2ForUnityTypesupportTransaction.PluginDirectory(fixture.ProjectDirectory, addOn)));
         }
 
         [Fact]
@@ -165,7 +165,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             File.WriteAllText(Path.Combine(owner, "package.json"), "{}");
             Directory.Move(fixture.PackageDirectory(addOn), Path.Combine(owner, "Fixtures", addOn));
 
-            Assert.Empty(Ros2ForUnityCustomTypesupportSelectionTransaction.DiscoverCandidatePackageIds(fixture.ProjectDirectory));
+            Assert.Empty(Ros2ForUnityTypesupportTransaction.DiscoverCandidatePackageIds(fixture.ProjectDirectory));
         }
 
         [Fact]
@@ -180,7 +180,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             // rather than converting that normal Editor state into a false stale
             // add-on result.
             using var unityLikeHandle = fixture.OpenRos2csCommonWithUnityLikeSharing(fixture.HumbleRuntimePackage);
-            var result = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
+            var result = Ros2ForUnityTypesupportTransaction.Apply(
                 fixture.ProjectDirectory,
                 fixture.HumbleRuntimePackage,
                 addOn,
@@ -197,7 +197,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             var addOn = fixture.WriteAddOn("humble", valid: true);
             fixture.WriteManifest(fixture.HumbleRuntimePackage, addOn);
 
-            var result = Ros2ForUnityCustomTypesupportSelectionTransaction.EvaluateActive(
+            var result = Ros2ForUnityTypesupportTransaction.EvaluateActive(
                 fixture.ProjectDirectory,
                 fixture.HumbleRuntimePackage);
 
@@ -218,7 +218,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             var addOn = fixture.WriteAddOn("humble", valid: true);
             fixture.WriteManifest(fixture.HumbleRuntimePackage, addOn);
 
-            var result = Ros2ForUnityCustomTypesupportSelectionTransaction.EvaluateActive(
+            var result = Ros2ForUnityTypesupportTransaction.EvaluateActive(
                 fixture.ProjectDirectory,
                 fixture.HumbleRuntimePackage);
 
@@ -234,7 +234,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             fixture.ReplaceRos2csMvid(addOn, Guid.NewGuid().ToString("D"));
             fixture.WriteManifest(fixture.HumbleRuntimePackage, addOn);
 
-            var result = Ros2ForUnityCustomTypesupportSelectionTransaction.EvaluateActive(
+            var result = Ros2ForUnityTypesupportTransaction.EvaluateActive(
                 fixture.ProjectDirectory,
                 fixture.HumbleRuntimePackage);
 
@@ -252,7 +252,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             fixture.WriteAddOn("humble-copy", valid: true, baseRuntime: fixture.HumbleRuntimePackage);
             fixture.WriteManifest(fixture.HumbleRuntimePackage);
 
-            var result = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
+            var result = Ros2ForUnityTypesupportTransaction.Apply(
                 fixture.ProjectDirectory,
                 fixture.HumbleRuntimePackage,
                 requestedAddOnPackage: null,
@@ -270,7 +270,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             fixture.WriteManifest(fixture.JazzyRuntimePackage);
             var original = File.ReadAllText(fixture.ManifestPath);
 
-            var result = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
+            var result = Ros2ForUnityTypesupportTransaction.Apply(
                 fixture.ProjectDirectory,
                 fixture.HumbleRuntimePackage,
                 addOn,
@@ -287,7 +287,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 Directory.GetCurrentDirectory(),
                 new string('a', 260),
                 "typesupport.dll");
-            var normalized = Ros2ForUnityCustomTypesupportSelectionTransaction
+            var normalized = Ros2ForUnityTypesupportTransaction
                 .NormalizeWindowsLongPathForRead(ordinaryPath);
 
             if (Path.DirectorySeparatorChar == '\\')
@@ -298,7 +298,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 var uncPath = @"\\phase184-server\typesupport-share\" +
                               new string('b', 260) +
                               @"\typesupport.dll";
-                var normalizedUnc = Ros2ForUnityCustomTypesupportSelectionTransaction
+                var normalizedUnc = Ros2ForUnityTypesupportTransaction
                     .NormalizeWindowsLongPathForRead(uncPath);
 
                 Assert.StartsWith(
@@ -330,7 +330,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 File.WriteAllText(file, "verified");
 
                 Assert.True(
-                    Ros2ForUnityCustomTypesupportSelectionTransaction.FileExistsForVerification(file));
+                    Ros2ForUnityTypesupportTransaction.FileExistsForVerification(file));
             }
             finally
             {

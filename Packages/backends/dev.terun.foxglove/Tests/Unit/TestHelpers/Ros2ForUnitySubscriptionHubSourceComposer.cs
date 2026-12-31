@@ -16,9 +16,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static readonly string[] SourceFileNames =
         {
             "TerunRos2SubscriptionHub.cs",
-            "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
-            "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
-            "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs",
+            "TerunRos2SubscriptionHub.Scanning.cs",
+            "TerunRos2SubscriptionHub.Lifecycle.cs",
+            "TerunRos2SubscriptionHub.Bindings.cs",
         };
 
         public static string Compose(string repositoryRoot)
@@ -38,19 +38,12 @@ namespace Unity.FoxgloveSDK.Tests
             if (!File.Exists(paths[0]))
                 throw new FileNotFoundException("Missing ROS2 for Unity subscription hub source: " + paths[0], paths[0]);
 
-            var fragmentDirectory = Path.Combine(
-                nativeRoot,
-                "Decomposed",
-                "TerunRos2SubscriptionHub");
-            if (!Directory.Exists(fragmentDirectory))
-                return File.ReadAllText(paths[0]);
-
             var expectedFragments = SourceFileNames
                 .Skip(1)
                 .Select(Path.GetFileName)
                 .ToHashSet(StringComparer.Ordinal);
-            var actualFragments = Directory.GetFiles(fragmentDirectory, "*.cs", SearchOption.AllDirectories)
-                .Select(path => Path.GetRelativePath(fragmentDirectory, path).Replace('\\', '/'))
+            var actualFragments = Directory.GetFiles(nativeRoot, "TerunRos2SubscriptionHub.*.cs", SearchOption.TopDirectoryOnly)
+                .Select(Path.GetFileName)
                 .ToHashSet(StringComparer.Ordinal);
             if (actualFragments.Count == 0)
                 return File.ReadAllText(paths[0]);

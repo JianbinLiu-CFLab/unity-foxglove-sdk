@@ -91,7 +91,7 @@ print('OK')
             Assert.Contains(GatherStringLiterals(selection),
                 s => s.Contains("Multiple ROS2 For Unity runtime packages are resolved in the Unity manifest", StringComparison.Ordinal));
 
-            var sessionComm = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityRuntimeSelection/SessionAndCommunication.cs", "UNITY_EDITOR");
+            var sessionComm = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.Communication.cs", "UNITY_EDITOR");
             FindMethod(sessionComm, "BindActiveRuntimeForPlayMode");
         }
 

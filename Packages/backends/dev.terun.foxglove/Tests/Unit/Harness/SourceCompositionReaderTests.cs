@@ -437,8 +437,8 @@ print('OK')
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
                     "TerunRos2SubscriptionHub.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs");
+                    "TerunRos2SubscriptionHub.Scanning.cs",
+                    "TerunRos2SubscriptionHub.Lifecycle.cs");
                 try
                 {
                     Assert.Throws<InvalidDataException>(
@@ -455,9 +455,9 @@ print('OK')
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
                     "TerunRos2SubscriptionHub.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs");
+                    "TerunRos2SubscriptionHub.Scanning.cs",
+                    "TerunRos2SubscriptionHub.Lifecycle.cs",
+                    "TerunRos2SubscriptionHub.Bindings.cs");
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
@@ -486,9 +486,9 @@ print('OK')
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
                     "TerunRos2SubscriptionHub.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs");
+                    "TerunRos2SubscriptionHub.Scanning.cs",
+                    "TerunRos2SubscriptionHub.Lifecycle.cs",
+                    "TerunRos2SubscriptionHub.Bindings.cs");
                 var fragment = Path.Combine(
                     root,
                     "Packages",
@@ -515,7 +515,7 @@ print('OK')
             {
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
-                    "TerunRos2SubscriptionBinding.cs");
+                    "TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.cs");
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",

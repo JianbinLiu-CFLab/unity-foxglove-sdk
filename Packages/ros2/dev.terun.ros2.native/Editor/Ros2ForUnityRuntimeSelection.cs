@@ -19,7 +19,6 @@ using UnityEngine;
 
 namespace Unity2Foxglove.Ros2ForUnity.Editor
 {
-    /// <remarks>Phase192 source sections: SessionAndCommunication.cs, RestartAndEnvironment.cs, Discovery.cs, Manifest.cs, EnvironmentLease.cs</remarks>
     internal sealed class Ros2ForUnityRuntimeDescriptor
     {
         public Ros2ForUnityRuntimeDescriptor(
@@ -174,7 +173,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             "TERUN_CUSTOM_ROS2_INTERFACES";
         public const string RuntimePackagePrefix = "dev.terun.ros2.runtime.";
         public const string CustomTypesupportPackagePrefix =
-            Ros2ForUnityCustomTypesupportSelectionTransaction.CustomTypesupportPackagePrefix;
+            Ros2ForUnityTypesupportTransaction.CustomTypesupportPackagePrefix;
         public const string FastDdsCommunicationMode = Ros2ForUnityRuntimeCapabilityParser.FastDdsCommunicationMode;
         public const string ZenohCommunicationMode = Ros2ForUnityRuntimeCapabilityParser.ZenohCommunicationMode;
         public const string FastDdsRmwImplementation = Ros2ForUnityRuntimeCapabilityParser.FastDdsRmwImplementation;
@@ -287,7 +286,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             if (candidate == null)
                 throw new InvalidOperationException("Runtime package is not a repository candidate: " + packageName);
 
-            var originalManifest = Ros2ForUnityCustomTypesupportSelectionTransaction.ReadManifestText(projectDirectory);
+            var originalManifest = Ros2ForUnityTypesupportTransaction.ReadManifestText(projectDirectory);
             Ros2ForUnityInteractiveSelectionCoordinator.Begin(
                 projectDirectory,
                 candidate.PackageName,
@@ -296,7 +295,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 originalManifest);
             try
             {
-                var result = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
+                var result = Ros2ForUnityTypesupportTransaction.Apply(
                     projectDirectory,
                     candidate.PackageName,
                     requestedAddOnPackage: null,
@@ -333,7 +332,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             if (status.SelectedRuntime == null)
                 throw new InvalidOperationException("Select one valid ROS2 For Unity runtime before selecting custom ROS2 typesupport.");
 
-            var originalManifest = Ros2ForUnityCustomTypesupportSelectionTransaction.ReadManifestText(projectDirectory);
+            var originalManifest = Ros2ForUnityTypesupportTransaction.ReadManifestText(projectDirectory);
             Ros2ForUnityInteractiveSelectionCoordinator.Begin(
                 projectDirectory,
                 status.SelectedRuntime.PackageName,
@@ -342,7 +341,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 originalManifest);
             try
             {
-                var result = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
+                var result = Ros2ForUnityTypesupportTransaction.Apply(
                     projectDirectory,
                     status.SelectedRuntime.PackageName,
                     packageName,

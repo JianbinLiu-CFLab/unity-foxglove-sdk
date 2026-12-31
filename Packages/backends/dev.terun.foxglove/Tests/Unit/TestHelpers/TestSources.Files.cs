@@ -65,7 +65,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 return Ros2ForUnitySubscriptionHubSourceComposer.Compose(RepoRoot);
             if (string.Equals(
                     normalized,
-                    "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs",
+                    "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityTypesupportTransaction.cs",
                     StringComparison.Ordinal))
                 return Unity.FoxgloveSDK.Tests.SplitSourceReaders.ReadRos2ForUnityCustomTypesupportSelectionTransactionSources(RepoRoot);
             if (string.Equals(

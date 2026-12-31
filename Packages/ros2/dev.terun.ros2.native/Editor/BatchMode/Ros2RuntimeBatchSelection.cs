@@ -68,7 +68,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 => ResolvePackageManager();
 
             public void Rollback(Ros2ForUnityInteractiveSelectionState state)
-                => Ros2ForUnityCustomTypesupportSelectionTransaction.RestoreManifest(
+                => Ros2ForUnityTypesupportTransaction.RestoreManifest(
                     state.ProjectDirectory,
                     state.OriginalManifest);
         }
@@ -110,9 +110,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             var communicationMode = RequireCommunicationModeArgument();
             var projectDirectory = Ros2ForUnityRuntimeSelection.ProjectDirectoryFromApplication();
             var runtimePackage = Ros2ForUnityRuntimeSelection.RuntimePackagePrefix + distro + ".win64";
-            var addOnPackage = Ros2ForUnityCustomTypesupportSelectionTransaction.CustomTypesupportPackagePrefix
+            var addOnPackage = Ros2ForUnityTypesupportTransaction.CustomTypesupportPackagePrefix
                 + distro + ".win64";
-            var originalManifest = Ros2ForUnityCustomTypesupportSelectionTransaction.ReadManifestText(
+            var originalManifest = Ros2ForUnityTypesupportTransaction.ReadManifestText(
                 projectDirectory);
             ClearPendingSelection();
             _projectDirectory = projectDirectory;
@@ -137,7 +137,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             _lifecycle.Begin(_selectionState);
             AttachCallbacks();
 
-            var selection = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
+            var selection = Ros2ForUnityTypesupportTransaction.Apply(
                 _projectDirectory,
                 _runtimePackage,
                 _addOnPackage,
@@ -215,7 +215,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         private static bool ValidateSelection()
         {
             Ros2ForUnityRuntimeSelection.InvalidateStatusCache();
-            var selection = Ros2ForUnityCustomTypesupportSelectionTransaction.EvaluateActive(
+            var selection = Ros2ForUnityTypesupportTransaction.EvaluateActive(
                 _projectDirectory,
                 _runtimePackage);
             if (!selection.IsReady
@@ -295,7 +295,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
             try
             {
-                Ros2ForUnityCustomTypesupportSelectionTransaction.RestoreManifest(
+                Ros2ForUnityTypesupportTransaction.RestoreManifest(
                     _projectDirectory,
                     _selectionState.OriginalManifest);
             }

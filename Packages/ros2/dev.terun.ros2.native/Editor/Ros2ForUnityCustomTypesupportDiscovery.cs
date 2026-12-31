@@ -84,7 +84,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             var lockPath = Path.Combine(
                 Ros2ForUnityRepositoryPackages.Resolve(
                     packagesDirectory,
-                    Ros2ForUnityCustomTypesupportSelectionTransaction.StaticInterfacePackageId),
+                    Ros2ForUnityTypesupportTransaction.StaticInterfacePackageId),
                 LockRelativePath.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(lockPath))
                 return Ros2ForUnityCustomTypesupportStaticSourceSnapshot.Missing();
@@ -100,8 +100,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 || sourceLock["interfaceSchemaVersion"]?.Value<int?>() != 1
                 || !StringEquals(
                     Text(sourceLock["unityPackageId"]),
-                    Ros2ForUnityCustomTypesupportSelectionTransaction.StaticInterfacePackageId)
-                || !Ros2ForUnityCustomTypesupportSelectionTransaction.HasMatchingRosPackageRevision(
+                    Ros2ForUnityTypesupportTransaction.StaticInterfacePackageId)
+                || !Ros2ForUnityTypesupportTransaction.HasMatchingRosPackageRevision(
                     rosPackageName,
                     revision)
                 || !IsSha256(interfaceDigest)
@@ -172,8 +172,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                                 && manifest["schemaVersion"]?.Value<int?>() == 1
                                 && StringEquals(
                                     Text(source["upmPackageId"]),
-                                    Ros2ForUnityCustomTypesupportSelectionTransaction.StaticInterfacePackageId)
-                                && Ros2ForUnityCustomTypesupportSelectionTransaction.HasMatchingRosPackageRevision(
+                                    Ros2ForUnityTypesupportTransaction.StaticInterfacePackageId)
+                                && Ros2ForUnityTypesupportTransaction.HasMatchingRosPackageRevision(
                                     Text(source["rosPackageName"]),
                                     source["interfaceRevision"]?.Value<int?>() ?? 0)
                                 && IsSha256(Text(source["interfaceDigest"]))

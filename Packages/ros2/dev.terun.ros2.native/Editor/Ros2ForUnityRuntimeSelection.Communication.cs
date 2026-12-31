@@ -44,7 +44,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                     string.Empty,
                     string.Empty,
                     string.Empty)
-                : Ros2ForUnityCustomTypesupportSelectionTransaction.EvaluateActive(
+                : Ros2ForUnityTypesupportTransaction.EvaluateActive(
                     projectDirectory,
                     status.SelectedRuntime.PackageName);
         }
@@ -129,7 +129,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 return;
 
             var projectDirectory = ProjectDirectoryFromApplication();
-            var customTypesupport = Ros2ForUnityCustomTypesupportSelectionTransaction.EvaluateActive(
+            var customTypesupport = Ros2ForUnityTypesupportTransaction.EvaluateActive(
                 projectDirectory,
                 status.SelectedRuntime.PackageName);
             ThrowIfCustomTypesupportTransactionFailed(customTypesupport, "binding ROS2 For Unity for Play Mode");

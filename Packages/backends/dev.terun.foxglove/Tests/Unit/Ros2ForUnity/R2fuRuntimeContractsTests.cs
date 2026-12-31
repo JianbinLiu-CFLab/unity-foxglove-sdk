@@ -276,7 +276,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 && inv.ArgumentList.Arguments[0].ToString() == "parts"
                 && inv.ArgumentList.Arguments[1].ToString() == "Ros2ForUnityRuntimeSelection.BaseCompileSymbol"));
 
-            var discoveryRoot = PkgMetaDefineParse("Packages/ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Discovery.cs", "UNITY_EDITOR");
+            var discoveryRoot = PkgMetaDefineParse("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.Discovery.cs", "UNITY_EDITOR");
             Assert.NotNull(PkgMetaDefineFindMethod(discoveryRoot, "DiscoverCandidateRuntimes"));
             var selectionRoot = PkgMetaDefineParse("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs", "UNITY_EDITOR");
             Assert.NotNull(PkgMetaDefineFindMethod(selectionRoot, "SwitchActiveRuntimePackage"));

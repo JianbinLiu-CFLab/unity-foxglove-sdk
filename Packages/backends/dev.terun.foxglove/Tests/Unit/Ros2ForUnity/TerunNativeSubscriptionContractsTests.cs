@@ -26,7 +26,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         public void StopAllBindingsReportsRecoverableTeardownFailureWithoutInterruptingRemainingBindings()
         {
             var cleanupPath = Path.Combine(TestSources.RepoRoot,
-                TerunNativeRoot, "Decomposed/TerunRos2CustomPublisherHub/TerunRos2CustomPublisherHub.Cleanup.cs");
+                TerunNativeRoot, "TerunRos2CustomPublisherHub.Cleanup.cs");
             var policyPath = Path.Combine(TestSources.RepoRoot,
                 "Packages/ros2/dev.terun.ros2.native/Runtime/TerunRos2NativeExceptionPolicy.cs");
             var parseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY");
@@ -78,12 +78,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         {
             var bindingFiles = new[]
             {
-                TerunNativeRoot + "/TerunRos2SubscriptionBinding.cs",
-                TerunNativeRoot + "/Decomposed/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Acceptance.cs",
-                TerunNativeRoot + "/Decomposed/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Application.cs",
-                TerunNativeRoot + "/Decomposed/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Cleanup.cs",
-                TerunNativeRoot + "/Decomposed/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Lifecycle.cs",
-                TerunNativeRoot + "/Decomposed/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Registration.cs"
+                TerunNativeRoot + "/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.cs",
+                TerunNativeRoot + "/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Acceptance.cs",
+                TerunNativeRoot + "/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Application.cs",
+                TerunNativeRoot + "/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Cleanup.cs",
+                TerunNativeRoot + "/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Lifecycle.cs",
+                TerunNativeRoot + "/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Registration.cs"
             };
             var parseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var trees = bindingFiles

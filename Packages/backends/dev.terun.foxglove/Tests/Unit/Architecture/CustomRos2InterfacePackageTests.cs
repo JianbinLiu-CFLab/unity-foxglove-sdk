@@ -167,8 +167,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         public void TypesupportActivationPreflightAndSnapshotContracts()
         {
             var selMain = ParseTree(AdapterRoot + "/Editor/Ros2ForUnityRuntimeSelection.cs", R2fuEditorSymbols);
-            var selSession = ParseTree(AdapterRoot + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/SessionAndCommunication.cs", R2fuEditorSymbols);
-            var selRestart = ParseTree(AdapterRoot + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/RestartAndEnvironment.cs", R2fuEditorSymbols);
+            var selSession = ParseTree(AdapterRoot + "/Editor/Ros2ForUnityRuntimeSelection.Communication.cs", R2fuEditorSymbols);
+            var selRestart = ParseTree(AdapterRoot + "/Editor/Ros2ForUnityRuntimeSelection.RestartPolicy.cs", R2fuEditorSymbols);
             Assert.Contains("CustomTypesupportPackagePrefix", CollectIdentifiers(selMain));
             Assert.Contains("SwitchActiveCustomTypesupportPackage", CollectMethodNames(selMain));
             Assert.Contains("SessionCustomTypesupportIdentityKey", CollectFieldNames(selMain));
@@ -322,8 +322,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Contains("ReleaseLease", hostMethods);
             Assert.Contains(CollectStringLiterals(hostTree), s => s.Contains("terun_custom", StringComparison.Ordinal));
 
-            var pubHubApp = ParseTree(AdapterRoot + "/Runtime/Native/Terun/Decomposed/TerunRos2CustomPublisherHub/TerunRos2CustomPublisherHub.Application.cs", R2fuEditorSymbols);
-            var pubHubReg = ParseTree(AdapterRoot + "/Runtime/Native/Terun/Decomposed/TerunRos2CustomPublisherHub/TerunRos2CustomPublisherHub.Registration.cs", R2fuEditorSymbols);
+            var pubHubApp = ParseTree(AdapterRoot + "/Runtime/Native/Terun/TerunRos2CustomPublisherHub.Application.cs", R2fuEditorSymbols);
+            var pubHubReg = ParseTree(AdapterRoot + "/Runtime/Native/Terun/TerunRos2CustomPublisherHub.Registration.cs", R2fuEditorSymbols);
             Assert.Contains("ITerunRos2CustomPublisherSource", CollectIdentifiers(pubHubApp));
             var regText = pubHubReg.ToFullString();
             var resolveQosPos = pubHubReg.DescendantNodes().OfType<InvocationExpressionSyntax>()
@@ -366,8 +366,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 .First(i => i.Expression.ToString() == "TerunRos2NativeExceptionPolicy.IsRecoverable").SpanStart;
             Assert.True(removePos < recoverablePos);
 
-            var subBindingApp = ParseTree(AdapterRoot + "/Runtime/Native/Terun/Decomposed/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Application.cs", R2fuEditorSymbols);
-            var subBindingAcc = ParseTree(AdapterRoot + "/Runtime/Native/Terun/Decomposed/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Acceptance.cs", R2fuEditorSymbols);
+            var subBindingApp = ParseTree(AdapterRoot + "/Runtime/Native/Terun/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Application.cs", R2fuEditorSymbols);
+            var subBindingAcc = ParseTree(AdapterRoot + "/Runtime/Native/Terun/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Acceptance.cs", R2fuEditorSymbols);
             Assert.Contains("_dropBeforeApply", CollectIdentifiers(subBindingApp));
             Assert.Contains("SameOriginDropCount", CollectIdentifiers(subBindingAcc));
             Assert.Contains(subBindingApp.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -375,7 +375,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Contains(subBindingApp.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression != null && r.Expression.ToString() == "TerunRos2PendingDecision.Drop");
 
-            var mapperMap = ParseTree(AdapterRoot + "/Editor/Native/Terun/Decomposed/Ros2CustomDtoMapperEmitter/Ros2CustomDtoMapperEmitter.Mapping.cs", R2fuEditorSymbols);
+            var mapperMap = ParseTree(AdapterRoot + "/Editor/Native/Terun/Ros2CustomDtoMapperEmitter.Mapping.cs", R2fuEditorSymbols);
             var mapperStrings = CollectStringLiterals(mapperMap);
             Assert.Contains(mapperStrings, s => s.Contains("TerunRos2CustomEnvelopeTimestamp.TryFromUnixNanoseconds", StringComparison.Ordinal));
             Assert.Contains(mapperStrings, s => s.Contains("__TerunRos2CustomDisposeEnvelope", StringComparison.Ordinal));
@@ -545,7 +545,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Contains("-u2fRos2Distro", batchStrings);
             Assert.Contains("-u2fRos2CommunicationMode", batchStrings);
             var batchIds = CollectIdentifiers(batchSel);
-            Assert.Contains("Ros2ForUnityCustomTypesupportSelectionTransaction", batchIds);
+            Assert.Contains("Ros2ForUnityTypesupportTransaction", batchIds);
             Assert.Contains("SetCommunicationMode", batchIds);
             Assert.Contains("Resolve", batchIds);
             Assert.Contains("registeredPackages", batchIds);

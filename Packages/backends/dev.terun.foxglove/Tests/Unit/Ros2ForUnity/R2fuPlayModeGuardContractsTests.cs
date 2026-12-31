@@ -63,7 +63,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "projectDirectory");
 
-            var restart = ParseTree(AdapterPackage + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/RestartAndEnvironment.cs", R2fuEditorSymbols);
+            var restart = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.RestartPolicy.cs", R2fuEditorSymbols);
             var restartIds = CollectIdentifiers(restart);
             Assert.Contains("RestartEditorInCleanProcess", restartIds);
             Assert.Contains("ProcessStartInfo", restartIds);
