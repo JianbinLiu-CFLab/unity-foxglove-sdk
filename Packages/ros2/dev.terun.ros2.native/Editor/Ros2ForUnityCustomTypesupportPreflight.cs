@@ -254,7 +254,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 code,
                 Ros2ForUnityCustomTypesupportInspectorPresentation.StatusLabel(code),
                 Ros2ForUnityCustomTypesupportInspectorPresentation.ActionLabel(code),
-                Ros2ForUnityCustomTypesupportSelectionTransaction.StaticInterfacePackageId,
+                Ros2ForUnityTypesupportTransaction.StaticInterfacePackageId,
                 source?.RosPackageName ?? string.Empty,
                 source?.InterfaceRevision ?? 0,
                 source?.InterfaceDigest ?? string.Empty,

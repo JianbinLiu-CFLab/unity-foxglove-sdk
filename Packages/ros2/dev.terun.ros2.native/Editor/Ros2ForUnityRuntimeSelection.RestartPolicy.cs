@@ -147,7 +147,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             if (string.IsNullOrWhiteSpace(GetSessionRuntimePackage()) || status?.SelectedRuntime == null)
                 return string.Empty;
 
-            var selection = Ros2ForUnityCustomTypesupportSelectionTransaction.EvaluateActive(
+            var selection = Ros2ForUnityTypesupportTransaction.EvaluateActive(
                 ProjectDirectoryFromApplication(),
                 status.SelectedRuntime.PackageName);
             if (!selection.IsReady && selection.Code != Ros2ForUnityCustomTypesupportSelectionCode.BaseOnly)
@@ -181,7 +181,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             if (status.SelectedRuntime == null)
                 throw new InvalidOperationException("Cannot restart Unity without one selected ROS2 For Unity runtime package.");
 
-            var customTypesupport = Ros2ForUnityCustomTypesupportSelectionTransaction.EvaluateActive(
+            var customTypesupport = Ros2ForUnityTypesupportTransaction.EvaluateActive(
                 projectDirectory,
                 status.SelectedRuntime.PackageName);
             ThrowIfCustomTypesupportTransactionFailed(customTypesupport, "restarting Unity with custom ROS2 typesupport");
@@ -275,10 +275,10 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             var blockedRuntimePluginPaths = new HashSet<string>(comparison);
             foreach (var runtime in DiscoverCandidateRuntimes(projectDirectory))
                 blockedRuntimePluginPaths.Add(NormalizeRestartPath(RuntimePluginDirectory(projectDirectory, runtime)));
-            foreach (var customPackage in Ros2ForUnityCustomTypesupportSelectionTransaction.DiscoverCandidatePackageIds(projectDirectory))
+            foreach (var customPackage in Ros2ForUnityTypesupportTransaction.DiscoverCandidatePackageIds(projectDirectory))
             {
                 blockedRuntimePluginPaths.Add(NormalizeRestartPath(
-                    Ros2ForUnityCustomTypesupportSelectionTransaction.PluginDirectory(projectDirectory, customPackage)));
+                    Ros2ForUnityTypesupportTransaction.PluginDirectory(projectDirectory, customPackage)));
             }
 
             var cleanEntries = new List<string>();

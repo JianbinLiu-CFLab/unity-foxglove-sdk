@@ -19,10 +19,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void ZenohRouterSettingsEnvLeaseAndInspectorOrderContractsHold()
         {
-            var selDir = "Packages/ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityRuntimeSelection/";
-            var envRoot = R2OptParse(selDir + "EnvironmentLease.cs");
-            var restartRoot = R2OptParse(selDir + "RestartAndEnvironment.cs");
-            var sessionRoot = R2OptParse(selDir + "SessionAndCommunication.cs");
+            var selDir = "Packages/ros2/dev.terun.ros2.native/Editor/";
+            var envRoot = R2OptParse(selDir + "Ros2ForUnityEditorEnvironmentLease.cs");
+            var restartRoot = R2OptParse(selDir + "Ros2ForUnityRuntimeSelection.RestartPolicy.cs");
+            var sessionRoot = R2OptParse(selDir + "Ros2ForUnityRuntimeSelection.Communication.cs");
 
             Assert.True(sessionRoot.DescendantNodes().OfType<IdentifierNameSyntax>()
                 .Any(id => id.Identifier.ValueText == "SessionZenohRouterEndpointKey"));

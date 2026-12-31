@@ -393,9 +393,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             const string nativeRoot = AdapterRoot + "/Runtime/Native/";
             var hubTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2SubscriptionHub.cs", R2fuEditorSymbols);
-            var hubScanTree = ParseTree_S23(nativeRoot + "Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs", R2fuEditorSymbols);
-            var hubBindTree = ParseTree_S23(nativeRoot + "Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs", R2fuEditorSymbols);
-            var hubLifeTree = ParseTree_S23(nativeRoot + "Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs", R2fuEditorSymbols);
+            var hubScanTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2SubscriptionHub.Scanning.cs", R2fuEditorSymbols);
+            var hubBindTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2SubscriptionHub.Bindings.cs", R2fuEditorSymbols);
+            var hubLifeTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2SubscriptionHub.Lifecycle.cs", R2fuEditorSymbols);
             var hubIds = CollectIdentifiers(hubTree);
             hubIds.UnionWith(CollectIdentifiers(hubScanTree));
             hubIds.UnionWith(CollectIdentifiers(hubBindTree));

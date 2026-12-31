@@ -437,8 +437,8 @@ print('OK')
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
                     "TerunRos2SubscriptionHub.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs");
+                    "TerunRos2SubscriptionHub.Scanning.cs",
+                    "TerunRos2SubscriptionHub.Lifecycle.cs");
                 try
                 {
                     Assert.Throws<InvalidDataException>(
@@ -455,18 +455,16 @@ print('OK')
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
                     "TerunRos2SubscriptionHub.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs");
+                    "TerunRos2SubscriptionHub.Scanning.cs",
+                    "TerunRos2SubscriptionHub.Lifecycle.cs",
+                    "TerunRos2SubscriptionHub.Bindings.cs");
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
                     "ros2", "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
-                    "Terun",
-                    "Decomposed",
-                    "TerunRos2SubscriptionHub");
+                    "Terun");
                 try
                 {
                     File.WriteAllText(
@@ -486,9 +484,9 @@ print('OK')
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
                     "TerunRos2SubscriptionHub.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
-                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs");
+                    "TerunRos2SubscriptionHub.Scanning.cs",
+                    "TerunRos2SubscriptionHub.Lifecycle.cs",
+                    "TerunRos2SubscriptionHub.Bindings.cs");
                 var fragment = Path.Combine(
                     root,
                     "Packages",
@@ -496,8 +494,6 @@ print('OK')
                     "Runtime",
                     "Native",
                     "Terun",
-                    "Decomposed",
-                    "TerunRos2SubscriptionHub",
                     "TerunRos2SubscriptionHub.Bindings.cs");
                 try
                 {
@@ -515,7 +511,7 @@ print('OK')
             {
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun",
-                    "TerunRos2SubscriptionBinding.cs");
+                    "TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.cs");
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
@@ -523,7 +519,6 @@ print('OK')
                     "Runtime",
                     "Native",
                     "Terun",
-                    "Decomposed",
                     "TerunRos2SubscriptionBinding");
                 try
                 {
@@ -550,7 +545,7 @@ print('OK')
                 Assert.True(helperRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                     .Any(m => m.Identifier.ValueText == "TrimFragment"));
                 Assert.True(helperRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
-                    .Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression) && lit.Token.ValueText == "Decomposed"));
+                    .Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression) && lit.Token.ValueText == "TerunRos2SubscriptionHub.*.cs"));
 
             }
             [Fact]

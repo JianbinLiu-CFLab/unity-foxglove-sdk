@@ -273,7 +273,7 @@ print('OK')
                      && c.Identifier.ValueText == "ClientEventGenerationGate");
 
             var subHubScanning = P49CmpParseSingle(
-                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2SubscriptionHub.Scanning.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
                 "UNITY_EDITOR_WIN");
             Assert.Contains(subHubScanning.DescendantNodes().OfType<MethodDeclarationSyntax>(),

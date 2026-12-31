@@ -16,7 +16,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 
 namespace Unity2Foxglove.Ros2ForUnity.Editor
 {
-    internal static partial class Ros2ForUnityCustomTypesupportSelectionTransaction
+    internal static partial class Ros2ForUnityTypesupportTransaction
     {
         private static bool TryReadStaticSourceLock(string packagesDirectory, out StaticSourceLock staticSource)
         {

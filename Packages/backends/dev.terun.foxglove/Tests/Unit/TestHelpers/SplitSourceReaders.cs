@@ -94,7 +94,7 @@ namespace Unity.FoxgloveSDK.Tests
         public static string ReadTerunRos2SubscriptionBindingSources(string root)
         {
             const string facade =
-                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2SubscriptionBinding.cs";
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.cs";
             var facadePath = Path.Combine(root, facade.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(facadePath))
                 throw new FileNotFoundException("Missing ROS2 for Unity subscription binding source: " + facadePath, facadePath);
@@ -106,7 +106,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "Runtime",
                 "Native",
                 "Terun",
-                "Decomposed",
                 "TerunRos2SubscriptionBinding");
             var expectedFragments = new[]
             {
@@ -120,6 +119,7 @@ namespace Unity.FoxgloveSDK.Tests
                 throw new DirectoryNotFoundException("ROS2 for Unity subscription binding fragment directory was not found: " + fragmentDirectory);
 
             var actualFragments = Directory.GetFiles(fragmentDirectory, "*.cs", SearchOption.AllDirectories)
+                .Where(path => !string.Equals(Path.GetFullPath(path), Path.GetFullPath(facadePath), StringComparison.OrdinalIgnoreCase))
                 .Select(path => Path.GetRelativePath(fragmentDirectory, path).Replace('\\', '/'))
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToArray();
@@ -152,21 +152,20 @@ namespace Unity.FoxgloveSDK.Tests
                 "ros2", "dev.terun.ros2.native",
                 "Runtime",
                 "Native",
-                "Terun",
-                "Decomposed",
-                "TerunRos2CustomPublisherHub");
+                "Terun");
             var expectedFragments = new[]
             {
                 "TerunRos2CustomPublisherHub.Application.cs",
                 "TerunRos2CustomPublisherHub.Bindings.cs",
                 "TerunRos2CustomPublisherHub.Cleanup.cs",
                 "TerunRos2CustomPublisherHub.Registration.cs",
-                "TerunRos2CustomPublisherHub.SessionTracker.cs",
+                "TerunRos2CustomPublisherSessionTracker.cs",
             };
             if (!Directory.Exists(fragmentDirectory))
                 throw new DirectoryNotFoundException("ROS2 for Unity custom publisher hub fragment directory was not found: " + fragmentDirectory);
 
-            var actualFragments = Directory.GetFiles(fragmentDirectory, "*.cs", SearchOption.AllDirectories)
+            var actualFragments = Directory.GetFiles(fragmentDirectory, "TerunRos2CustomPublisherHub.*.cs", SearchOption.TopDirectoryOnly)
+                .Concat(new[] { Path.Combine(fragmentDirectory, "TerunRos2CustomPublisherSessionTracker.cs") }.Where(File.Exists))
                 .Select(path => Path.GetRelativePath(fragmentDirectory, path).Replace('\\', '/'))
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToArray();
@@ -188,7 +187,7 @@ namespace Unity.FoxgloveSDK.Tests
         public static string ReadRos2ForUnityCustomTypesupportSelectionTransactionSources(string root)
         {
             const string facade =
-                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs";
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityTypesupportTransaction.cs";
             var facadePath = Path.Combine(root, facade.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(facadePath))
                 throw new FileNotFoundException("Missing R2FU typesupport selection facade: " + facadePath, facadePath);
@@ -197,20 +196,18 @@ namespace Unity.FoxgloveSDK.Tests
                 root,
                 "Packages",
                 "ros2", "dev.terun.ros2.native",
-                "Editor",
-                "Decomposed",
-                "Ros2ForUnityCustomTypesupportSelectionTransaction");
+                "Editor");
             var expectedFragments = new[]
             {
-                "Ros2ForUnityCustomTypesupportSelectionTransaction.Discovery.cs",
-                "Ros2ForUnityCustomTypesupportSelectionTransaction.Manifest.cs",
-                "Ros2ForUnityCustomTypesupportSelectionTransaction.Models.cs",
-                "Ros2ForUnityCustomTypesupportSelectionTransaction.NativeIdentity.cs",
+                "Ros2ForUnityTypesupportTransaction.Discovery.cs",
+                "Ros2ForUnityTypesupportTransaction.Manifest.cs",
+                "Ros2ForUnityTypesupportTransaction.Models.cs",
+                "Ros2ForUnityTypesupportTransaction.NativeIdentity.cs",
             };
             if (!Directory.Exists(fragmentDirectory))
                 throw new DirectoryNotFoundException("R2FU typesupport selection fragment directory was not found: " + fragmentDirectory);
 
-            var actualFragments = Directory.GetFiles(fragmentDirectory, "*.cs", SearchOption.AllDirectories)
+            var actualFragments = Directory.GetFiles(fragmentDirectory, "Ros2ForUnityTypesupportTransaction.*.cs", SearchOption.TopDirectoryOnly)
                 .Select(path => Path.GetRelativePath(fragmentDirectory, path).Replace('\\', '/'))
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToArray();
@@ -222,6 +219,59 @@ namespace Unity.FoxgloveSDK.Tests
 
             var fragmentPaths = expectedFragments.Select(name => Path.Combine(fragmentDirectory, name));
             return string.Join(Environment.NewLine, new[] { facadePath }.Concat(fragmentPaths).Select(File.ReadAllText));
+        }
+
+        public static string ReadRos2ForUnityRuntimeSelectionSources()
+        {
+            return ReadRos2ForUnityRuntimeSelectionSources(RepositorySourceReaders.FindRequiredRepoRoot());
+        }
+
+        public static string ReadRos2ForUnityRuntimeSelectionSources(string root)
+        {
+            const string facade =
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs";
+            var facadePath = Path.Combine(root, facade.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(facadePath))
+                throw new FileNotFoundException("Missing R2FU runtime selection facade: " + facadePath, facadePath);
+
+            var editorDirectory = Path.Combine(
+                root,
+                "Packages",
+                "ros2", "dev.terun.ros2.native",
+                "Editor");
+            var expectedFragments = new[]
+            {
+                "Ros2ForUnityRuntimeSelection.Communication.cs",
+                "Ros2ForUnityRuntimeSelection.Discovery.cs",
+                "Ros2ForUnityRuntimeSelection.Manifest.cs",
+                "Ros2ForUnityRuntimeSelection.RestartPolicy.cs",
+            };
+            var helperNames = new[]
+            {
+                "Ros2ForUnityEditorEnvironmentLease.cs",
+            };
+            if (!Directory.Exists(editorDirectory))
+                throw new DirectoryNotFoundException("R2FU runtime selection directory was not found: " + editorDirectory);
+
+            var actualFragments = Directory.GetFiles(editorDirectory, "Ros2ForUnityRuntimeSelection.*.cs", SearchOption.TopDirectoryOnly)
+                .Select(path => Path.GetRelativePath(editorDirectory, path).Replace('\\', '/'))
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .ToArray();
+            if (!expectedFragments.OrderBy(path => path, StringComparer.Ordinal).SequenceEqual(actualFragments, StringComparer.Ordinal))
+                throw new InvalidDataException(
+                    "R2FU runtime selection source set mismatch. Expected: "
+                    + string.Join(", ", expectedFragments)
+                    + "; actual: " + string.Join(", ", actualFragments));
+
+            var helperPaths = helperNames.Select(name => Path.Combine(editorDirectory, name)).ToArray();
+            foreach (var helperPath in helperPaths)
+                if (!File.Exists(helperPath))
+                    throw new FileNotFoundException("Missing R2FU runtime selection helper: " + helperPath, helperPath);
+
+            var fragmentPaths = expectedFragments.Select(name => Path.Combine(editorDirectory, name));
+            return string.Join(
+                Environment.NewLine,
+                new[] { facadePath }.Concat(fragmentPaths).Concat(helperPaths).Select(File.ReadAllText));
         }
 
         public static string ReadCameraPublisherSources()

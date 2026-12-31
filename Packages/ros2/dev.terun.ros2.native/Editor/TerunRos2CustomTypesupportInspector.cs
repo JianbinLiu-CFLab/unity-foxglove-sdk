@@ -43,7 +43,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             var projectDirectory = Ros2ForUnityRuntimeSelection.ProjectDirectoryFromApplication();
             var runtimeStatus = Ros2ForUnityRuntimeSelection.GetStatus(projectDirectory);
             var runtime = runtimeStatus?.SelectedRuntime;
-            var activeAddOns = Ros2ForUnityCustomTypesupportSelectionTransaction.GetActiveAddOnPackageIds(projectDirectory);
+            var activeAddOns = Ros2ForUnityTypesupportTransaction.GetActiveAddOnPackageIds(projectDirectory);
             var activeAddOn = activeAddOns.Count == 1 ? activeAddOns[0] : string.Empty;
             var source = Ros2ForUnityCustomTypesupportDiscovery
                 .Discover(projectDirectory, activeAddOn)
@@ -69,7 +69,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                     customCompileSymbolDefined: HasCustomTypesupportCompileSymbol(),
                     selection,
                     activeAddOns,
-                    Ros2ForUnityCustomTypesupportSelectionTransaction.DiscoverCandidatePackageIds(projectDirectory),
+                    Ros2ForUnityTypesupportTransaction.DiscoverCandidatePackageIds(projectDirectory),
                     contracts));
 
             EditorGUILayout.Space();

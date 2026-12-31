@@ -80,7 +80,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
     /// supplies the Package Manager resolve action; this type deliberately
     /// never initializes ROS2, loads a native plugin, or writes packages-lock.
     /// </summary>
-    internal static partial class Ros2ForUnityCustomTypesupportSelectionTransaction
+    internal static partial class Ros2ForUnityTypesupportTransaction
     {
         internal const string CustomTypesupportPackagePrefix =
             "dev.terun.ros2.interfaces.";

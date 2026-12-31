@@ -28,9 +28,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         private static readonly string[] SubscriptionHubFiles =
         {
             NativeDir + "/Terun/TerunRos2SubscriptionHub.cs",
-            NativeDir + "/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
-            NativeDir + "/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
-            NativeDir + "/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs",
+            NativeDir + "/Terun/TerunRos2SubscriptionHub.Scanning.cs",
+            NativeDir + "/Terun/TerunRos2SubscriptionHub.Lifecycle.cs",
+            NativeDir + "/Terun/TerunRos2SubscriptionHub.Bindings.cs",
         };
 
         [Fact]
@@ -122,7 +122,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 ma => ma.ToString() == "Ros2ForUnityRuntimeSelection.BaseCompileSymbol");
 
             var selectionRoot = ParseCSharp(OptionalPackage + "/Editor/Ros2ForUnityRuntimeSelection.cs", ParseMode.WindowsEditor);
-            var discoveryRoot = ParseCSharp(OptionalPackage + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Discovery.cs", ParseMode.WindowsEditor);
+            var discoveryRoot = ParseCSharp(OptionalPackage + "/Editor/Ros2ForUnityRuntimeSelection.Discovery.cs", ParseMode.WindowsEditor);
             Assert.Contains(selectionRoot.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "RuntimePackagePrefix"));
             Assert.Contains(discoveryRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),

@@ -81,7 +81,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             }
 
             public void Rollback(Ros2ForUnityInteractiveSelectionState state)
-                => Ros2ForUnityCustomTypesupportSelectionTransaction.RestoreManifest(
+                => Ros2ForUnityTypesupportTransaction.RestoreManifest(
                     state.ProjectDirectory,
                     state.OriginalManifest);
         }
@@ -251,7 +251,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             Ros2ForUnityInteractiveSelectionState pending)
         {
             Ros2ForUnityRuntimeSelection.InvalidateStatusCache();
-            var selection = Ros2ForUnityCustomTypesupportSelectionTransaction.EvaluateActive(
+            var selection = Ros2ForUnityTypesupportTransaction.EvaluateActive(
                 pending.ProjectDirectory,
                 pending.RuntimePackage);
             if (selection.Code != Ros2ForUnityCustomTypesupportSelectionCode.Ready

@@ -34,9 +34,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         public void RuntimeSelectionAndDefineInstallerContracts()
         {
             var selection = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.cs", R2fuEditorSymbols);
-            var discovery = ParseTree(AdapterPackage + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Discovery.cs", R2fuEditorSymbols);
-            var manifest = ParseTree(AdapterPackage + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/Manifest.cs", R2fuEditorSymbols);
-            var session = ParseTree(AdapterPackage + "/Editor/Decomposed/Ros2ForUnityRuntimeSelection/SessionAndCommunication.cs", R2fuEditorSymbols);
+            var discovery = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.Discovery.cs", R2fuEditorSymbols);
+            var manifest = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.Manifest.cs", R2fuEditorSymbols);
+            var session = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.Communication.cs", R2fuEditorSymbols);
             var selectionIds = CollectIdentifiers(selection);
             var discoveryIds = CollectIdentifiers(discovery);
             var manifestIds = CollectIdentifiers(manifest);

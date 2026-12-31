@@ -19,7 +19,6 @@ namespace Unity.FoxgloveSDK.Editor
     /// generated path, while custom DTOs use only generated project message
     /// types behind the additional custom-interface compile symbol.
     /// </summary>
-    /// <remarks>Phase192 source sections: Ros2CustomDtoMapperEmitter.Mapping.cs, Ros2CustomDtoMapperEmitter.RosPayload.cs, Ros2CustomDtoMapperEmitter.Equality.cs, Ros2CustomDtoMapperEmitter.Utilities.cs</remarks>
     internal static partial class Ros2CustomDtoMapperEmitter
     {
         internal const string NativeNamespace = "global::Unity2Foxglove.Ros2ForUnity.Native.";

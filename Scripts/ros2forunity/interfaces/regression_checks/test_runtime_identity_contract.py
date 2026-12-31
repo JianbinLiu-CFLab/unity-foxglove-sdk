@@ -2,23 +2,25 @@ import pathlib
 import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 SELECTOR = ROOT / 'Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs'
-SELECTOR_SECTIONS = (
-    'SessionAndCommunication.cs',
-    'RestartAndEnvironment.cs',
-    'Discovery.cs',
-    'Manifest.cs',
-    'EnvironmentLease.cs',
+SELECTOR_PARTIALS = (
+    'Ros2ForUnityRuntimeSelection.Communication.cs',
+    'Ros2ForUnityRuntimeSelection.RestartPolicy.cs',
+    'Ros2ForUnityRuntimeSelection.Discovery.cs',
+    'Ros2ForUnityRuntimeSelection.Manifest.cs',
+)
+SELECTOR_HELPERS = (
+    'Ros2ForUnityEditorEnvironmentLease.cs',
 )
 
 def selector_text():
     """Read the facade and its registered runtime-selection sections."""
-    section_dir = SELECTOR.parent / 'Decomposed' / 'Ros2ForUnityRuntimeSelection'
-    actual = tuple(sorted(path.name for path in section_dir.glob('*.cs')))
-    expected = tuple(sorted(SELECTOR_SECTIONS))
+    editor_dir = SELECTOR.parent
+    actual = tuple(sorted(path.name for path in editor_dir.glob('Ros2ForUnityRuntimeSelection.*.cs')))
+    expected = tuple(sorted(SELECTOR_PARTIALS))
     if actual != expected:
         raise AssertionError(f'Unexpected runtime-selection sections: {actual!r}')
     return SELECTOR.read_text(encoding='utf-8') + ''.join(
-        (section_dir / name).read_text(encoding='utf-8') for name in SELECTOR_SECTIONS
+        (editor_dir / name).read_text(encoding='utf-8') for name in (*SELECTOR_PARTIALS, *SELECTOR_HELPERS)
     )
 
 class H04RuntimeIdentityContractTests(unittest.TestCase):

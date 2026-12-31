@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                         && inv.ArgumentList.Arguments.Count == 0)));
 
             var leaseRoot = UrnParse(
-                "Packages/ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityRuntimeSelection/EnvironmentLease.cs",
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityEditorEnvironmentLease.cs",
                 "UNITY_EDITOR");
             var restorePendingField = leaseRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "restorePending"));
@@ -163,7 +163,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             Assert.True(publishersRemovedIf.SpanStart < tryRemoveNodeCall.SpanStart);
 
             var hubRoot = UrnParse(
-                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/TerunRos2SubscriptionHub.Lifecycle.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var stopHub = UrnSingleMethod(hubRoot, "StopBindingsAndNode");
             Assert.True(stopHub.DescendantNodes().OfType<IfStatementSyntax>().Any(ifs =>
@@ -249,7 +249,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 && ac.Type.RankSpecifiers[0].Sizes[0].ToString() == "packedFields.Count"));
 
             var restartRoot = UrnParse(
-                "Packages/ros2/dev.terun.ros2.native/Editor/Decomposed/Ros2ForUnityRuntimeSelection/RestartAndEnvironment.cs",
+                "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.RestartPolicy.cs",
                 "UNITY_EDITOR");
             var restartMethod = UrnSingleMethod(restartRoot, "RestartEditorInCleanProcess");
             var relayCall = restartMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()

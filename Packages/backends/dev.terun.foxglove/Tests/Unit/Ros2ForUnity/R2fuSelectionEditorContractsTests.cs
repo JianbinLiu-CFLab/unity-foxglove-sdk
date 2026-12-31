@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void InteractiveSelectionTransactionAndCoordinatorContractsHold()
         {
-            var transaction = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs", "UNITY_EDITOR");
+            var transaction = ParseTree("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityTypesupportTransaction.cs", "UNITY_EDITOR");
             Assert.Contains(transaction.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression != null && r.Expression.IsKind(SyntaxKind.FalseLiteralExpression));
             Assert.Contains(transaction.DescendantNodes().OfType<EnumMemberDeclarationSyntax>(),
@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             Assert.Contains(coordinator.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "SessionState.SetString");
             Assert.Contains(coordinator.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Ros2ForUnityCustomTypesupportSelectionTransaction.EvaluateActive");
+                i => i.Expression.ToString() == "Ros2ForUnityTypesupportTransaction.EvaluateActive");
             Assert.Contains(coordinator.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Ros2ForUnityInteractiveSelectionState.TryRestore");
             Assert.Contains(coordinator.DescendantNodes().OfType<InvocationExpressionSyntax>(),
