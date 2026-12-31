@@ -14,6 +14,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
@@ -68,7 +69,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains("ROS schema adapters", desc, StringComparison.Ordinal);
             }
 
-            var cppReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+            var cppReport = PythonAstProbeHelpers.B1dRunPythonReport(
                 B1dJsBuildCppHealthPingProbeScript(useStdin: false));
             Assert.Contains("\"found\": true", cppReport, StringComparison.Ordinal);
             Assert.Contains("\"no_publisher_create\": true", cppReport, StringComparison.Ordinal);
@@ -153,7 +154,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  const char * decoy = R\"(})\";\n"
                 + "  create_generic_publisher();\n"
                 + "}\n";
-            var regReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+            var regReport = PythonAstProbeHelpers.B1dRunPythonReport(
                 B1dJsBuildCppHealthPingProbeScript(useStdin: true),
                 stdinText: commentedDecoyWithRegression);
             Assert.Contains("\"no_publisher_create\": false", regReport, StringComparison.Ordinal);
@@ -165,7 +166,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "{\n"
                 + "  write_health_pong_ok(fd);\n"
                 + "}\n";
-            var cleanReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+            var cleanReport = PythonAstProbeHelpers.B1dRunPythonReport(
                 B1dJsBuildCppHealthPingProbeScript(useStdin: true),
                 stdinText: blockCommentIgnored);
             Assert.Contains("\"no_publisher_create\": true", cleanReport, StringComparison.Ordinal);
@@ -181,7 +182,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  auto f = u'x';\n"
                 + "  write_health_pong_ok(fd);\n"
                 + "}\n";
-            var encodedCleanReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+            var encodedCleanReport = PythonAstProbeHelpers.B1dRunPythonReport(
                 B1dJsBuildCppHealthPingProbeScript(useStdin: true),
                 stdinText: encodedRawStringsClean);
             Assert.Contains("\"no_publisher_create\": true", encodedCleanReport, StringComparison.Ordinal);
@@ -192,7 +193,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  auto a = u8R\"(a \" } b)\";\n"
                 + "  create_generic_publisher();\n"
                 + "}\n";
-            var encodedRegReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+            var encodedRegReport = PythonAstProbeHelpers.B1dRunPythonReport(
                 B1dJsBuildCppHealthPingProbeScript(useStdin: true),
                 stdinText: encodedRawStringWithRegression);
             Assert.Contains("\"no_publisher_create\": false", encodedRegReport, StringComparison.Ordinal);
@@ -204,7 +205,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  }\n"
                 + "  create_generic_publisher();\n"
                 + "}\n";
-            var splicedCommentReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+            var splicedCommentReport = PythonAstProbeHelpers.B1dRunPythonReport(
                 B1dJsBuildCppHealthPingProbeScript(useStdin: true),
                 stdinText: lineSplicedCommentRegression);
             Assert.Contains("\"no_publisher_create\": false", splicedCommentReport, StringComparison.Ordinal);
@@ -215,7 +216,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  create_generic_\\\n"
                 + "publisher();\n"
                 + "}\n";
-            var splicedIdentReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+            var splicedIdentReport = PythonAstProbeHelpers.B1dRunPythonReport(
                 B1dJsBuildCppHealthPingProbeScript(useStdin: true),
                 stdinText: lineSplicedIdentifierRegression);
             Assert.Contains("\"no_publisher_create\": false", splicedIdentReport, StringComparison.Ordinal);
@@ -230,7 +231,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "#else\n"
                 + "void other_helper() { }\n"
                 + "#endif\n";
-            var outerPpReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+            var outerPpReport = PythonAstProbeHelpers.B1dRunPythonReport(
                 B1dJsBuildCppHealthPingProbeScript(useStdin: true),
                 stdinText: balancedOuterPreprocessorClean);
             Assert.Contains("\"no_publisher_create\": true", outerPpReport, StringComparison.Ordinal);
@@ -244,7 +245,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  create_generic_publisher();\n"
                 + "}\n";
             Assert.Throws<InvalidOperationException>(() =>
-                RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                PythonAstProbeHelpers.B1dRunPythonReport(
                     B1dJsBuildCppHealthPingProbeScript(useStdin: true),
                     stdinText: unbalancedPreprocessorInsideBody));
 
@@ -254,7 +255,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "#endif\n"
                 + "void handle_health_ping(int fd) { write_health_pong_ok(fd); }\n";
             Assert.Throws<InvalidOperationException>(() =>
-                RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                PythonAstProbeHelpers.B1dRunPythonReport(
                     B1dJsBuildCppHealthPingProbeScript(useStdin: true),
                     stdinText: conditionalSignatureInsideIf));
 
@@ -262,7 +263,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "#define CLOSE_BRACE }\n"
                 + "void handle_health_ping(int fd) { CLOSE_BRACE create_generic_publisher(); }\n";
             Assert.Throws<InvalidOperationException>(() =>
-                RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                PythonAstProbeHelpers.B1dRunPythonReport(
                     B1dJsBuildCppHealthPingProbeScript(useStdin: true),
                     stdinText: macroBraceDefine));
 
@@ -270,14 +271,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "void handle_health_ping(int fd) {}\n"
                 + "void handle_health_ping(int fd) {}\n";
             Assert.Throws<InvalidOperationException>(() =>
-                RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                PythonAstProbeHelpers.B1dRunPythonReport(
                     B1dJsBuildCppHealthPingProbeScript(useStdin: true),
                     stdinText: duplicateDef));
 
             const string unterminatedDef =
                 "void handle_health_ping(int fd) {\n  write_health_pong_ok(fd);\n";
             Assert.Throws<InvalidOperationException>(() =>
-                RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                PythonAstProbeHelpers.B1dRunPythonReport(
                     B1dJsBuildCppHealthPingProbeScript(useStdin: true),
                     stdinText: unterminatedDef));
         }

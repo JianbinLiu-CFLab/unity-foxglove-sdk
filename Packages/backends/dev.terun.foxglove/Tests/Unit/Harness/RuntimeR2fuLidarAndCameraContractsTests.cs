@@ -14,6 +14,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
@@ -30,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase132StandardMessagesScriptDocsAndRegistryContractsHold()
         {
-            var pyReport = B3RunPythonReport(
+            var pyReport = PythonAstProbeHelpers.B3RunPythonReport(
                 "import ast, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "files = [root / 'Scripts/smoke/ros2/phase132_standard_messages_acceptance.py'] + sorted((root / 'Scripts/smoke/ros2/phase132_standard_messages_acceptance').rglob('*.py'))\n"
@@ -659,82 +660,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             return rows;
         }
 
-        internal static string B3RunPythonReport(string script, int timeoutMs = 30000)
-        {
-            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
-            var pythonExe = B3LocatePythonExecutable();
-            var psi = new ProcessStartInfo
-            {
-                FileName = pythonExe,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true,
-            };
-            psi.ArgumentList.Add("-I");
-            psi.ArgumentList.Add("-B");
-            psi.ArgumentList.Add("-c");
-            psi.ArgumentList.Add(script);
-            psi.ArgumentList.Add(repoRoot);
-            using (var proc = Process.Start(psi))
-            {
-                if (proc == null)
-                    throw new InvalidOperationException("Failed to start Python interpreter for probe.");
-                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
-                var stderrTask = proc.StandardError.ReadToEndAsync();
-                if (!proc.WaitForExit(timeoutMs))
-                {
-                    try { proc.Kill(entireProcessTree: true); } catch { }
-                    throw new TimeoutException("Python probe timed out after " + timeoutMs + " ms.");
-                }
-                var stdout = stdoutTask.GetAwaiter().GetResult();
-                var stderr = stderrTask.GetAwaiter().GetResult();
-                if (proc.ExitCode != 0)
-                    throw new InvalidOperationException("Python probe failed (exit " + proc.ExitCode + "): " + stderr + "\n" + stdout);
-                return stdout;
-            }
-        }
 
-        private static string B3LocatePythonExecutable()
-        {
-            var candidates = OperatingSystem.IsWindows()
-                ? new[] { "python", "python3" }
-                : new[] { "python3", "python" };
-            foreach (var exe in candidates)
-            {
-                try
-                {
-                    var psi = new ProcessStartInfo
-                    {
-                        FileName = exe,
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        CreateNoWindow = true,
-                    };
-                    psi.ArgumentList.Add("--version");
-                    using (var proc = Process.Start(psi))
-                    {
-                        if (proc == null)
-                            continue;
-                        var outTask = proc.StandardOutput.ReadToEndAsync();
-                        var errTask = proc.StandardError.ReadToEndAsync();
-                        if (!proc.WaitForExit(5000))
-                        {
-                            try { proc.Kill(entireProcessTree: true); } catch { }
-                            continue;
-                        }
-                        _ = outTask.GetAwaiter().GetResult();
-                        _ = errTask.GetAwaiter().GetResult();
-                        if (proc.ExitCode == 0)
-                            return exe;
-                    }
-                }
-                catch
-                {
-                }
-            }
-            throw new InvalidOperationException("No usable python interpreter found.");
-        }
     }
 }

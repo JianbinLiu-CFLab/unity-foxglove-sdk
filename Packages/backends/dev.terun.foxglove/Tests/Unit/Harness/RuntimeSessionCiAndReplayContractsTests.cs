@@ -14,6 +14,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
@@ -105,7 +106,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(allSteps, s => (s.Name ?? string.Empty).Contains("Run Manager production-boundary xUnit lane", StringComparison.Ordinal));
             Assert.Contains(allSteps, s => (s.Name ?? string.Empty).Contains("Run xUnit unit tests", StringComparison.Ordinal));
 
-            var report = B1cRunPythonAstReport(
+            var report = PythonAstProbeHelpers.B1cRunPythonAstReport(
                 "import ast, contextlib, importlib.util, io, json, pathlib, sys\n"
                 + "from unittest import mock\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
@@ -270,7 +271,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void PythonAstProbeDrainsNoisyStderrAndEnforcesTimeout()
         {
-            var drained = B1cRunPythonAstReport(
+            var drained = PythonAstProbeHelpers.B1cRunPythonAstReport(
                 "import sys\n"
                 + "sys.stderr.write('E' * 262144)\n"
                 + "sys.stderr.flush()\n"
@@ -278,7 +279,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "sys.stdout.flush()\n");
             Assert.Equal("DRAINED_OK", drained);
 
-            Assert.Throws<TimeoutException>(() => B1cRunPythonAstReport(
+            Assert.Throws<TimeoutException>(() => PythonAstProbeHelpers.B1cRunPythonAstReport(
                 "import time\n"
                 + "time.sleep(30)\n",
                 timeoutMs: 500));
@@ -316,85 +317,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
         }
 
-        internal static string B1cRunPythonAstReport(string script, int timeoutMs = 30000)
-        {
-            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
-            var pythonExe = B1cLocatePythonExecutable();
-            var psi = new ProcessStartInfo
-            {
-                FileName = pythonExe,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true,
-            };
-            psi.ArgumentList.Add("-I");
-            psi.ArgumentList.Add("-B");
-            psi.ArgumentList.Add("-c");
-            psi.ArgumentList.Add(script);
-            psi.ArgumentList.Add(repoRoot);
 
-            using (var proc = Process.Start(psi))
-            {
-                if (proc == null)
-                    throw new InvalidOperationException("Failed to start Python interpreter for AST probe.");
-                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
-                var stderrTask = proc.StandardError.ReadToEndAsync();
-                if (!proc.WaitForExit(timeoutMs))
-                {
-                    try { proc.Kill(entireProcessTree: true); } catch { }
-                    throw new TimeoutException("Python AST probe timed out after " + timeoutMs + " ms.");
-                }
-
-                var stdout = stdoutTask.GetAwaiter().GetResult();
-                var stderr = stderrTask.GetAwaiter().GetResult();
-                if (proc.ExitCode != 0)
-                    throw new InvalidOperationException("Python AST probe failed (exit " + proc.ExitCode + "): " + stderr);
-                return stdout.Trim();
-            }
-        }
-
-        private static string B1cLocatePythonExecutable()
-        {
-            var candidates = OperatingSystem.IsWindows()
-                ? new[] { "python", "python3" }
-                : new[] { "python3", "python" };
-            foreach (var candidate in candidates)
-            {
-                try
-                {
-                    var psi = new ProcessStartInfo
-                    {
-                        FileName = candidate,
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        CreateNoWindow = true,
-                    };
-                    psi.ArgumentList.Add("--version");
-                    using (var proc = Process.Start(psi))
-                    {
-                        if (proc == null)
-                            continue;
-                        var outTask = proc.StandardOutput.ReadToEndAsync();
-                        var errTask = proc.StandardError.ReadToEndAsync();
-                        if (!proc.WaitForExit(5000))
-                        {
-                            try { proc.Kill(entireProcessTree: true); } catch { }
-                            continue;
-                        }
-                        _ = outTask.GetAwaiter().GetResult();
-                        _ = errTask.GetAwaiter().GetResult();
-                        if (proc.ExitCode == 0)
-                            return candidate;
-                    }
-                }
-                catch
-                {
-                }
-            }
-
-            throw new InvalidOperationException("Unable to locate Python interpreter for AST probe.");
-        }
     }
 }

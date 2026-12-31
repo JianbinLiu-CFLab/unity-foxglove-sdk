@@ -15,6 +15,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
@@ -57,7 +58,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TerunWireHardeningAndRegistryContractsHold()
         {
-            using (var doc = B1aCiRunPythonReport(RunCiPublishPanelAstScript))
+            using (var doc = PythonAstProbeHelpers.B1aCiRunPythonReport(RunCiPublishPanelAstScript))
             {
                 var root = doc.RootElement;
                 Assert.True(root.GetProperty("has_ci_job").GetBoolean(),
@@ -127,7 +128,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             const string r2fuScripts = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts";
 
-            var r2fuRuntimeRoots = B1aCiParseDecomposedAcrossProfiles(r2fuScripts + "/ROS2ForUnity.cs");
+            var r2fuRuntimeRoots = PythonAstProbeHelpers.B1aCiParseDecomposedAcrossProfiles(r2fuScripts + "/ROS2ForUnity.cs");
             foreach (var root in r2fuRuntimeRoots)
                 Assert.Empty(root.DescendantNodes().OfType<DestructorDeclarationSyntax>());
 
@@ -217,7 +218,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 new[] { "Terun", "foxglove.terun.schema" },
                 "ReplayFileValidator.ValidateReplayFileForLoad");
 
-            var perfRunnerRoots = B1aCiParseDecomposedAcrossProfiles(
+            var perfRunnerRoots = PythonAstProbeHelpers.B1aCiParseDecomposedAcrossProfiles(
                 "Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(perfRunnerRoots, "_activeThresholds");
         }
@@ -261,93 +262,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        internal static IReadOnlyList<CompilationUnitSyntax> B1aCiParseDecomposedAcrossProfiles(string relativeFacadePath)
-        {
-            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
-            var facadeFullPath = RoslynNegativeContractAssert.ResolveRepositoryFile(relativeFacadePath);
-            var trees = new List<CompilationUnitSyntax>();
-            trees.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(relativeFacadePath));
-            var directory = Path.GetDirectoryName(facadeFullPath) ?? string.Empty;
-            var stem = Path.GetFileNameWithoutExtension(facadeFullPath);
-            foreach (var full in Directory.GetFiles(directory, stem + ".*.cs").OrderBy(p => p, StringComparer.Ordinal))
-            {
-                var rel = Path.GetRelativePath(repoRoot, full).Replace('\\', '/');
-                trees.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(rel));
-            }
-            var decomposedDir = Path.Combine(directory, "Decomposed", stem);
-            if (Directory.Exists(decomposedDir))
-            {
-                foreach (var full in Directory.GetFiles(decomposedDir, "*.cs", SearchOption.AllDirectories)
-                    .OrderBy(p => p, StringComparer.Ordinal))
-                {
-                    var rel = Path.GetRelativePath(repoRoot, full).Replace('\\', '/');
-                    trees.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(rel));
-                }
-            }
-            return trees;
-        }
 
-        internal static JsonDocument B1aCiRunPythonReport(string pythonScript)
-        {
-            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
-            var pythonExe = B1aCiLocatePython();
-            var psi = new ProcessStartInfo
-            {
-                FileName = pythonExe,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true,
-            };
-            psi.ArgumentList.Add("-I");
-            psi.ArgumentList.Add("-B");
-            psi.ArgumentList.Add("-c");
-            psi.ArgumentList.Add(pythonScript);
-            psi.ArgumentList.Add(repoRoot);
 
-            using (var proc = Process.Start(psi))
-            {
-                Assert.NotNull(proc);
-                var stdout = proc.StandardOutput.ReadToEndAsync();
-                var stderr = proc.StandardError.ReadToEndAsync();
-                if (!proc.WaitForExit(30000))
-                {
-                    try { proc.Kill(entireProcessTree: true); } catch { }
-                    throw new TimeoutException("Python AST inspection timed out.");
-                }
-                var outputText = stdout.GetAwaiter().GetResult();
-                var errorText = stderr.GetAwaiter().GetResult();
-                Assert.True(proc.ExitCode == 0, "Python AST inspection failed: " + errorText);
-                return JsonDocument.Parse(outputText);
-            }
-        }
-
-        private static string B1aCiLocatePython()
-        {
-            foreach (var candidate in new[] { "python3", "python" })
-            {
-                try
-                {
-                    var psi = new ProcessStartInfo
-                    {
-                        FileName = candidate,
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        CreateNoWindow = true,
-                    };
-                    psi.ArgumentList.Add("--version");
-                    using (var proc = Process.Start(psi))
-                    {
-                        if (proc != null && proc.WaitForExit(5000) && proc.ExitCode == 0)
-                            return candidate;
-                    }
-                }
-                catch
-                {
-                }
-            }
-            throw new InvalidOperationException("Neither python3 nor python was found on PATH.");
-        }
     }
 }

@@ -13,6 +13,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
@@ -148,7 +149,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && string.Equals(r.Severity, "Error", StringComparison.Ordinal)
                 && string.Equals(r.Notes, "Retired; renumbered as TERUN203 and permanently reserved.", StringComparison.Ordinal));
 
-            var pyReport = RuntimeR2fuLidarAndCameraContractsTests.B3RunPythonReport(
+            var pyReport = PythonAstProbeHelpers.B3RunPythonReport(
                 "import ast, importlib.util, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "pkg_dir = root / 'Scripts/smoke/ros2'\n"

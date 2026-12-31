@@ -13,6 +13,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
@@ -95,7 +96,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase13428And31ReleaseToolingContractsHold()
         {
-            using (var doc = RuntimeCiWorkflowAndCoreTimelineContractsTests.B1aCiRunPythonReport(Phase134PythonAstScript))
+            using (var doc = PythonAstProbeHelpers.B1aCiRunPythonReport(Phase134PythonAstScript))
             {
                 var root = doc.RootElement;
                 Assert.False(root.GetProperty("has_unguarded_manifest_read").GetBoolean(),

@@ -15,6 +15,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
@@ -149,10 +150,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B1dTcAssertJsonFlag(tsReport, "no_end_spread", true);
             B1dTcAssertJsonFlag(tsReport, "no_render_interval", true);
 
-            var pyReport = B1dRunPythonReport(
+            var pyReport = PythonAstProbeHelpers.B1dRunPythonReport(
                 "import ast, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
-                + RuntimeSchemaSessionAndTransportContractsTests.B1dBuildPythonFacadeAstHelpers()
+                + PythonAstProbeHelpers.B1dBuildPythonFacadeAstHelpers()
                 + "smoke_files = resolve_facade_files(root / 'Scripts/smoke/test_core_smoke_scripts.py')\n"
                 + "fn_loader = find_unique_func(smoke_files, 'load_smoke_module', require_exported_in_all=True)\n"
                 + "fn_p110 = find_unique_func(smoke_files, 'test_phase110_import_does_not_exit_when_ros2_env_helper_is_missing', require_exported_in_all=True)\n"
@@ -291,7 +292,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  const headers: Record<string, string> = token.length > 0 ? { \"Content-Type\": \"application/json\" } : NO_TOKEN_HEADERS;\n"
                 + "  return headers;\n"
                 + "}\n" + validTail;
-            var cleanReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: cleanSource);
+            var cleanReport = PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: cleanSource);
             B1dTcAssertJsonFlag(cleanReport, "no_inline_headers", true);
             B1dTcAssertJsonFlag(cleanReport, "no_start_spread", true);
             B1dTcAssertJsonFlag(cleanReport, "no_end_spread", true);
@@ -303,7 +304,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  const headers: Record<string, string> = { \"Content-Type\": \"application/json\" };\n"
                 + "  return decoy;\n"
                 + "}\n" + validTail;
-            var braceInStringReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: braceInStringRegression);
+            var braceInStringReport = PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: braceInStringRegression);
             B1dTcAssertJsonFlag(braceInStringReport, "no_inline_headers", false);
 
             var braceInTemplateAndRegexRegression =
@@ -313,7 +314,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  const headers = { \"Content-Type\": \"application/json\", };\n"
                 + "  return headers;\n"
                 + "}\n" + validTail;
-            var tplReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: braceInTemplateAndRegexRegression);
+            var tplReport = PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: braceInTemplateAndRegexRegression);
             B1dTcAssertJsonFlag(tplReport, "no_inline_headers", false);
 
             var validPostfixDivision =
@@ -324,7 +325,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  const asserted = token.length! / 2;\n"
                 + "  return average + decremented + asserted > 0 ? NO_TOKEN_HEADERS : NO_TOKEN_HEADERS;\n"
                 + "}\n" + validTail;
-            var validPostfixReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: validPostfixDivision);
+            var validPostfixReport = PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: validPostfixDivision);
             B1dTcAssertJsonFlag(validPostfixReport, "no_inline_headers", true);
             B1dTcAssertJsonFlag(validPostfixReport, "no_render_interval", true);
 
@@ -336,7 +337,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  const ratio = n++ / 2; const minIntervalMs = 1000 / state.maxHz;\n"
                 + "  done();\n"
                 + "};\n";
-            var postfixIncReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: postfixIncrementBypassRegression);
+            var postfixIncReport = PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: postfixIncrementBypassRegression);
             B1dTcAssertJsonFlag(postfixIncReport, "no_render_interval", false);
 
             var postfixDecrementBypassRegression =
@@ -347,7 +348,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  const ratio = n-- / 2; const minIntervalMs = 1000 / state.maxHz;\n"
                 + "  done();\n"
                 + "};\n";
-            var postfixDecReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: postfixDecrementBypassRegression);
+            var postfixDecReport = PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: postfixDecrementBypassRegression);
             B1dTcAssertJsonFlag(postfixDecReport, "no_render_interval", false);
 
             var postfixNonNullBypassRegression =
@@ -357,7 +358,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  const ratio = value! / 2; const minIntervalMs = 1000 / state.maxHz;\n"
                 + "  done();\n"
                 + "};\n";
-            var postfixNonNullReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: postfixNonNullBypassRegression);
+            var postfixNonNullReport = PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: postfixNonNullBypassRegression);
             B1dTcAssertJsonFlag(postfixNonNullReport, "no_render_interval", false);
 
             var prefixBangRegexRegression =
@@ -367,7 +368,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  if (!/}/.test('x')) { const minIntervalMs = 1000 / state.maxHz; }\n"
                 + "  done();\n"
                 + "};\n";
-            var prefixBangReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: prefixBangRegexRegression);
+            var prefixBangReport = PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: prefixBangRegexRegression);
             B1dTcAssertJsonFlag(prefixBangReport, "no_render_interval", false);
 
             var genericAssertionDivisionClean =
@@ -406,21 +407,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  done();\n"
                 + "};\n";
 
-            var nestedSpreadFallback = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: nestedSpreadRegression);
+            var nestedSpreadFallback = PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: nestedSpreadRegression);
             B1dTcAssertJsonFlag(nestedSpreadFallback, "no_start_spread", false);
             B1dTcAssertJsonFlag(nestedSpreadFallback, "no_end_spread", false);
-            var scaledIntervalFallback = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: scaledRenderIntervalRegression);
+            var scaledIntervalFallback = PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: scaledRenderIntervalRegression);
             B1dTcAssertJsonFlag(scaledIntervalFallback, "no_render_interval", false);
 
             Assert.Throws<InvalidOperationException>(() =>
-                B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: genericAssertionRegression));
+                PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: genericAssertionRegression));
             Assert.Throws<InvalidOperationException>(() =>
-                B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: objectLiteralDivisionRegression));
+                PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: objectLiteralDivisionRegression));
 
             B1dTcAssertJsonFlag("{\"no_render_interval\":true}", "no_render_interval", true);
             B1dTcAssertJsonFlag("{\"no_render_interval\": false}", "no_render_interval", false);
 
-            if (RuntimeSchemaSessionAndTransportContractsTests.B1dTcTryLocateTypeScriptRuntime(out _, out _))
+            if (TypeScriptAstProbeHelpers.B1dTcTryLocateTypeScriptRuntime(out _, out _))
             {
                 var tsAstClean = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: genericAssertionDivisionClean);
                 B1dTcAssertJsonFlag(tsAstClean, "no_render_interval", true);
@@ -448,12 +449,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "export async function sendCursor(): Promise<void> {}\n"
                 + "export async function sendCursor(): Promise<void> {}\n" + validTail;
             Assert.Throws<InvalidOperationException>(() =>
-                B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: duplicateDefinition));
+                PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: duplicateDefinition));
 
             var unterminatedBlock =
                 "export async function sendCursor(): Promise<void> {\n  const x = 1;\n";
             Assert.Throws<InvalidOperationException>(() =>
-                B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: unterminatedBlock));
+                PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: unterminatedBlock));
         }
 
         private static void B1dTcAssertJsonFlag(string jsonReport, string propertyName, bool expected)
@@ -467,9 +468,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static string B1dTcRunTypeScriptProbe(bool useStdin, string stdinText = null)
         {
-            if (RuntimeSchemaSessionAndTransportContractsTests.B1dTcTryLocateTypeScriptRuntime(out var nodeExe, out var tsModulePath))
-                return RuntimeSchemaSessionAndTransportContractsTests.B1dTcRunNodeTypeScriptAstProbe(nodeExe, tsModulePath, useStdin, stdinText);
-            return B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin), stdinText: stdinText);
+            if (TypeScriptAstProbeHelpers.B1dTcTryLocateTypeScriptRuntime(out var nodeExe, out var tsModulePath))
+                return TypeScriptAstProbeHelpers.B1dTcRunNodeTypeScriptAstProbe(nodeExe, tsModulePath, useStdin, stdinText);
+            return PythonAstProbeHelpers.B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin), stdinText: stdinText);
         }
 
         private static string B1dTcBuildTypeScriptProbeScript(bool useStdin)
@@ -747,91 +748,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
         }
 
-        internal static string B1dRunPythonReport(string script, int timeoutMs = 30000, string stdinText = null, string rootOverride = null)
-        {
-            var repoRoot = rootOverride ?? RoslynNegativeContractAssert.LocateRepositoryRoot();
-            var pythonExe = B1dLocatePythonExecutable();
-            var psi = new ProcessStartInfo
-            {
-                FileName = pythonExe,
-                UseShellExecute = false,
-                RedirectStandardInput = stdinText != null,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true,
-            };
-            psi.ArgumentList.Add("-I");
-            psi.ArgumentList.Add("-B");
-            psi.ArgumentList.Add("-c");
-            psi.ArgumentList.Add(script);
-            psi.ArgumentList.Add(repoRoot);
 
-            using (var proc = Process.Start(psi))
-            {
-                if (proc == null)
-                    throw new InvalidOperationException("Failed to start Python interpreter for probe.");
-                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
-                var stderrTask = proc.StandardError.ReadToEndAsync();
-                if (stdinText != null)
-                {
-                    proc.StandardInput.Write(stdinText);
-                    proc.StandardInput.Close();
-                }
-                if (!proc.WaitForExit(timeoutMs))
-                {
-                    try { proc.Kill(entireProcessTree: true); } catch { }
-                    throw new TimeoutException("Python probe timed out after " + timeoutMs + " ms.");
-                }
-
-                var stdout = stdoutTask.GetAwaiter().GetResult();
-                var stderr = stderrTask.GetAwaiter().GetResult();
-                if (proc.ExitCode != 0)
-                    throw new InvalidOperationException("Python probe failed (exit " + proc.ExitCode + "): " + stderr);
-                return stdout.Trim();
-            }
-        }
-
-        private static string B1dLocatePythonExecutable()
-        {
-            var candidates = OperatingSystem.IsWindows()
-                ? new[] { "python", "python3" }
-                : new[] { "python3", "python" };
-            foreach (var candidate in candidates)
-            {
-                try
-                {
-                    var psi = new ProcessStartInfo
-                    {
-                        FileName = candidate,
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        CreateNoWindow = true,
-                    };
-                    psi.ArgumentList.Add("--version");
-                    using (var proc = Process.Start(psi))
-                    {
-                        if (proc == null)
-                            continue;
-                        var outTask = proc.StandardOutput.ReadToEndAsync();
-                        var errTask = proc.StandardError.ReadToEndAsync();
-                        if (!proc.WaitForExit(5000))
-                        {
-                            try { proc.Kill(entireProcessTree: true); } catch { }
-                            continue;
-                        }
-                        _ = outTask.GetAwaiter().GetResult();
-                        _ = errTask.GetAwaiter().GetResult();
-                        if (proc.ExitCode == 0)
-                            return candidate;
-                    }
-                }
-                catch
-                {
-                }
-            }
-
-            throw new InvalidOperationException("Unable to locate Python interpreter for probe.");
-        }
     }
 }

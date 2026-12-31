@@ -15,6 +15,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
@@ -253,11 +254,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 new[] { "PayloadView", "payload_for_publish" });
             Assert.NotEmpty(payloadTokens);
             Assert.False(
-                UnitPublisherTimelineEvidenceAndClosureContractsTests.U3PtContainsTokenSequence(
+                TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(
                     payloadTokens, new[] { "return", "frame", ".", "payload", ";" }),
                 "payload_for_publish must not return frame.payload by value.");
             Assert.False(
-                UnitPublisherTimelineEvidenceAndClosureContractsTests.U3PtContainsTokenSequence(
+                TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(
                     payloadTokens, new[] { "std", "::", "vector", "<", "uint8_t", ">", "(", "frame", ".", "payload", ".", "begin", "(", ")", "+", "4" }),
                 "payload_for_publish must reuse scratch instead of allocating temporary std::vector<uint8_t>.");
 
@@ -266,7 +267,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 new[] { "bool", "WriteAccessUnit" });
             Assert.NotEmpty(openH264Tokens);
             Assert.False(
-                UnitPublisherTimelineEvidenceAndClosureContractsTests.U3PtContainsTokenSequence(
+                TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(
                     openH264Tokens, new[] { "std", "::", "vector", "<", "uint8_t", ">", "accessUnit", ";" }),
                 "WriteAccessUnit must reuse the caller-provided accessUnit buffer.");
 
@@ -275,11 +276,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 new[] { "ReadStatus", "ProcessOneFrame" });
             Assert.NotEmpty(dracoTokens);
             Assert.False(
-                UnitPublisherTimelineEvidenceAndClosureContractsTests.U3PtContainsTokenSequence(
+                TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(
                     dracoTokens, new[] { "std", "::", "vector", "<", "float", ">", "xyz", "(", "float_count", ")", ";" }),
                 "ProcessOneFrame must reuse the caller-provided xyz buffer.");
 
-            var renderTokens = UnitPublisherTimelineEvidenceAndClosureContractsTests.U3PtExtractTypeScriptFunctionTokens(
+            var renderTokens = TypeScriptAstProbeHelpers.U3PtExtractTypeScriptFunctionTokens(
                 "Tools/foxglove-extensions/unity-cursor-bridge/src/panel.ts",
                 new[] { "context", ".", "onRender", "=" });
             Assert.NotEmpty(renderTokens);
@@ -290,15 +291,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     "panel.ts context.onRender must not reference " + forbiddenId + ".");
             }
             Assert.False(
-                UnitPublisherTimelineEvidenceAndClosureContractsTests.U3PtContainsTokenSequence(
+                TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(
                     renderTokens, new[] { "1000", "/", "state", ".", "maxHz" }),
                 "panel.ts context.onRender must not recompute 1000 / state.maxHz.");
             Assert.False(
-                UnitPublisherTimelineEvidenceAndClosureContractsTests.U3PtContainsTokenSequence(
+                TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(
                     renderTokens, new[] { "1000", "/", "DEFAULT_MAX_HZ" }),
                 "panel.ts context.onRender must not recompute 1000 / DEFAULT_MAX_HZ.");
 
-            var formatterTokens = UnitPublisherTimelineEvidenceAndClosureContractsTests.U3PtExtractTypeScriptFunctionTokens(
+            var formatterTokens = TypeScriptAstProbeHelpers.U3PtExtractTypeScriptFunctionTokens(
                 "Tools/foxglove-extensions/unity-cursor-bridge/src/helpers.ts",
                 new[] { "export", "function", "formatReplayTimeUtc" });
             Assert.NotEmpty(formatterTokens);
@@ -311,7 +312,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      })
             {
                 Assert.False(
-                    UnitPublisherTimelineEvidenceAndClosureContractsTests.U3PtContainsTokenSequence(
+                    TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(
                         formatterTokens, forbiddenSeq),
                     "formatReplayTimeUtc must avoid temporary .replace(\"T\"/\"Z\") string allocations.");
             }

@@ -13,6 +13,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
@@ -293,7 +294,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 forbiddenMcapUi,
                 "FoxgloveManagerEditor.Mcap must not expose retired local-file, manifest, or timeline button labels.");
 
-            using (var smokeDoc = RuntimeCiWorkflowAndCoreTimelineContractsTests.B1aCiRunPythonReport(Phase139SmokeAstScript))
+            using (var smokeDoc = PythonAstProbeHelpers.B1aCiRunPythonReport(Phase139SmokeAstScript))
             {
                 Assert.False(smokeDoc.RootElement.GetProperty("has_legacy_topic").GetBoolean(),
                     "phase139_e2e_integration_smoke must not default to legacy /scan, /points, or /markers topics.");

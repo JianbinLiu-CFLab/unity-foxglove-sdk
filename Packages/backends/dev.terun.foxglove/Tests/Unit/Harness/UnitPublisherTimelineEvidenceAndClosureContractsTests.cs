@@ -13,6 +13,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
@@ -32,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void PointCloudPublisherAndPhase16317ContractsHold()
         {
-            EnforcePointCloudDiagnosticsPartialBoundary();
+            PointCloudPartialBoundaryHelper.EnforcePointCloudDiagnosticsPartialBoundary();
 
             var publisherRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
@@ -69,26 +70,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     method.DescendantNodes().OfType<CatchClauseSyntax>().Any(clause => clause.Declaration == null),
                     "DracoPointCloudEncoderSidecar.WaitForTask must not use a bare catch block that discards fault details.");
             }
-        }
-
-        /// <summary>
-        /// Verifies that PointCloud diagnostic logging lives in the dedicated diagnostics partial
-        /// and never in the core publisher file.
-        /// </summary>
-        public static void EnforcePointCloudDiagnosticsPartialBoundary()
-        {
-            var coreRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            foreach (var root in coreRoots)
-            {
-                Assert.Empty(RoslynNegativeContractAssert.FindMethodsByName(root, "LogPointCloudDiagnosticMessage"));
-            }
-
-            var diagnosticsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Diagnostics.cs");
-            Assert.NotEmpty(
-                diagnosticsRoots.SelectMany(root =>
-                    RoslynNegativeContractAssert.FindMethodsByName(root, "LogPointCloudDiagnosticMessage")));
         }
 
         /// <summary>
@@ -208,11 +189,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CursorBridgeRenderAndWorkstreamClosureContractsHold()
         {
-            var renderTokens = U3PtExtractTypeScriptFunctionTokens(
+            var renderTokens = TypeScriptAstProbeHelpers.U3PtExtractTypeScriptFunctionTokens(
                 "Tools/foxglove-extensions/unity-cursor-bridge/src/panel.ts",
                 new[] { "context", ".", "onRender", "=" });
             Assert.NotEmpty(renderTokens);
-            Assert.False(U3PtContainsTokenSequence(renderTokens, new[] { "1000", "/", "state", ".", "maxHz" }),
+            Assert.False(TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(renderTokens, new[] { "1000", "/", "state", ".", "maxHz" }),
                 "panel.ts context.onRender must not recompute 1000 / state.maxHz.");
             Assert.False(renderTokens.Any(tok => string.Equals(tok, "replaceChildren", StringComparison.Ordinal)),
                 "panel.ts context.onRender must not call replaceChildren.");
@@ -316,292 +297,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        internal static IReadOnlyList<string> U3PtExtractTypeScriptFunctionTokens(
-            string relativePath,
-            IReadOnlyList<string> signatureTokens)
-        {
-            var fullPath = RoslynNegativeContractAssert.ResolveRepositoryFile(relativePath);
-            return U3PtExtractTypeScriptFunctionTokensFromSource(File.ReadAllText(fullPath), signatureTokens);
-        }
 
-        internal static IReadOnlyList<string> U3PtExtractTypeScriptFunctionTokensFromSource(
-            string source,
-            IReadOnlyList<string> signatureTokens)
-        {
-            var tokens = U3PtTokenizeTypeScript(source);
-            var matchIndex = -1;
-            for (var i = 0; i <= tokens.Count - signatureTokens.Count; i++)
-            {
-                var matched = true;
-                for (var j = 0; j < signatureTokens.Count; j++)
-                {
-                    if (!string.Equals(tokens[i + j], signatureTokens[j], StringComparison.Ordinal))
-                    {
-                        matched = false;
-                        break;
-                    }
-                }
-                if (matched)
-                {
-                    matchIndex = i;
-                    break;
-                }
-            }
-            if (matchIndex < 0)
-                return Array.Empty<string>();
 
-            var braceIndex = -1;
-            for (var i = matchIndex + signatureTokens.Count; i < tokens.Count; i++)
-            {
-                if (string.Equals(tokens[i], "{", StringComparison.Ordinal))
-                {
-                    braceIndex = i;
-                    break;
-                }
-            }
-            if (braceIndex < 0)
-                return Array.Empty<string>();
 
-            var depth = 0;
-            var body = new List<string>();
-            for (var i = braceIndex; i < tokens.Count; i++)
-            {
-                var tok = tokens[i];
-                body.Add(tok);
-                if (string.Equals(tok, "{", StringComparison.Ordinal)
-                    || string.Equals(tok, "${", StringComparison.Ordinal))
-                {
-                    depth++;
-                }
-                else if (string.Equals(tok, "}", StringComparison.Ordinal))
-                {
-                    depth--;
-                    if (depth == 0)
-                        return body;
-                }
-            }
-            return body;
-        }
-
-        internal static bool U3PtContainsTokenSequence(IReadOnlyList<string> tokens, IReadOnlyList<string> sequence)
-        {
-            if (sequence.Count == 0 || tokens.Count < sequence.Count)
-                return false;
-            for (var i = 0; i <= tokens.Count - sequence.Count; i++)
-            {
-                var matched = true;
-                for (var j = 0; j < sequence.Count; j++)
-                {
-                    if (!string.Equals(tokens[i + j], sequence[j], StringComparison.Ordinal))
-                    {
-                        matched = false;
-                        break;
-                    }
-                }
-                if (matched)
-                    return true;
-            }
-            return false;
-        }
-
-        internal static List<string> U3PtTokenizeTypeScript(string source)
-        {
-            var tokens = new List<string>();
-            var parenIsCondition = new Stack<bool>();
-            var i = 0;
-            var prevCanPrecedeRegex = true;
-            var prevIsConditionKeyword = false;
-            var prevWasDot = false;
-            var braceDepth = 0;
-            var templateBraceDepths = new Stack<int>();
-
-            void ScanTemplateSegment()
-            {
-                var start = i;
-                while (i < source.Length)
-                {
-                    if (source[i] == '\\')
-                    {
-                        i = Math.Min(i + 2, source.Length);
-                        continue;
-                    }
-                    if (source[i] == '`')
-                    {
-                        i++;
-                        tokens.Add("`" + source.Substring(start, i - start));
-                        prevCanPrecedeRegex = false;
-                        prevIsConditionKeyword = false;
-                        prevWasDot = false;
-                        return;
-                    }
-                    if (source[i] == '$' && i + 1 < source.Length && source[i + 1] == '{')
-                    {
-                        tokens.Add("`" + source.Substring(start, i - start));
-                        i += 2;
-                        tokens.Add("${");
-                        templateBraceDepths.Push(braceDepth);
-                        braceDepth++;
-                        prevCanPrecedeRegex = true;
-                        prevIsConditionKeyword = false;
-                        prevWasDot = false;
-                        return;
-                    }
-                    i++;
-                }
-                tokens.Add("`" + source.Substring(start, i - start));
-                prevCanPrecedeRegex = false;
-                prevIsConditionKeyword = false;
-                prevWasDot = false;
-            }
-
-            while (i < source.Length)
-            {
-                var ch = source[i];
-                var next = i + 1 < source.Length ? source[i + 1] : '\0';
-                if (char.IsWhiteSpace(ch)) { i++; continue; }
-                if (ch == '/' && next == '/')
-                {
-                    i += 2;
-                    while (i < source.Length && source[i] != '\n') i++;
-                    continue;
-                }
-                if (ch == '/' && next == '*')
-                {
-                    i += 2;
-                    while (i + 1 < source.Length && !(source[i] == '*' && source[i + 1] == '/')) i++;
-                    i = Math.Min(i + 2, source.Length);
-                    continue;
-                }
-                if (ch == '/' && prevCanPrecedeRegex)
-                {
-                    var start = i++;
-                    var inCharClass = false;
-                    while (i < source.Length && source[i] != '\n')
-                    {
-                        if (source[i] == '\\' && i + 1 < source.Length) { i += 2; continue; }
-                        if (source[i] == '[') inCharClass = true;
-                        else if (source[i] == ']') inCharClass = false;
-                        else if (source[i] == '/' && !inCharClass)
-                        {
-                            i++;
-                            while (i < source.Length && char.IsLetter(source[i])) i++;
-                            break;
-                        }
-                        i++;
-                    }
-                    tokens.Add(source.Substring(start, i - start));
-                    prevCanPrecedeRegex = false;
-                    prevIsConditionKeyword = false;
-                    prevWasDot = false;
-                    continue;
-                }
-                if (ch == '"' || ch == '\'')
-                {
-                    var quote = ch;
-                    var start = i++;
-                    while (i < source.Length)
-                    {
-                        if (source[i] == '\\') { i += 2; continue; }
-                        if (source[i] == quote) { i++; break; }
-                        i++;
-                    }
-                    tokens.Add(source.Substring(start, i - start));
-                    prevCanPrecedeRegex = false;
-                    prevIsConditionKeyword = false;
-                    prevWasDot = false;
-                    continue;
-                }
-                if (ch == '`')
-                {
-                    i++;
-                    ScanTemplateSegment();
-                    continue;
-                }
-                if (char.IsLetterOrDigit(ch) || ch == '_' || ch == '$')
-                {
-                    var start = i++;
-                    while (i < source.Length && (char.IsLetterOrDigit(source[i]) || source[i] == '_' || source[i] == '$'))
-                        i++;
-                    var ident = source.Substring(start, i - start);
-                    tokens.Add(ident);
-                    if (prevWasDot)
-                    {
-                        prevCanPrecedeRegex = false;
-                        prevIsConditionKeyword = false;
-                    }
-                    else
-                    {
-                        prevCanPrecedeRegex = ident == "return" || ident == "case" || ident == "throw"
-                            || ident == "typeof" || ident == "void" || ident == "delete"
-                            || ident == "in" || ident == "instanceof" || ident == "of"
-                            || ident == "new" || ident == "yield" || ident == "await"
-                            || ident == "else" || ident == "do" || ident == "export" || ident == "default";
-                        prevIsConditionKeyword = ident == "if" || ident == "while" || ident == "for" || ident == "with"
-                            || (ident == "await" && prevIsConditionKeyword);
-                    }
-                    prevWasDot = false;
-                    continue;
-                }
-                if ((ch == '+' && next == '+') || (ch == '-' && next == '-'))
-                {
-                    tokens.Add(source.Substring(i, 2));
-                    i += 2;
-                    prevCanPrecedeRegex = false;
-                    prevIsConditionKeyword = false;
-                    prevWasDot = false;
-                    continue;
-                }
-                if (ch == '{')
-                {
-                    braceDepth++;
-                    tokens.Add("{");
-                    prevCanPrecedeRegex = true;
-                    prevIsConditionKeyword = false;
-                    prevWasDot = false;
-                    i++;
-                    continue;
-                }
-                if (ch == '}')
-                {
-                    braceDepth--;
-                    tokens.Add("}");
-                    i++;
-                    if (templateBraceDepths.Count > 0 && braceDepth == templateBraceDepths.Peek())
-                    {
-                        templateBraceDepths.Pop();
-                        ScanTemplateSegment();
-                    }
-                    else
-                    {
-                        prevCanPrecedeRegex = true;
-                        prevIsConditionKeyword = false;
-                        prevWasDot = false;
-                    }
-                    continue;
-                }
-                tokens.Add(ch.ToString());
-                if (ch == '(')
-                {
-                    parenIsCondition.Push(prevIsConditionKeyword);
-                    prevCanPrecedeRegex = true;
-                }
-                else if (ch == ')')
-                {
-                    prevCanPrecedeRegex = parenIsCondition.Count > 0 && parenIsCondition.Pop();
-                }
-                else
-                {
-                    prevCanPrecedeRegex = ch == ',' || ch == '=' || ch == ':' || ch == '?'
-                        || ch == '!' || ch == '[' || ch == ';'
-                        || ch == '&' || ch == '|' || ch == '^' || ch == '~' || ch == '+'
-                        || ch == '-' || ch == '*' || ch == '%' || ch == '<' || ch == '>';
-                }
-                prevIsConditionKeyword = false;
-                prevWasDot = ch == '.';
-                i++;
-            }
-            return tokens;
-        }
 
         /// <summary>
         /// Self-verifies that the TypeScript tokenizer extracts executable expressions inside
@@ -610,43 +308,43 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TypeScriptTokenizerInspectsTemplateLiteralExpressions()
         {
-            var interpTokens = U3PtTokenizeTypeScript(
+            var interpTokens = TypeScriptAstProbeHelpers.U3PtTokenizeTypeScript(
                 "export function formatReplayTimeUtc(iso: string) { return `${iso.replace(\"T\", \" \").replace(\"Z\", \"\")} UTC`; }");
-            Assert.True(U3PtContainsTokenSequence(interpTokens, new[] { ".", "replace", "(", "\"T\"" }));
-            Assert.True(U3PtContainsTokenSequence(interpTokens, new[] { ".", "replace", "(", "\"Z\"" }));
+            Assert.True(TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(interpTokens, new[] { ".", "replace", "(", "\"T\"" }));
+            Assert.True(TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(interpTokens, new[] { ".", "replace", "(", "\"Z\"" }));
 
-            var rateTokens = U3PtTokenizeTypeScript(
+            var rateTokens = TypeScriptAstProbeHelpers.U3PtTokenizeTypeScript(
                 "context.onRender = () => { label.textContent = `dt=${1000 / state.maxHz}`; };");
-            Assert.True(U3PtContainsTokenSequence(rateTokens, new[] { "1000", "/", "state", ".", "maxHz" }));
+            Assert.True(TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(rateTokens, new[] { "1000", "/", "state", ".", "maxHz" }));
 
-            var nestedTokens = U3PtTokenizeTypeScript(
+            var nestedTokens = TypeScriptAstProbeHelpers.U3PtTokenizeTypeScript(
                 "const x = `${`inner ${({ v: iso }).v.replace(\"T\", \" \")}`}`;");
-            Assert.True(U3PtContainsTokenSequence(nestedTokens, new[] { ".", "replace", "(", "\"T\"" }));
+            Assert.True(TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(nestedTokens, new[] { ".", "replace", "(", "\"T\"" }));
 
-            var plainStringTokens = U3PtTokenizeTypeScript(
+            var plainStringTokens = TypeScriptAstProbeHelpers.U3PtTokenizeTypeScript(
                 "const doc = \"iso.replace('T', ' ') and 1000 / state.maxHz\";");
-            Assert.False(U3PtContainsTokenSequence(plainStringTokens, new[] { ".", "replace", "(" }));
-            Assert.False(U3PtContainsTokenSequence(plainStringTokens, new[] { "1000", "/", "state", ".", "maxHz" }));
+            Assert.False(TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(plainStringTokens, new[] { ".", "replace", "(" }));
+            Assert.False(TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(plainStringTokens, new[] { "1000", "/", "state", ".", "maxHz" }));
 
-            var multiInterpExtracted = U3PtExtractTypeScriptFunctionTokensFromSource(
+            var multiInterpExtracted = TypeScriptAstProbeHelpers.U3PtExtractTypeScriptFunctionTokensFromSource(
                 "export function formatReplayTimeUtc(iso: string): string {\n"
                 + "  cache.text = `${iso.slice(0, 10)} ${iso.slice(11).replace(\"Z\", \" UTC\")}`;\n"
                 + "  return cache.text;\n"
                 + "}\n",
                 new[] { "export", "function", "formatReplayTimeUtc" });
-            Assert.True(U3PtContainsTokenSequence(multiInterpExtracted, new[] { ".", "replace", "(", "\"Z\"" }));
-            Assert.True(U3PtContainsTokenSequence(multiInterpExtracted, new[] { "return", "cache", ".", "text" }));
+            Assert.True(TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(multiInterpExtracted, new[] { ".", "replace", "(", "\"Z\"" }));
+            Assert.True(TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(multiInterpExtracted, new[] { "return", "cache", ".", "text" }));
 
-            var nestedExtracted = U3PtExtractTypeScriptFunctionTokensFromSource(
+            var nestedExtracted = TypeScriptAstProbeHelpers.U3PtExtractTypeScriptFunctionTokensFromSource(
                 "export function formatReplayTimeUtc(iso: string): string {\n"
                 + "  const out = `${`inner ${iso.slice(0, 10)} ${iso.slice(11).replace(\"T\", \" \")}`}`;\n"
                 + "  const afterTpl = iso.replace(\"Z\", \"\");\n"
                 + "  return out + afterTpl;\n"
                 + "}\n",
                 new[] { "export", "function", "formatReplayTimeUtc" });
-            Assert.True(U3PtContainsTokenSequence(nestedExtracted, new[] { ".", "replace", "(", "\"T\"" }));
-            Assert.True(U3PtContainsTokenSequence(nestedExtracted, new[] { ".", "replace", "(", "\"Z\"" }));
-            Assert.True(U3PtContainsTokenSequence(nestedExtracted, new[] { "return", "out", "+", "afterTpl" }));
+            Assert.True(TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(nestedExtracted, new[] { ".", "replace", "(", "\"T\"" }));
+            Assert.True(TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(nestedExtracted, new[] { ".", "replace", "(", "\"Z\"" }));
+            Assert.True(TypeScriptAstProbeHelpers.U3PtContainsTokenSequence(nestedExtracted, new[] { "return", "out", "+", "afterTpl" }));
         }
 
         private static bool U3PtIsManagerNullCheck(ExpressionSyntax condition)

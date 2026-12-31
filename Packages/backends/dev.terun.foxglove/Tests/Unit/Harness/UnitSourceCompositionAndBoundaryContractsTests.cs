@@ -15,6 +15,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
+using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
@@ -139,8 +140,8 @@ print('OK')
         [Fact]
         public void TerunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold()
         {
-            EnforceTerunPublishPanelCatalogFieldTypes();
-            EnforceTerunManagerSubscriptionCatalogSnapshot();
+            TerunCatalogBoundaryHelper.EnforceTerunPublishPanelCatalogFieldTypes();
+            TerunCatalogBoundaryHelper.EnforceTerunManagerSubscriptionCatalogSnapshot();
 
             var prodEvents = P49CmpParseSingle(
                 "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
@@ -227,34 +228,7 @@ print('OK')
                 m => m.Name.Identifier.ValueText == "SuppressLivePublishersForReplay");
         }
 
-        internal static void EnforceTerunPublishPanelCatalogFieldTypes()
-        {
-            var panelTokens = P49CmpLexTs("Tools/foxglove-extensions/terun-publish-panel/src/index.ts");
-            Assert.True(P49CmpHasSeq(panelTokens, "typeof", "contract", ".", "flow", "=", "=", "=", "\"string\""));
-            Assert.True(P49CmpHasSeq(panelTokens, "typeof", "contract", ".", "hz", "=", "=", "=", "\"number\""));
-            Assert.True(P49CmpHasSeq(panelTokens, "typeof", "contract", ".", "isStream", "=", "=", "=", "\"boolean\""));
-        }
 
-        internal static void EnforceTerunManagerSubscriptionCatalogSnapshot()
-        {
-            var catalogSource = P49CmpParseSingle(
-                "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionCatalog.cs");
-            var handler = catalogSource.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => m.Identifier.ValueText == "HandleTerunSubscriptionCatalogRequest");
-            Assert.Contains(handler.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                v => v.Identifier.ValueText == "subscriptionPolicy"
-                     && v.Initializer?.Value.ToString() == "ActiveTerunSubscriptionSessionPolicy");
-            Assert.Contains(handler.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.LogicalAndExpression)
-                     && b.Left.ToString() == "subscriptionPolicy.SubscriptionsEnabled"
-                     && b.Right.ToString() == "IsTerunInboundAuthorized");
-            var memberAccesses = handler.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
-                .Select(m => m.ToString())
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("subscriptionPolicy.WebSocketEncoding", memberAccesses);
-            Assert.Contains("subscriptionPolicy.DefaultProvider.Value", memberAccesses);
-            Assert.Contains("subscriptionPolicy.TransportAdmissionRateLimitHz", memberAccesses);
-        }
 
         private static List<string> P49CmpLexTs(string relativePath)
         {
