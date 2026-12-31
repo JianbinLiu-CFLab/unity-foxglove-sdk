@@ -28,8 +28,6 @@
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/FoxgloveLogHub.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/Decomposed/FoxgloveLogHub/*.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/IFoxgloveLogConditionSource.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/TerunTopic*.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/ITerunTopic*.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/TerunService/FoxgloveGeneratedServiceDescriptor.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/TerunService/IFoxgloveServiceSource.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/TerunService/FoxgloveLocalServiceCall.cs" />
@@ -88,6 +86,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/TerunServiceSchema/**/*.cs" LinkBase="Shared/TerunServiceSchema" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/TerunServiceDtoValidation/**/*.cs" LinkBase="Shared/TerunServiceDtoValidation" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/SourceGenerators/src/**/*.cs" LinkBase="SourceGenerators" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)../Editor/SourceGenerators/AnalyzerReleases.Shipped.md" Link="SourceGenerators/AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)../Editor/SourceGenerators/AnalyzerReleases.Unshipped.md" Link="SourceGenerators/AnalyzerReleases.Unshipped.md" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/TerunManifest/**/*.cs" LinkBase="Shared/TerunManifest" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeCapabilityModel.cs" Link="Ros2ForUnityEditor/Ros2ForUnityRuntimeCapabilityModel.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/TerunDescriptor/**/*.cs" LinkBase="Shared/TerunDescriptor" />
