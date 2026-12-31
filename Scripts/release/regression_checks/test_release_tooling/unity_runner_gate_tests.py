@@ -201,6 +201,7 @@ class _UnityRunnerGateTests:
         self.assertEqual(
             {
                 "windows-ros2-native.yml:windows-ros2-native",
+                "unity-compile.yml:unity_compile",
                 "unity-compile.yml:unity-tests",
                 "unity-compile.yml:unity_distro_compile",
             },

@@ -32,7 +32,7 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^Packages/(?:[^/.]+/)*dev\.terun\.foxglove/Runtime/"),
     re.compile(
         r"^Packages/(?:[^/.]+/)*dev\.terun\.foxglove/Editor/"
-        r"(?:Certificates/|Shared/|SourceGenerators/src/|Terun/|Publishers/OpenH264OfficialBinaryManifest\.cs$)"
+        r"(?:Certificates/|Shared/|SourceGenerators/(?:src/|AnalyzerReleases\.(?:Shipped|Unshipped)\.md$)|Terun/|Publishers/OpenH264OfficialBinaryManifest\.cs$)"
     ),
     re.compile(
         r"^Packages/(?:[^/.]+/)*dev\.terun\.foxglove/Tests/"
