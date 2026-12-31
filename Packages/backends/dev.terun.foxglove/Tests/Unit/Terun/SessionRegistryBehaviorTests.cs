@@ -14,7 +14,7 @@ using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.Schemas;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed class SessionRegistryBehaviorTests
     {

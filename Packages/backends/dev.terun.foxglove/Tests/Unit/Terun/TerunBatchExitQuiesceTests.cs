@@ -23,7 +23,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed class TerunBatchExitQuiesceTests
     {
         [Fact]
-        [Trait("Phase", "184-G")]
         public void BatchExitQuiescesTerunSourcesBeforePlayModeShutdown()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
@@ -56,7 +55,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "184-G")]
         public void BatchProbeRestoresDeadlinesAndKeepsExitIdempotentAcrossReload()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
@@ -100,7 +98,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "184-G")]
         public void BatchProbeRequiresTokenBoundariesOnBothSides()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
@@ -119,7 +116,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "184-G")]
         public void BatchNativeAcceptanceRetriesPlayCanceledBeforeEditModeTransition()
         {
             foreach (var path in new[]
@@ -143,7 +139,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Theory]
-        [Trait("Phase", "184-E")]
         [InlineData(1, "field", false, 0L)]
         [InlineData(3, "field", false, 0L)]
         [InlineData(2, "property", false, 0L)]
@@ -189,7 +184,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public void ReflectionLowererAcceptsValidSubscribeStreamFieldShape()
         {
             var model = TerunReflectionGenerationModelLowerer.Lower(new[]
@@ -219,7 +213,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "184-F")]
         public void TestLogFixtureMatchesRoslynEmitter()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
@@ -240,7 +233,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Theory]
-        [Trait("Phase", "184-E")]
         [InlineData("private TerunStream<int> _stream;")]
         [InlineData("private TerunStream<int> _stream = null;")]
         [InlineData("private TerunStream<int> _stream = default;")]
@@ -261,7 +253,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public void RoslynRejectsMultipleTerunAttributesOnOneStream()
         {
             var result = RunGenerator(@"

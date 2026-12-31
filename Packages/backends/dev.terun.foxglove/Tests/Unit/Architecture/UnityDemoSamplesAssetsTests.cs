@@ -15,7 +15,6 @@ using Xunit.Sdk;
 
 namespace Unity.FoxgloveSDK.UnitTests.Architecture
 {
-    [Trait("Phase", "140-29")]
     [Trait("Domain", "Architecture")]
     public sealed class UnityDemoSamplesAssetsTests
     {

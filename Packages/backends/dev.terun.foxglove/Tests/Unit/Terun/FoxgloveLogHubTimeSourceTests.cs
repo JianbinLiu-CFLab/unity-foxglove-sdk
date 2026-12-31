@@ -13,7 +13,7 @@ using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     /// <summary>Drives the production hub with separate system and game time.</summary>
     public sealed class FoxgloveLogHubTimeSourceTests : IDisposable

@@ -13,7 +13,6 @@ using Xunit;
 
 namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
 {
-    [Trait("Phase", "Module8")]
     [Trait("Domain", "Schemas")]
     public sealed class SchemaSerializationP3Tests
     {

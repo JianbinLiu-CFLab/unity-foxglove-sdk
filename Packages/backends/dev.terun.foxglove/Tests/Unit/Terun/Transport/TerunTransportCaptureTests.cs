@@ -10,7 +10,7 @@ using Unity.FoxgloveSDK.Components;
 using Xunit;
 using static Unity.FoxgloveSDK.UnitTests.Terun.TerunTransportProviderTests;
 
-namespace Unity.FoxgloveSDK.Tests
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed class TerunTransportCaptureTests
     {

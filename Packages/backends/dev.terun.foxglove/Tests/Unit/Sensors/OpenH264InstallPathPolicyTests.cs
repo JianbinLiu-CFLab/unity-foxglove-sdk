@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
-    [Trait("Phase", "81")]
     [Trait("Domain", "OpenH264")]
     public sealed class OpenH264InstallPathPolicyTests
     {

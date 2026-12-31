@@ -17,7 +17,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
-    [Trait("Phase", "172")]
     [Trait("Domain", "Sensors")]
     public sealed class CameraPipelineHealthPolicyTests
     {

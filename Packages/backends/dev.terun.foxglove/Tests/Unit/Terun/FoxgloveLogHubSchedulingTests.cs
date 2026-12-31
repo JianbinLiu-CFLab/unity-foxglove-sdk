@@ -12,7 +12,7 @@ using Terun;
 using Unity.FoxgloveSDK.Components;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     /// <summary>Drives the Terun hub frame loop and observes publishes per source.</summary>
     /// <remarks>Helper names are unique on purpose: the source-text inventory binds unresolved calls by method name across all test sources.</remarks>

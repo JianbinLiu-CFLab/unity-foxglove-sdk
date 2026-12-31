@@ -25,7 +25,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    [Trait("Phase", "185-B")]
     [Trait("Domain", "Terun")]
     public sealed partial class TerunMessagePackEmitterTests
     {
@@ -194,7 +193,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "186-A")]
         public void RecordingOnlyMessagePackUsesAnIndependentCaptureDecision()
         {
             var member = new FoxgloveSourceEmitter.TopicMember(
@@ -355,7 +353,6 @@ public partial class WireHost
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void NullableUnityValuePublisherCompilesAndEmitsNil()
         {
             var assembly = CompileGenerated(@"
@@ -406,7 +403,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void NullReferenceDtoAndCollectionElementsEmitNil()
         {
             var assembly = CompileGenerated(@"

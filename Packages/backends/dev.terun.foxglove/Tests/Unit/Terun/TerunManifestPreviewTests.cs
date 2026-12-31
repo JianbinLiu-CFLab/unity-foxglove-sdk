@@ -167,7 +167,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public void RoslynCompilesTwoInitializedSubscribeStreamsInOneType()
         {
             const string source = @"
@@ -195,7 +194,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "184-H")]
         public void ManualContextDiagnosticsPreserveReasonAndConstrainPlayAuthorization()
         {
             var acceptanceSource = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(

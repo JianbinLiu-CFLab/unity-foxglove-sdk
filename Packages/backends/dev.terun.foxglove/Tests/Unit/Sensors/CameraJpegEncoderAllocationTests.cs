@@ -14,7 +14,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
-    [Trait("Phase", "140C")]
     [Trait("Domain", "Sensors")]
     public sealed class CameraJpegEncoderAllocationTests
     {

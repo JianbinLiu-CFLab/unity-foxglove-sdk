@@ -29,9 +29,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.ToString() == "RepoRoot.Value");
 
             var repoReaders = Parse(
-                "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/RepositoryReaders.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/RepositorySourceReaders.cs");
             var splitReaders = Parse(
-                "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/SplitReaders.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/SplitSourceReaders.cs");
             Assert.Contains(
                 splitReaders.DescendantNodes().OfType<UsingDirectiveSyntax>(),
                 u => u.Name?.ToString() == "System.Text");

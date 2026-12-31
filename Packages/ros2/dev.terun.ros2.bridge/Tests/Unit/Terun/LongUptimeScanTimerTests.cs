@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Unity2Foxglove.Ros2Bridge.UnitTests.Terun
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "LongUptime")]
     public sealed class LongUptimeScanTimerTests
     {

@@ -13,7 +13,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Architecture
 {
-    [Trait("Phase", "193")]
     [Trait("Domain", "Architecture")]
     public sealed class TopicContractRegistrationExitTests
     {

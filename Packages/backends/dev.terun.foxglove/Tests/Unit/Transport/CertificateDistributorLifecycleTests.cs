@@ -24,7 +24,6 @@ using Unity.FoxgloveSDK.Schemas;
 
 namespace Unity.FoxgloveSDK.UnitTests.Transport
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "Transport")]
     public sealed class CertificateDistributorLifecycleTests
     {

@@ -21,7 +21,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "181-D")]
     [Trait("Domain", "Terun")]
     public sealed partial class TerunRos2CustomMapperGenTests
     {

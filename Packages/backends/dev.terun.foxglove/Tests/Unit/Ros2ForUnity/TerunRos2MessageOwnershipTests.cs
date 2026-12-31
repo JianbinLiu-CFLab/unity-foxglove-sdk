@@ -16,7 +16,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "179-C")]
     [Trait("Domain", "Ros2Ownership")]
     public sealed class TerunRos2MessageOwnershipTests
     {
@@ -225,7 +224,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         }
     }
 
-    [Trait("Phase", "200-W4")]
     [Trait("Domain", "Ros2ImuMeasurement")]
     public sealed class TerunRos2ImuMeasurementTests
     {

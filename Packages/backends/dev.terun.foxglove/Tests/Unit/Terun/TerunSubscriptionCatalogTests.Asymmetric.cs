@@ -22,7 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed partial class TerunSubscriptionCatalogTests
     {
         [Fact]
-        [Trait("Phase", "185-A")]
         public void InheritedAsymmetricTopicPreservesEveryEncodingWithoutDuplicateDirectionalSummaries()
         {
             var duplex = DirectionalMessagePackMember(
@@ -131,7 +130,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Theory]
         [InlineData("json")]
         [InlineData("protobuf")]
-        [Trait("Phase", "185-A")]
         public void GeneratedPublishSchemaRegistrationRejectsConflictingSameKeyBeforeAnyWrite(
             string encoding)
         {
@@ -166,7 +164,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Theory]
         [InlineData("json")]
         [InlineData("protobuf")]
-        [Trait("Phase", "185-A")]
         public void GeneratedPublishSchemaRegistrationDeduplicatesIdenticalSameKey(
             string encoding)
         {
@@ -197,7 +194,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void GeneratedPublishSchemaPreparationFailureBlocksWholeKeyButNotIndependentKeys()
         {
             TerunSchemaInfoRegistry.ClearForTests();
@@ -236,7 +232,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public void CatalogPublishesStreamSemanticsFromTheMaintainedSubscriptionBinding()
         {
             var response = TerunSubscriptionCatalog.BuildResponse(
@@ -337,7 +332,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-E05")]
         public void ServiceResponseSchemaAcceptsNullableOptionalCatalogValues()
         {
             var type = typeof(TerunSubscriptionCatalog).Assembly.GetType(

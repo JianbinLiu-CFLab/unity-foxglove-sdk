@@ -43,7 +43,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 
 
         [Fact]
-        [Trait("Phase", "186-A")]
         public void ReflectionScannerPreservesDirectionSpecificTransportProviderSelection()
         {
             var snapshot = ReadReflectionAttributeSnapshot(
@@ -99,7 +98,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "186-A")]
         public void AggregateRoslynAndReflectionPreservePublishTransportProviders()
         {
             const string source = @"
@@ -180,7 +178,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-E01-003")]
         public void DuplicatePublishTransportIdsReachTheFailClosedValidator()
         {
             var member = new TerunCodeGenerator.MemberData(
@@ -271,7 +268,6 @@ namespace Demo
 
 
         [Fact]
-        [Trait("Phase", "186-A")]
         public void ExternalProviderConstantDoesNotEnableCoreWebSocketInput()
         {
             const string source = @"
@@ -333,7 +329,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "186-A")]
         public void RoslynExtractionPreservesCanonicalTransportProviderSelection()
         {
             const string source = @"

@@ -406,6 +406,20 @@ class PackageMetaContractTests:
         self.assertFalse(results[-1].ok)
         self.assertIn("Required directory missing", results[-1].detail)
 
+    def test_sdk_decomposed_folder_meta_allows_absent_default_roots(self) -> None:
+        """Default scans succeed when no Decomposed folders remain."""
+        with tempfile.TemporaryDirectory() as temp:
+            package = Path(temp) / "Packages" / "backends" / "dev.terun.foxglove"
+            (package / "Tests" / "Unit").mkdir(parents=True)
+            with mock.patch.object(self.validator, "PACKAGE", package), mock.patch.object(
+                self.validator, "SDK_DECOMPOSED_TESTS", package / "Tests" / "Unit" / "Decomposed"
+            ):
+                results = []
+                self.validator.check_sdk_decomposed_folder_meta(results)
+
+        self.assertTrue(results[-1].ok)
+        self.assertIn("0 decomposed test folders present", results[-1].detail)
+
     def test_sdk_decomposed_folder_meta_rejects_csharp_guid_collision(self) -> None:
         """Folder GUIDs must not collide with SDK C# source GUIDs."""
         with tempfile.TemporaryDirectory() as temp:

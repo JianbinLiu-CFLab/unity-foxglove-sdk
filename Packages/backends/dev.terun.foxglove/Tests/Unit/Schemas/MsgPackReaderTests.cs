@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests
 {
-    [Trait("Phase", "185-C")]
     [Trait("Domain", "Schemas")]
     public sealed class MsgPackReaderTests
     {
@@ -242,7 +241,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void ReaderRejectsContainerCountsImpossibleForRemainingPayload()
         {
             var arrayReader = new FoxgloveMsgPackReader(
@@ -267,7 +265,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void PublicReadLimitsCannotExceedAbsoluteDepthOrContainerCaps()
         {
             Assert.Throws<ArgumentOutOfRangeException>(

@@ -19,7 +19,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed class TerunTransportEvidenceTests
     {
         [Fact]
-        [Trait("Phase", "184-H")]
         public void AcceptanceThrottlesStableTransportClientEvidence()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
@@ -215,7 +214,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "184-H")]
         public void TransportClientMarkerStateRejectsTornAndUnstablePairs()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
@@ -288,7 +286,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "181-F")]
         public void OriginProbeBindsNullablePayloadToCurrentRunToken()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(

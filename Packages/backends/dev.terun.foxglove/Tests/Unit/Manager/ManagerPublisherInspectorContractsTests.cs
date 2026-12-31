@@ -18,7 +18,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
     /// Verifies structural contracts for non-blocking editor executable checks, MCAP replay
     /// preflight background workers, schema evidence actions, and editor caches.
     /// </summary>
-    [Trait("Phase", "140-22")]
     [Trait("Domain", "Harness")]
     public sealed class ManagerPublisherInspectorContractsTests
     {

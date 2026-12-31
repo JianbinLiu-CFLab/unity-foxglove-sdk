@@ -18,12 +18,10 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
-    [Trait("Phase", "168")]
     [Trait("Domain", "Mcap")]
     public class McapMsgPackChannelTests
     {
         [Fact]
-        [Trait("Phase", "185-B")]
         public void RecordingOnlyMessagePackExactDescriptorReuseStaysSchemaless()
         {
             using var stream = new MemoryStream();
@@ -50,7 +48,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         }
 
         [Fact]
-        [Trait("Phase", "185-B")]
         public void RecordingOnlySameTopicIncompatibleDescriptorCannotAliasAcceptedMessagePack()
         {
             using var stream = new MemoryStream();
@@ -83,7 +80,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         }
 
         [Fact]
-        [Trait("Phase", "185-B")]
         public void RecordingOnlyMessagePackReassertionSeedsReplacementRecorder()
         {
             using var firstStream = new MemoryStream();
@@ -113,7 +109,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         }
 
         [Fact]
-        [Trait("Phase", "185-B")]
         public void RawMessagePackRecordingCacheUsesFullWireDescriptorIdentity()
         {
             var path = Path.Combine(

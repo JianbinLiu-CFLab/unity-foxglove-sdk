@@ -21,7 +21,6 @@ using Xunit;
 
 namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
 {
-    [Trait("Phase", "186-A")]
     [Trait("Domain", "PreMoveAuthority")]
     public sealed partial class WireVectorAuthorityTests
     {

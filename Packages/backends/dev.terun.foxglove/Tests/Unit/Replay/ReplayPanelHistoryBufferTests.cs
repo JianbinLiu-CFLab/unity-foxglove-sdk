@@ -14,7 +14,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
-    [Trait("Phase", "174-001")]
     [Trait("Domain", "Replay")]
     public sealed partial class ReplayPanelHistoryBufferTests
     {

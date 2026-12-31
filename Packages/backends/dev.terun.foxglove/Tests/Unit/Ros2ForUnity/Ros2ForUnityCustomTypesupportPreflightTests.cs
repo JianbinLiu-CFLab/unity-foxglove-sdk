@@ -14,7 +14,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "181-E")]
     [Trait("Domain", "CustomTypesupportPreflight")]
     public sealed class Ros2ForUnityCustomTypesupportPreflightTests
     {

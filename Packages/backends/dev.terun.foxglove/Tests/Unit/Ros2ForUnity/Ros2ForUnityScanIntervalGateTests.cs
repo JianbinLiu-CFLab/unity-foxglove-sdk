@@ -17,7 +17,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "LongUptime")]
     public sealed class Ros2ForUnityScanIntervalGateTests
     {

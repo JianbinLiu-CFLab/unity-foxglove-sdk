@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Core
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "Registry")]
     public sealed class ChannelRegistryOwnershipTests
     {

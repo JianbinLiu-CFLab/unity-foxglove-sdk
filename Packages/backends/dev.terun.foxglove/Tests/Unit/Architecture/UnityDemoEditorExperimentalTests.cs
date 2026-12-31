@@ -16,7 +16,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
     /// <summary>
     /// Source architecture checks for demo editor and experimental OpenH264 scripts.
     /// </summary>
-    [Trait("Phase", "140-28")]
     [Trait("Domain", "Architecture")]
     public sealed class UnityDemoEditorExperimentalTests
     {

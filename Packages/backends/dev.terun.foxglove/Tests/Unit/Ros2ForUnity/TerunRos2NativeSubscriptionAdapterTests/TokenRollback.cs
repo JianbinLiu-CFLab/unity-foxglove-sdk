@@ -170,7 +170,6 @@ public sealed partial class TerunRos2NativeSubscriptionAdapterTests
         }
 
         [Fact]
-        [Trait("Phase", "184-G")]
         public void SubscriptionHubRehydratesHostCleanupQueueBeforeLifecyclePause()
         {
             var hub = new TerunRos2SubscriptionHub();

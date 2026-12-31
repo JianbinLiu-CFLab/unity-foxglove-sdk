@@ -11,12 +11,11 @@ using Terun;
 using Unity.FoxgloveSDK.Components;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed class TerunMessagePackCatalogTests
     {
         [Fact]
-        [Trait("Phase", "185-D")]
         public void InspectorSummariesSplitDirectionsWhileCatalogReturnsOnlyEffectiveInput()
         {
             var manifest = Manifest();
@@ -64,7 +63,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-D")]
         public void MessagePackInputCatalogIsSchemalessAndNeverSubstitutesOutputMetadata()
         {
             var response = TerunSubscriptionCatalog.BuildResponse(

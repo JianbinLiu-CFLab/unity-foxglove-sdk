@@ -22,7 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed partial class TerunMessagePackInboundTests
     {
         [Fact]
-        [Trait("Phase", "185-C")]
         public void GeneratedConsumerDecodesOneAtomicTopicTransaction()
         {
             var compilation = CSharpCompilation.Create(
@@ -139,7 +138,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-C")]
         public void RequiredAndNullableCanonicalMembersCompileWithDistinctReaders()
         {
             var compilation = CSharpCompilation.Create(
@@ -202,7 +200,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void NullableUnityValueDecodesNilAsNull()
         {
             var compilation = CSharpCompilation.Create(
@@ -278,7 +275,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void GeneratedEnumDecoderRejectsUndeclaredAndNarrowingValues()
         {
             var compilation = CSharpCompilation.Create(

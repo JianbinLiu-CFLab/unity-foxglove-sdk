@@ -13,7 +13,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests
 {
-    [Trait("Phase", "168")]
     [Trait("Domain", "Schemas")]
     public class MsgPackWriterTests
     {
@@ -131,7 +130,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void WriterAndRuntimeLimitsMatchSharedCrossLanguageContract()
         {
             using var contract = JsonDocument.Parse(TestSources.Text(

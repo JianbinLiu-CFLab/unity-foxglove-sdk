@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Architecture
 {
-    [Trait("Phase", "171")]
     [Trait("Domain", "Architecture")]
     public sealed class RemoteGatewayPackageShapeTests
     {

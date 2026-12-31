@@ -12,7 +12,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Architecture
 {
-    [Trait("Phase", "165")]
     [Trait("Domain", "Architecture")]
     public sealed class GeneratedProtoScriptMetaTests
     {

@@ -16,7 +16,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
     /// Direct-write MCAP message records: roundtrip, null/empty payloads,
     /// interleaved channels, and small-chunk readability. Ported from Phase37Validation.
     /// </summary>
-    [Trait("Phase", "37")]
     [Trait("Domain", "Mcap")]
     public class McapDirectMessageRecordsTests
     {

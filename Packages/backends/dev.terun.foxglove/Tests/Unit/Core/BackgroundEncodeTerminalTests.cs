@@ -14,7 +14,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Core
 {
-    [Trait("Phase", "187-R2-G04")]
     [Trait("Domain", "BackgroundUtilities")]
     public sealed class BackgroundEncodeTerminalTests
     {

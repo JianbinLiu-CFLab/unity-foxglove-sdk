@@ -24,7 +24,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
     /// Transport stats snapshot counters, immutability, and unsupported fallback.
     /// Ported from Phase36Validation (pure-logic subset: 36A, 36B-1..6).
     /// </summary>
-    [Trait("Phase", "36")]
     [Trait("Domain", "Transport")]
     public class TransportStatsSnapshotTests
     {

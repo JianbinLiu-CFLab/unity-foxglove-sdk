@@ -10,7 +10,6 @@ using Xunit;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "173-085")]
     [Trait("Domain", "UnityReview")]
     public sealed class PackagedClockOffsetTests
     {

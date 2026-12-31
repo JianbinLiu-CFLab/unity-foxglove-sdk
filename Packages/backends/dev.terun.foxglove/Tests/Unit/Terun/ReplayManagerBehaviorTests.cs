@@ -9,7 +9,7 @@ using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed class ReplayManagerBehaviorTests
     {

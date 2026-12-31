@@ -19,7 +19,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "Replay")]
     public sealed partial class ReplayCursorEndpointGenTests
     {

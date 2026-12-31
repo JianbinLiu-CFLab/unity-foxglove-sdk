@@ -258,7 +258,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public void RouterUnregisterClearsOptionalOwnedInputExactlyOncePerRegistrationLifetime()
         {
             var input = new OwnedRecordingInput("/phase184/stream");
@@ -275,7 +274,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public async Task RouterUnregisterClosesIngressThenWaitsBeforeClearingOwnedStream()
         {
             var input = new BlockingOwnedStreamInput("/phase184/stream-race");
@@ -312,7 +310,6 @@ namespace Demo
 
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public void FailedTopicEnumerationEndsLifetimeWithoutAcquiringOwnedMembers()
         {
             var input = new ThrowingSecondTopicOwnedInput();
@@ -342,7 +339,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public void FailedSecondOwnershipAcquisitionClearsTheFirstMemberExactlyOnce()
         {
             var input = new ThrowingSecondAcquireOwnedInput();

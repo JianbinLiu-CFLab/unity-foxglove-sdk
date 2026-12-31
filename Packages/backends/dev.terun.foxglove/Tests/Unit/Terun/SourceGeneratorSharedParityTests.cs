@@ -16,7 +16,6 @@ using Unity.FoxgloveSDK.UnitTests.Harness;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    [Trait("Phase", "174-002")]
     [Trait("Domain", "Terun")]
     public sealed class SourceGeneratorSharedParityTests
     {

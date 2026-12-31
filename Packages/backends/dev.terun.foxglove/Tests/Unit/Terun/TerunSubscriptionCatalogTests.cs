@@ -341,7 +341,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void MessagePackCatalogDetailIsSchemalessAndRetainsLogicalIdentity()
         {
             var scalarShape = new TerunTypeShapeInfo(
@@ -489,7 +488,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void CatalogPreservesUnavailableSelectedMessagePackVariantWithoutCodecFallback()
         {
             var fields = new[]
@@ -560,7 +558,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Theory]
         [InlineData(TerunFlow.Publish, 2, 1)]
         [InlineData(TerunFlow.Subscribe, 1, 2)]
-        [Trait("Phase", "185-A")]
         public void MessagePackManifestSplitsAsymmetricDirectionsAndCatalogRemainsInputOnly(
             TerunFlow oneWayFlow,
             int expectedPublishFields,

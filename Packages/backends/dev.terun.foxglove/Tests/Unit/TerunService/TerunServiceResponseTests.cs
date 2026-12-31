@@ -14,7 +14,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.TerunService
 {
-    [Trait("Phase", "173-095")]
     [Trait("Domain", "TerunService")]
     public sealed class TerunServiceResponseTests
     {

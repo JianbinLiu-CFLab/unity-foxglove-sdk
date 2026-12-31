@@ -70,7 +70,7 @@ print('OK')
             Assert.True(exitCode == 0 && stdout.Trim().EndsWith("OK", StringComparison.Ordinal),
                 $"MCAP inspect Python AST probe failed (exit={exitCode}): stdout={stdout} stderr={stderr}");
 
-            var repoReaders = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/RepositoryReaders.cs");
+            var repoReaders = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/RepositorySourceReaders.cs");
             FindMethod(repoReaders, "FindRequiredRepoRoot");
 
             var locator = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/TestRepoRootLocator.cs");

@@ -80,7 +80,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void InspectorSummariesExcludeRos2CdrAndUnknownVariantsWithoutThrowing()
         {
             TerunSchemaInfoRegistry.ClearForTests();

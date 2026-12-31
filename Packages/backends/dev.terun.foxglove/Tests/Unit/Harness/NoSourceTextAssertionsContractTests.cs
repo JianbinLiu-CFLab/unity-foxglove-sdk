@@ -57,7 +57,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 // The test runs the package writer and checks the files that it wrote.
                 { "Packages/backends/dev.terun.foxglove/Tests/Unit/Ros2ForUnity/TerunRos2InterfacePackageWriterTests.cs", 1 },
                 // The Phase162 setup helper needs Play Mode with the Lyrical Zenoh runtime, and no CI lane has it.
-                { "Packages/backends/dev.terun.foxglove/Tests/Unit/SdkRosBoundaryValidation/RosFreeCoreProductionBoundaryTests.cs", 3 },
+                { "Packages/backends/dev.terun.foxglove/Tests/Unit/Architecture/RosFreeCoreProductionTests.cs", 3 },
             };
 
         private readonly ITestOutputHelper _output;

@@ -281,31 +281,28 @@ def check_sdk_decomposed_folder_meta(
     if root is not None:
         decomposed_roots = [root]
     else:
-        decomposed_root = SDK_DECOMPOSED_TESTS
-        if not decomposed_root.is_dir():
-            add(
-                results,
-                "SDK decomposed test folder .meta files",
-                False,
-                f"Required directory missing: {rel(decomposed_root)}",
-            )
-            return
         unit_root = PACKAGE / "Tests" / "Unit"
         extra_roots = (
             PACKAGE / "Runtime" / "Schemas" / "Proto" / "Video" / "Decomposed",
             PACKAGE / "Tests" / "Performance" / "Decomposed",
         )
-        decomposed_roots = [decomposed_root]
-        decomposed_roots.extend(
-            sorted(
-                {
-                    path
-                    for path in unit_root.rglob("Decomposed")
-                    if path.is_dir() and path != decomposed_root
-                } | {path for path in extra_roots if path.is_dir()},
-                key=rel,
+        candidates: set[Path] = set()
+        if SDK_DECOMPOSED_TESTS.is_dir():
+            candidates.add(SDK_DECOMPOSED_TESTS)
+        if unit_root.is_dir():
+            candidates.update(
+                path for path in unit_root.rglob("Decomposed") if path.is_dir()
             )
-        )
+        candidates.update(path for path in extra_roots if path.is_dir())
+        decomposed_roots = sorted(candidates, key=rel)
+        if not decomposed_roots:
+            add(
+                results,
+                "SDK decomposed test folder .meta files",
+                True,
+                "0 decomposed test folders present",
+            )
+            return
 
     if any(not decomposed_root.is_dir() for decomposed_root in decomposed_roots):
         missing_root = next(

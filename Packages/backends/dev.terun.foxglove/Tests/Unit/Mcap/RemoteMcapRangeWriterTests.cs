@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
-    [Trait("Phase", "187-R4-F03")]
     [Trait("Domain", "MCAP")]
     public sealed class RemoteMcapRangeWriterTests
     {

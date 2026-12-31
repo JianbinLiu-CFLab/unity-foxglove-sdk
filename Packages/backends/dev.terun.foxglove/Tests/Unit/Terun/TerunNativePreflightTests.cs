@@ -19,7 +19,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed class TerunNativePreflightTests
     {
         [Fact]
-        [Trait("Phase", "187")]
         public void NativePreflightPrecedesManagerMutation()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
@@ -49,7 +48,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "187")]
         public void ContextFailureStopsRemainingUpdateWork()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
@@ -80,7 +78,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "187")]
         public void PlayerCompletionRequiresImuEvidence()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
@@ -100,7 +97,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "184-G")]
         public void RuntimeAcceptanceRoutesUseBoundedNonRacingEvidenceWindows()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
@@ -152,7 +148,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "184-G")]
         public void RuntimeAcceptanceEmitsObservedProfileAndTargetEvidence()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(

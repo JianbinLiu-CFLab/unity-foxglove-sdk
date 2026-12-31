@@ -62,7 +62,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void ExplicitMessagePackManifestNeverCarriesProtobufWireMetadata()
         {
             var shape = TerunReflectionTypeShapeBuilder.Build(typeof(ReflectionTelemetry));
@@ -82,7 +81,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void ProtobufDescriptorSynthesizesZeroWithoutPollutingEncodingNeutralEnumShape()
         {
             var shape = TerunTypeShape.Enum(
@@ -117,7 +115,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void UnityObjectShapesKeepCanonicalProtobufDescriptors()
         {
             var cases = new[]
@@ -162,7 +159,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void ReusedProtobufObjectTypeNameRejectsShapeDrift()
         {
             var first = TerunTypeShape.Object(
@@ -195,7 +191,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void ReusedProtobufObjectTypeNameRejectsNestedTagDrift()
         {
             var shape = TerunTypeShape.Object(
@@ -244,7 +239,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void ProtobufTagChangesDoNotAffectMessagePackHashButDoAffectProtobufDescriptor()
         {
             var shape = TerunTypeShape.Object(
@@ -273,7 +267,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void MessagePackLogicalSchemaIdentityIsIndependentOfMemberDiscoveryOrder()
         {
             var alpha = MessagePackLogicalIdentityMember(
@@ -308,7 +301,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void SchemaInfoWriterCarriesObjectConstructionCapabilityIntoGeneratedRuntimeShape()
         {
             var shape = TerunTypeShape.Object(

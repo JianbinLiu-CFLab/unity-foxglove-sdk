@@ -169,7 +169,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "184-G")]
         public void JsonDecoderRoundTripsGeneratorValidatedDtoWithoutTypeMetadata()
         {
             var expected = new GeneratedJsonProbe
@@ -201,7 +200,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "184-G")]
         public void JsonDecoderRejectsTypeMetadataInsideGeneratedDto()
         {
             var payload = Encoding.UTF8.GetBytes(
@@ -239,7 +237,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "184-G")]
         public void JsonDecoderConfiguresInitialTokenReaderDepthExplicitly()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(

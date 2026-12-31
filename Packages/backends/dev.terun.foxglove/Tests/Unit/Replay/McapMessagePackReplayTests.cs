@@ -16,7 +16,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
     public sealed class McapMessagePackReplayTests
     {
         [Fact]
-        [Trait("Phase", "185-D")]
         public void GenericReplayContextPreservesRawMessagePackEncodingAndBytes()
         {
             var path = Path.Combine(

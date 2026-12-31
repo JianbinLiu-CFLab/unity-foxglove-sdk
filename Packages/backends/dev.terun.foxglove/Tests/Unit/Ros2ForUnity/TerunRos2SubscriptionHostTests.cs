@@ -17,7 +17,6 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
 
-    [Trait("Phase", "179-C")]
     [Trait("Domain", "Ros2NativeSubscriptionHost")]
     public sealed partial class TerunRos2SubscriptionHostTests
     {
@@ -221,7 +220,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         }
 
         [Fact]
-        [Trait("Phase", "184-G")]
         public void NativeHubIgnoresFoxgloveOnlyContractsButStillRejectsInvalidSources()
         {
             var hub = new TerunRos2SubscriptionHub();

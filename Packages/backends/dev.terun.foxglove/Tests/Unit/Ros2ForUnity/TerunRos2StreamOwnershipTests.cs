@@ -16,7 +16,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "184-E")]
     [Trait("Domain", "Ros2StreamOwnership")]
     public sealed partial class TerunRos2StreamOwnershipTests
     {

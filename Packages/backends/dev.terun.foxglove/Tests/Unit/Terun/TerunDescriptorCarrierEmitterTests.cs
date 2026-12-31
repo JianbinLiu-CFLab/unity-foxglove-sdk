@@ -47,7 +47,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void DescriptorCarrierPreservesTheSharedMessagePackSpelling()
         {
             const string descriptorJson =

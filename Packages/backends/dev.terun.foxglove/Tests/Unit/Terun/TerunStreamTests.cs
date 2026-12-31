@@ -17,7 +17,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    [Trait("Phase", "184-E")]
     [Trait("Domain", "TerunStream")]
     public sealed partial class TerunStreamTests
     {

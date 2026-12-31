@@ -21,7 +21,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
     /// MCAP reader and indexing edge cases. Ported from Phase134_9Validation
     /// (checks 134-9A .. 134-9G).
     /// </summary>
-    [Trait("Phase", "134-9")]
     [Trait("Domain", "Mcap")]
     public partial class McapReaderIndexingTests
     {

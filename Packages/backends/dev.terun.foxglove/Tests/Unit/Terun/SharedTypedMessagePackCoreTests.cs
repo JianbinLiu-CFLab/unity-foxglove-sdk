@@ -13,9 +13,8 @@ using Microsoft.CodeAnalysis.CSharp;
 using Unity.FoxgloveSDK.Editor;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    [Trait("Phase", "189A")]
     [Trait("Domain", "TypedMessagePack")]
     public sealed class SharedTypedMessagePackCoreTests
     {

@@ -18,7 +18,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     /// Verifies structural contracts for camera diagnostics gating, frame-stall snapshot wiring,
     /// source capture rate limiting, and pipeline/main-loop health gates.
     /// </summary>
-    [Trait("Phase", "169B")]
     [Trait("Domain", "Sensors")]
     public sealed class CameraPipelineDiagnosticsTests
     {

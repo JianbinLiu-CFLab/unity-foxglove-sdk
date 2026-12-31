@@ -56,7 +56,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "186-A")]
         public void TransportProviderSelectionFailsClosedForInvalidDirection()
         {
             const string source = @"
@@ -84,7 +83,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "186-A")]
         public void TransportNeutralSystemDefaultDeliveryAxesAreAccepted()
         {
             const string source = @"
@@ -109,7 +107,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "186-A")]
         public void InvalidTransportNeutralDeliveryAxisUsesPublicDiagnostic()
         {
             const string source = @"
@@ -164,7 +161,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void DescriptorComparerTreatsValueTypeClassificationAsSemanticState()
         {
             TerunGenerationModel Build(bool isValueType)
@@ -202,7 +198,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public void DescriptorWriterAndComparerPreserveStreamSemantics()
         {
             var streamMember = new TerunGenerationMember(

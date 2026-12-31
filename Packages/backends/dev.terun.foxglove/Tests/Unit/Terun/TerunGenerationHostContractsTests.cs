@@ -20,7 +20,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     /// Verifies structural contracts for Terun Roslyn generator allocation-free hot paths,
     /// exception filters, descriptor carrier emission, and Editor assembly discovery.
     /// </summary>
-    [Trait("Phase", "140-69")]
     [Trait("Domain", "Terun")]
     public sealed class TerunGenerationHostContractsTests
     {

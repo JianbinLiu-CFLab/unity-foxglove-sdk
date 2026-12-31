@@ -16,7 +16,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "179-C")]
     [Trait("Domain", "Ros2NativeSubscription")]
     public sealed partial class TerunRos2NativeSubscriptionAdapterTests
     {
@@ -223,7 +222,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-H03-003")]
         public void RecoverableBackendFailureRetriesOnTheNextRegistrationAttempt()
         {
             var backend = new FakeBackend();
@@ -273,7 +271,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-H03-003")]
         public void RecoverableRegistrationRetryStopsAtTheFiniteAttemptBound()
         {
             var backend = new FakeBackend();

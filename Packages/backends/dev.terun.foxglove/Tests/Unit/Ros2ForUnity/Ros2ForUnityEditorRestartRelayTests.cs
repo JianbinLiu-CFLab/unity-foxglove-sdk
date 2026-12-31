@@ -16,7 +16,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "181-I")]
     [Trait("Domain", "R2fuEditorRestart")]
     public sealed partial class Ros2ForUnityEditorRestartRelayTests
     {

@@ -7,7 +7,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
-    [Trait("Phase", "173-104")]
     public sealed class CameraFrameDtoTests
     {
         [Fact]

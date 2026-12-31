@@ -17,7 +17,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "181-D")]
     [Trait("Domain", "CustomNativePublisher")]
     public sealed partial class TerunRos2CustomPubBackendTests
     {

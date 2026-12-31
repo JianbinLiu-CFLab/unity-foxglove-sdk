@@ -13,7 +13,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
-    [Trait("Phase", "169B")]
     [Trait("Domain", "Sensors")]
     public sealed class CameraDiagnosticsAttributionTests
     {

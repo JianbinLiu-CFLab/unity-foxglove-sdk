@@ -23,22 +23,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class TestPlacementContractTests
     {
         private static readonly IReadOnlyDictionary<string, int> SdkLegacyCounts =
-            new Dictionary<string, int>(StringComparer.Ordinal)
-            {
-                { "Harness", 71 },
-                { "Decomposed", 11 },
-                { "SdkRosBoundaryValidation", 1 },
-                { "(root)", 0 },
-            };
+            new Dictionary<string, int>(StringComparer.Ordinal);
 
         private static readonly IReadOnlyDictionary<string, int> BridgeLegacyCounts =
-            new Dictionary<string, int>(StringComparer.Ordinal)
-            {
-                { "Ros2BridgeRuntimeValidation", 0 },
-                { "(root)", 0 },
-            };
+            new Dictionary<string, int>(StringComparer.Ordinal);
 
-        private const int LegacyBatchWordCount = 19;
+        private const int LegacyBatchWordCount = 0;
 
         // Composite conformance vectors executed by name via Scripts/validation/conformance/run_conformance.py.
         private static readonly HashSet<string> AllowedForwardingMethods = new HashSet<string>(StringComparer.Ordinal)
@@ -147,7 +137,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 },
                 sdkCounts,
                 bridgeCounts);
-            Assert.Contains(harnessIncrease, message => message.Contains("net increase", StringComparison.Ordinal) && message.Contains("existing thematically matching", StringComparison.Ordinal));
+            Assert.Contains(harnessIncrease, message => message.Contains("Harness", StringComparison.Ordinal) && message.Contains("increased", StringComparison.Ordinal));
+
+            var emptyLegacy = new Dictionary<string, int>(StringComparer.Ordinal);
+            Assert.Empty(TestPlacementRules.EvaluatePlacement(
+                new[]
+                {
+                    TestPlacementRules.SdkUnitRoot + "Harness/GuardTests.cs",
+                    TestPlacementRules.SdkUnitRoot + "Harness/ExtraGuardTests.cs",
+                },
+                emptyLegacy,
+                emptyLegacy));
+            var closedOut = TestPlacementRules.EvaluatePlacement(
+                new[]
+                {
+                    TestPlacementRules.SdkUnitRoot + "Decomposed/OldTests.cs",
+                    TestPlacementRules.SdkUnitRoot + "SdkRosBoundaryValidation/OldTests.cs",
+                    TestPlacementRules.SdkUnitRoot + "RootTests.cs",
+                    TestPlacementRules.BridgeUnitRoot + "Ros2BridgeRuntimeValidation/OldTests.cs",
+                    TestPlacementRules.BridgeUnitRoot + "RootTests.cs",
+                },
+                emptyLegacy,
+                emptyLegacy);
+            Assert.Contains(closedOut, message => message.Contains("Decomposed", StringComparison.Ordinal));
+            Assert.Contains(closedOut, message => message.Contains("SdkRosBoundaryValidation", StringComparison.Ordinal));
+            Assert.Contains(closedOut, message => message.Contains("Ros2BridgeRuntimeValidation", StringComparison.Ordinal));
+            Assert.Equal(5, closedOut.Count);
 
             var rootIncrease = TestPlacementRules.EvaluatePlacement(
                 new[]

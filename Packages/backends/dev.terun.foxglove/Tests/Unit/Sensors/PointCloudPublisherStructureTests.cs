@@ -16,7 +16,6 @@ using Unity.FoxgloveSDK.UnitTests.TestHelpers;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
-    [Trait("Phase", "140F")]
     [Trait("Domain", "Harness")]
     public sealed class PointCloudPublisherStructureTests
     {

@@ -24,7 +24,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed partial class TerunProtobufContractTests
     {
         [Fact]
-        [Trait("Phase", "187-R2-E01-001")]
         public void ProtobufDescriptorRejectsEnumValueCollisionsAcrossTypes()
         {
             var first = TerunTypeShape.Enum(
@@ -70,7 +69,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-E01-001")]
         public void ProtobufDescriptorUsesUniqueSyntheticEnumZeroNamesAcrossTypes()
         {
             var first = TerunTypeShape.Enum(
@@ -111,7 +109,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-E01-001")]
         public void ProtobufDescriptorSyntheticEnumZeroNamesAvoidFutureDeclaredValues()
         {
             var first = TerunTypeShape.Enum(
@@ -154,7 +151,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-E01-001")]
         public void ProtobufDescriptorSuffixesTypeBeforeFutureEnumValueCollision()
         {
             var objectShape = TerunTypeShape.Object(
@@ -323,7 +319,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "186-A")]
         public void SchemaInfoWriterEmitsValidSyntaxAfterNeutralSubscriptionBindings()
         {
             var manifest = TerunManifestBuilder.Build(

@@ -15,7 +15,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "Editor safety")]
     public sealed class OpenH264ProbeSafetyTests
     {

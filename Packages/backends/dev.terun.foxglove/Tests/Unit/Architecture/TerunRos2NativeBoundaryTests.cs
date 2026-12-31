@@ -19,7 +19,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Architecture
 {
-    [Trait("Phase", "179-B")]
     [Trait("Domain", "Architecture")]
     public sealed class TerunRos2NativeBoundaryTests
     {
@@ -76,7 +75,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         }
 
         [Fact]
-        [Trait("Phase", "184-G")]
         public void NativeAssemblyCanReachSharedFatalExceptionPolicy()
         {
             using var native = StructuredConfigContract.LoadJsonDocument(

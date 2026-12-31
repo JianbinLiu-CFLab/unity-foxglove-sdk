@@ -16,7 +16,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
-    [Trait("Phase", "187")]
     public sealed class TerunTransportSelectionCompileTests
     {
         [Fact]

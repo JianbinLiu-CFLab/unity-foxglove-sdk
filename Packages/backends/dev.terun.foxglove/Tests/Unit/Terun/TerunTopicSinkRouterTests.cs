@@ -226,7 +226,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-B")]
         public void MessagePackSinkFanoutBorrowsOneArrayAndRetainersMustCopyPastCapture()
         {
             var router = new TerunTopicSinkRouter();
@@ -269,7 +268,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void ProtobufLogicalContractRegistersAndPublishesOneJsonWireView()
         {
             var router = new TerunTopicSinkRouter();
@@ -309,7 +307,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks()
         {
             var router = new TerunTopicSinkRouter();

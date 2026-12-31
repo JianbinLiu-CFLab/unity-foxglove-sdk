@@ -10,7 +10,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests
 {
-    [Trait("Phase", "173-001")]
     [Trait("Domain", "Schemas")]
     public sealed class FfmpegEncoderOptionsTests
     {

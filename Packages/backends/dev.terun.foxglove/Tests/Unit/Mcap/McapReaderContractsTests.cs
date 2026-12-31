@@ -649,7 +649,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 .ToArray();
         }
 
-        private const string SourceHelpersPath = "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/PhaseValidationSourceHelpers.cs";
+        private const string SourceHelpersPath = "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/SplitSourceReaders.cs";
 
         private const string SubscriptionRegistryPath = "Packages/backends/dev.terun.foxglove/Runtime/Core/Registries/SubscriptionRegistry.cs";
 
