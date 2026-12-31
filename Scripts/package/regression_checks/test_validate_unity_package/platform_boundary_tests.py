@@ -107,7 +107,7 @@ class PackagePlatformBoundaryTests:
     def test_native_acceptance_sources_have_non_windows_safe_transport_contracts(self) -> None:
         """Native acceptance helpers must keep IDs available without native type references."""
         assets = ROOT / "Unity2Foxglove" / "Assets"
-        phase162 = (assets / "Editor" / "Phase162LocalZenohPlaySetup.cs").read_text(encoding="utf-8")
+        phase162 = (assets / "Editor" / "ManualAcceptance" / "LocalZenohPlaySetup.cs").read_text(encoding="utf-8")
         self.assertTrue(phase162.startswith("#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && UNITY_EDITOR_WIN"))
         self.assertTrue(phase162.rstrip().endswith("#endif"))
 

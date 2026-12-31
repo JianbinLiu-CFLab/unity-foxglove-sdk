@@ -27,7 +27,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 public static class Phase179AcceptancePlayerBuilder
 {
     public const string AcceptanceSceneAssetPath =
-        "Assets/Scenes/Phase179TerunRos2NativeSubscribeAcceptance.unity";
+        "Assets/Scenes/ManualAcceptance/TerunRos2NativeSubscribeAcceptance.unity";
 
     private const string RuntimePackagePrefix =
         "dev.terun.ros2.runtime.";

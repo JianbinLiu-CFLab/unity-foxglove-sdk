@@ -40,7 +40,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Editor
             var gitignorePath = Path.Combine(TestSources.RepoRoot, ".gitignore");
             Assert.Contains(File.ReadAllLines(gitignorePath), line => line.Replace('\\', '/').Trim().EndsWith("UserSettings/", StringComparison.Ordinal));
 
-            var setup = ParseCSharp("Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs", ZenohSymbols);
+            var setup = ParseCSharp("Unity2Foxglove/Assets/Editor/ManualAcceptance/LocalZenohPlaySetup.cs", ZenohSymbols);
             var autoCfg = GetMethod(setup, "AutoConfigureFromCommandLine");
             var tryCfg = GetMethod(setup, "TryConfigureAndPlay");
             Assert.Contains(autoCfg.AttributeLists.SelectMany(al => al.Attributes),
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Editor
                      && containsCall.ArgumentList.Arguments.Count == 2
                      && containsCall.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax tokenLit
                      && tokenLit.IsKind(SyntaxKind.StringLiteralExpression)
-                     && tokenLit.Token.ValueText == "Phase162LocalZenohPlaySetup.ConfigureAndPlay"
+                     && tokenLit.Token.ValueText == "LocalZenohPlaySetup.ConfigureAndPlay"
                      && containsCall.ArgumentList.Arguments[1].Expression.ToString() == "StringComparison.Ordinal");
             Assert.True(
                 cmdGuard.Statement is ReturnStatementSyntax

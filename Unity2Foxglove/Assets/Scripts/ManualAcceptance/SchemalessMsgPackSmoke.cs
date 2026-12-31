@@ -25,7 +25,7 @@ using UnityEngine;
 /// </remarks>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Smoke/Phase168 MsgPack Smoke")]
-public sealed class Phase168MsgPackSmoke : MonoBehaviour
+public sealed class SchemalessMsgPackSmoke : MonoBehaviour
 {
     private const string LogPrefix = "[Phase168MsgPackSmoke]";
     private const string DefaultTopic = "/phase168/msgpack_smoke";

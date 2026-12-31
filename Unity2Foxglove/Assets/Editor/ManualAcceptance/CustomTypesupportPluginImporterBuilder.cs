@@ -20,7 +20,7 @@ using UnityEngine;
 /// out-of-tree candidate, and deletes the staging asset again.  It never edits
 /// a package, project manifest, or lock file.
 /// </summary>
-public static class Phase181TypesupportPluginImporterBuilder
+public static class CustomTypesupportPluginImporterBuilder
 {
     private const string ManagedInputArgument = "-phase181TypesupportManagedInput";
     private const string ManagedOutputArgument = "-phase181TypesupportManagedMetaOutput";
@@ -32,7 +32,7 @@ public static class Phase181TypesupportPluginImporterBuilder
     public static void Run()
     {
         if (!Application.isBatchMode)
-            throw new InvalidOperationException("Phase181TypesupportPluginImporterBuilder requires Unity batch mode.");
+            throw new InvalidOperationException("CustomTypesupportPluginImporterBuilder requires Unity batch mode.");
 
         var usesManagedInput = HasArgument(ManagedInputArgument);
         var usesDirectoryInput = HasArgument(PluginInputDirectoryArgument);

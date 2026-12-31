@@ -264,12 +264,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             RequireLiteralPresent(bridgeStrings, "RMW_IMPLEMENTATION");
             RequireLiteralPresent(bridgeStrings, "zenohBackpressureSkip");
 
-            var sceneLines = File.ReadAllLines(RepoPath("Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity"));
+            var sceneLines = File.ReadAllLines(RepoPath("Unity2Foxglove/Assets/Scenes/ManualAcceptance/VirtualLidarMcapSmoke.unity"));
             Assert.True(sceneLines.Any(l => l.IndexOf("_publishPackedPointCloudTfAnchor: 1", StringComparison.Ordinal) >= 0));
             Assert.True(sceneLines.Any(l => l.IndexOf("_packedPointCloudTfParentFrame: map", StringComparison.Ordinal) >= 0));
             Assert.True(sceneLines.Any(l => l.IndexOf("_frameId: os_lidar", StringComparison.Ordinal) >= 0));
 
-            var localPlaySetup = ParseTree("Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs", R2fuEditorSymbols);
+            var localPlaySetup = ParseTree("Unity2Foxglove/Assets/Editor/ManualAcceptance/LocalZenohPlaySetup.cs", R2fuEditorSymbols);
             Assert.Contains(localPlaySetup.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "SetField"
                     && inv.ArgumentList.Arguments.Count >= 3

@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Smoke/Phase88 PointCloud Fanout Source")]
-public class Phase88PointCloudFanoutSource : MonoBehaviour
+public class DracoPointCloudFanoutSource : MonoBehaviour
 {
     [SerializeField] private FoxglovePointCloudPublisher _rawPublisher;
     [SerializeField] private FoxglovePointCloudPublisher _compressedPublisher;

@@ -133,7 +133,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var scenePaths = new[]
             {
                 "Unity2Foxglove/Assets/Scenes/SampleScene.unity",
-                "Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity",
+                "Unity2Foxglove/Assets/Scenes/ManualAcceptance/VirtualLidarMcapSmoke.unity",
             };
 
             var scriptGuidRegex = new Regex(@"^\s*m_Script:\s*\{[^}]*guid:\s*([0-9a-f]{32})\b", RegexOptions.Multiline | RegexOptions.CultureInvariant);

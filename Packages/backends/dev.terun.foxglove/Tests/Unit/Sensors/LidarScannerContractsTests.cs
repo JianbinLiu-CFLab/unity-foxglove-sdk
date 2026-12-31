@@ -175,7 +175,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains(smokeSource.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Type.ToString() == "PointCloudFrame[]"
                      && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_frameBuffers"));
-            var fanoutSource = P48CamParseSingle("Unity2Foxglove/Assets/Scripts/PointCloud/Phase88PointCloudFanoutSource.cs");
+            var fanoutSource = P48CamParseSingle("Unity2Foxglove/Assets/Scripts/ManualAcceptance/DracoPointCloudFanoutSource.cs");
             Assert.Contains(P48CamFindMethod(fanoutSource, "BuildFrame")
                     .DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 oc => oc.Type.ToString() == "PointCloudFrame");

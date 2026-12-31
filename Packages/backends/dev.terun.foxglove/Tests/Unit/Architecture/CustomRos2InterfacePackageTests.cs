@@ -524,7 +524,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.DoesNotContain(batchProbe.DescendantNodes().OfType<UsingDirectiveSyntax>(),
                 u => u.Name.ToString() == "ROS2" || u.Name.ToString().StartsWith("ROS2.", StringComparison.Ordinal));
 
-            var pluginBuilder = ParseTree("Unity2Foxglove/Assets/Editor/Phase181TypesupportPluginImporterBuilder.cs", R2fuEditorSymbols);
+            var pluginBuilder = ParseTree("Unity2Foxglove/Assets/Editor/ManualAcceptance/CustomTypesupportPluginImporterBuilder.cs", R2fuEditorSymbols);
             var genImporter = FindMethod(pluginBuilder, "GeneratePluginImporter");
             var pluginVars = genImporter.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Where(v => v.Initializer != null)

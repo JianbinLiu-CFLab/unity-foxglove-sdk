@@ -10,19 +10,19 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using Unity2Foxglove.Ros2ForUnity.Native;
 
-public static class Phase162LocalZenohPlaySetup
+public static class LocalZenohPlaySetup
 {
-    private const string ScenePath = "Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity";
+    private const string ScenePath = "Assets/Scenes/ManualAcceptance/VirtualLidarMcapSmoke.unity";
     private const string LyricalCommunicationModeKey = "Unity2Foxglove.R2FU.LyricalCommunicationMode";
-    private const string PlayRequestedKey = "Unity2Foxglove.Phase162LocalZenohPlaySetup.PlayRequested";
-    private const string AutoExitKey = "Unity2Foxglove.Phase162LocalZenohPlaySetup.AutoExit";
-    private const string EnvironmentCapturedKey = "Unity2Foxglove.Phase162LocalZenohPlaySetup.EnvironmentCaptured";
-    private const string PreviousRosDomainIdKey = "Unity2Foxglove.Phase162LocalZenohPlaySetup.PreviousRosDomainId";
-    private const string PreviousRosDomainIdWasSetKey = "Unity2Foxglove.Phase162LocalZenohPlaySetup.PreviousRosDomainIdWasSet";
-    private const string PreviousRmwImplementationKey = "Unity2Foxglove.Phase162LocalZenohPlaySetup.PreviousRmwImplementation";
-    private const string PreviousRmwImplementationWasSetKey = "Unity2Foxglove.Phase162LocalZenohPlaySetup.PreviousRmwImplementationWasSet";
-    private const string PreviousCommunicationModeKey = "Unity2Foxglove.Phase162LocalZenohPlaySetup.PreviousCommunicationMode";
-    private const string PreviousCommunicationModeWasSetKey = "Unity2Foxglove.Phase162LocalZenohPlaySetup.PreviousCommunicationModeWasSet";
+    private const string PlayRequestedKey = "Unity2Foxglove.LocalZenohPlaySetup.PlayRequested";
+    private const string AutoExitKey = "Unity2Foxglove.LocalZenohPlaySetup.AutoExit";
+    private const string EnvironmentCapturedKey = "Unity2Foxglove.LocalZenohPlaySetup.EnvironmentCaptured";
+    private const string PreviousRosDomainIdKey = "Unity2Foxglove.LocalZenohPlaySetup.PreviousRosDomainId";
+    private const string PreviousRosDomainIdWasSetKey = "Unity2Foxglove.LocalZenohPlaySetup.PreviousRosDomainIdWasSet";
+    private const string PreviousRmwImplementationKey = "Unity2Foxglove.LocalZenohPlaySetup.PreviousRmwImplementation";
+    private const string PreviousRmwImplementationWasSetKey = "Unity2Foxglove.LocalZenohPlaySetup.PreviousRmwImplementationWasSet";
+    private const string PreviousCommunicationModeKey = "Unity2Foxglove.LocalZenohPlaySetup.PreviousCommunicationMode";
+    private const string PreviousCommunicationModeWasSetKey = "Unity2Foxglove.LocalZenohPlaySetup.PreviousCommunicationModeWasSet";
     private const double AutoExitAfterSeconds = 60.0;
     private const double MotionTargetSearchIntervalSeconds = 0.5;
     private static GameObject motionTarget;
@@ -35,7 +35,7 @@ public static class Phase162LocalZenohPlaySetup
     private static void AutoConfigureFromCommandLine()
     {
         var commandLine = string.Join(" ", Environment.GetCommandLineArgs());
-        if (!commandLine.Contains("Phase162LocalZenohPlaySetup.ConfigureAndPlay", StringComparison.Ordinal))
+        if (!commandLine.Contains("LocalZenohPlaySetup.ConfigureAndPlay", StringComparison.Ordinal))
             return;
 
         SessionState.SetBool(AutoExitKey, true);
@@ -54,7 +54,7 @@ public static class Phase162LocalZenohPlaySetup
     {
         if (SessionState.GetBool(PlayRequestedKey, false))
         {
-            Debug.Log("[Phase162LocalZenohPlaySetup] Play was already requested in this Editor session; skipping duplicate configure.");
+            Debug.Log("[LocalZenohPlaySetup] Play was already requested in this Editor session; skipping duplicate configure.");
             return;
         }
 
@@ -121,7 +121,7 @@ public static class Phase162LocalZenohPlaySetup
             SessionState.SetBool(PlayRequestedKey, true);
             EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
-            Debug.Log("[Phase162LocalZenohPlaySetup] Configured Lyrical Zenoh PointCloud2 Native RViz acceptance scene.");
+            Debug.Log("[LocalZenohPlaySetup] Configured Lyrical Zenoh PointCloud2 Native RViz acceptance scene.");
             EditorApplication.EnterPlaymode();
         }
         catch
@@ -214,7 +214,7 @@ public static class Phase162LocalZenohPlaySetup
             && EditorApplication.timeSinceStartup - motionStartedAt > AutoExitAfterSeconds)
         {
             SessionState.SetBool(AutoExitKey, false);
-            Debug.Log("[Phase162LocalZenohPlaySetup] Auto-exiting Play Mode after Lyrical Zenoh smoke window.");
+            Debug.Log("[LocalZenohPlaySetup] Auto-exiting Play Mode after Lyrical Zenoh smoke window.");
             EditorApplication.ExitPlaymode();
             return;
         }

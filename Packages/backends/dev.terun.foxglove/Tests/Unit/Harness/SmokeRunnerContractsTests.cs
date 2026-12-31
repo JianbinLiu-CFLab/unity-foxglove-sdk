@@ -37,7 +37,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs",
                 EditorR2fuWinSymbols);
 
-            AssertStringConst(root, "ScenePath", "Assets/Scenes/Phase110Acceptance.unity");
+            AssertStringConst(root, "ScenePath", "Assets/Scenes/ManualAcceptance/Ros2ExternalAdapterAcceptance.unity");
             AssertStringConst(root, "NodeName", "unity2foxglove_phase110");
             AssertStringConst(root, "OutTopic", "/unity2foxglove/ros2forunity/string/out");
             AssertStringConst(root, "InTopic", "/unity2foxglove/ros2forunity/string/in");

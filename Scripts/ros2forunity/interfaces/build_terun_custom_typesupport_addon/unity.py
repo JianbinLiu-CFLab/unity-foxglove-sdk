@@ -125,7 +125,7 @@ def _run_unity_plugin_importer(
         "-projectPath",
         str(project),
         "-executeMethod",
-        "Phase181TypesupportPluginImporterBuilder.Run",
+        "CustomTypesupportPluginImporterBuilder.Run",
         *_unity_plugin_importer_arguments(input_path, output_path, input_is_directory=input_is_directory),
         "-logFile",
         str(_phase181_distro_root(request) / "candidate" / "e" / "unity-plugin-importer.log"),

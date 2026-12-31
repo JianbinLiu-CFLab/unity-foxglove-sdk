@@ -345,7 +345,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             }
 
             var smokeSceneDocs = StructuredYamlContract.LoadUnityYamlDocuments(
-                "Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity");
+                "Unity2Foxglove/Assets/Scenes/ManualAcceptance/VirtualLidarMcapSmoke.unity");
             Assert.NotEmpty(smokeSceneDocs);
             foreach (var doc in smokeSceneDocs)
             {
@@ -353,7 +353,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 if (mono != null)
                 {
                     Assert.False(mono.TryGetNode("_nativeDracoPublishRateHz", out _),
-                        "Phase138_Foxglove_MCAP_Smoke.unity must not serialize legacy _nativeDracoPublishRateHz.");
+                        "VirtualLidarMcapSmoke.unity must not serialize legacy _nativeDracoPublishRateHz.");
                 }
             }
         }

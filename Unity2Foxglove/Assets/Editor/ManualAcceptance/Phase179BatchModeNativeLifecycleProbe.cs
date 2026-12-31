@@ -24,7 +24,7 @@ public static class Phase179BatchModeNativeLifecycleProbe
     private const string ExecuteMethodName =
         "Phase179BatchModeNativeLifecycleProbe.Run";
     private const string AcceptanceScenePath =
-        "Assets/Scenes/Phase179TerunRos2NativeSubscribeAcceptance.unity";
+        "Assets/Scenes/ManualAcceptance/TerunRos2NativeSubscribeAcceptance.unity";
     private const string StringTopic = "/terun/phase179/string";
     private const double RegistrationTimeoutSeconds = 90.0;
     private const double PrePlayTimeoutSeconds = 120.0;

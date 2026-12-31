@@ -133,7 +133,7 @@ print('OK')
         [Fact]
         public void PointCloudFanoutAndProbeScriptBindingContracts()
         {
-            var fanout = ParseCSharp_S09("Unity2Foxglove/Assets/Scripts/PointCloud/Phase88PointCloudFanoutSource.cs");
+            var fanout = ParseCSharp_S09("Unity2Foxglove/Assets/Scripts/ManualAcceptance/DracoPointCloudFanoutSource.cs");
             foreach (var name in new[] { "_rawPublisher", "_compressedPublisher" })
             {
                 Assert.Contains(fanout.DescendantNodes().OfType<FieldDeclarationSyntax>(),

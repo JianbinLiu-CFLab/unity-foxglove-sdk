@@ -39,7 +39,7 @@ public sealed partial class RosFreeCoreProductionTests
                 + @"):",
                 RegexOptions.CultureInvariant);
             const string protectedScene =
-                "Unity2Foxglove/Assets/Scenes/Phase179TerunRos2NativeSubscribeAcceptance.unity";
+                "Unity2Foxglove/Assets/Scenes/ManualAcceptance/TerunRos2NativeSubscribeAcceptance.unity";
             var violations = new List<string>();
             foreach (var root in new[] { "Packages", "Unity2Foxglove/Assets" })
             {

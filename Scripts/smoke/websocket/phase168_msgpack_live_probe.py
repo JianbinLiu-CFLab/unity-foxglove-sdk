@@ -4,7 +4,7 @@
 #
 # Purpose: Verify Phase168 live MsgPack bytes over the Foxglove WebSocket protocol.
 # Usage: python Scripts/smoke/websocket/phase168_msgpack_live_probe.py --port 8765
-# Inputs: Unity Play Mode with Phase168MsgPackSmoke explicitly allowing unsupported live publish.
+# Inputs: Unity Play Mode with SchemalessMsgPackSmoke explicitly allowing unsupported live publish.
 # Outputs: Channel metadata, decoded MsgPack payload fields, and a PASS/FAIL verdict.
 
 """Protocol-level live smoke test for the Phase168 MsgPack raw channel."""
