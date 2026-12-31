@@ -7,7 +7,7 @@ using System.Collections.Generic;
 namespace Unity.FoxgloveSDK.Performance
 {
     /// <summary>Deterministic percentile calculation for paired replay samples.</summary>
-    public static class Phase188ReplayPerformanceMetrics
+    public static class ReplayPerformanceMetrics
     {
         public static double Percentile(IReadOnlyList<double> samples, double percentile)
         {

@@ -12,7 +12,7 @@ namespace Unity.FoxgloveSDK.Performance
 {
     internal static class ReplayPerformanceScenarios
     {
-        internal static Phase188ReplayPerformanceResult Run(string outputDir, bool full, bool candidate = true)
+        internal static ReplayPerformanceResult Run(string outputDir, bool full, bool candidate = true)
         {
             var fixture = ReplayPerformanceFixtures.Ensure(outputDir, full);
             var warmup = full ? 10 : 3;
@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.Performance
                 metrics = queryMetrics;
             }
 
-            var result = new Phase188ReplayPerformanceResult
+            var result = new ReplayPerformanceResult
             {
                 Scenario = full ? "latest-at-full" : "latest-at-quick",
                 Implementation = candidate ? "optimized-indexed-latest-at" : "reference-linear-scan",
@@ -55,9 +55,9 @@ namespace Unity.FoxgloveSDK.Performance
                 CursorPosition = "late-target",
                 WarmupIterations = warmup,
                 MeasuredIterations = measured,
-                P50Milliseconds = Phase188ReplayPerformanceMetrics.Percentile(samples, 50),
-                P95Milliseconds = Phase188ReplayPerformanceMetrics.Percentile(samples, 95),
-                P99Milliseconds = Phase188ReplayPerformanceMetrics.Percentile(samples, 99),
+                P50Milliseconds = ReplayPerformanceMetrics.Percentile(samples, 50),
+                P95Milliseconds = ReplayPerformanceMetrics.Percentile(samples, 95),
+                P99Milliseconds = ReplayPerformanceMetrics.Percentile(samples, 99),
                 MaxMilliseconds = Max(samples),
                 EligibleChunks = metrics.EligibleChunks,
                 SkippedChunks = metrics.SkippedChunks,
@@ -67,9 +67,9 @@ namespace Unity.FoxgloveSDK.Performance
                 PayloadCopies = metrics.PayloadCopies,
                 PayloadBytesCopied = metrics.PayloadBytesCopied,
                 ReturnedMessages = metrics.ReturnedMessages,
-                QueryMilliseconds = Phase188ReplayPerformanceMetrics.Percentile(samples, 50)
+                QueryMilliseconds = ReplayPerformanceMetrics.Percentile(samples, 50)
             };
-            Phase188ReplayPerformanceProtocol.Validate(result);
+            ReplayPerformanceProtocol.Validate(result);
             return result;
         }
 

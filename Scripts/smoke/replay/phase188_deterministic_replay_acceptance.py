@@ -142,7 +142,7 @@ def build_editor_command(unity: Path, fixture: Path, output: Path, log: Path, pr
     return [
         str(unity), "-batchmode", "-nographics", "-quit",
         "-projectPath", str(project),
-        "-executeMethod", "Unity2Foxglove.Phase188ReplayPerformanceBuilder.Run",
+        "-executeMethod", "Unity2Foxglove.ReplayPerformanceBuilder.Run",
         "-phase188Fixture", str(fixture), "-phase188Output", str(output),
         "-logFile", str(log),
     ]

@@ -93,7 +93,7 @@ namespace Unity.FoxgloveSDK.Performance
             }
 
             if (phase188)
-                return RunPhase188(mode, outputDir, resultPrefix, phase188Candidate);
+                return RunReplayBenchmark(mode, outputDir, resultPrefix, phase188Candidate);
 
             if (outputDir == null)
                 outputDir = Path.Combine(RepoRoot, "build", "performance");
@@ -192,7 +192,7 @@ namespace Unity.FoxgloveSDK.Performance
             return 2;
         }
 
-        private static int RunPhase188(string mode, string outputDir, string resultPrefix, bool candidate)
+        private static int RunReplayBenchmark(string mode, string outputDir, string resultPrefix, bool candidate)
         {
             outputDir ??= Path.Combine(RepoRoot, "build", "phase188", mode == "full" ? "baseline-full" : "baseline-quick");
             Directory.CreateDirectory(outputDir);

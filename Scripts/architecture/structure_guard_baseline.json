@@ -15,10 +15,6 @@
     "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.UnitTests.Ros2ForUnity|TerunRos2NativeSubscriptionAdapterTests": 2476
   },
   "phase_paths": [
-    "Packages/backends/dev.terun.foxglove/Tests/Performance/Phase188ReplayPerformanceMetrics.cs",
-    "Packages/backends/dev.terun.foxglove/Tests/Performance/Phase188ReplayPerformanceProtocol.cs",
-    "Packages/backends/dev.terun.foxglove/Tests/Performance/Phase188ReplayPerformanceResult.cs",
-    "Packages/backends/dev.terun.foxglove/Tests/Performance/Regression/Phase188ReplayPerformanceProtocolTests.cs",
     "Scripts/smoke/terun/phase184_foxglove_cli_install",
     "Scripts/smoke/terun/phase184_foxglove_cli_install.py",
     "Scripts/smoke/terun/phase184_foxglove_desktop_live_acceptance",

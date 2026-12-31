@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Assets/Tests/EditMode/Plan229Contracts
+// Module: Assets/Tests/EditMode/RuntimeContracts
 // Purpose: Unity EditMode behavioral contract tests for FoxgloveManager replay cursor endpoint lifecycle,
 // one-shot cursor/remote-MCAP diagnostics, and replay message/batch event forwarding.
 
@@ -20,7 +20,7 @@ using Unity.FoxgloveSDK.IO;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
+namespace Unity2Foxglove.Tests.EditMode.RuntimeContracts
 {
     public sealed class ManagerReplayCursorEditModeTests
     {

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Assets/Tests/EditMode/Plan229Contracts
+// Module: Assets/Tests/EditMode/RuntimeContracts
 // Purpose: Unity EditMode behavioral contract tests for FoxgloveServiceHub registration/lifecycle/CallLocal,
 // FoxgloveManagerEditor service list formatting, and FoxgloveLogHub live-before-sink dispatch order.
 
@@ -21,7 +21,7 @@ using Unity.FoxgloveSDK.Protocol;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
+namespace Unity2Foxglove.Tests.EditMode.RuntimeContracts
 {
     public sealed class TerunServiceHubAndInspectorEditModeTests
     {
@@ -42,7 +42,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             InvokeNonPublicStatic(typeof(FoxgloveServiceHub), "ResetStaticState");
             InvokeNonPublicStatic(typeof(FoxgloveLogHub), "ResetStaticState");
 
-            var managerGo = CreateObject("Plan229B_Manager", active: false);
+            var managerGo = CreateObject("RuntimeContract_Manager", active: false);
             _manager = managerGo.AddComponent<FoxgloveManager>();
             SetField(_manager, "_startOnEnable", false);
             SetField(_manager, "_host", "127.0.0.1");
@@ -81,7 +81,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
         [Test]
         public void ServiceHubRegistersJsonEncodingRejectsDuplicatesParksDisabledAndRestartsCleanly()
         {
-            var hubGo = CreateObject("Plan229B_ServiceHub", active: true);
+            var hubGo = CreateObject("RuntimeContract_ServiceHub", active: true);
             _serviceHub = hubGo.AddComponent<FoxgloveServiceHub>();
             SetField(_serviceHub, "_manager", _manager);
             SetField(_serviceHub, "_enableFallbackSceneScan", false);
@@ -199,7 +199,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
         [Test]
         public void ServiceHubCallLocalAndManagerEditorBuildServiceListTextEnforceContracts()
         {
-            var hubGo = CreateObject("Plan229B_ServiceHubLocal", active: true);
+            var hubGo = CreateObject("RuntimeContract_ServiceHubLocal", active: true);
             _serviceHub = hubGo.AddComponent<FoxgloveServiceHub>();
             SetField(_serviceHub, "_manager", _manager);
             SetField(_serviceHub, "_enableFallbackSceneScan", false);
@@ -247,7 +247,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
         [Test]
         public void LogHubDispatchesLivePublishBeforeTopicSinksOnlyWhenRouterHasSinks()
         {
-            var hubGo = CreateObject("Plan229B_LogHub", active: true);
+            var hubGo = CreateObject("RuntimeContract_LogHub", active: true);
             _logHub = hubGo.AddComponent<FoxgloveLogHub>();
             SetField(_logHub, "_manager", _manager);
             SetField(_logHub, "_enableFallbackSceneScan", false);
