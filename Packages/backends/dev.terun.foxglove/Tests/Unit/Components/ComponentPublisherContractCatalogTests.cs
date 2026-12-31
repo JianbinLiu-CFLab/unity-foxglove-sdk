@@ -5,7 +5,7 @@ using Unity.FoxgloveSDK.Components.Publishing.MessagePack;
 using Unity.FoxgloveSDK.Components.Publishing.Session;
 using Unity.FoxgloveSDK.Components;
 
-namespace Unity.FoxgloveSDK.Tests.Components
+namespace Unity.FoxgloveSDK.UnitTests.Components
 {
     public class ComponentPublisherContractCatalogTests
     {

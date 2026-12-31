@@ -10,7 +10,7 @@ using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Manager
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
     /// <summary>Rejects invalid TCP ports before starting the Manager runtime.</summary>
     public sealed class ManagerStartupPortValidationTests

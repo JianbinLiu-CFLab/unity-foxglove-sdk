@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Sensors
+namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     public sealed class PointCloud2InboundTests
     {

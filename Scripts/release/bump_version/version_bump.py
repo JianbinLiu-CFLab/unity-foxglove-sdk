@@ -260,7 +260,7 @@ class VersionBump(ReleaseDocumentUpdatesMixin):
         paths = (
             self.root / SDK_PACKAGE / "Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
             self.root / SDK_PACKAGE / "Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
-            self.root / SDK_PACKAGE / "Tests/Unit/Harness/WorkstreamFClosureTests.cs",
+            self.root / SDK_PACKAGE / "Tests/Unit/Harness/DemoLegacyInputCompileTests.cs",
             self.root / "Scripts/samples/regression_checks/test_sample_sync_tooling/bridge_sample_tests.py",
         )
         del old_version

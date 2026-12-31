@@ -290,5 +290,118 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             return CSharpSyntaxTree.ParseText(File.ReadAllText(fullPath), options, path: fullPath).GetRoot();
         }
 
-    }
+        [Fact]
+        public void PointCloudPublisherSamplingAndPendingSlotContractsHold()
+        {
+            var pc = P42CvParse(
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var pcClass = pc.DescendantNodes().OfType<ClassDeclarationSyntax>()
+                .Single(c => c.Identifier.ValueText == "FoxglovePointCloudPublisher");
+
+            var samplingField = pcClass.Members.OfType<FieldDeclarationSyntax>()
+                .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_samplingMode"));
+            Assert.Equal("PointCloudSamplingMode", samplingField.Declaration.Type.ToString());
+            Assert.Contains(
+                pcClass.Members.OfType<FieldDeclarationSyntax>(),
+                f => f.Declaration.Type.ToString() == "bool"
+                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_logQosDrops"));
+
+            var pcUpdate = P42CvSingleMethod(pcClass, "Update");
+            var pcUpdatePrepare = P42CvFirstCall(pcUpdate, "ShouldPreparePublishPayload");
+            var pcUpdateQos = P42CvFirstCall(pcUpdate, "PrepareFrameForQoS");
+            var pcUpdateTransform = P42CvFirstCall(pcUpdate, "_transformPointCloudSource.CreateFrameFromTransforms");
+            var pcUpdateTake = P42CvFirstCall(pcUpdate, "_pendingFrameSlot.Take");
+            Assert.True(pcUpdatePrepare.SpanStart < pcUpdateQos.SpanStart);
+            Assert.True(pcUpdatePrepare.SpanStart < pcUpdateTransform.SpanStart);
+            Assert.True(pcUpdatePrepare.SpanStart < pcUpdateTake.SpanStart);
+
+            var publishFrame = P42CvSingleMethod(pcClass, "PublishFrame");
+            Assert.Contains(
+                publishFrame.DescendantNodes().OfType<BinaryExpressionSyntax>(),
+                b => b.IsKind(SyntaxKind.EqualsExpression) && b.ToString() == "frame == null");
+            Assert.Contains(
+                publishFrame.DescendantNodes().OfType<BinaryExpressionSyntax>(),
+                b => b.IsKind(SyntaxKind.EqualsExpression) && b.ToString() == "_manager == null");
+            var pfPrepare = P42CvFirstCall(publishFrame, "ShouldPreparePublishPayload");
+            var pfQos = P42CvFirstCall(publishFrame, "PrepareFrameForQoS");
+            var pfPublish = P42CvFirstCall(publishFrame, "PublishPreparedFrame");
+            Assert.True(pfPrepare.SpanStart < pfQos.SpanStart);
+            Assert.True(pfPrepare.SpanStart < pfPublish.SpanStart);
+
+            var setFrame = P42CvSingleMethod(pcClass, "SetFrame");
+            Assert.Contains(
+                setFrame.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "_pendingFrameSlot.SetFrame"
+                    && i.ArgumentList.Arguments.Count >= 1
+                    && i.ArgumentList.Arguments[0].Expression.ToString() == "frame");
+
+            var slot = P42CvParse(
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/PointCloudPendingFrameSlot.cs");
+            var slotSetFrame = P42CvSingleMethod(slot, "SetFrame");
+            Assert.Contains(
+                slotSetFrame.DescendantNodes().OfType<BinaryExpressionSyntax>(),
+                b => b.IsKind(SyntaxKind.NotEqualsExpression) && b.ToString() == "_frame != null");
+            Assert.Contains(
+                slotSetFrame.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                    && a.Left.ToString() == "_frame"
+                    && a.Right.ToString() == "frame");
+        }
+
+        private static MethodDeclarationSyntax P42CvSingleMethod(SyntaxNode root, string name)
+            => root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == name);
+
+        private static InvocationExpressionSyntax P42CvFirstCall(SyntaxNode root, string target)
+            => root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Where(i => i.Expression.ToString() == target)
+                .OrderBy(i => i.SpanStart)
+                .First();
+
+        private static SyntaxNode P42CvParse(string relativePath)
+            => ParseTree(relativePath, null);
+
+        [Fact]
+        public void PointCloudAsyncCloneAndSuppressOrderContractHolds()
+        {
+            var pcRoot = UsvParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var pcUpdate = UsvSingleMethod(pcRoot, "Update");
+            var managerGuard = pcUpdate.DescendantNodes().OfType<IfStatementSyntax>()
+                .Single(ifs => ifs.Condition.ToString() == "_manager == null"
+                    && ifs.Statement is ReturnStatementSyntax r && r.Expression == null);
+            var suppressGuard = pcUpdate.DescendantNodes().OfType<IfStatementSyntax>()
+                .Single(ifs => ifs.Condition.ToString() == "_manager.SuppressLivePublishersForReplay"
+                    && ifs.Statement is ReturnStatementSyntax r && r.Expression == null);
+            var ensurePipelines = pcUpdate.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(inv => inv.Expression.ToString() == "EnsureEncodePipelines"
+                    && inv.ArgumentList.Arguments.Count == 0);
+            Assert.True(managerGuard.SpanStart < suppressGuard.SpanStart);
+            Assert.True(suppressGuard.SpanStart < ensurePipelines.SpanStart);
+
+            Assert.True(pcRoot.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a =>
+                a.Left.ToString() == "prepared"
+                && a.Right.ToString() == "CloneFrameForAsyncEncoding(prepared, logTimeNs)"));
+            var cloneMethod = UsvSingleMethod(pcRoot, "CloneFrameForAsyncEncoding");
+            Assert.True(UsvHasExactMods(cloneMethod, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword));
+            Assert.Equal("PointCloudFrame", cloneMethod.ReturnType.ToString());
+            Assert.True(cloneMethod.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
+                inv.Expression.ToString() == "clone.Points.AddRange"
+                && inv.ArgumentList.Arguments.Count == 1
+                && inv.ArgumentList.Arguments[0].ToString() == "frame.Points"));
+        }
+
+        private static MethodDeclarationSyntax UsvSingleMethod(SyntaxNode scope, string name)
+            => scope.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == name);
+
+        private static bool UsvHasExactMods(MemberDeclarationSyntax member, params SyntaxKind[] expected)
+        {
+            var actual = member.Modifiers.Select(m => m.Kind()).OrderBy(k => k).ToArray();
+            var wanted = expected.OrderBy(k => k).ToArray();
+            return actual.SequenceEqual(wanted);
+        }
+
+        private static SyntaxNode UsvParse(string relativePath)
+            => ParseTree(relativePath, null);
+}
 }

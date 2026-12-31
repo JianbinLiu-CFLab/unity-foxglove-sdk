@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Schemas.Camera;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Sensors
+namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     public sealed class CompressedImageInboundTests
     {

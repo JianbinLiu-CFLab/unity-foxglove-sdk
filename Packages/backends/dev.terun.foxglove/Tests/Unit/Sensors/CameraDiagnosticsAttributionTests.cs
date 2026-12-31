@@ -8,6 +8,7 @@ using System;
 using System.IO;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Util;
+using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors

@@ -13,7 +13,7 @@ using Unity.FoxgloveSDK.Transport;
 using UnityEngine;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Manager
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
     /// <summary>Runs the production time source with stubbed Unity time.</summary>
     public sealed class ManagerTimeSourceTests : IDisposable

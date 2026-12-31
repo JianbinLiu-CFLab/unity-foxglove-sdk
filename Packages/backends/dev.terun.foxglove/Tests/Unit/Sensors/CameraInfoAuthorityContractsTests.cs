@@ -265,5 +265,48 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             return CSharpSyntaxTree.ParseText(File.ReadAllText(fullPath), options, path: fullPath).GetRoot();
         }
 
-    }
+        [Fact]
+        public void CameraInfoAuthorityAndOrthographicSuppressionContractsHold()
+        {
+            var infoRoot = SrAuthParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
+            Assert.True(infoRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Any(m => m.Identifier.ValueText == "WarnSourceCameraMismatch"));
+            Assert.True(infoRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Any(m => m.Identifier.ValueText == "WarnOrthographicCamera"));
+            Assert.True(infoRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Any(v => v.Identifier.ValueText == "imageSourceCamera"
+                    && v.Initializer != null
+                    && v.Initializer.Value.ToString() == "imagePublisher?.SensorCameraSourceCamera"));
+            Assert.True(infoRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Any(v => v.Identifier.ValueText == "fallbackCamera"
+                    && v.Initializer != null
+                    && v.Initializer.Value.ToString().StartsWith("imageSourceCamera == null && _autoFromCamera", StringComparison.Ordinal)));
+            Assert.True(infoRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Any(v => v.Identifier.ValueText == "cam"
+                    && v.Initializer != null
+                    && v.Initializer.Value.ToString() == "_autoFromCamera ? ResolveSourceCamera() : null"));
+            Assert.True(infoRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                .Any(l => l.IsKind(SyntaxKind.StringLiteralExpression)
+                    && l.Token.ValueText.Contains("CameraInfo is not published for orthographic cameras", StringComparison.Ordinal)));
+            Assert.True(infoRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(inv => inv.Expression.ToString() == "CameraInfoProjectionPolicy.ShouldSuppressOrthographic"));
+            Assert.True(infoRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(inv => inv.Expression.ToString() == "CameraInfoAuthorityPolicy.Select"));
+
+            var editorRoot = SrAuthParse("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraInfoPublisherEditor.cs");
+            var literals = editorRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
+                .Select(l => l.Token.ValueText)
+                .ToArray();
+            Assert.True(literals.Any(s => s.Contains("capture camera is authoritative", StringComparison.Ordinal)));
+            Assert.True(literals.Any(s => s.Contains("Orthographic sources are never published as pinhole CameraInfo", StringComparison.Ordinal)));
+
+            var pcPubRoot = SrAuthParse("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            Assert.True(pcPubRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(inv => inv.Expression.ToString() == "SensorTransformAuthorityPolicy.Select"));
+        }
+
+        private static SyntaxNode SrAuthParse(string relativePath)
+            => ParseTree(relativePath, null);
+}
 }
