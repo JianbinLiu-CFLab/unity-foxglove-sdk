@@ -12,7 +12,7 @@ if str(_PHASE192_PARENT) not in _phase192_sys.path:
     _phase192_sys.path.insert(0, str(_PHASE192_PARENT))
 
 from . import implementation_lyrical as _phase192_section_0
-from . import manifest_and_inventory as _phase192_section_1
+from . import manifest_validation as _phase192_section_1
 from . import runtime_checks as _phase192_section_2
 
 _phase192_section_0.ROOT = _Phase192Path(_phase192_section_0.__file__).resolve().parents[5]

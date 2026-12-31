@@ -25,7 +25,7 @@ from pathlib import Path
 from rosbags.highlevel import AnyReader
 from rosbags.typesys import Stores, get_typestore
 
-import play_and_rviz
+import replay_bag_rviz
 from _bag_jobs import Cancelled, check_storage_files, convert_file, output_path, read_metadata
 from _bag_output import RUN_ID, delete_partial
 from _converters import CLOUD, COMPRESSED_IMAGE, IMAGE
@@ -61,8 +61,8 @@ def installed_ros2() -> list[str]:
     found = []
     for root in sorted({path.resolve() for path in chain(ROS2_PARENT.glob("ros2_*/ros2-windows"), linked)}):
         with contextlib.suppress(ValueError):
-            play_and_rviz.ros2env.infer_ros_distro(root)
-            found += [str(root)] * play_and_rviz.pixi_python(root).is_file()
+            replay_bag_rviz.ros2env.infer_ros_distro(root)
+            found += [str(root)] * replay_bag_rviz.pixi_python(root).is_file()
     return found
 
 
@@ -271,7 +271,7 @@ def play(args: argparse.Namespace) -> None:
     options = ["--bag", str(bag), "--ros2-root", str(from_repo(args.ros2)), "--rviz"]
     options += ["--loop"] * args.repeat
     options += ["--domain-id", os.environ.get("ROS_DOMAIN_ID") or "0"]
-    if not play_and_rviz.stored_fixed_frame(metadata_text(bag)):
+    if not replay_bag_rviz.stored_fixed_frame(metadata_text(bag)):
         options += ["--fixed-frame", first_cloud_frame(file, metadata) or "map"]
     if hidden := hidden_images(metadata):
         print("RViz2 cannot show the compressed images of this bag:", *hidden, sep="\n  ")
@@ -280,7 +280,7 @@ def play(args: argparse.Namespace) -> None:
         )
     if FROZEN:
         prepare_executable()
-    exit_code = play_and_rviz.run(play_and_rviz.parse_args(options), stop_requested)
+    exit_code = replay_bag_rviz.run(replay_bag_rviz.parse_args(options), stop_requested)
     if stop_requested():
         raise Cancelled
     if exit_code:

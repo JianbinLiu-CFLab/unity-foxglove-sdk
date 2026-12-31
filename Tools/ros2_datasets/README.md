@@ -11,7 +11,7 @@ rosbag1/drive.bag  ->  convert  ->  mcap/drive/  ->  play  ->  RViz2 or Unity
 | --- | --- | --- |
 | `bag_converter_gui.py` | A window that converts a bag between ROS 1, MCAP and SQLite, and plays it in RViz2 | Nothing if you [download the program](#download-the-program); ROS 2 for Windows only to play |
 | `convert_bag.py` | Command line: turns a ROS 1 `.bag` file into a ROS 2 bag, with more options | Python with a few packages, no ROS |
-| `play_and_rviz.py` | Command line: plays a ROS 2 bag and can open RViz2 | ROS 2 for Windows |
+| `replay_bag_rviz.py` | Command line: plays a ROS 2 bag and can open RViz2 | ROS 2 for Windows |
 
 Start with [the window](#use-the-window). The [command line](#set-up-the-command-line)
 can also cut a short clip, choose topics, and send data to Unity.
@@ -223,13 +223,13 @@ compressed.
 match the list from step 2.
 
 ```powershell
-python Tools/ros2_datasets/play_and_rviz.py --bag mcap/drive_15s --info-only
+python Tools/ros2_datasets/replay_bag_rviz.py --bag mcap/drive_15s --info-only
 ```
 
 **4. Play it in RViz2.** `--bag` is the folder from step 2.
 
 ```powershell
-python Tools/ros2_datasets/play_and_rviz.py --bag mcap/drive_15s --rviz --loop
+python Tools/ros2_datasets/replay_bag_rviz.py --bag mcap/drive_15s --rviz --loop
 ```
 
 RViz2 opens with every point cloud and raw image topic of the bag, and
@@ -324,7 +324,7 @@ describes the first one.
 ## Play
 
 ```powershell
-python Tools/ros2_datasets/play_and_rviz.py --bag mcap/<name> --rviz --loop
+python Tools/ros2_datasets/replay_bag_rviz.py --bag mcap/<name> --rviz --loop
 ```
 
 `--bag` is a ROS 2 bag folder in `datasets`. Without `--rviz`, the tool only
@@ -399,11 +399,11 @@ rosbags-convert --src datasets/mcap/<name> --dst datasets/rosbag1/<name>_new.bag
 Paths start at the repository root here, not at `datasets`. Messages are copied
 as they are: Livox clouds stay `CustomMsg`, which RViz2 cannot show without the
 Livox driver. To play the result, add `--fixed-frame <frame_id>` to
-`play_and_rviz.py`.
+`replay_bag_rviz.py`.
 
 ## ROS 2 Bags With SQLite Storage
 
-RViz2 and `play_and_rviz.py` can play `.db3` bags directly. To turn an existing
+RViz2 and `replay_bag_rviz.py` can play `.db3` bags directly. To turn an existing
 `.db3` bag into an `.mcap` file, use [the window](#use-the-window), or the official
 converter with an output file such as `convert.yaml`:
 

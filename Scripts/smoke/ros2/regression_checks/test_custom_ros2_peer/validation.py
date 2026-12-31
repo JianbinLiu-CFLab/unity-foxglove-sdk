@@ -1,7 +1,7 @@
 from __future__ import annotations
 from .fixtures import *
 from Scripts.package.package_catalog import PACKAGES
-from Scripts.validation.source_decomposition.source_layout import read_split_source
+from Scripts.validation.source_layout.source_layout import read_split_source
 _PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_custom_ros2_peer.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE

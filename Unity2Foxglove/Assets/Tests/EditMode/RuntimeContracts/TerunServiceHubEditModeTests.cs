@@ -23,7 +23,7 @@ using Object = UnityEngine.Object;
 
 namespace Unity2Foxglove.Tests.EditMode.RuntimeContracts
 {
-    public sealed class TerunServiceHubAndInspectorEditModeTests
+    public sealed class TerunServiceHubEditModeTests
     {
         private const BindingFlags NonPublicInstance = BindingFlags.Instance | BindingFlags.NonPublic;
         private const BindingFlags NonPublicStatic = BindingFlags.Static | BindingFlags.NonPublic;

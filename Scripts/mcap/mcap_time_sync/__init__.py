@@ -17,9 +17,9 @@ if str(_PHASE192_PARENT) not in _phase192_sys.path:
     _phase192_sys.path.insert(0, str(_PHASE192_PARENT))
 
 from . import foundation as _phase192_section_0
-from . import mcap_resolution_and_statistics as _phase192_section_1
-from . import mcap_parsing_and_validation as _phase192_section_2
-from . import report_and_entrypoint as _phase192_section_3
+from . import time_deltas as _phase192_section_1
+from . import mcap_parsing as _phase192_section_2
+from . import cli as _phase192_section_3
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,

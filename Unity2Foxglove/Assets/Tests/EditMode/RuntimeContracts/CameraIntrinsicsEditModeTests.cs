@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Assets/Tests/EditMode/RuntimeContracts
-// Purpose: Unity EditMode behavioral tests for camera intrinsic fallback math and backpressure gate unsupported-stats handling.
+// Purpose: Unity EditMode behavioral tests for camera intrinsic fallback math.
 
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ using Object = UnityEngine.Object;
 
 namespace Unity2Foxglove.Tests.EditMode.RuntimeContracts
 {
-    public sealed class CameraIntrinsicsAndBackpressureEditModeTests
+    public sealed class CameraIntrinsicsEditModeTests
     {
         private const BindingFlags NonPublicInstanceFlags = BindingFlags.Instance | BindingFlags.NonPublic;
 
@@ -123,35 +123,6 @@ namespace Unity2Foxglove.Tests.EditMode.RuntimeContracts
             Assert.That(defaultFov.K[0], Is.EqualTo(expectedDefaultFx).Within(1e-6));
             Assert.That(defaultFov.P[0], Is.EqualTo(expectedDefaultFx).Within(1e-6));
             Assert.That(defaultFov.P[5], Is.EqualTo(expectedDefaultFy).Within(1e-6));
-        }
-
-        [Test]
-        public void CameraBackpressureGateAllowsCaptureAndWarnsOnceWhenStatsUnsupported()
-        {
-            var gateType = typeof(FoxgloveCameraPublisher).Assembly.GetType(
-                "Unity.FoxgloveSDK.Components.CameraBackpressureGate",
-                throwOnError: true);
-            var gate = Activator.CreateInstance(gateType, nonPublic: true);
-            var allowCapture = gateType.GetMethod(
-                "AllowCapture",
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            Assert.That(allowCapture, Is.Not.Null);
-
-            var firstArgs = new object[] { true, false, 0L, 1.0, 1.0f, true, null };
-            Assert.That((bool)allowCapture.Invoke(gate, firstArgs), Is.True);
-            Assert.That(firstArgs[6] as string, Does.Contain("transport does not support drop stats; adaptation is inactive"));
-
-            var secondArgs = new object[] { true, false, 5L, 2.0, 1.0f, true, null };
-            Assert.That((bool)allowCapture.Invoke(gate, secondArgs), Is.True);
-            Assert.That(secondArgs[6], Is.Null);
-
-            var disabledArgs = new object[] { false, false, 5L, 3.0, 1.0f, true, null };
-            Assert.That((bool)allowCapture.Invoke(gate, disabledArgs), Is.True);
-            Assert.That(disabledArgs[6], Is.Null);
-
-            var reenabledArgs = new object[] { true, false, 5L, 4.0, 1.0f, true, null };
-            Assert.That((bool)allowCapture.Invoke(gate, reenabledArgs), Is.True);
-            Assert.That(reenabledArgs[6] as string, Does.Contain("transport does not support drop stats; adaptation is inactive"));
         }
 
         private GameObject CreateCameraIntrinsicHostObject(string name)

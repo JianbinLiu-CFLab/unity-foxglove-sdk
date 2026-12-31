@@ -18,7 +18,7 @@ from unittest import mock
 TOOL_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOL_ROOT))
 
-import play_and_rviz
+import replay_bag_rviz
 
 METADATA = """\
 rosbag2_bagfile_information:
@@ -68,7 +68,7 @@ def displays(config: dict, kind: str) -> dict[str, str]:
 
 class RvizViewTests(unittest.TestCase):
     def test_every_cloud_and_raw_image_is_shown_with_a_matching_reliability(self):
-        config = play_and_rviz.rviz_config(METADATA, "map")
+        config = replay_bag_rviz.rviz_config(METADATA, "map")
         self.assertEqual(
             displays(config, "PointCloud2"), {"/os/points": "Best Effort", "/old/points": "Best Effort"}
         )
@@ -79,9 +79,9 @@ class RvizViewTests(unittest.TestCase):
         self.assertEqual(config["Visualization Manager"]["Global Options"]["Fixed Frame"], "map")
 
     def test_fixed_frame_comes_from_the_converted_bag(self):
-        self.assertEqual(play_and_rviz.stored_fixed_frame(METADATA), "os_sensor")
-        self.assertEqual(play_and_rviz.stored_fixed_frame(METADATA.replace("os_sensor", "'12'")), "12")
-        self.assertEqual(play_and_rviz.stored_fixed_frame("  custom_data:\n"), "")
+        self.assertEqual(replay_bag_rviz.stored_fixed_frame(METADATA), "os_sensor")
+        self.assertEqual(replay_bag_rviz.stored_fixed_frame(METADATA.replace("os_sensor", "'12'")), "12")
+        self.assertEqual(replay_bag_rviz.stored_fixed_frame("  custom_data:\n"), "")
 
 
 class PlaybackTests(unittest.TestCase):
@@ -102,7 +102,7 @@ class PlaybackTests(unittest.TestCase):
 
     def install_ros2(self, distro: str, pixi: bool = True) -> None:
         self.ros2_root = self.root / f"ros2_{distro}" / "ros2-windows"
-        python = play_and_rviz.pixi_python(self.ros2_root)
+        python = replay_bag_rviz.pixi_python(self.ros2_root)
         (python.parent if pixi else self.ros2_root).mkdir(parents=True)
         if pixi:
             python.touch()
@@ -110,7 +110,7 @@ class PlaybackTests(unittest.TestCase):
 
     def run_tool(self, *args, exit_code: int = 0) -> int:
         """Run main with the ROS 2 processes replaced, and record how they are started."""
-        env = play_and_rviz.ros2env
+        env = replay_bag_rviz.ros2env
         self.events: list[tuple] = []
         self.stderr = io.StringIO()
 
@@ -130,12 +130,12 @@ class PlaybackTests(unittest.TestCase):
             mock.patch.object(env, "build_ros_env", side_effect=lambda *a, **k: {"args": a, **k}),
             mock.patch.object(env, "launch_rviz", side_effect=rviz),
             mock.patch.object(env, "terminate_owned_process", side_effect=stop),
-            mock.patch.object(play_and_rviz.subprocess, "Popen", side_effect=start),
-            mock.patch.object(play_and_rviz, "VIEW_FOLDER", self.root / "views"),
+            mock.patch.object(replay_bag_rviz.subprocess, "Popen", side_effect=start),
+            mock.patch.object(replay_bag_rviz, "VIEW_FOLDER", self.root / "views"),
             contextlib.redirect_stdout(io.StringIO()),
             contextlib.redirect_stderr(self.stderr),
         ):
-            return play_and_rviz.main(
+            return replay_bag_rviz.main(
                 ["--ros2-root", str(self.ros2_root), "--dataset-root", str(self.root), *args]
             )
 
@@ -167,7 +167,7 @@ class PlaybackTests(unittest.TestCase):
         for name, message in (("ros2_jazzy", "Invalid ROS2 root"), ("ros2", "Cannot infer ROS_DISTRO")):
             args = ["--bag", str(self.bag), "--ros2-root", str(self.root / name)]
             with self.subTest(name), contextlib.redirect_stderr(io.StringIO()) as stderr:
-                self.assertEqual(play_and_rviz.main(args), 1)
+                self.assertEqual(replay_bag_rviz.main(args), 1)
                 self.assertIn(message, stderr.getvalue())
 
     def test_an_installation_without_its_python_is_explained(self):
@@ -265,7 +265,7 @@ class PlaybackTests(unittest.TestCase):
             process.poll.side_effect = lambda: 1
 
         checks = iter(range(100))
-        env = play_and_rviz.ros2env
+        env = replay_bag_rviz.ros2env
         frame = mock.Mock()
         with (
             mock.patch.object(env, "validate_ros2_root", return_value=(Path("python"), Path("ros2"))),
@@ -274,14 +274,14 @@ class PlaybackTests(unittest.TestCase):
             mock.patch.object(env, "terminate_owned_process", side_effect=stop),
             mock.patch.object(env.foundation, "terminate_owned_process", side_effect=stop),
             mock.patch.object(
-                play_and_rviz.subprocess, "Popen", side_effect=[frame, processes["player"]]
+                replay_bag_rviz.subprocess, "Popen", side_effect=[frame, processes["player"]]
             ) as self.start,
-            mock.patch.object(play_and_rviz, "VIEW_FOLDER", self.root / "views"),
+            mock.patch.object(replay_bag_rviz, "VIEW_FOLDER", self.root / "views"),
             contextlib.redirect_stdout(io.StringIO()) as output,
         ):
             args = ["--bag", str(self.bag), "--ros2-root", str(self.ros2_root), "--rviz"]
-            code = play_and_rviz.run(
-                play_and_rviz.parse_args(args),
+            code = replay_bag_rviz.run(
+                replay_bag_rviz.parse_args(args),
                 lambda: stop_after is not None and next(checks) >= stop_after,
             )
         return code, stopped, output.getvalue()
@@ -312,14 +312,14 @@ class PlaybackTests(unittest.TestCase):
         for player in ([None], [0]):
             with self.subTest(player):
                 code, stopped, output = self.play_in_window(player, [None], stop_after=3)
-                self.assertEqual(code, play_and_rviz.STOPPED)
+                self.assertEqual(code, replay_bag_rviz.STOPPED)
                 self.assertEqual("player" in stopped, player == [None])
                 self.assertIn("rviz", stopped)
                 self.assertNotIn("error", output)
 
     def test_stop_while_rviz_starts_does_not_start_playback(self):
         code, stopped, _ = self.play_in_window([None], [None], stop_after=0)
-        self.assertEqual((code, stopped), (play_and_rviz.STOPPED, ["rviz"]))
+        self.assertEqual((code, stopped), (replay_bag_rviz.STOPPED, ["rviz"]))
         self.start.assert_not_called()
 
     def test_an_interrupted_start_closes_rviz(self):
@@ -363,7 +363,7 @@ class PlaybackTests(unittest.TestCase):
 
     def test_the_player_runs_without_third_party_packages(self):
         result = subprocess.run(
-            [sys.executable, "-B", "-S", str(TOOL_ROOT / "play_and_rviz.py"), "--help"],
+            [sys.executable, "-B", "-S", str(TOOL_ROOT / "replay_bag_rviz.py"), "--help"],
             capture_output=True,
             text=True,
             check=False,

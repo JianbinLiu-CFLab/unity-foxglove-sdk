@@ -26,7 +26,11 @@
     <Compile Include="../ReplayPerformanceProtocol.cs" Link="ReplayPerformanceProtocol.cs" />
     <Compile Include="../FakePerformanceTransport.cs" Link="FakePerformanceTransport.cs" />
     <Compile Include="../../Unit/Fixtures/UnityEngineMathTypes.cs" Link="Fixtures/UnityEngineMathTypes.cs" />
-    <Compile Include="../Decomposed/**/*.cs" Link="Decomposed/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../PerformanceRunner.Fixtures.cs" Link="PerformanceRunner.Fixtures.cs" />
+    <Compile Include="../HighBandwidthScenarioRunner.cs" Link="HighBandwidthScenarioRunner.cs" />
+    <Compile Include="../PerformanceRunner.DataLoader.cs" Link="PerformanceRunner.DataLoader.cs" />
+    <Compile Include="../PerformanceRunner.Recording.cs" Link="PerformanceRunner.Recording.cs" />
+    <Compile Include="../SegmentedPerformanceTransport.cs" Link="SegmentedPerformanceTransport.cs" />
     <Compile Include="PerformanceMetricsTests.cs" />
     <Compile Include="ReplayPerformanceProtocolTests.cs" />
   </ItemGroup>

@@ -225,8 +225,8 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.validation.conformance.regression_checks.test_conformance_validators",
     "Scripts.validation.conformance.regression_checks.test_conformance_script_documentation",
     "Scripts.validation.conformance.regression_checks.test_run_conformance",
-    "Scripts.validation.source_decomposition.regression_checks.test_source_layout",
-    "Scripts.validation.source_decomposition.regression_checks.test_u2r2_protocol_limits",
+    "Scripts.validation.source_layout.regression_checks.test_source_layout",
+    "Scripts.validation.source_layout.regression_checks.test_u2r2_protocol_limits",
     "Scripts.performance.regression_checks.test_replay_benchmark",
     "Scripts.smoke.replay.regression_checks.test_deterministic_replay_acceptance",
 )

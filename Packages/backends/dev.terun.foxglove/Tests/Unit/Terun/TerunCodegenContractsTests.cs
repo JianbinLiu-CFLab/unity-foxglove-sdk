@@ -154,7 +154,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Fact]
         public void TestHarnessAndClosedSetContractsHold()
         {
-            var perfFixtures = ParseTree_S13("Packages/backends/dev.terun.foxglove/Tests/Performance/Decomposed/PerformanceRunner/ResolveElapsedMilliseconds.cs");
+            var perfFixtures = ParseTree_S13("Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.Fixtures.cs");
             Assert.NotNull(FindMethod_S13(perfFixtures, "IsValidDataLoaderFixture"));
 
             var indexed = FindMethod_S13(perfFixtures, "CreateDataLoaderIndexedFixture");
@@ -173,7 +173,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.Contains(direct.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "FileMode.Create");
 
-            var perfRecord = ParseTree_S13("Packages/backends/dev.terun.foxglove/Tests/Performance/Decomposed/PerformanceRunner/RunMcapRecord.cs");
+            var perfRecord = ParseTree_S13("Packages/backends/dev.terun.foxglove/Tests/Performance/PerformanceRunner.Recording.cs");
             Assert.Contains(perfRecord.DescendantNodes().OfType<LocalDeclarationStatementSyntax>(),
                 l => l.UsingKeyword.IsKind(SyntaxKind.UsingKeyword)
                     && l.Declaration.Variables.Any(v =>
