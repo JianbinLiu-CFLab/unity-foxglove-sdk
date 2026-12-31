@@ -154,7 +154,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     && b.Right.ToString() == "1");
 
             var capabilities = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeCapabilityModel.cs", R2fuEditorSymbols);
-            var capStrings = CollectStrings(capabilities);
+            var capabilityParser = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimeCapabilityParser.cs", R2fuEditorSymbols);
+            var capStrings = CollectStrings(capabilities).Concat(CollectStrings(capabilityParser)).ToList();
             RequireLiteralPresent(capStrings, "FastDDS (default)");
             RequireLiteralPresent(capStrings, "Zenoh (rmw_zenoh_cpp)");
 

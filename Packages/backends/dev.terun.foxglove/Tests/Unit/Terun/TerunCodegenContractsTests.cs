@@ -397,10 +397,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             var hubScanTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2SubscriptionHub.Scanning.cs", R2fuEditorSymbols);
             var hubBindTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2SubscriptionHub.Bindings.cs", R2fuEditorSymbols);
             var hubLifeTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2SubscriptionHub.Lifecycle.cs", R2fuEditorSymbols);
-            var hubIds = CollectIdentifiers(hubTree);
-            hubIds.UnionWith(CollectIdentifiers(hubScanTree));
-            hubIds.UnionWith(CollectIdentifiers(hubBindTree));
-            hubIds.UnionWith(CollectIdentifiers(hubLifeTree));
+            var hubCleanupTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2HostCleanupQueue.cs", R2fuEditorSymbols);
+            var hubAdmissionTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2SessionAdmissionState.cs", R2fuEditorSymbols);
+            var hubApplyTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2ApplyGates.cs", R2fuEditorSymbols);
+            var hubActivationTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2ContractActivation.cs", R2fuEditorSymbols);
+            var hubBindingsTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2HostBindings.cs", R2fuEditorSymbols);
+            var hubAllTrees = new[]
+            {
+                hubTree, hubScanTree, hubBindTree, hubLifeTree,
+                hubCleanupTree, hubAdmissionTree, hubApplyTree, hubActivationTree, hubBindingsTree,
+            };
+            var hubIds = new HashSet<string>(hubAllTrees.SelectMany(CollectIdentifiers));
+            var hubTypeNames = new HashSet<string>(hubAllTrees.SelectMany(CollectTypeNames));
             Assert.Contains("PauseForLifecycleWindow", CollectMethodNames(hubScanTree));
             var hubUpdate = FindMethod_S23(hubScanTree, "Update");
             var lifecyclePauseIf = hubUpdate.DescendantNodes().OfType<IfStatementSyntax>()
@@ -427,11 +435,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.True(pauseBodyStatements.Skip(pauseIndex + 1).Any(st => st is ReturnStatementSyntax),
                 "Lifecycle window guard must return after PauseForLifecycleWindow().");
             Assert.DoesNotContain("BeginShutdown", CollectIdentifiers(lifecyclePauseIf.Statement));
-            Assert.Contains("TerunRos2NativeRuntimeAdmission", CollectTypeNames(hubTree));
+            Assert.Contains("TerunRos2NativeRuntimeAdmission", hubTypeNames);
             Assert.Contains("ReadGeneration", hubIds);
             Assert.Contains("GetDiagnosticSnapshots", CollectMethodNames(hubTree));
             Assert.Contains("TerunRos2SourceDiscovery", hubIds);
-            foreach (var tree in new[] { hubTree, hubScanTree, hubBindTree, hubLifeTree })
+            foreach (var tree in hubAllTrees)
             {
                 Assert.DoesNotContain(tree.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                     m => m.Expression.ToString() == "exception" && m.Name.Identifier.ValueText == "Message");
@@ -462,7 +470,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                     && a.Left.ToString() == "Application.quitting"
                     && a.Right.ToString() == "OnApplicationQuitting");
 
-            var admission = hubTree.DescendantNodes().OfType<ClassDeclarationSyntax>()
+            var admission = hubAdmissionTree.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .First(c => c.Identifier.ValueText == "TerunRos2NativeRuntimeAdmission");
             var canUse = FindMethod_S23(admission, "CanUseNativeRuntimeNow");
             Assert.Contains("CanInitializeNativeRuntimeForBridge", CollectIdentifiers(canUse));
@@ -498,14 +506,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.Contains(registerCall.ArgumentList.Arguments, a => a.Expression.ToString() == "callback");
 
             var diagTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2SubscriptionDiagnostics.cs", R2fuEditorSymbols);
-            var diagTypes = CollectTypeNames(diagTree);
+            var diagAcceptTree = ParseTree_S23(nativeRoot + "Terun/TerunRos2SubscriptionAcceptanceDiagnostics.cs", R2fuEditorSymbols);
+            var diagTypes = new HashSet<string>(CollectTypeNames(diagTree).Concat(CollectTypeNames(diagAcceptTree)));
             Assert.Contains("TerunRos2SubscriptionDiagnosticSnapshot", diagTypes);
             Assert.Contains("TerunRos2SubscriptionRuntimeDiagnostics", diagTypes);
             Assert.Contains("TerunRos2SubscriptionAcceptanceSnapshot", diagTypes);
             Assert.Contains("TerunRos2AcceptanceAttemptSnapshot", diagTypes);
             Assert.Contains("TerunRos2SubscriptionAcceptanceDiagnostics", diagTypes);
-            var diagMethods = CollectMethodNames(diagTree);
-            Assert.Contains("IsSingleApplyLatestWinsComplete", CollectPropertyNames(diagTree));
+            var diagMethods = new HashSet<string>(CollectMethodNames(diagTree).Concat(CollectMethodNames(diagAcceptTree)));
+            Assert.Contains("IsSingleApplyLatestWinsComplete", CollectPropertyNames(diagTree).Concat(CollectPropertyNames(diagAcceptTree)));
             foreach (var m in new[]
             {
                 "GetSnapshots",

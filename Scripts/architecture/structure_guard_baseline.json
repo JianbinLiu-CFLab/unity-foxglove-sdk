@@ -6,7 +6,6 @@
     "Packages/ros2/dev.terun.ros2.bridge|Unity2Foxglove.Ros2Bridge.Editor|TerunBridgeSourceEmitter": 2078,
     "Packages/ros2/dev.terun.ros2.bridge|Unity2Foxglove.Ros2Bridge.Tests.Unit.Protocol|U2R2ProtocolAuthorityTests": 3755,
     "Packages/ros2/dev.terun.ros2.bridge|Unity2Foxglove.Ros2Bridge|Ros2BridgeWorkerLease": 2479,
-    "Packages/ros2/dev.terun.ros2.native|Unity2Foxglove.Ros2ForUnity.Native|TerunRos2SubscriptionHub": 2122,
     "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.Components|FoxgloveManager": 5454,
     "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.Core|FoxgloveSession": 2741,
     "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.Editor|FoxgloveManagerEditor": 2740,
