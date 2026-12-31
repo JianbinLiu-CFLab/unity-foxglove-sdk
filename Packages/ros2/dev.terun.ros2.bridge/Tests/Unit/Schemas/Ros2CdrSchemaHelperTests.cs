@@ -405,12 +405,12 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
             Assert.Equal((ushort)0, BitConverter.ToUInt16(wire, 6));
             var hLen = checked((int)BitConverter.ToUInt32(wire, 8));
             var pLen = checked((int)BitConverter.ToUInt32(wire, 12));
-            Assert.Equal(frame.Payload.Length, pLen);
+            Assert.Equal(frame.PayloadMemory.Length, pLen);
             var hJson = JObject.Parse(Encoding.UTF8.GetString(wire, 16, hLen));
             Assert.Equal("publish", hJson["op"]?.ToString());
             Assert.Equal("/unity/tf", hJson["topic"]?.ToString());
             Assert.Equal(7UL, hJson["sequence"]?.Value<ulong>());
-            Assert.Equal(frame.Payload, wire.Skip(16 + hLen).ToArray());
+            Assert.Equal(frame.PayloadMemory.ToArray(), wire.Skip(16 + hLen).ToArray());
 
             Assert.Throws<ArgumentException>(() => new Ros2BridgeFrame("unity/tf", "foxglove_msgs/msg/FrameTransform", "cdr", 1, 1, new byte[] { 1 }));
             Assert.Throws<ArgumentException>(() => new Ros2BridgeFrame("/unity/tf", "foxglove_msgs/msg/Missing", "cdr", 1, 1, new byte[] { 1 }));
@@ -453,7 +453,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
                 }
                 var received = serverTask.GetAwaiter().GetResult();
                 Assert.Equal("/unity/tf", received.Topic);
-                Assert.Equal(frame.Payload, received.Payload);
+                Assert.Equal(frame.PayloadMemory.ToArray(), received.PayloadMemory.ToArray());
             }
 
             var fakeSink = new FakeBridgeSink();

@@ -67,7 +67,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
 
                         var logger = new CaptureLogger();
                         var controller = new ReplayController(logger, null, null);
-                        controller.Enable(unfinalized, playbackClock: null, recordingEnabled: false);
+                        controller.Enable(unfinalized, SchemaIdentityMode.Strict);
                         Assert.False(controller.IsEnabled);
                         Assert.Contains(Path.GetFileName(unfinalized), logger.LastError);
                         Assert.Contains("not finalized", logger.LastError);

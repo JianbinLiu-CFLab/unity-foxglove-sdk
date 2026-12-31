@@ -196,7 +196,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                         using (var recorder = new RecordingController(new CaptureLogger()))
                         {
                             recorder.Enable(recordingPath);
-                            recorder.AttachToSession(new PlaybackClock(new FixedClock(123)), parameters, session);
+                            recorder.AttachToSession(parameters, session);
                             recorder.DetachFromSession();
                         }
 
@@ -221,24 +221,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                         WriteMetadataMcap(missingPath, null);
 
                         var matchLogger = new CaptureLogger();
-                        using (var match = new ReplayController(matchLogger))
+                        using (var match = new ReplayController(matchLogger, null, null))
                         {
-                            match.Enable(matchingPath, new PlaybackClock(new FixedClock(0)), recordingEnabled: false);
+                            match.Enable(matchingPath, SchemaIdentityMode.Strict);
                             Assert.True(match.IsEnabled && string.IsNullOrEmpty(matchLogger.LastError));
                         }
 
                         var mismatchLogger = new CaptureLogger();
-                        using (var blocked = new ReplayController(mismatchLogger))
+                        using (var blocked = new ReplayController(mismatchLogger, null, null))
                         {
-                            blocked.Enable(mismatchPath, new PlaybackClock(new FixedClock(0)), recordingEnabled: false);
+                            blocked.Enable(mismatchPath, SchemaIdentityMode.Strict);
                             Assert.False(blocked.IsEnabled);
                             Assert.True(blocked.LastEnableBlockedBySchemaMismatch);
                         }
 
                         var missingLogger = new CaptureLogger();
-                        using (var warned = new ReplayController(missingLogger))
+                        using (var warned = new ReplayController(missingLogger, null, null))
                         {
-                            warned.Enable(missingPath, new PlaybackClock(new FixedClock(0)), recordingEnabled: false);
+                            warned.Enable(missingPath, SchemaIdentityMode.Strict);
                             Assert.True(warned.IsEnabled);
                             Assert.Contains("does not contain Terun schema metadata", missingLogger.LastWarning, StringComparison.Ordinal);
                         }

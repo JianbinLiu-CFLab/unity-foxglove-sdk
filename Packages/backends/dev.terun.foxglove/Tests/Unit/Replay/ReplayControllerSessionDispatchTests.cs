@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
 
                 using var transport = new BlockingTransport();
                 using var session = new FoxgloveSession("replay-session-switch", transport);
-                using var controller = new ReplayController(new ConsoleLogger());
+                using var controller = new ReplayController(new ConsoleLogger(), null, null);
                 var observed = new List<ReplayMessageContext>();
                 controller.OnReplayMessageContext += observed.Add;
                 controller.Enable(originalPath, SchemaIdentityMode.Off);
