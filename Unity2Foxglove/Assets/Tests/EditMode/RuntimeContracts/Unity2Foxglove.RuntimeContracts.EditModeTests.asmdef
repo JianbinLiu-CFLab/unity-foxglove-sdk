@@ -5,6 +5,7 @@
     "Unity.FoxgloveSDK",
     "Unity.FoxgloveSDK.Editor",
     "Unity.FoxgloveSDK.Proto",
+    "Unity.FoxgloveSDK.Proto.Generated",
     "Unity.FoxgloveSDK.Sensors",
     "Unity2Foxglove.Ros2Bridge",
     "Unity2Foxglove.Ros2Bridge.Generated",
@@ -19,7 +20,8 @@
   "overrideReferences": true,
   "precompiledReferences": [
     "nunit.framework.dll",
-    "Newtonsoft.Json.dll"
+    "Newtonsoft.Json.dll",
+    "Google.Protobuf.dll"
   ],
   "autoReferenced": false,
   "defineConstraints": [

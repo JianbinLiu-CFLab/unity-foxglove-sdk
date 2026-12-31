@@ -19,28 +19,6 @@ using UnityEngine;
 
 namespace Unity2Foxglove.Ros2Bridge
 {
-    internal static class Ros2BridgeOrdinaryLogicalSchema
-    {
-        internal static bool Matches(
-            string logicalSchemaName,
-            IMessage message)
-        {
-            if (message == null)
-                return false;
-
-            var clrTypeName = message.GetType().FullName ?? string.Empty;
-            var descriptorName = message.Descriptor?.FullName ?? string.Empty;
-            return string.Equals(
-                       logicalSchemaName,
-                       clrTypeName,
-                       StringComparison.Ordinal)
-                   || string.Equals(
-                       logicalSchemaName,
-                       descriptorName,
-                       StringComparison.Ordinal);
-        }
-    }
-
 #if UNITY_5_3_OR_NEWER
     /// <summary>
     /// Optional same-GameObject companion that contributes the ROS 2 Bridge
@@ -270,7 +248,7 @@ namespace Unity2Foxglove.Ros2Bridge
             contribution = new TerunTransportSchemaContribution(
                 ProviderId + "/" + schema.SchemaName,
                 schema.SchemaName,
-                Ros2BridgeMcapCodecs.SchemaEncoding,
+                Ros2BridgeMessageCodec.SchemaEncoding,
                 System.Text.Encoding.UTF8.GetBytes(schema.Content));
             reason = string.Empty;
             return true;
@@ -302,7 +280,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
         public IMcapMessageDecoderFactory CreateFactory()
             => new CompositeMcapDecoderFactory(
-                Ros2BridgeMcapCodecs.CreateFactories());
+                Ros2BridgeMessageCodec.CreateMcapDecoderFactories());
 
         private void ResolveManager()
         {

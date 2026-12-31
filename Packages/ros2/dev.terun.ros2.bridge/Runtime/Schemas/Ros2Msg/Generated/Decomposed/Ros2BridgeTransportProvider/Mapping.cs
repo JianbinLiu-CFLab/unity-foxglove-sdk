@@ -28,7 +28,7 @@ namespace Unity2Foxglove.Ros2Bridge
             => valueType == typeof(SensorCompressedImageFrame)
                || valueType == typeof(SensorCameraInfoFrame)
                || valueType == typeof(PackedPointCloudFrame)
-               || Ros2CdrSerializerRegistry.TryGetByClrType(valueType, out _);
+               || Ros2BridgeMessageCodec.SupportsProtobufType(valueType);
 
         private static bool TryMapOrdinary(
             in TerunOrdinaryPayloadRequest request,
@@ -108,35 +108,18 @@ namespace Unity2Foxglove.Ros2Bridge
             }
             else if (request.Value is IMessage message)
             {
-                var descriptorName = message.Descriptor?.FullName ?? string.Empty;
-                if (!Ros2CdrSerializerRegistry.TryGetByClrType(
-                        message.GetType(),
-                        out var serializer))
-                {
-                    contribution = default;
-                    reason = "ROS2 Bridge has no ordinary mapping for protobuf schema '"
-                             + descriptorName
-                             + "'.";
-                    return false;
-                }
-
-                if (!Ros2BridgeOrdinaryLogicalSchema.Matches(
+                if (!Ros2BridgeMessageCodec.TryEncodeProtobuf(
                         request.LogicalSchemaName,
-                        message))
+                        message,
+                        out schemaName,
+                        out var encodedPayload,
+                        out reason))
                 {
                     contribution = default;
-                    reason = "Logical schema '"
-                             + request.LogicalSchemaName
-                             + "' does not match protobuf CLR type '"
-                             + serializer.ClrType.FullName
-                             + "' or descriptor '"
-                             + descriptorName
-                             + "'.";
                     return false;
                 }
 
-                schemaName = serializer.SchemaName;
-                payload = serializer.Serialize(message);
+                payload = encodedPayload;
             }
             else
             {
@@ -150,8 +133,8 @@ namespace Unity2Foxglove.Ros2Bridge
             contribution = new TerunOrdinaryPayloadContribution(
                 schemaName,
                 payload,
-                Ros2BridgeMcapCodecs.MessageEncoding,
-                Ros2BridgeMcapCodecs.SchemaEncoding);
+                Ros2BridgeMessageCodec.MessageEncoding,
+                Ros2BridgeMessageCodec.SchemaEncoding);
             reason = string.Empty;
             return true;
         }

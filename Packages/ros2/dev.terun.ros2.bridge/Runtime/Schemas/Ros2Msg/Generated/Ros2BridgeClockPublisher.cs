@@ -55,7 +55,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 unixNanoseconds,
                 ++_sequence,
                 TerunDeliveryPolicy.ProviderDefault,
-                Ros2BridgeMcapCodecs.MessageEncoding);
+                Ros2BridgeMessageCodec.MessageEncoding);
             var result = provider.PublishClock(in route, ref _claim);
             switch (result.State)
             {
