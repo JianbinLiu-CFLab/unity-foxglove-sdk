@@ -9,5 +9,13 @@
     "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.Broadcast.cs",
     "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.Encoding.cs"
   ],
-  "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TransportEvents.cs": "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.TransportEvents.cs"
+  "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TransportEvents.cs": "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.TransportEvents.cs",
+  "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeRuntime.cs": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.cs",
+  "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeWorkerLease/ConnectionHandshake.cs": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Handshake.cs",
+  "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeWorkerLease/DisposalAndDiagnostics.cs": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Disposal.cs",
+  "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeWorkerLease/PreparationFlow.cs": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Preparation.cs",
+  "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeWorkerLease/Retirement.cs": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Retirement.cs",
+  "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Control.cs",
+  "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeWorkerLease/ValueTypes.cs": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.ValueTypes.cs",
+  "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs": "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.WorkerLoop.cs"
 }
