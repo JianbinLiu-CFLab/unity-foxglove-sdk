@@ -464,9 +464,7 @@ print('OK')
                     "ros2", "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
-                    "Terun",
-                    "Decomposed",
-                    "TerunRos2SubscriptionHub");
+                    "Terun");
                 try
                 {
                     File.WriteAllText(
@@ -496,8 +494,6 @@ print('OK')
                     "Runtime",
                     "Native",
                     "Terun",
-                    "Decomposed",
-                    "TerunRos2SubscriptionHub",
                     "TerunRos2SubscriptionHub.Bindings.cs");
                 try
                 {
@@ -523,7 +519,6 @@ print('OK')
                     "Runtime",
                     "Native",
                     "Terun",
-                    "Decomposed",
                     "TerunRos2SubscriptionBinding");
                 try
                 {
@@ -550,7 +545,7 @@ print('OK')
                 Assert.True(helperRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                     .Any(m => m.Identifier.ValueText == "TrimFragment"));
                 Assert.True(helperRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
-                    .Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression) && lit.Token.ValueText == "Decomposed"));
+                    .Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression) && lit.Token.ValueText == "TerunRos2SubscriptionHub.*.cs"));
 
             }
             [Fact]
