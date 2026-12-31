@@ -409,7 +409,7 @@ def main() -> int:
             # filesystem fixture operations.  On synced Windows checkouts it
             # legitimately exceeds the generic 600-second command deadline;
             # the enclosing Phase186 job already has no wall-clock timeout.
-            slow_provenance = module == "Scripts.smoke.terun.regression_checks.test_phase186_provenance"
+            slow_provenance = module == "Scripts.smoke.terun.regression_checks.test_ros2_bridge_provenance"
             results["phase186-" + module.rsplit(".", 1)[-1]] = run(
                 [sys.executable, "-m", "unittest", module],
                 "Phase186 " + label + " regressions",

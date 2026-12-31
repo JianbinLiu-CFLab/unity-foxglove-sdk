@@ -875,7 +875,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_and_timeline_script_contracts";
 
-        private const string ScriptTestSha256 = "a4f0902041fe00f3f228799eb23c14f9e7e966ac50b9ddca4cae1d329ea99678";
+        private const string ScriptTestSha256 = "b0f961940903734e1d41524e2a3156cf817eafa6233e76313f10a6f921d4beb9";
 
         private static void VerifyScriptContractPin()
         {

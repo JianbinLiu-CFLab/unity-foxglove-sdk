@@ -36,7 +36,7 @@ last error:
 ## Helper Command
 
 ```text
-python Scripts\smoke\ros2\phase132_standard_messages_acceptance.py --ros2-root ros2-windows\ros2_jazzy
+python Scripts\smoke\ros2\standard_messages_acceptance.py --ros2-root ros2-windows\ros2_jazzy
 ```
 
 ## Topic Evidence

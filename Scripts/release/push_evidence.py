@@ -62,15 +62,37 @@ def _run_job_passed(repository: str, run_id: int, job_names: list[str]) -> bool:
     return any(item["name"] in job_names and item["conclusion"] == "success" for item in jobs)
 
 
+def _job_outcomes_verdict(repository: str, run_id: int, job_names: list[str]) -> str:
+    """Classify one cancelled run's target jobs as pass, fallback, or fail."""
+    jobs = _github_api(f"repos/{repository}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
+    conclusions = [item.get("conclusion") for item in jobs if item.get("name") in job_names]
+    if not conclusions:
+        return "fallback"
+    if all(value in {"cancelled", "skipped"} for value in conclusions):
+        return "fallback"
+    if "success" in conclusions and all(value in {"success", "cancelled", "skipped"} for value in conclusions):
+        return "pass"
+    return "fail"
+
+
 def _job_passed(repository: str, workflow: str, job_names: list[str], head: str) -> bool:
-    """Return whether an expected job succeeded in the newest pull request run for this head."""
+    """Return whether an expected job succeeded without a newer failure on the same head."""
     runs = _github_api(
         f"repos/{repository}/actions/workflows/{workflow}/runs"
-        f"?head_sha={head}&event=pull_request&per_page=1"
+        f"?head_sha={head}&event=pull_request&per_page=20"
     )["workflow_runs"]
-    if not runs:
-        return False
-    return _run_job_passed(repository, runs[0]["id"], job_names)
+    for run in runs:
+        if not isinstance(run, dict):
+            return False
+        if run.get("status") is not None and run.get("status") != "completed":
+            return False
+        if run.get("conclusion") == "cancelled":
+            verdict = _job_outcomes_verdict(repository, run["id"], job_names)
+            if verdict == "fallback":
+                continue
+            return verdict == "pass"
+        return _run_job_passed(repository, run["id"], job_names)
+    return False
 
 
 def _is_strict_ancestor(candidate: str, current_head: str) -> bool:

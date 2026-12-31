@@ -52,7 +52,7 @@ Repository maintainers can also run the automated Windows acceptance helpers doc
 
 ## PASS Criteria
 
-- `/tf` and `/points` each have a publisher endpoint from `unity2foxglove_phase129_pointcloud2`.
+- `/tf` and `/points` each have a publisher endpoint from `unity2foxglove_pointcloud2`.
 - `/tf` echo contains `map`, `base_link`, and `point_cloud_sensor`.
 - `/points` echo contains `frame_id: point_cloud_sensor`, `height: 1`, `width: 1000`, non-empty fields, and non-empty data.
 - RViz2 shows the TF tree and receives the PointCloud2 display without persistent fixed-frame, missing-transform, stale-transform, or extrapolation errors.

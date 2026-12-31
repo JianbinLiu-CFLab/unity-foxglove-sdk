@@ -35,10 +35,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void PermanentOptionalCiAndProjectContractsHold()
         {
-            const string inboundRegression = "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_inbound_acceptance";
-            const string playerHostRegression = "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_player_host";
-            const string matrixProfilesRegression = "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_matrix_profiles";
-            const string zenohTopologyRegression = "Scripts.smoke.ros2.regression_checks.test_phase179_zenoh_topology";
+            const string inboundRegression = "Scripts.smoke.ros2.regression_checks.test_terun_ros2_inbound_acceptance";
+            const string playerHostRegression = "Scripts.smoke.ros2.regression_checks.test_terun_ros2_player_host";
+            const string matrixProfilesRegression = "Scripts.smoke.ros2.regression_checks.test_terun_ros2_matrix_profiles";
+            const string zenohTopologyRegression = "Scripts.smoke.ros2.regression_checks.test_zenoh_topology";
 
             var runCiModules = R1P179InspectPythonScriptOrPackage("Scripts/release/run_ci.py");
             Assert.NotEmpty(runCiModules);

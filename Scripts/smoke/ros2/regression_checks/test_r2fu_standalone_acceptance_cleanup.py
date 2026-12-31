@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-SOURCE = ROOT / "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase106Ros2ForUnityAcceptance.cs"
+SOURCE = ROOT / "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityStandaloneAcceptance.cs"
 
 class Phase106CleanupTests(unittest.TestCase):
     """Validate Phase106 cleanup ownership and retry behavior."""

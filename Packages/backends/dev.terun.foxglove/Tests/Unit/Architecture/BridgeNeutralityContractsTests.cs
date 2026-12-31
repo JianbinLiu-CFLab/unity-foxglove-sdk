@@ -416,7 +416,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             "Scripts/smoke/ros2/regression_checks/test_ros2_smoke_rviz_and_bridge_script_contracts.py";
 
         private const string SmokeScriptSha256 =
-            "5285c917315612359fa64d917b269a9e9ebb8c4b3139c06e246c6bdce9e25b67";
+            "6ad5b09368c4d88dccab8ee212a1e18ae079c2748ac62d65b5e3e8963a898efc";
 
         private static void AssertPinnedScriptHash()
         {

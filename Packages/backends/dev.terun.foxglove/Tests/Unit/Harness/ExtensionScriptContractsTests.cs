@@ -58,9 +58,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 import ast, pathlib, sys
 repo = pathlib.Path(sys.argv[1])
 
-probe_tree = ast.parse((repo / 'Scripts/smoke/websocket/phase176_terun_publish_panel_probe.py').read_text(encoding='utf-8'))
+probe_tree = ast.parse((repo / 'Scripts/smoke/websocket/terun_publish_panel_probe.py').read_text(encoding='utf-8'))
 assert any(
-    isinstance(n, ast.ImportFrom) and n.module == 'phase175_protobuf_inbound_publish'
+    isinstance(n, ast.ImportFrom) and n.module == 'protobuf_inbound_publish'
     and any(a.name == 'main' and a.asname == 'phase175_main' for a in n.names)
     for n in probe_tree.body
 )
@@ -126,7 +126,7 @@ print('OK')
                 new[] { "fetchUnityState", "suppressForwardUntilMs" });
 
             var smokeMod = StructuredConfigContract.InspectPythonModule(
-                "Scripts/smoke/replay/phase139d_unity_cursor_bridge_acceptance.py");
+                "Scripts/smoke/replay/unity_cursor_bridge_acceptance.py");
             foreach (var forbidden in new[] { "supports_unity_to_foxglove_follow", "polls_unity_state_without_echo" })
             {
                 Assert.DoesNotContain(smokeMod.Functions, f => string.Equals(f.Name, forbidden, StringComparison.Ordinal));

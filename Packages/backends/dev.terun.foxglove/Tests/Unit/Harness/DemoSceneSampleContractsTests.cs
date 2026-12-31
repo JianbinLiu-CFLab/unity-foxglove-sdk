@@ -49,10 +49,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(smokeRoots, "QualityOfServiceProfile");
             R1P130AssertNoTokenOrLiteral(smokeRoots, "QualityOfServiceProfile", StringComparison.Ordinal);
 
-            var acceptModules = R1P130InspectPythonScriptOrPackage("Scripts/smoke/ros2/phase130_markerarray_acceptance.py");
+            var acceptModules = R1P130InspectPythonScriptOrPackage("Scripts/smoke/ros2/markerarray_acceptance.py");
             Assert.NotEmpty(acceptModules);
             R1P130AssertPhase130PythonHelperAvoidsForcedSubnetAndRos2RunRviz2(
-                "Scripts/smoke/ros2/phase130_markerarray_acceptance.py");
+                "Scripts/smoke/ros2/markerarray_acceptance.py");
 
             var optionalReadme = MarkdownContractDocument.LoadRepositoryFile(OptionalPackage + "/README.md");
             var optionalLines = R1P130AllDocLines(optionalReadme);
@@ -85,7 +85,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var scriptsReadmeLines = R1P130AllDocLines(MarkdownContractDocument.LoadRepositoryFile("Scripts/README.md"));
             foreach (var token in new[]
             {
-                "python Scripts\\smoke\\ros2\\phase130_markerarray_acceptance.py",
+                "python Scripts\\smoke\\ros2\\markerarray_acceptance.py",
                 "--ros2-root ros2-windows\\ros2_jazzy",
                 "--rviz-config",
             })

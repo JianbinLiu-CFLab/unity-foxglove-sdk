@@ -511,7 +511,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
                 + "        if payload.get('op') != 'subscribe' or len(subs) != 1 or subs[0].get('channelId') != expected_id or subs[0].get('id') != 77:\n"
                 + "            sys.exit('RUN_SUBSCRIBE_PAYLOAD_MISMATCH:' + str(payload))\n"
                 + "asyncio.run(_verify_tf_behavior())\n"
-                + "mcap_mods = load_pkg('Scripts/smoke/mcap/phase34_attachment_mcap.py')\n"
+                + "mcap_mods = load_pkg('Scripts/smoke/mcap/attachment_mcap.py')\n"
                 + "if len(mcap_mods) < 2: sys.exit('MISSING_MCAP_PKG_SECTIONS:' + str(len(mcap_mods)))\n"
                 + "for f, t in mcap_mods:\n"
                 + "    hit = find_forbidden_ident(t, {'MESSAGE_RECORD_OFFSET_IN_CHUNK', 'NONZERO_CRC_SENTINEL', 'SUMMARY_OFFSET_ENTRY_COUNT'})\n"
@@ -533,11 +533,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
                 + "        elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div):\n"
                 + "            if isinstance(n.left, ast.Name) and n.left.id == 'repo_root' and isinstance(n.right, ast.Constant) and n.right.value == 'Developer':\n"
                 + "                sys.exit('FORBIDDEN_DEVELOPER_EVIDENCE_PATH')\n"
-                + "for f, t in load_pkg('Scripts/smoke/ros2/launch_phase128_rviz2.py'):\n"
+                + "for f, t in load_pkg('Scripts/smoke/ros2/launch_rviz2_tf_laserscan.py'):\n"
                 + "    for n in ast.walk(t):\n"
                 + "        if isinstance(n, ast.FunctionDef) and n.name == 'build_rviz_env': sys.exit('FORBIDDEN_BUILD_RVIZ_ENV')\n"
                 + "        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == 'subprocess' and n.attr == 'Popen': sys.exit('FORBIDDEN_SUBPROCESS_POPEN')\n"
-                + "for rel in ('Scripts/smoke/ros2/phase130_markerarray_acceptance.py', 'Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py'):\n"
+                + "for rel in ('Scripts/smoke/ros2/markerarray_acceptance.py', 'Scripts/smoke/ros2/standard_visualization_acceptance.py'):\n"
                 + "    for f, t in load_pkg(rel):\n"
                 + "        for n in ast.walk(t):\n"
                 + "            if isinstance(n, ast.Compare) and isinstance(n.left, ast.Constant) and n.left.value == 'action: 3' and any(isinstance(op, ast.In) for op in n.ops):\n"
@@ -699,7 +699,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
 
         private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_and_timeline_script_contracts";
 
-        private const string ScriptTestSha256 = "a4f0902041fe00f3f228799eb23c14f9e7e966ac50b9ddca4cae1d329ea99678";
+        private const string ScriptTestSha256 = "b0f961940903734e1d41524e2a3156cf817eafa6233e76313f10a6f921d4beb9";
 
         private static void VerifyScriptContractPin()
         {

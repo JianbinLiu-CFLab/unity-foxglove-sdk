@@ -90,7 +90,7 @@ class PackagePlatformBoundaryTests:
         self.assertEqual([], offenders)
 
         negative_guards = {
-            "Phase179TerunRos2NativeSubscribeAcceptance.cs": "#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))",
+            "TerunRos2NativeSubscribeAcceptance.cs": "#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))",
             "TerunCustomRos2InterfaceAcceptance.cs": "#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && TERUN_CUSTOM_ROS2_INTERFACES && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))",
         }
         for name, guard in negative_guards.items():
@@ -113,8 +113,8 @@ class PackagePlatformBoundaryTests:
 
         phase181 = (assets / "Scripts" / "ManualAcceptance" / "TerunCustomRos2InterfaceAcceptance.cs").read_text(encoding="utf-8")
         phase181_sample = next((assets / "Samples").rglob("TerunCustomRos2InterfaceSample.cs")).read_text(encoding="utf-8")
-        phase184 = (assets / "Scripts" / "ManualAcceptance" / "Phase184TerunProfileAcceptance.cs").read_text(encoding="utf-8")
-        phase184_builder = (assets / "Editor" / "ManualAcceptance" / "Phase184TerunProfileAcceptanceBuilder.cs").read_text(encoding="utf-8")
+        phase184 = (assets / "Scripts" / "ManualAcceptance" / "TerunProfileAcceptance" / "TerunProfileAcceptance.cs").read_text(encoding="utf-8")
+        phase184_builder = (assets / "Editor" / "ManualAcceptance" / "TerunProfileAcceptanceBuilder.cs").read_text(encoding="utf-8")
 
         self.assertIn(
             "#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)\n"
@@ -133,7 +133,7 @@ class PackagePlatformBoundaryTests:
         self.assertIn("NativeTransportId", phase181)
         self.assertIn("NativeTransportId", phase181_sample)
         self.assertIn("public const string NativeTransportId", phase184)
-        self.assertIn("Phase184TerunProfileAcceptance.NativeTransportId", phase184_builder)
+        self.assertIn("TerunProfileAcceptance.NativeTransportId", phase184_builder)
 
     def test_ros2_runtime_assemblies_require_a_windows_symbol(self) -> None:
         """Win64 ROS2 assemblies must not compile in a non-Windows Editor."""

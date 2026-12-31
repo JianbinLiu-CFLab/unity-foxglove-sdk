@@ -217,7 +217,7 @@ namespace Probe
                 "import ast, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + PythonAstProbeHelpers.B1dBuildPythonFacadeAstHelpers()
-                + "p127 = [root / 'Scripts/smoke/ros2/phase127_r2fu_real_project_acceptance.py']\n"
+                + "p127 = [root / 'Scripts/smoke/ros2/r2fu_real_project_acceptance.py']\n"
                 + "fn_wait = find_unique_func(p127, 'wait_for_subscription')\n"
                 + "fn_echo = find_unique_func(p127, 'echo_unity_tick')\n"
                 + "def has_sleep2(fn):\n"
@@ -315,7 +315,7 @@ namespace Probe
 
         private const string R2fuSelectionPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs";
 
-        private const string Phase127SmokePath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs";
+        private const string Phase127SmokePath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs";
 
         private static void B1dSsAssertNoNamespaceUsing(IEnumerable<CompilationUnitSyntax> roots, string ns)
         {

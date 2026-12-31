@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[4]
-CONTEXT = ROOT / "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContext.cs"
+CONTEXT = ROOT / "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityLocalFacadeContext.cs"
 
 
 class I10Phase109CleanupTests(unittest.TestCase):
@@ -57,7 +57,7 @@ class I10Phase109CleanupTests(unittest.TestCase):
         )
 
         node = re.search(
-            r"private sealed class Phase109Ros2ForUnityNode.*?public void Dispose\(\).*?\n    }\n\n    private interface",
+            r"private sealed class LocalFacadeRos2Node.*?public void Dispose\(\).*?\n    }\n\n    private interface",
             source,
             re.DOTALL,
         )

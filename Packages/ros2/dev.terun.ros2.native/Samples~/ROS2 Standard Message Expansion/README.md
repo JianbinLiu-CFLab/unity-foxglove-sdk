@@ -94,6 +94,6 @@ Repository maintainers can also run the automated Windows acceptance helper docu
 
 ## PASS Criteria
 
-- `/camera/camera_info`, `/camera/image_raw`, `/imu/data`, `/odom`, `/pose`, and `/fix` each have a publisher endpoint from `unity2foxglove_phase132_standard_messages`.
+- `/camera/camera_info`, `/camera/image_raw`, `/imu/data`, `/odom`, `/pose`, and `/fix` each have a publisher endpoint from `unity2foxglove_standard_messages`.
 - Echo checks decode representative messages and validate non-zero defaults such as CameraInfo focal terms, IMU gravity/orientation, Odometry orientation, and NavSatFix coordinates.
 - Image echo is not truncated and contains the expected `32x24 rgb8` payload.

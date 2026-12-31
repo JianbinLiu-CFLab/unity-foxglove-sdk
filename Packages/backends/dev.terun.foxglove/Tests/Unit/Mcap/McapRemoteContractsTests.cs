@@ -46,9 +46,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             using (var smokeDoc = PythonAstProbeHelpers.B1aCiRunPythonReport(Phase139SmokeAstScript))
             {
                 Assert.False(smokeDoc.RootElement.GetProperty("has_legacy_topic").GetBoolean(),
-                    "phase139_e2e_integration_smoke must not default to legacy /scan, /points, or /markers topics.");
+                    "e2e_integration_smoke must not default to legacy /scan, /points, or /markers topics.");
                 Assert.False(smokeDoc.RootElement.GetProperty("has_phase102").GetBoolean(),
-                    "phase139_e2e_integration_smoke must not reference obsolete Phase 102 backend.");
+                    "e2e_integration_smoke must not reference obsolete Phase 102 backend.");
             }
         }
 
@@ -164,7 +164,7 @@ print('OK')
         private const string Phase139SmokeAstScript =
             "import ast, json, pathlib, sys\n"
             + "root = pathlib.Path(sys.argv[1])\n"
-            + "p = root / 'Scripts/smoke/replay/phase139_e2e_integration_smoke.py'\n"
+            + "p = root / 'Scripts/smoke/replay/e2e_integration_smoke.py'\n"
             + "files = [p] + sorted((p.parent / p.stem).rglob('*.py'))\n"
             + "forbidden_topics = {'/scan', '/points', '/markers'}\n"
             + "has_legacy_topic = False\n"

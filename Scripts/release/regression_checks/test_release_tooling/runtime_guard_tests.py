@@ -18,11 +18,11 @@ class _RuntimeGuardTests:
     def test_maintained_ci_dispatches_phase185_and_phase186_manual_regressions(self) -> None:
         """Maintained CI must execute the standalone Phase185 and Phase186-H suites."""
         self.assertIn(
-            "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
+            "Scripts.smoke.terun.regression_checks.test_terun_messagepack_probe",
             self.run_ci.PACKAGE_LANE_REGRESSION_MODULES,
         )
         self.assertIn(
-            "Scripts.smoke.terun.regression_checks.test_phase186_bridge_manual",
+            "Scripts.smoke.terun.regression_checks.test_ros2_bridge_manual",
             self.run_ci.PACKAGE_LANE_REGRESSION_MODULES,
         )
 
@@ -92,7 +92,7 @@ class _RuntimeGuardTests:
 
     def test_phase162_bounded_runner_does_not_turn_timeout_into_success(self) -> None:
         """A timed-out ROS2 helper must return a nonzero status even if the child lingers."""
-        facade = ROOT / "Scripts" / "smoke" / "ros2" / "phase162_lyrical_zenoh_player_smoke.py"
+        facade = ROOT / "Scripts" / "smoke" / "ros2" / "lyrical_zenoh_player_smoke.py"
         package = facade.with_suffix("")
         sources = [facade]
         if package.is_dir():
@@ -145,9 +145,9 @@ class _RuntimeGuardTests:
         )
         self.assertTrue(
             {
-                "Scripts.smoke.terun.phase184_profile_acceptance",
-                "Scripts.smoke.terun.phase184_foxglove_cli_install",
-                "Scripts.smoke.terun.phase184_foxglove_desktop_live_acceptance",
+                "Scripts.smoke.terun.terun_profile_acceptance",
+                "Scripts.smoke.terun.foxglove_cli_install",
+                "Scripts.smoke.terun.foxglove_desktop_live_acceptance",
             }.isdisjoint(phase184_modules)
         )
 
@@ -249,7 +249,7 @@ class _RuntimeGuardTests:
             ]
             + [
                 [sys.executable, "Scripts/package/validate_package_matrix.py"],
-                [sys.executable, "-m", "Scripts.smoke.terun.phase186_provenance"],
+                [sys.executable, "-m", "Scripts.smoke.terun.ros2_bridge_provenance"],
             ],
             commands,
         )
@@ -258,21 +258,21 @@ class _RuntimeGuardTests:
             [
                 sys.executable,
                 "-m",
-                "Scripts.smoke.terun.phase186_bridge_certification",
+                "Scripts.smoke.terun.ros2_bridge_certification",
             ],
             commands,
         )
-        self.assertNotIn("phase186_bridge_acceptance --case", flattened)
+        self.assertNotIn("ros2_bridge_acceptance --case", flattened)
 
         provenance_call = next(
             call
             for call in run.call_args_list
-            if call.args[0][-1] == "Scripts.smoke.terun.regression_checks.test_phase186_provenance"
+            if call.args[0][-1] == "Scripts.smoke.terun.regression_checks.test_ros2_bridge_provenance"
         )
         self.assertEqual(self.run_ci.job_timeout_seconds(), provenance_call.kwargs["timeout_seconds"])
         for call in run.call_args_list:
             command = call.args[0]
-            if command[-1] not in self.PHASE186_BRIDGE_TOOLING_SUITES or command[-1] == "Scripts.smoke.terun.regression_checks.test_phase186_provenance":
+            if command[-1] not in self.PHASE186_BRIDGE_TOOLING_SUITES or command[-1] == "Scripts.smoke.terun.regression_checks.test_ros2_bridge_provenance":
                 continue
             self.assertIsNot(True, call.kwargs.get("disable_timeout", False))
 
@@ -295,7 +295,7 @@ class _RuntimeGuardTests:
             [
                 sys.executable,
                 "-m",
-                "Scripts.smoke.terun.phase186_bridge_certification",
+                "Scripts.smoke.terun.ros2_bridge_certification",
                 "--expected-head",
                 head,
                 "--output-root",

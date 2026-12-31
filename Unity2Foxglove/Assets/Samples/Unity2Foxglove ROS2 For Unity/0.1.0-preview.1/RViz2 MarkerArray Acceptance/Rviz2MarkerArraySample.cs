@@ -18,12 +18,12 @@ using ROS2;
 public sealed class Rviz2MarkerArraySample : MonoBehaviour
 {
     private const string LogPrefix = "[Rviz2MarkerArraySample]";
-    private const string NodeName = "unity2foxglove_phase130_markerarray";
+    private const string NodeName = "unity2foxglove_markerarray";
     private const string TfTopic = "/tf";
     private const string MarkersTopic = "/markers";
     private const string FrameMap = "map";
-    private const string FrameMarkerOrigin = "phase130_marker_origin";
-    private const string MarkerStableName = "phase130_cube";
+    private const string FrameMarkerOrigin = "marker_origin";
+    private const string MarkerStableName = "sample_cube";
     private const float DefaultPublishIntervalSeconds = 0.5f;
     private const int DeleteCycleLength = 24;
     private const int DeleteFrame = 20;

@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
-                + "Phase184BatchModeProfileProbe.cs");
+                + "BatchModeTerunProfileProbe.cs");
             var root = CSharpSyntaxTree.ParseText(
                 source,
                 new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_EDITOR" })).GetRoot();
@@ -59,7 +59,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
-                + "Phase184BatchModeProfileProbe.cs");
+                + "BatchModeTerunProfileProbe.cs");
             var root = CSharpSyntaxTree.ParseText(
                 source,
                 new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_EDITOR" })).GetRoot();
@@ -102,7 +102,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
-                + "Phase184BatchModeProfileProbe.cs");
+                + "BatchModeTerunProfileProbe.cs");
             var root = CSharpSyntaxTree.ParseText(
                 source,
                 new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_EDITOR" })).GetRoot();
@@ -123,7 +123,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                          "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
                          + "BatchModeCustomRos2InteropProbe.cs",
                          "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
-                         + "Phase184BatchModeProfileProbe.cs",
+                         + "BatchModeTerunProfileProbe.cs",
                      })
             {
                 var root = CSharpSyntaxTree.ParseText(

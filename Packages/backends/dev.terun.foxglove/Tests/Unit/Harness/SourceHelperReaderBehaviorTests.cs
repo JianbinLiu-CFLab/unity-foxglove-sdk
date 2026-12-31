@@ -51,8 +51,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Func<string, string> pythonPathReader = PythonSourceReaders.ReadSplitPythonSourcePath;
             var pythonPath = Path.Combine(
                 RepositorySourceReaders.FindRequiredRepoRoot(),
-                "Scripts/smoke/websocket/phase185_terun_messagepack_probe.py".Replace('/', Path.DirectorySeparatorChar));
-            Assert.NotEmpty(pythonReader("Scripts/smoke/websocket/phase185_terun_messagepack_probe.py"));
+                "Scripts/smoke/websocket/terun_messagepack_probe.py".Replace('/', Path.DirectorySeparatorChar));
+            Assert.NotEmpty(pythonReader("Scripts/smoke/websocket/terun_messagepack_probe.py"));
             Assert.NotEmpty(pythonPathReader(pythonPath));
 
             Func<string, string[], string> registeredReader =

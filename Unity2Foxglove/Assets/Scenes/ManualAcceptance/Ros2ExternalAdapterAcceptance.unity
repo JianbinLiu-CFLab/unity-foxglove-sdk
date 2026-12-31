@@ -148,7 +148,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 04d7dd4f3e6b48c7b64be32f2adef106, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Phase106Ros2ForUnityAcceptance
+  m_EditorClassIdentifier: Assembly-CSharp::Ros2ForUnityStandaloneAcceptance
   _publishIntervalSeconds: 1
   _logPublishedMessages: 1
 --- !u!4 &378302684
@@ -219,7 +219,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3cae777cfbd247c4a820a3a4c854a36a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Phase127R2FURealProjectSmoke
+  m_EditorClassIdentifier: Assembly-CSharp::R2fuRealProjectSmoke
   _nodeName: unity2foxglove_phase127
   _outTopic: /unity2foxglove/phase127/out
   _inTopic: /unity2foxglove/phase127/in

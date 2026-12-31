@@ -126,8 +126,8 @@ namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System
         public void ManualAcceptanceScriptsCompileThroughTerunGeneratorWithExplicitProtobufAndJsonContracts()
         {
             var repoRoot = LocateTerunRepoRoot();
-            var protoPath = Path.Combine(repoRoot, "Unity2Foxglove", "Assets", "Scripts", "ManualAcceptance", "Phase175ProtobufManualAcceptance.cs");
-            var jsonPath = Path.Combine(repoRoot, "Unity2Foxglove", "Assets", "Scripts", "ManualAcceptance", "Phase175JsonManualAcceptance.cs");
+            var protoPath = Path.Combine(repoRoot, "Unity2Foxglove", "Assets", "Scripts", "ManualAcceptance", "TerunProtobufManualAcceptance.cs");
+            var jsonPath = Path.Combine(repoRoot, "Unity2Foxglove", "Assets", "Scripts", "ManualAcceptance", "TerunJsonManualAcceptance.cs");
 
             var protoSource = File.ReadAllText(protoPath);
             var jsonSource = File.ReadAllText(jsonPath);
@@ -167,8 +167,8 @@ namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System
 
             var run = RunGeneratorOnSources(new[]
             {
-                ("Phase175ProtobufManualAcceptance.cs", protoSource),
-                ("Phase175JsonManualAcceptance.cs", jsonSource),
+                ("TerunProtobufManualAcceptance.cs", protoSource),
+                ("TerunJsonManualAcceptance.cs", jsonSource),
                 ("ManualAcceptanceUnityStubs.cs", ManualAcceptanceUnityStubs),
             });
 

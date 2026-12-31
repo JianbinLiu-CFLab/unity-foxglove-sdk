@@ -284,17 +284,17 @@ class _WorkflowContractTests:
             "Scripts.package.regression_checks.test_validate_rerun_package",
             "Scripts.schema.regression_checks.test_schema_tooling",
             "Scripts.smoke.test_core_smoke_scripts",
-            "Scripts.smoke.ros2.regression_checks.test_phase162_lyrical_zenoh_player_smoke",
+            "Scripts.smoke.ros2.regression_checks.test_lyrical_zenoh_player_smoke",
             "Scripts.smoke.ros2.regression_checks.test_ros2_windows_env",
-            "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
-            "Scripts.smoke.terun.regression_checks.test_phase186_bridge_manual",
+            "Scripts.smoke.terun.regression_checks.test_terun_messagepack_probe",
+            "Scripts.smoke.terun.regression_checks.test_ros2_bridge_manual",
             "Scripts.validation.conformance.regression_checks.test_conformance_validators",
             "Scripts.validation.conformance.regression_checks.test_conformance_script_documentation",
             "Scripts.validation.conformance.regression_checks.test_run_conformance",
             "Scripts.validation.source_decomposition.regression_checks.test_source_layout",
             "Scripts.validation.source_decomposition.regression_checks.test_u2r2_protocol_limits",
             "Scripts.performance.regression_checks.test_replay_benchmark",
-            "Scripts.smoke.replay.regression_checks.test_phase188_deterministic_replay_acceptance",
+            "Scripts.smoke.replay.regression_checks.test_deterministic_replay_acceptance",
         )
         calls: list[list[str]] = []
 

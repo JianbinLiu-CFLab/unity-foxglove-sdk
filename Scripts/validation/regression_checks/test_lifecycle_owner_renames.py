@@ -124,6 +124,50 @@ class LifecycleOwnerRenameTests(unittest.TestCase):
         self._write(NEW, _partial_source("newRoute"))
         self.assertEqual(([], [NEW.as_posix()]), self._manager_files())
 
+    def test_listed_split_keeps_trust_for_all_targets(self) -> None:
+        """A 1-to-2 split listed on the base trusts both targets once the original is gone."""
+        second = MANAGER / "FoxgloveManager.SecondRoute.cs"
+        self._write(Path(lifecycle_ownership.OWNER_RENAMES_REL), json.dumps({OLD.as_posix(): [NEW.as_posix(), second.as_posix()]}))
+        self._commit_base()
+        (self.root / OLD).unlink()
+        self._write(NEW, _partial_source("newRoute"))
+        self._write(second, _partial_source("secondRoute"))
+        self.assertEqual(([NEW.as_posix(), second.as_posix()], []), self._manager_files())
+
+    def test_listed_split_needs_the_original_to_be_gone(self) -> None:
+        """A 1-to-2 split does not admit new files while the original still exists."""
+        second = MANAGER / "FoxgloveManager.SecondRoute.cs"
+        self._write(Path(lifecycle_ownership.OWNER_RENAMES_REL), json.dumps({OLD.as_posix(): [NEW.as_posix(), second.as_posix()]}))
+        self._commit_base()
+        self._write(NEW, _partial_source("newRoute"))
+        self._write(second, _partial_source("secondRoute"))
+        self.assertEqual(([OLD.as_posix()], [NEW.as_posix(), second.as_posix()]), self._manager_files())
+
+    def test_split_listed_only_by_the_audited_change_stays_untrusted(self) -> None:
+        """A change cannot approve its own 1-to-2 split."""
+        second = MANAGER / "FoxgloveManager.SecondRoute.cs"
+        self._write(Path(lifecycle_ownership.OWNER_RENAMES_REL), json.dumps({OLD.as_posix(): [NEW.as_posix(), second.as_posix()]}))
+        (self.root / OLD).unlink()
+        self._write(NEW, _partial_source("newRoute"))
+        self._write(second, _partial_source("secondRoute"))
+        self.assertEqual(([], [NEW.as_posix(), second.as_posix()]), self._manager_files())
+
+    def test_malformed_rename_targets_fail_closed(self) -> None:
+        """Empty lists, non-string targets, empty strings, and non-object manifests return None."""
+        for payload in (
+            "[]",
+            json.dumps({OLD.as_posix(): []}),
+            json.dumps({OLD.as_posix(): ""}),
+            json.dumps({OLD.as_posix(): [NEW.as_posix(), ""]}),
+            json.dumps({OLD.as_posix(): [NEW.as_posix(), 123]}),
+            json.dumps({OLD.as_posix(): 42}),
+        ):
+            with self.subTest(payload=payload):
+                self._write(Path(lifecycle_ownership.OWNER_RENAMES_REL), payload)
+                self._commit_base()
+                with mock.patch.object(lifecycle_ownership.audit_lib, "ROOT", self.root):
+                    self.assertIsNone(lifecycle_ownership._owner_base_paths("FoxgloveManager", self.base))
+
 
 if __name__ == "__main__":
     unittest.main()

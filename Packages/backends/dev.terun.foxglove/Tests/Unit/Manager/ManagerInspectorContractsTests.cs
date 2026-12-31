@@ -221,11 +221,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
                 "Tools/foxglove-extensions/terun-publish-panel/src/msgpack.ts",
                 "export function encodeMessagePackMessage(");
 
-            var manualPb = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase175ProtobufManualAcceptance.cs");
+            var manualPb = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunProtobufManualAcceptance.cs");
             AssertIdentifierToken(manualPb, "receivedTargetMessageCount");
             AssertIdentifierToken(manualPb, "observedTargetRateHz");
             AssertIdentifierToken(manualPb, "OnClientMessageWithEncoding");
-            var manualJson = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase175JsonManualAcceptance.cs");
+            var manualJson = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunJsonManualAcceptance.cs");
             AssertIdentifierToken(manualJson, "receivedJsonMessageCount");
             AssertIdentifierToken(manualJson, "observedJsonRateHz");
             AssertIdentifierToken(manualJson, "LegacyJsonTopic");
@@ -631,7 +631,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
 
         private const string ProbeTestModule = "Scripts.smoke.ros2.regression_checks.test_pointcloud_qos_and_publish_panel_contracts";
 
-        private const string ProbeTestSha256 = "58e82618917b41cc3fc43c7503f6e1f0e9f5dff21f017f8cf257d2a92c2d8908";
+        private const string ProbeTestSha256 = "930c4bb3468fe5120ccc91e0153c513a0d804ac0eaf1b511fddb834ef6422b4d";
 
         private static void AssertTsCodeContainsAll(string relativePath, params string[] requiredSnippets)
         {

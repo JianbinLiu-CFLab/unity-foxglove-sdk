@@ -37,7 +37,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Harness
         public BridgeAcceptanceFlowTests()
         {
             _component = Activator.CreateInstance(
-                _assembly.GetType("Unity2Foxglove.ManualAcceptance.Phase186Ros2BridgeAcceptance", true));
+                _assembly.GetType("Unity2Foxglove.ManualAcceptance.Ros2BridgeAcceptance", true));
             _log = (List<string>)_assembly.GetType("UnityEngine.Debug", true).GetField("Lines").GetValue(null);
         }
 
@@ -221,17 +221,16 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Harness
         private static byte[] CompileAcceptance()
         {
             const string scripts = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/";
-            const string component = scripts + "Decomposed/Phase186Ros2BridgeAcceptance/";
+            const string component = scripts;
             var options = new CSharpParseOptions(LanguageVersion.CSharp9, preprocessorSymbols: new[] { "UNITY_EDITOR" });
             var trees = new[]
             {
-                scripts + "Phase186Ros2BridgeAcceptance.cs",
-                scripts + "Phase186ManualInteractionState.cs",
-                component + "LifecycleAndProgress.cs",
-                component + "EvidenceAndGates.cs",
-                component + "ValidationAndUi.cs",
-                "Unity2Foxglove/Assets/Editor/ManualAcceptance/Decomposed/Phase186BatchModeRos2BridgeProbe/"
-                + "Phase186RunConfiguration.cs"
+                scripts + "Ros2BridgeAcceptance.cs",
+                scripts + "Ros2BridgeManualInteractionState.cs",
+                component + "Ros2BridgeAcceptance.Lifecycle.cs",
+                component + "Ros2BridgeAcceptance.Evidence.cs",
+                component + "Ros2BridgeAcceptance.Ui.cs",
+                "Unity2Foxglove/Assets/Editor/ManualAcceptance/Ros2BridgeRunConfiguration.cs"
             }.Select(relative =>
             {
                 var path = RoslynNegativeContractAssert.ResolveRepositoryFile(relative);
@@ -339,12 +338,12 @@ namespace Unity2Foxglove
 {
     public static class RunConfigurationAccess
     {
-        public static string[] LoadManualPointer(string path) => Phase186RunConfiguration.LoadManualPointer(path).Topics;
+        public static string[] LoadManualPointer(string path) => Ros2BridgeRunConfiguration.LoadManualPointer(path).Topics;
     }
 }
 namespace Unity2Foxglove.ManualAcceptance
 {
-    public sealed partial class Phase186Ros2BridgeAcceptance
+    public sealed partial class Ros2BridgeAcceptance
     {
         public string GeneratedHead;
         public string NextMessage;

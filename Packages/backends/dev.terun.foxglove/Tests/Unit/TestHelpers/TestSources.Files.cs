@@ -70,7 +70,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 return Unity.FoxgloveSDK.Tests.SplitSourceReaders.ReadRos2ForUnityCustomTypesupportSelectionTransactionSources(RepoRoot);
             if (string.Equals(
                     normalized,
-                    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase184TerunProfileAcceptance.cs",
+                    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunProfileAcceptance/TerunProfileAcceptance.cs",
                     StringComparison.Ordinal))
                 return Phase184AcceptanceSources();
 

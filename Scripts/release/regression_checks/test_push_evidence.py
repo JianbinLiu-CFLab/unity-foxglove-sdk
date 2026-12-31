@@ -134,6 +134,135 @@ class PushEvidenceTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual("covered=false\n", self._covered(self.base, responses)[0])
 
+    def test_cancelled_duplicate_pr_run_falls_back_only_past_cancelled_runs(self) -> None:
+        """A cancelled run may fall back only when its target job did not fail or stall."""
+        self._merge_feature()
+        passed = {"jobs": [{"name": JOB, "conclusion": "success"}]}
+        failed = {"jobs": [{"name": JOB, "conclusion": "failure"}]}
+        timed_out = {"jobs": [{"name": JOB, "conclusion": "timed_out"}]}
+        cancelled_job = {"jobs": [{"name": JOB, "conclusion": "cancelled"}]}
+        skipped_job = {"jobs": [{"name": JOB, "conclusion": "skipped"}]}
+        absent_job = {"jobs": [{"name": "other", "conclusion": "failure"}]}
+        unknown_job = {"jobs": [{"name": JOB, "conclusion": "neutral"}]}
+        incomplete_job = {"jobs": [{"name": JOB, "conclusion": None}]}
+        for label, runs, job_responses, expected in (
+            (
+                "cancelled with absent target job ahead of pass",
+                [
+                    {"id": 9, "status": "completed", "conclusion": "cancelled"},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [absent_job, passed],
+                "true",
+            ),
+            (
+                "cancelled with cancelled target job ahead of pass",
+                [
+                    {"id": 9, "status": "completed", "conclusion": "cancelled"},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [cancelled_job, passed],
+                "true",
+            ),
+            (
+                "cancelled with skipped target job ahead of pass",
+                [
+                    {"id": 9, "status": "completed", "conclusion": "cancelled"},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [skipped_job, passed],
+                "true",
+            ),
+            (
+                "cancelled with passing target job reuses pass",
+                [
+                    {"id": 9, "status": "completed", "conclusion": "cancelled"},
+                    {"id": 8, "status": "completed", "conclusion": "failure"},
+                ],
+                [passed],
+                "true",
+            ),
+            (
+                "cancelled with failed target job blocks fallback",
+                [
+                    {"id": 9, "status": "completed", "conclusion": "cancelled"},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [failed],
+                "false",
+            ),
+            (
+                "cancelled with timed_out target job blocks fallback",
+                [
+                    {"id": 9, "status": "completed", "conclusion": "cancelled"},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [timed_out],
+                "false",
+            ),
+            (
+                "cancelled with unknown target job blocks fallback",
+                [
+                    {"id": 9, "status": "completed", "conclusion": "cancelled"},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [unknown_job],
+                "false",
+            ),
+            (
+                "cancelled with incomplete target job blocks fallback",
+                [
+                    {"id": 9, "status": "completed", "conclusion": "cancelled"},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [incomplete_job],
+                "false",
+            ),
+            (
+                "cancelled jobs lookup error fails closed",
+                [
+                    {"id": 9, "status": "completed", "conclusion": "cancelled"},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [subprocess.CalledProcessError(1, "gh")],
+                "false",
+            ),
+            (
+                "failed newer run ahead of pass",
+                [
+                    {"id": 9, "status": "completed", "conclusion": "failure"},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [failed],
+                "false",
+            ),
+            (
+                "in-progress newer run ahead of pass",
+                [
+                    {"id": 9, "status": "in_progress", "conclusion": None},
+                    {"id": 8, "status": "completed", "conclusion": "success"},
+                ],
+                [],
+                "false",
+            ),
+            (
+                "only cancelled run with skipped job",
+                [{"id": 9, "status": "completed", "conclusion": "cancelled"}],
+                [skipped_job],
+                "false",
+            ),
+        ):
+            with self.subTest(label=label):
+                output, paths = self._covered(self.base, [{"workflow_runs": runs}, *job_responses])
+                self.assertEqual(f"covered={expected}\n", output)
+                if label in {
+                    "cancelled with failed target job blocks fallback",
+                    "cancelled with timed_out target job blocks fallback",
+                    "cancelled with unknown target job blocks fallback",
+                    "cancelled with incomplete target job blocks fallback",
+                }:
+                    self.assertEqual(2, len(paths))
+
     def test_merge_that_combines_new_main_content_is_not_covered(self) -> None:
         """A merged tree that the pull request head never had needs its own run."""
         before = self._commit_file("main-only.txt")

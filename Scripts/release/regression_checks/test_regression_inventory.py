@@ -187,7 +187,7 @@ class RegressionInventoryTests(unittest.TestCase):
             "Scripts.package.regression_checks.test_validate_package_matrix": 15,
             "Scripts.remotegateway.regression_checks.test_remote_gateway_tooling": 26,
             "Scripts.ros2forunity.windows.humble.regression_checks.test_build_r2fu_runtime_package": 23,
-            "Scripts.samples.regression_checks.test_sample_sync_tooling": 26,
+            "Scripts.samples.regression_checks.test_sample_sync_tooling": 25,
         }
         loader = unittest.TestLoader()
         observed = {
@@ -221,7 +221,7 @@ class RegressionInventoryTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[3]
         expected = {
             'Scripts/mcap/conformance/run_mcap_conformance.py': 'phase121-conformance',
-            'Scripts/smoke/ros2/phase179_terun_ros2_player_host.py': 'phase179-player-host',
+            'Scripts/smoke/ros2/terun_ros2_player_host.py': 'phase179-player-host',
             'Scripts/ros2forunity/interfaces/characterize_terun_custom_interface.py': 'phase181-characterization',
         }
         for relative, label in expected.items():
@@ -236,7 +236,7 @@ class RegressionInventoryTests(unittest.TestCase):
     def test_phase138u_public_cli_maps_process_exceptions(self):
         """Phase138U main and run_cli retain stable public exit-code mapping."""
         module = importlib.import_module(
-            'Scripts.smoke.ros2.phase138u_lidar_deskew_rviz2_acceptance.acceptance_cli'
+            'Scripts.smoke.ros2.lidar_deskew_rviz2_acceptance.acceptance_cli'
         )
         with mock.patch.object(module, '_main_impl', side_effect=KeyboardInterrupt):
             self.assertEqual(130, module.main([]))
@@ -306,7 +306,7 @@ class RegressionInventoryTests(unittest.TestCase):
                 }
                 missing = sorted(name for name in loads if name not in module.__dict__ and name not in builtins_names and name not in bindings)
                 allowed_missing = {
-                    "Scripts.smoke.terun.phase184_profile_acceptance.process_lifecycle": {
+                    "Scripts.smoke.terun.terun_profile_acceptance.process_lifecycle": {
                         "_BASIC_LIMIT_INFORMATION",
                         "_EXTENDED_LIMIT_INFORMATION",
                         "_IO_COUNTERS",
@@ -356,7 +356,7 @@ class RegressionInventoryTests(unittest.TestCase):
             "verify_terun_custom_typesupport_toolchain.py",
             "characterize_terun_custom_interface.py",
             "run_mcap_conformance.py",
-            "phase179_terun_ros2_player_host.py",
+            "terun_ros2_player_host.py",
             "KeyboardInterrupt",
             "130",
         ):
@@ -372,12 +372,12 @@ class RegressionInventoryTests(unittest.TestCase):
                 [sys.executable, "-B", "-m", "Scripts.mcap.mcap_time_sync", "--help"],
             ],
             "phase138u": [
-                [sys.executable, "-B", "Scripts/smoke/ros2/phase138u_lidar_deskew_rviz2_acceptance.py", "--help"],
-                [sys.executable, "-B", "-m", "Scripts.smoke.ros2.phase138u_lidar_deskew_rviz2_acceptance", "--help"],
+                [sys.executable, "-B", "Scripts/smoke/ros2/lidar_deskew_rviz2_acceptance.py", "--help"],
+                [sys.executable, "-B", "-m", "Scripts.smoke.ros2.lidar_deskew_rviz2_acceptance", "--help"],
             ],
             "phase179": [
-                [sys.executable, "-B", "Scripts/smoke/ros2/phase179_terun_ros2_player_host.py", "--help"],
-                [sys.executable, "-B", "-m", "Scripts.smoke.ros2.phase179_terun_ros2_player_host", "--help"],
+                [sys.executable, "-B", "Scripts/smoke/ros2/terun_ros2_player_host.py", "--help"],
+                [sys.executable, "-B", "-m", "Scripts.smoke.ros2.terun_ros2_player_host", "--help"],
             ],
         }
         markers = {
@@ -411,7 +411,7 @@ class RegressionInventoryTests(unittest.TestCase):
 
             modules = regression_inventory.discover_ci_modules(root)
             self.assertIn(
-                "Scripts.smoke.terun.regression_checks.test_phase186_bridge_live",
+                "Scripts.smoke.terun.regression_checks.test_ros2_bridge_live",
                 modules,
             )
             self.assertNotIn(
@@ -511,16 +511,16 @@ jobs:
             "Scripts.package.regression_checks.test_validate_source_generator_dll_facade",
             "Scripts.schema.regression_checks.test_cdr_capacity_hint_contracts",
             "Scripts.smoke.terun.regression_checks.test_atomic_publication",
-            "Scripts.smoke.terun.regression_checks.test_phase189_component_messagepack_manual",
-            "Scripts.smoke.terun.regression_checks.test_phase189_component_messagepack_probe",
+            "Scripts.smoke.terun.regression_checks.test_component_messagepack_manual",
+            "Scripts.smoke.terun.regression_checks.test_component_messagepack_probe",
             "Scripts.smoke.ros2.regression_checks.test_custom_ros2_interop_script_contracts",
             "Scripts.smoke.ros2.regression_checks.test_gateway_and_governance_script_contracts",
             "Scripts.smoke.ros2.regression_checks.test_external_adapter_cleanup",
             "Scripts.smoke.ros2.regression_checks.test_r2fu_standalone_acceptance_cleanup",
             "Scripts.smoke.ros2.regression_checks.test_r2fu_local_facade_cleanup",
             "Scripts.smoke.ros2.regression_checks.test_rviz_sample_cleanup",
-            "Scripts.smoke.ros2.regression_checks.test_launch_phase138l_rviz2",
-            "Scripts.smoke.ros2.regression_checks.test_phase138u_followup",
+            "Scripts.smoke.ros2.regression_checks.test_launch_rviz2_pointcloud2_native",
+            "Scripts.smoke.ros2.regression_checks.test_lidar_deskew_followup",
             "Scripts.smoke.ros2.regression_checks.test_pointcloud_qos_and_publish_panel_contracts",
             "Scripts.smoke.ros2.regression_checks.test_r2fu_build_and_smoke_script_contracts",
             "Scripts.smoke.ros2.regression_checks.test_r2fu_builder_and_ci_contracts",

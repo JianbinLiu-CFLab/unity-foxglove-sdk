@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             foreach (var symbols in new[] { EditorR2fuSymbols, PlayerR2fuSymbols })
             {
-                var p109Ctx = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContext.cs", symbols);
+                var p109Ctx = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityLocalFacadeContext.cs", symbols);
                 var createNode = GetMethod(p109Ctx, "CreateNode");
                 Assert.Contains(createNode.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                     v => v.Identifier.ValueText == "normalizedName"
@@ -41,18 +41,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && inv.ArgumentList.Arguments.Count == 1
                         && inv.ArgumentList.Arguments[0].Expression.ToString() == "normalizedName");
                 Assert.Contains(createNode.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
-                    oc => oc.Type.ToString() == "Phase109Ros2ForUnityNode"
+                    oc => oc.Type.ToString() == "LocalFacadeRos2Node"
                         && oc.ArgumentList != null
                         && oc.ArgumentList.Arguments.Count == 3
                         && oc.ArgumentList.Arguments[0].Expression.ToString() == "_ros2Unity"
                         && oc.ArgumentList.Arguments[1].Expression.ToString() == "ros2Node"
                         && oc.ArgumentList.Arguments[2].Expression.ToString() == "normalizedName");
 
-                var p109Smoke = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityStringSmoke.cs", symbols);
+                var p109Smoke = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityBidirectionalStringSmoke.cs", symbols);
                 AssertNullGuard(p109Smoke, "_subscription");
                 AssertNullGuard(p109Smoke, "_publisher");
                 Assert.Contains(GetStringLiterals(p109Smoke),
-                    s => s.Contains("Phase109 endpoint creation failed:", StringComparison.Ordinal));
+                    s => s.Contains("Bidirectional string smoke endpoint creation failed:", StringComparison.Ordinal));
                 AssertRunInBackgroundLease(p109Smoke);
 
                 var p110Smoke = ParseCSharp(
@@ -64,7 +64,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 AssertExpressionBodiedPublicProperty(p110Smoke, "LastError", "string", "_lastError");
             }
 
-            var p110Batch = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs", EditorR2fuSymbols);
+            var p110Batch = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2StringSmokeBatchAcceptance.cs", EditorR2fuSymbols);
             Assert.Contains(p110Batch.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "_smoke.ConfigureForBatch");
             Assert.Contains(p110Batch.DescendantNodes().OfType<FieldDeclarationSyntax>(),
@@ -75,13 +75,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 s => s.Condition is IdentifierNameSyntax id && id.Identifier.ValueText == "_executorsStarted");
             AssertRunInBackgroundLease(p110Batch);
 
-            var p125 = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase125Ros2CdrTypedDecodeAcceptance.cs", EditorSymbols);
+            var p125 = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2CdrTypedDecodeAcceptance.cs", EditorSymbols);
             Assert.Contains(p125.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "DateTime.UtcNow.ToString"
                     && inv.ArgumentList.Arguments.Count == 1
                     && IsStringLiteral(inv.ArgumentList.Arguments[0].Expression, "yyyyMMdd_HHmmss_fffffff'Z'"));
 
-            var p127 = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs", EditorR2fuSymbols);
+            var p127 = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs", EditorR2fuSymbols);
             var snapshots = p127.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Where(m => m.Modifiers.Any(SyntaxKind.PrivateKeyword)
                     && m.ReturnType.ToString() == "int"
@@ -472,7 +472,7 @@ print('OK')
             "Scripts/smoke/ros2/regression_checks/test_r2fu_build_and_smoke_script_contracts.py";
 
         private const string ExpectedScriptContractTestSha256 =
-            "cb6e9f1cd42ef4d3f2e8b56316330319ac9023d69a49fdfdc306721527018c4d";
+            "bee5c13f5602eacc5696c8a9aba1dfec9f1756025c0f7a93f28fa33acd06dfce";
 
         private static string RepoRoot
         {
@@ -667,7 +667,7 @@ print('OK')
 
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_rviz_and_r2fu_script_contracts";
 
-        private const string ScriptContractTestSha256 = "1ea495f994986b8ad5aa5d5c55d30bb3a6887cd6d1356728a75f72e6233199a3";
+        private const string ScriptContractTestSha256 = "d73ebc8af8e933f14f7cc063b7224afc4a7de4bae3904aecfd4480ec6983c125";
 
         private static void AssertPythonRegressionPinnedAndRegistered(string relativePath, string moduleName, string expectedLfSha256)
         {

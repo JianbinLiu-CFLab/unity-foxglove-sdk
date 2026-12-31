@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SmokeScriptSurfaceAndValidationNamingGuardrailsHold()
         {
-            var smokePath = RoslynNegativeContractAssert.ResolveRepositoryFile("Scripts/smoke/replay/phase139_e2e_integration_smoke.py");
+            var smokePath = RoslynNegativeContractAssert.ResolveRepositoryFile("Scripts/smoke/replay/e2e_integration_smoke.py");
             var smokeReport = RunPythonAstReport(
                 "import ast, pathlib, sys\n"
                 + "facade = pathlib.Path(sys.argv[2])\n"

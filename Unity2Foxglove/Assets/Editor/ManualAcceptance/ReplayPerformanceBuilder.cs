@@ -21,10 +21,10 @@ namespace Unity2Foxglove
         {
             try
             {
-                var fixture = GetArgument("-phase188Fixture");
-                var output = GetArgument("-phase188Output");
+                var fixture = GetArgument("-replayFixture");
+                var output = GetArgument("-replayOutput");
                 if (string.IsNullOrWhiteSpace(fixture) || string.IsNullOrWhiteSpace(output))
-                    throw new ArgumentException("-phase188Fixture and -phase188Output are required.");
+                    throw new ArgumentException("-replayFixture and -replayOutput are required.");
 
                 using var engine = new McapReplayEngine();
                 engine.Load(fixture);

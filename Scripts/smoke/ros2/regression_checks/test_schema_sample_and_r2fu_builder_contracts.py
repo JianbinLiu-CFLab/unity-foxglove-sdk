@@ -179,7 +179,7 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
 
     def test_smoke_waits_and_humble_cache_contracts(self) -> None:
         """Verify smoke polling waits and Humble validator cache contracts."""
-        smoke = _parse_python("Scripts/smoke/ros2/phase127_r2fu_real_project_acceptance.py")
+        smoke = _parse_python("Scripts/smoke/ros2/r2fu_real_project_acceptance.py")
         self.assertIn("--echo-retry-sleep", _all_string_constants(smoke))
         default_vals = [
             ast.unparse(kw.value)

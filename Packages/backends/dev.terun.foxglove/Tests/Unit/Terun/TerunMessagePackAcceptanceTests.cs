@@ -28,10 +28,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     {
         private static readonly string[] ComponentTopics =
         {
-            "/phase189/component/scalar",
-            "/phase189/component/nested",
-            "/phase189/component/jpeg",
-            "/phase189/component/pointcloud"
+            "/terun/component/scalar",
+            "/terun/component/nested",
+            "/terun/component/jpeg",
+            "/terun/component/pointcloud"
         };
 
         /// <summary>Component MessagePack contract catalog fails closed before capture, projects active msgpack/schemaless metadata, and preserves deterministic codec bytes.</summary>

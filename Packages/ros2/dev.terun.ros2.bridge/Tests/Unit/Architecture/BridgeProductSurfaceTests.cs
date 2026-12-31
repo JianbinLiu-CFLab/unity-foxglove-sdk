@@ -75,8 +75,8 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Architecture
             SampleRoot + "/Scenes/Ros2BridgeSample.unity",
             SampleRoot + "/Scripts/Ros2BridgeSampleDuplex.cs.meta")]
         [InlineData(
-            "Unity2Foxglove/Assets/Scenes/ManualAcceptance/Phase186Ros2BridgeAcceptance.unity",
-            "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase186Ros2BridgeAcceptance.cs.meta")]
+            "Unity2Foxglove/Assets/Scenes/ManualAcceptance/Ros2BridgeAcceptance.unity",
+            "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeAcceptance.cs.meta")]
         public void SceneSubscribesThroughTheBridgeAndHoldsItsComponent(string scene, string componentMeta)
         {
             var components = StructuredYamlContract.LoadUnityYamlDocuments(scene)

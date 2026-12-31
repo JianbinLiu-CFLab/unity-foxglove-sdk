@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
-                + "Phase184TerunProfileAcceptanceBuilder.cs");
+                + "TerunProfileAcceptanceBuilder.cs");
             var root = CSharpSyntaxTree.ParseText(
                     source,
                     new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_EDITOR" }))
@@ -51,12 +51,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         public void ContextFailureStopsRemainingUpdateWork()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
-                + "Phase184TerunProfileAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunProfileAcceptance/"
+                + "TerunProfileAcceptance.cs");
             var root = CSharpSyntaxTree.ParseText(source).GetRoot();
             var acceptance = root.DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
-                .Single(type => type.Identifier.ValueText == "Phase184TerunProfileAcceptance");
+                .Single(type => type.Identifier.ValueText == "TerunProfileAcceptance");
             var update = acceptance.Members
                 .OfType<MethodDeclarationSyntax>()
                 .Single(method => method.Identifier.ValueText == "Update");
@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
-                + "Phase179TerunRos2NativeSubscribeAcceptance.cs");
+                + "TerunRos2NativeSubscribeAcceptance.cs");
             var root = CSharpSyntaxTree.ParseText(source).GetRoot();
             var evaluate = root.DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()
@@ -100,8 +100,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         public void RuntimeAcceptanceRoutesUseBoundedNonRacingEvidenceWindows()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
-                + "Phase184TerunProfileAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunProfileAcceptance/"
+                + "TerunProfileAcceptance.cs");
             var syntaxRoot = CSharpSyntaxTree.ParseText(source).GetRoot();
 
             ClassDeclarationSyntax FindRouteClass(string routeName)
@@ -109,7 +109,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                     .OfType<ClassDeclarationSyntax>()
                     .Single(type => type.Identifier.ValueText == routeName);
 
-            var foxgloveRoute = FindRouteClass("Phase184FoxgloveProfileRoute");
+            var foxgloveRoute = FindRouteClass("TerunProfileFoxgloveRoute");
             var foxgloveUpdate = foxgloveRoute.DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()
                 .Single(method => method.Identifier.ValueText == "Update");
@@ -121,14 +121,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.False(HasIdentifierOrDeclarator(foxgloveUpdate, "_nextBootstrapPulseAt"));
             Assert.False(HasIdentifierOrDeclarator(foxgloveRoute, "MaximumBootstrapPulses"));
 
-            var multiTargetRoute = FindRouteClass("Phase184MultiTargetRoute");
+            var multiTargetRoute = FindRouteClass("TerunProfileMultiTargetRoute");
             Assert.True(HasIdentifierOrDeclarator(multiTargetRoute, "WarmupTimeoutSeconds"));
             Assert.True(HasIdentifierOrDeclarator(multiTargetRoute, "_warmupDeadline"));
             Assert.True(multiTargetRoute.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
                 lit.IsKind(SyntaxKind.StringLiteralExpression)
                 && string.Equals(lit.Token.ValueText, "Multi-target readiness was not observed.", StringComparison.Ordinal)));
 
-            var streamRoute = FindRouteClass("Phase184StreamRoute");
+            var streamRoute = FindRouteClass("TerunProfileStreamRoute");
             Assert.True(streamRoute.Members.OfType<FieldDeclarationSyntax>().Any(f =>
                 f.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
                 && f.Modifiers.Any(m => m.IsKind(SyntaxKind.ConstKeyword))
@@ -151,8 +151,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         public void RuntimeAcceptanceEmitsObservedProfileAndTargetEvidence()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
-                + "Phase184TerunProfileAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunProfileAcceptance/"
+                + "TerunProfileAcceptance.cs");
             var root = CSharpSyntaxTree.ParseText(source).GetRoot();
 
             Assert.True(root.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
@@ -191,7 +191,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 Assert.True(allTextFragments.Any(t => Regex.IsMatch(t, Regex.Escape(marker), RegexOptions.CultureInvariant)), marker);
             }
             Assert.True(root.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
-                SyntaxFactory.AreEquivalent(inv.Expression, SyntaxFactory.ParseExpression("Phase184AcceptanceText.FormatTransportIds"))));
+                SyntaxFactory.AreEquivalent(inv.Expression, SyntaxFactory.ParseExpression("TerunProfileAcceptanceText.FormatTransportIds"))));
             foreach (var key in new[]
                      {
                          "bridgeRuntimeFailures=",

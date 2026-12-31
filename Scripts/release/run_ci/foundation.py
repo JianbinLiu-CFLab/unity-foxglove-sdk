@@ -124,16 +124,16 @@ R2FU_PACKAGE_VALIDATORS = tuple(
 TERUN_PUBLISH_PANEL_DIR = "Tools/foxglove-extensions/terun-publish-panel"
 NPM_EXECUTABLE = "npm.cmd" if sys.platform == "win32" else "npm"
 PHASE179_ROS2_INBOUND_ACCEPTANCE_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_inbound_acceptance"
+    "Scripts.smoke.ros2.regression_checks.test_terun_ros2_inbound_acceptance"
 )
 PHASE179_ROS2_PLAYER_HOST_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_player_host"
+    "Scripts.smoke.ros2.regression_checks.test_terun_ros2_player_host"
 )
 PHASE179_ROS2_MATRIX_PROFILES_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_matrix_profiles"
+    "Scripts.smoke.ros2.regression_checks.test_terun_ros2_matrix_profiles"
 )
 PHASE179_ZENOH_TOPOLOGY_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase179_zenoh_topology"
+    "Scripts.smoke.ros2.regression_checks.test_zenoh_topology"
 )
 PHASE181_ROS2_PEER_PROTOCOL_REGRESSION = (
     "Scripts.smoke.ros2.regression_checks.test_custom_ros2_peer_protocol"
@@ -148,35 +148,35 @@ PHASE181_ROS2_LINUX_PEER_REGRESSION = (
     "Scripts.smoke.ros2.regression_checks.test_custom_ros2_linux_peer"
 )
 PHASE184_PROFILE_ACCEPTANCE_PROTOCOL_REGRESSION = (
-    "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance_protocol"
+    "Scripts.smoke.terun.regression_checks.test_terun_profile_acceptance_protocol"
 )
 PHASE184_PROFILE_ACCEPTANCE_ORCHESTRATOR_REGRESSION = (
-    "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance"
+    "Scripts.smoke.terun.regression_checks.test_terun_profile_acceptance"
 )
 PHASE184_FOXGLOVE_DESKTOP_LIVE_PROTOCOL_REGRESSION = (
-    "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_protocol"
+    "Scripts.smoke.terun.regression_checks.test_foxglove_desktop_live_protocol"
 )
 PHASE184_FOXGLOVE_CLI_INSTALL_REGRESSION = (
-    "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_cli_install"
+    "Scripts.smoke.terun.regression_checks.test_foxglove_cli_install"
 )
 PHASE184_WINDOWS_JOB_OWNER_REGRESSION = (
-    "Scripts.smoke.terun.regression_checks.test_phase184_windows_job_owner"
+    "Scripts.smoke.terun.regression_checks.test_windows_job_owner"
 )
 PHASE184_FOXGLOVE_DESKTOP_LIVE_ACCEPTANCE_REGRESSION = (
-    "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_acceptance"
+    "Scripts.smoke.terun.regression_checks.test_foxglove_desktop_live_acceptance"
 )
 PHASE186_BRIDGE_TOOLING_REGRESSIONS = (
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_acceptance_protocol",
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_acceptance",
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_live",
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_certification",
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_build",
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_capability_probe",
-    "Scripts.smoke.terun.regression_checks.test_phase186_provenance",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_acceptance_protocol",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_acceptance",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_live",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_certification",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_build",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_capability_probe",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_provenance",
 )
 PHASE186_PACKAGE_MATRIX_VALIDATOR = "Scripts/package/validate_package_matrix.py"
-PHASE186_PROVENANCE_MODULE = "Scripts.smoke.terun.phase186_provenance"
-PHASE186_CERTIFICATION_MODULE = "Scripts.smoke.terun.phase186_bridge_certification"
+PHASE186_PROVENANCE_MODULE = "Scripts.smoke.terun.ros2_bridge_provenance"
+PHASE186_CERTIFICATION_MODULE = "Scripts.smoke.terun.ros2_bridge_certification"
 PHASE181_INTERFACE_TOOLING_REGRESSIONS = (
     "Scripts.ros2forunity.interfaces.regression_checks.test_interface_digest",
     "Scripts.ros2forunity.interfaces.regression_checks.test_characterize_terun_custom_interface",
@@ -218,21 +218,21 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.package.regression_checks.test_validate_rerun_package",
     "Scripts.schema.regression_checks.test_schema_tooling",
     "Scripts.smoke.test_core_smoke_scripts",
-    "Scripts.smoke.ros2.regression_checks.test_phase162_lyrical_zenoh_player_smoke",
+    "Scripts.smoke.ros2.regression_checks.test_lyrical_zenoh_player_smoke",
     "Scripts.smoke.ros2.regression_checks.test_ros2_windows_env",
-    "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
-    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_manual",
+    "Scripts.smoke.terun.regression_checks.test_terun_messagepack_probe",
+    "Scripts.smoke.terun.regression_checks.test_ros2_bridge_manual",
     "Scripts.validation.conformance.regression_checks.test_conformance_validators",
     "Scripts.validation.conformance.regression_checks.test_conformance_script_documentation",
     "Scripts.validation.conformance.regression_checks.test_run_conformance",
     "Scripts.validation.source_decomposition.regression_checks.test_source_layout",
     "Scripts.validation.source_decomposition.regression_checks.test_u2r2_protocol_limits",
     "Scripts.performance.regression_checks.test_replay_benchmark",
-    "Scripts.smoke.replay.regression_checks.test_phase188_deterministic_replay_acceptance",
+    "Scripts.smoke.replay.regression_checks.test_deterministic_replay_acceptance",
 )
 PHASE181_TYPESUPPORT_VALIDATOR = "Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py"
 PHASE188_REPLAY_TOOLING_REGRESSION = (
-    "Scripts.smoke.replay.regression_checks.test_phase188_deterministic_replay_acceptance"
+    "Scripts.smoke.replay.regression_checks.test_deterministic_replay_acceptance"
 )
 DEFAULT_COMMAND_TIMEOUT_SECONDS = 600
 DEFAULT_JOB_TIMEOUT_SECONDS = 1800

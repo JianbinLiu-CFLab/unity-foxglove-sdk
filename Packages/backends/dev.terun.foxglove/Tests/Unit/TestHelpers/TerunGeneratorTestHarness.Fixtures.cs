@@ -111,17 +111,17 @@ namespace Unity.FoxgloveSDK.UnitTests.TestHelpers
             public IntPtr ReadonlyProperty { get; }
         }
 
-        internal sealed class Phase184ContextDiagnosticProbe
+        internal sealed class TerunProfileContextDiagnosticProbe
         {
             private readonly MethodInfo _format;
 
-            internal Phase184ContextDiagnosticProbe(string acceptanceSource)
+            internal TerunProfileContextDiagnosticProbe(string acceptanceSource)
             {
                 var declaration = CSharpSyntaxTree.ParseText(acceptanceSource)
                     .GetRoot()
                     .DescendantNodes()
                     .OfType<ClassDeclarationSyntax>()
-                    .Single(type => type.Identifier.ValueText == "Phase184ContextDiagnostic")
+                    .Single(type => type.Identifier.ValueText == "TerunProfileContextDiagnostic")
                     .NormalizeWhitespace()
                     .ToFullString();
                 var isolatedSource =
@@ -137,7 +137,7 @@ namespace Unity.FoxgloveSDK.UnitTests.TestHelpers
                     .Where(path => !string.IsNullOrWhiteSpace(path))
                     .Select(path => MetadataReference.CreateFromFile(path));
                 var compilation = CSharpCompilation.Create(
-                    "Phase184ContextDiagnosticProbe_" + Guid.NewGuid().ToString("N"),
+                    "TerunProfileContextDiagnosticProbe_" + Guid.NewGuid().ToString("N"),
                     new[] { CSharpSyntaxTree.ParseText(isolatedSource) },
                     references,
                     new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
@@ -149,7 +149,7 @@ namespace Unity.FoxgloveSDK.UnitTests.TestHelpers
                         Environment.NewLine,
                         emit.Diagnostics.Select(diagnostic => diagnostic.ToString())));
                 var type = Assembly.Load(image.ToArray()).GetType(
-                    "Unity2Foxglove.ManualAcceptance.Phase184ContextDiagnostic",
+                    "Unity2Foxglove.ManualAcceptance.TerunProfileContextDiagnostic",
                     throwOnError: true);
                 _format = type.GetMethod(
                     "Format",
@@ -161,7 +161,7 @@ namespace Unity.FoxgloveSDK.UnitTests.TestHelpers
                 => Assert.IsType<string>(_format.Invoke(null, new object[] { reason, isManual }));
         }
 
-        internal sealed class Phase184TransportClientMarkerStateProbe
+        internal sealed class TerunProfileClientMarkerStateProbe
         {
             private const BindingFlags InstanceMembers =
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -175,16 +175,16 @@ namespace Unity.FoxgloveSDK.UnitTests.TestHelpers
             private readonly PropertyInfo _active;
             private readonly PropertyInfo _accepted;
 
-            internal Phase184TransportClientMarkerStateProbe(
+            internal TerunProfileClientMarkerStateProbe(
                 string acceptanceSource,
                 int maximumMarkerCount)
             {
                 var syntaxRoot = CSharpSyntaxTree.ParseText(acceptanceSource).GetRoot();
                 var declarations = new[]
                     {
-                        "Phase184TransportClientMarkerKind",
-                        "Phase184TransportClientMarkerDecision",
-                        "Phase184TransportClientMarkerState",
+                        "TerunProfileClientMarkerKind",
+                        "TerunProfileClientMarkerDecision",
+                        "TerunProfileClientMarkerState",
                     }
                     .Select(name => syntaxRoot.DescendantNodes()
                         .OfType<BaseTypeDeclarationSyntax>()
@@ -219,13 +219,13 @@ namespace Unity.FoxgloveSDK.UnitTests.TestHelpers
                 const string typePrefix =
                     "Unity2Foxglove.ManualAcceptance.";
                 KindType = assembly.GetType(
-                    typePrefix + "Phase184TransportClientMarkerKind",
+                    typePrefix + "TerunProfileClientMarkerKind",
                     throwOnError: true);
                 DecisionType = assembly.GetType(
-                    typePrefix + "Phase184TransportClientMarkerDecision",
+                    typePrefix + "TerunProfileClientMarkerDecision",
                     throwOnError: true);
                 var stateType = assembly.GetType(
-                    typePrefix + "Phase184TransportClientMarkerState",
+                    typePrefix + "TerunProfileClientMarkerState",
                     throwOnError: true);
                 var constructor = stateType.GetConstructor(
                     InstanceMembers,

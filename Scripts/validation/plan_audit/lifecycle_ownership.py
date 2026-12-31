@@ -13,8 +13,7 @@ import subprocess
 from collections import Counter
 from functools import partial
 from pathlib import Path
-from . import audit_lib
-from . import csharp_source
+from . import audit_lib, csharp_source, owner_renames
 
 FIELD_DECLARATION_PATTERN = csharp_source.FIELD_DECLARATION_PATTERN
 DEFAULT_FIELD_DECLARATION_PATTERN = csharp_source.DEFAULT_FIELD_DECLARATION_PATTERN
@@ -167,9 +166,9 @@ def _owner_base_paths(owner: str, base_revision: str) -> set[str] | None:
     try:
         tracked = set(_git_output(["git", "ls-tree", "-r", "--name-only", base_revision, "--", OWNER_PATH_PREFIXES[owner], OWNER_RENAMES_REL]).splitlines())
         renames = json.loads(_git_output(["git", "show", f"{base_revision}:{OWNER_RENAMES_REL}"])) if OWNER_RENAMES_REL in tracked else {}
-    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+    except (OSError, ValueError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
         return None
-    return tracked | {new for old, new in renames.items() if old in tracked and not (audit_lib.ROOT / old).is_file()}
+    return owner_renames.expand_owner_renames(tracked, renames, audit_lib.ROOT)
 
 
 def _writer_refs(

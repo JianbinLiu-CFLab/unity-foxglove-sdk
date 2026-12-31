@@ -124,9 +124,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         }
 
         [Theory]
-        [InlineData("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase106Ros2ForUnityAcceptance.cs")]
-        [InlineData("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityStringSmoke.cs")]
-        [InlineData("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs")]
+        [InlineData("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityStandaloneAcceptance.cs")]
+        [InlineData("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityBidirectionalStringSmoke.cs")]
+        [InlineData("Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs")]
         public void ManualAcceptanceRos2SmokeScriptsDisposePublishedMessages(string relativePath)
         {
             var path = Path.Combine(TestSources.RepoRoot, relativePath);

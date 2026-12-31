@@ -12,7 +12,7 @@ import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
 PROBE_PKG_DIR = REPO_ROOT / "Scripts/smoke/websocket/pointcloud_qos_probe"
-PANEL_PROBE_PATH = REPO_ROOT / "Scripts/smoke/websocket/phase176_terun_publish_panel_probe.py"
+PANEL_PROBE_PATH = REPO_ROOT / "Scripts/smoke/websocket/terun_publish_panel_probe.py"
 
 
 def _parse_ast(path: pathlib.Path) -> ast.Module:
@@ -61,7 +61,7 @@ class PointCloudQosAndPublishPanelContractTests(unittest.TestCase):
         proto = _parse_ast(PROBE_PKG_DIR / "protocol_surface.py")
         conn = _parse_ast(PROBE_PKG_DIR / "connection_measurement.py")
         decode = _parse_ast(PROBE_PKG_DIR / "payload_decoding.py")
-        report = _parse_ast(PROBE_PKG_DIR / "report_and_cli.py")
+        report = _parse_ast(PROBE_PKG_DIR / "cli.py")
 
         proto_vals = _assign_literals(proto)
         self.assertEqual(proto_vals.get("FOXGLOVE_SUBPROTOCOL"), "foxglove.sdk.v1")
@@ -118,15 +118,15 @@ class PointCloudQosAndPublishPanelContractTests(unittest.TestCase):
                 isinstance(node, ast.Name) and node.id == "avg_point_count"
                 for node in ast.walk(report)
             ),
-            "report_and_cli must compute and report avg_point_count",
+            "cli must compute and report avg_point_count",
         )
 
     def test_phase176d_publish_panel_probe_delegates_to_phase175(self) -> None:
-        """Verify phase176_terun_publish_panel_probe delegates directly to phase175_main."""
+        """Verify terun_publish_panel_probe delegates directly to phase175_main."""
         tree = _parse_ast(PANEL_PROBE_PATH)
         imported = any(
             isinstance(node, ast.ImportFrom)
-            and node.module == "phase175_protobuf_inbound_publish"
+            and node.module == "protobuf_inbound_publish"
             and any(alias.name == "main" and alias.asname == "phase175_main" for alias in node.names)
             for node in ast.walk(tree)
         )
