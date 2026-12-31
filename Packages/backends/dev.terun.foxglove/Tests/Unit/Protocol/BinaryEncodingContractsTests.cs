@@ -68,6 +68,7 @@ namespace Unity.FoxgloveSDK.UnitTests
             var idLenCast = playbackDecode.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Single(v => v.Identifier.ValueText == "idLenInt" && v.Initializer?.Value.ToString() == "(int)idLen");
             Assert.True(capGuard.SpanStart < idLenCast.SpanStart);
+            Assert.True(maxIntGuard.SpanStart < idLenCast.SpanStart);
 
             var binEncRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/backends/dev.terun.foxglove/Runtime/Protocol/BinaryEncoding.cs");
