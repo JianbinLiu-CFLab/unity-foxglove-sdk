@@ -1,6 +1,10 @@
 <Project>
-  <PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'FoxgloveSdk.PerformanceRegressionTests'">
     <BaseOutputPath>$(MSBuildThisFileDirectory)../../../../../build/performance/dotnet/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(BaseOutputPath)obj/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'FoxgloveSdk.PerformanceRegressionTests'">
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../../../../../build/phase187-round4/performance-regression-tests/</BaseOutputPath>
     <BaseIntermediateOutputPath>$(BaseOutputPath)obj/</BaseIntermediateOutputPath>
   </PropertyGroup>
 </Project>

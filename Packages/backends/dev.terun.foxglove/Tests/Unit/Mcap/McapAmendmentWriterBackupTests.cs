@@ -13,7 +13,6 @@ using Unity.FoxgloveSDK.IO;
 using Xunit;
 using Unity.FoxgloveSDK.Core;
 using System.Text.RegularExpressions;
-using Unity.FoxgloveSDK.Core;
 
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {

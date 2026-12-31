@@ -6,8 +6,6 @@
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <BaseOutputPath>$(MSBuildProjectDirectory)/../../../../../../build/phase187-round4/performance-regression-tests/</BaseOutputPath>
-    <BaseIntermediateOutputPath>$(BaseOutputPath)obj/</BaseIntermediateOutputPath>
     <OutputPath>$(BaseOutputPath)$(Configuration)/</OutputPath>
     <IntermediateOutputPath>$(BaseIntermediateOutputPath)$(Configuration)/$(TargetFramework)/</IntermediateOutputPath>
   </PropertyGroup>
