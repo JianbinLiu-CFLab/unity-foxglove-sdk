@@ -161,7 +161,16 @@ def _phase186b_introduced_sources(
                 for item in added_raw.split(b"\0")
                 if item
             ]
-            sources = sorted(path for path in added if _is_protocol_source_path(path))
+            moved_phase186b_paths = {
+                f"{_BRIDGE_ROOT}Runtime/Protocol/U2R2ContractAuthority.cs": (
+                    f"{_BRIDGE_ROOT}Runtime/Protocol/U2R2ContractAuthority/U2R2ContractAuthority.cs"
+                ),
+            }
+            sources = sorted(
+                moved_phase186b_paths.get(path, path)
+                for path in added
+                if _is_protocol_source_path(path)
+            )
             if len(sources) != expected_count:
                 errors.append(
                     f"Phase186B source revision {revision} introduced "

@@ -80,7 +80,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         public void CppSidecarQosAndBridgeProviderContracts()
         {
             // Structured token-sequence verification over comment-stripped C++ sidecar QoS validation & publisher creation (96E-1..7).
-            var modelsPath = Path.Combine(TestSources.RepoRoot, "Tools", "ros2_bridge", "unity2foxglove_ros2_bridge", "src", "unity2foxglove_ros2_bridge", "ModelsAndBinding.inl");
+            var modelsPath = Path.Combine(TestSources.RepoRoot, "Tools", "ros2_bridge", "unity2foxglove_ros2_bridge", "src", "unity2foxglove_ros2_bridge", "PublisherContract.inl");
             var publisherPath = Path.Combine(TestSources.RepoRoot, "Tools", "ros2_bridge", "unity2foxglove_ros2_bridge", "src", "unity2foxglove_ros2_bridge", "PublisherRuntime.inl");
             var validateQosTokens = ExtractCppContractFunctionTokens(modelsPath, "void", "validate_qos_contract", "(");
             Assert.True(FindCppContractTokenSequence(validateQosTokens, "frame", ".", "profile", "!=", "\"default\"") >= 0
@@ -157,14 +157,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             const string bridgeSrc = "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src";
             var protocolLines = File.ReadAllLines(ResolveRepoFile(bridgeSrc + "/u2r2_protocol.cpp"));
             var sessionLines = File.ReadAllLines(ResolveRepoFile(bridgeSrc + "/unity2foxglove_ros2_bridge/SessionWriter.inl"));
-            var dispatchLines = File.ReadAllLines(ResolveRepoFile(bridgeSrc + "/unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl"));
+            var dispatchLines = File.ReadAllLines(ResolveRepoFile(bridgeSrc + "/unity2foxglove_ros2_bridge/ProtocolDispatch.inl"))
+                .Concat(File.ReadAllLines(ResolveRepoFile(bridgeSrc + "/unity2foxglove_ros2_bridge/SessionWorkers.inl")))
+                .ToArray();
 
             AssertLinesContain(protocolLines, "\"health_ping\"", "\"unsupported_protocol\"");
             AssertLinesContain(sessionLines, "read_raw_frame(", "parse_publish_frame(", "handle_health_ping(");
             AssertLinesContain(dispatchLines, "read_raw_frame(", "parse_publish_frame(", "handle_health_ping(", "\"health_pong\"");
 
             var parsePublishLines = ExtractCppFunctionLines(
-                bridgeSrc + "/unity2foxglove_ros2_bridge/FramingAndParsing.inl",
+                bridgeSrc + "/unity2foxglove_ros2_bridge/WireFraming.inl",
                 "BridgeFrame parse_publish_frame(");
             AssertLinesContain(parsePublishLines, "if (raw.payload.empty())", "\"reject frame: invalid payload length\"");
 
@@ -236,7 +238,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         public void BridgeSchedulerAndSidecarContracts()
         {
             var admissionRoot = ParseCSharp(
-                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeOutboundScheduler/AdmissionAndWrites.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeOutboundScheduler.Admission.cs");
             var prepare = Assert.Single(admissionRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "PrepareEnqueue");
             var measureAssign = Assert.Single(
                 prepare.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
@@ -259,10 +261,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 .ToArray();
             Assert.True(oversizeReturns.Length >= 2, "Expected Oversize return in both ArgumentException and capacity_exceeded catch blocks.");
 
-            var modelsTokens = TokenizeCpp("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/ModelsAndBinding.inl");
+            var modelsTokens = TokenizeCpp("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/BridgeModels.inl");
+            var optionsTokens = TokenizeCpp("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/BridgeOptions.inl");
             Assert.True(FindTokenSequence(modelsTokens, "class", "ScopedFd") >= 0);
             Assert.True(FindTokenSequence(modelsTokens, "~", "ScopedFd", "(", ")") >= 0);
-            var parseArgsTokens = ExtractCppFunctionTokens(modelsTokens, "parse_args");
+            var parseArgsTokens = ExtractCppFunctionTokens(optionsTokens, "parse_args");
             Assert.Contains(parseArgsTokens, t => t.IsStringLiteral && t.Text == "--port must be an integer in 1..65535");
 
             var mainFileTokens = TokenizeCpp("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp");
@@ -275,7 +278,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var processCallIdx = FindTokenSequence(mainTokens, "process_owned_client", "(");
             Assert.True(factoryIdx >= 0 && processCallIdx > factoryIdx);
 
-            var dispatchTokens = TokenizeCpp("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl");
+            var dispatchTokens = TokenizeCpp("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/SessionWorkers.inl");
             var generationFactoryTokens = ExtractCppFunctionTokens(dispatchTokens, "make_generation_factory");
             Assert.True(FindTokenSequence(
                 generationFactoryTokens, "return", "std", "::", "make_unique", "<", "BridgeNode", ">", "(", "ros_owner", ".", "require_node") >= 0);
@@ -294,7 +297,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.True(FindTokenSequence(processClientTokens, "read_raw_frame", "(", "client_fd", ",", "node", ")") >= 0);
             Assert.True(FindTokenSequence(processClientTokens, "rclcpp", "::", "spin_some", "(", "node", ")", ";") >= 0);
 
-            var framingTokens = TokenizeCpp("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/FramingAndParsing.inl");
+            var framingTokens = TokenizeCpp("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/WireFraming.inl");
             var readExactIntoTokens = ExtractCppFunctionTokens(framingTokens, "read_exact_into");
             Assert.True(FindTokenSequence(readExactIntoTokens, "const", "rclcpp", "::", "Node", "::", "SharedPtr", "&", "node") >= 0);
             Assert.True(FindTokenSequence(readExactIntoTokens, "if", "(", "node", ")", "{", "rclcpp", "::", "spin_some", "(", "node", ")", ";", "}") >= 0);

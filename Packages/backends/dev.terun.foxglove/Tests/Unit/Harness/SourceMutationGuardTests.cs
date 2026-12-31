@@ -185,12 +185,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 var expectedInls = new[]
                 {
-                    "SocketAndOptions.inl",
-                    "ModelsAndBinding.inl",
-                    "FramingAndParsing.inl",
+                    "SocketPlatform.inl",
+                    "BridgeModels.inl",
+                    "PublisherContract.inl",
+                    "BridgeOptions.inl",
+                    "WireFraming.inl",
                     "PublisherRuntime.inl",
                     "SessionWriter.inl",
-                    "ProtocolDispatchAndMainSupport.inl",
+                    "ProtocolDispatch.inl",
+                    "SessionWorkers.inl",
                 };
                 var facadePath = Path.Combine(tempSrc, "unity2foxglove_ros2_bridge.cpp");
                 File.WriteAllText(
@@ -202,17 +205,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 R3PsiAssertCppSidecarContractsFromFullPath(facadePath);
 
                 File.WriteAllText(
-                    Path.Combine(fragDir, "ModelsAndBinding.inl"),
+                    Path.Combine(fragDir, "BridgeOptions.inl"),
                     "const char* msg = \"Phase 94 accepts only IPv4 loopback hosts\";\n");
                 Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R3PsiAssertCppSidecarContractsFromFullPath(facadePath));
 
-                File.WriteAllText(Path.Combine(fragDir, "ModelsAndBinding.inl"), "void ok_ModelsAndBinding() {}\n");
+                File.WriteAllText(Path.Combine(fragDir, "BridgeOptions.inl"), "void ok_BridgeOptions() {}\n");
                 File.WriteAllText(
-                    Path.Combine(fragDir, "FramingAndParsing.inl"),
+                    Path.Combine(fragDir, "WireFraming.inl"),
                     "const char* err = \"socket read timed out\";\n");
                 Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R3PsiAssertCppSidecarContractsFromFullPath(facadePath));
 
-                File.WriteAllText(Path.Combine(fragDir, "FramingAndParsing.inl"), "void ok_FramingAndParsing() {}\n");
+                File.WriteAllText(Path.Combine(fragDir, "WireFraming.inl"), "void ok_WireFraming() {}\n");
                 File.WriteAllText(Path.Combine(fragDir, "Unexpected.inl"), "void extra() {}\n");
                 Assert.Throws<InvalidDataException>(() => R3PsiAssertCppSidecarContractsFromFullPath(facadePath));
             }
@@ -499,12 +502,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                       ?? throw new DirectoryNotFoundException("Missing directory for sidecar facade: " + fullPath);
             var expectedIncludes = new[]
             {
-                "unity2foxglove_ros2_bridge/SocketAndOptions.inl",
-                "unity2foxglove_ros2_bridge/ModelsAndBinding.inl",
-                "unity2foxglove_ros2_bridge/FramingAndParsing.inl",
+                "unity2foxglove_ros2_bridge/SocketPlatform.inl",
+                "unity2foxglove_ros2_bridge/BridgeModels.inl",
+                "unity2foxglove_ros2_bridge/PublisherContract.inl",
+                "unity2foxglove_ros2_bridge/BridgeOptions.inl",
+                "unity2foxglove_ros2_bridge/WireFraming.inl",
                 "unity2foxglove_ros2_bridge/PublisherRuntime.inl",
                 "unity2foxglove_ros2_bridge/SessionWriter.inl",
-                "unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl",
+                "unity2foxglove_ros2_bridge/ProtocolDispatch.inl",
+                "unity2foxglove_ros2_bridge/SessionWorkers.inl",
             };
             var facadeIncludes = File.ReadLines(fullPath)
                 .Select(line => line.Trim())

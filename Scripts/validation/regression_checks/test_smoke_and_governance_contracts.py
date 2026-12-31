@@ -197,7 +197,7 @@ class SmokeAndGovernanceContractsTests(unittest.TestCase):
             )
 
         cpp_lines = (
-            _REPO_ROOT / "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/SocketAndOptions.inl"
+            _REPO_ROOT / "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/SocketPlatform.inl"
         ).read_text(encoding="utf-8").splitlines()
         decl_indices = [idx for idx, line in enumerate(cpp_lines) if "constexpr uint16_t kVersion = 1;" in line]
         self.assertEqual(len(decl_indices), 1)

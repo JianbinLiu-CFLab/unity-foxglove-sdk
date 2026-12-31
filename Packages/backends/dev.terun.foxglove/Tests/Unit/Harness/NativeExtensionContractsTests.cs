@@ -28,8 +28,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void NativeProbesAndCursorBridgeExtensionContractsHold()
         {
-            var modelsInl = StripBlockAndLineComments(File.ReadAllText(ResolveFile("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/ModelsAndBinding.inl")));
-            var framingInl = StripBlockAndLineComments(File.ReadAllText(ResolveFile("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/FramingAndParsing.inl")));
+            var modelsInl = StripBlockAndLineComments(File.ReadAllText(ResolveFile("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/BridgeModels.inl")));
+            var framingInl = StripBlockAndLineComments(File.ReadAllText(ResolveFile("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/WireFraming.inl")));
             var runtimeInl = StripBlockAndLineComments(File.ReadAllText(ResolveFile("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/PublisherRuntime.inl")));
             Assert.Contains("struct PayloadView", modelsInl, StringComparison.Ordinal);
             Assert.Contains("buffer.assign(count, 0);", framingInl, StringComparison.Ordinal);

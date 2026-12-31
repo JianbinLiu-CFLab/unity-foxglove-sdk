@@ -20,7 +20,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Architecture
     public sealed class BridgeProviderWiringTests
     {
         private const string RuntimePath = "Packages/ros2/dev.terun.ros2.bridge/Runtime/";
-        private const string WorkerPath = RuntimePath + "Ros2Bridge/Decomposed/Ros2BridgeWorkerLease/";
+        private const string WorkerPath = RuntimePath + "Ros2Bridge/Ros2BridgeWorkerLease/";
         private const string ProviderPath = RuntimePath + "Schemas/Ros2Msg/Generated/";
         private const string ProviderParts = ProviderPath + "Decomposed/Ros2BridgeTransportProvider/";
         private const string NativePath = "Packages/ros2/dev.terun.ros2.native/Runtime/Native/";
@@ -31,9 +31,9 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Architecture
             var signal = typeof(Ros2BridgeWorkerLease).GetField("_signal",
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             Assert.Equal(typeof(AutoResetEvent), signal.FieldType);
-            var entry = BridgeContractMethod(WorkerPath + "RuntimeControl.cs", "WorkerEntry");
+            var entry = BridgeContractMethod(WorkerPath + "Ros2BridgeWorkerLease.Control.cs", "WorkerEntry");
             AssertBridgeInvocation(entry, "start.Lease.WorkerLoop(start.Generation)");
-            var loop = BridgeContractMethod(WorkerPath + "WorkerLoop.cs", "WorkerLoop");
+            var loop = BridgeContractMethod(WorkerPath + "Ros2BridgeWorkerLease.WorkerLoop.cs", "WorkerLoop");
             AssertBridgeInvocation(loop, "_signal.WaitOne(_reconnectIntervalMs)");
             AssertBridgeInvocation(loop, "_signal.WaitOne(50)");
             Assert.DoesNotContain(loop.DescendantNodes().OfType<IdentifierNameSyntax>(),
@@ -43,7 +43,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Architecture
         [Fact]
         public void WorkerSnapshotsItsDestinationUnderLockBeforeSending()
         {
-            var loop = BridgeContractMethod(WorkerPath + "WorkerLoop.cs", "WorkerLoop");
+            var loop = BridgeContractMethod(WorkerPath + "Ros2BridgeWorkerLease.WorkerLoop.cs", "WorkerLoop");
             var snapshot = Assert.Single(loop.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 assignment => SyntaxFactory.AreEquivalent(assignment, SyntaxFactory.ParseExpression("sink = _sink")));
             var gate = snapshot.Ancestors().OfType<LockStatementSyntax>().First();
@@ -164,9 +164,9 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Architecture
         public void SidecarParsesOpOnceInProcessClientInsteadOfParsePublishFrame()
         {
             var framing = TestSources.Text(
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/FramingAndParsing.inl");
+                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/WireFraming.inl");
             var dispatch = TestSources.Text(
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl");
+                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/SessionWorkers.inl");
             var parsePublishBody = ExtractBraceBody(framing, @"BridgeFrame\s+parse_publish_frame\s*\([^)]*\)");
             var processClientBody = ExtractBraceBody(dispatch, @"void\s+process_client\s*\([^)]*BridgeNode\s*&[^)]*\)");
             const string opReadPattern = @"const\s+auto\s+op\s*=\s*raw\.header\.at\(""op""\)\.get<std::string>\(\)";

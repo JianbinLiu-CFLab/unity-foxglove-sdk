@@ -109,7 +109,7 @@ namespace Unity.FoxgloveSDK.Tests
                 return ReadRos2BridgeOutboundSchedulerSources();
             if (string.Equals(
                     normalized,
-                    "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeRuntime.cs",
+                    "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.cs",
                     StringComparison.Ordinal))
                 return SplitSourceReaders.ReadRos2BridgeRuntimeSources();
             if (string.Equals(
@@ -157,12 +157,15 @@ namespace Unity.FoxgloveSDK.Tests
 
             var expectedIncludes = new[]
             {
-                "unity2foxglove_ros2_bridge/SocketAndOptions.inl",
-                "unity2foxglove_ros2_bridge/ModelsAndBinding.inl",
-                "unity2foxglove_ros2_bridge/FramingAndParsing.inl",
+                "unity2foxglove_ros2_bridge/SocketPlatform.inl",
+                "unity2foxglove_ros2_bridge/BridgeModels.inl",
+                "unity2foxglove_ros2_bridge/PublisherContract.inl",
+                "unity2foxglove_ros2_bridge/BridgeOptions.inl",
+                "unity2foxglove_ros2_bridge/WireFraming.inl",
                 "unity2foxglove_ros2_bridge/PublisherRuntime.inl",
                 "unity2foxglove_ros2_bridge/SessionWriter.inl",
-                "unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl",
+                "unity2foxglove_ros2_bridge/ProtocolDispatch.inl",
+                "unity2foxglove_ros2_bridge/SessionWorkers.inl",
             };
             var includes = File.ReadLines(facadePath)
                 .Select(line => line.Trim())
@@ -235,10 +238,11 @@ namespace Unity.FoxgloveSDK.Tests
                     StringComparison.Ordinal)
                 ? new[]
                 {
-                    "test_bridge_smoke/FixtureAndHelpers.inl",
+                    "test_bridge_smoke/BridgeSmokeFixtures.inl",
                     "test_bridge_smoke/ProtocolContractTests.inl",
                     "test_bridge_smoke/LifecycleSetup.inl",
-                    "test_bridge_smoke/SessionAndPublisherTests.inl",
+                    "test_bridge_smoke/SessionProtocolTests.inl",
+                    "test_bridge_smoke/TopicAllowlistTests.inl",
                     "test_bridge_smoke/PublisherContractTests.inl",
                     "test_bridge_smoke/TransportIntegrationTests.inl",
                 }
@@ -464,9 +468,8 @@ namespace Unity.FoxgloveSDK.Tests
             var paths = new[]
             {
                 Path.Combine(root, "Packages", "ros2", "dev.terun.ros2.bridge", "Runtime", "Ros2Bridge", "Ros2BridgeOutboundScheduler.cs"),
-                Path.Combine(root, "Packages", "ros2", "dev.terun.ros2.bridge", "Runtime", "Ros2Bridge", "Decomposed", "Ros2BridgeOutboundScheduler", "StateAndConstruction.cs"),
-                Path.Combine(root, "Packages", "ros2", "dev.terun.ros2.bridge", "Runtime", "Ros2Bridge", "Decomposed", "Ros2BridgeOutboundScheduler", "AdmissionAndWrites.cs"),
-                Path.Combine(root, "Packages", "ros2", "dev.terun.ros2.bridge", "Runtime", "Ros2Bridge", "Decomposed", "Ros2BridgeOutboundScheduler", "LifecycleAndAccounting.cs"),
+                Path.Combine(root, "Packages", "ros2", "dev.terun.ros2.bridge", "Runtime", "Ros2Bridge", "Ros2BridgeOutboundScheduler.Admission.cs"),
+                Path.Combine(root, "Packages", "ros2", "dev.terun.ros2.bridge", "Runtime", "Ros2Bridge", "Ros2BridgeOutboundScheduler.Accounting.cs"),
             };
 
             foreach (var path in paths)

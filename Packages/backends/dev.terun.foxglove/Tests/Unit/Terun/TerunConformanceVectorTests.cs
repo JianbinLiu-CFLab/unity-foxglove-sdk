@@ -123,16 +123,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 "ros2", "dev.terun.ros2.bridge",
                 "Runtime",
                 "Protocol",
+                "U2R2ContractAuthority",
                 "U2R2ContractAuthority.cs");
             var root = Directory.GetParent(facade)!.FullName;
             var paths = new[]
             {
                 facade,
-                Path.Combine(root, "Decomposed", "U2R2ContractAuthority", "ContractAuthority.State.cs"),
-                Path.Combine(root, "Decomposed", "U2R2ContractAuthority", "ContractAuthority.Registration.cs"),
-                Path.Combine(root, "Decomposed", "U2R2ContractAuthority", "ContractAuthority.Removal.cs"),
-                Path.Combine(root, "Decomposed", "U2R2ContractAuthority", "ContractAuthority.Lifecycle.cs"),
-                Path.Combine(root, "Decomposed", "U2R2ContractAuthority", "SequenceAndAdmissions.cs")
+                Path.Combine(root, "U2R2ContractAuthority.State.cs"),
+                Path.Combine(root, "U2R2ContractAuthority.Registration.cs"),
+                Path.Combine(root, "U2R2ContractAuthority.Removal.cs"),
+                Path.Combine(root, "U2R2ContractAuthority.Lifecycle.cs"),
+                Path.Combine(root, "U2R2ContractAdmissions.cs")
             };
             Assert.All(paths, path => Assert.True(
                 File.Exists(path),
