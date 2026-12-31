@@ -113,7 +113,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 call => call.Expression is MemberAccessExpressionSyntax ma
                         && string.Equals(ma.Expression.ToString(), "lines", StringComparison.Ordinal));
 
-            var capRoots = B1bEdParseAcrossProfiles(R2fuCapabilitiesPath);
+            var capRoots = B1bEdParseAcrossProfiles(R2fuCapabilitiesPath)
+                .Concat(B1bEdParseAcrossProfiles(R2fuCapabilityParserPath))
+                .ToArray();
             foreach (var root in capRoots)
             {
                 var lyricalLiterals = root.DescendantTokens()
@@ -221,6 +223,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string R2fuSelectionPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs";
 
         private const string R2fuCapabilitiesPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeCapabilityModel.cs";
+        private const string R2fuCapabilityParserPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeCapabilityParser.cs";
 
         private const string HumbleRos2ForUnityPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
 
