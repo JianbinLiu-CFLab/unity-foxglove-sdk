@@ -19,8 +19,8 @@ namespace Unity2Foxglove.Ros2Bridge
     /// </summary>
     public static class Ros2BridgeMcapCodecs
     {
-        public const string MessageEncoding = "cdr";
-        public const string SchemaEncoding = "ros2msg";
+        public const string MessageEncoding = Ros2BridgeMessageCodec.MessageEncoding;
+        public const string SchemaEncoding = Ros2BridgeMessageCodec.SchemaEncoding;
 
         public static IReadOnlyList<IMcapMessageDecoderFactory> CreateFactories()
             => new IMcapMessageDecoderFactory[]

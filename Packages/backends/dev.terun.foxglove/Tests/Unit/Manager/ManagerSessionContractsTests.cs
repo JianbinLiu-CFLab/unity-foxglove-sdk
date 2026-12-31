@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
             var sharedClock = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
 
             var providerTrees = ParseCSharpWithDecomposed(
-                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.cs",
                 UnityPlayerSymbols);
             var providerFields = providerTrees.SelectMany(t => t.DescendantNodes().OfType<FieldDeclarationSyntax>()).ToList();
             Assert.Contains(providerFields, f => f.AttributeLists.SelectMany(al => al.Attributes).Any(a => a.Name.ToString() == "SerializeField")
@@ -322,6 +322,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
                         ? CSharpParseOptions.Default
                         : CSharpParseOptions.Default.WithPreprocessorSymbols(preprocessorSymbols);
                     foreach (var file in Directory.GetFiles(decomposed, "*.cs").OrderBy(p => p, StringComparer.Ordinal))
+                        result.Add(CSharpSyntaxTree.ParseText(File.ReadAllText(file), options, path: file).GetRoot());
+                }
+                else
+                {
+                    var options = preprocessorSymbols == null
+                        ? CSharpParseOptions.Default
+                        : CSharpParseOptions.Default.WithPreprocessorSymbols(preprocessorSymbols);
+                    foreach (var file in Directory.GetFiles(dir, stem + ".*.cs").OrderBy(p => p, StringComparer.Ordinal))
                         result.Add(CSharpSyntaxTree.ParseText(File.ReadAllText(file), options, path: file).GetRoot());
                 }
             }

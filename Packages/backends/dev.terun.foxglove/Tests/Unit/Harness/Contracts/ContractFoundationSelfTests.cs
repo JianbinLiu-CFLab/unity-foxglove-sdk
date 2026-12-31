@@ -318,13 +318,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             }
 
             var decomposedTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.cs");
             var parsedPaths = decomposedTrees
                 .Select(t => (t.SyntaxTree.FilePath ?? string.Empty).Replace('\\', '/'))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
-            Assert.Contains(parsedPaths, p => p.EndsWith("/Decomposed/Ros2BridgeTransportProvider/Mapping.cs", StringComparison.OrdinalIgnoreCase));
-            Assert.Contains(parsedPaths, p => p.EndsWith("/Decomposed/Ros2BridgeTransportProvider/Session.cs", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(parsedPaths, p => p.EndsWith("/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.Mapping.cs", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(parsedPaths, p => p.EndsWith("/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.Session.cs", StringComparison.OrdinalIgnoreCase));
         }
 
         [Fact]

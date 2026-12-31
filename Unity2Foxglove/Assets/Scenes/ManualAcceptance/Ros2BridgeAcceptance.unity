@@ -204,7 +204,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6e1c973bf0174cf5ae0ec73f69d8a242, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity2Foxglove.Ros2Bridge.Generated::Unity2Foxglove.Ros2Bridge.Ros2BridgeTransportProvider
+  m_EditorClassIdentifier: Unity2Foxglove.Ros2Bridge::Unity2Foxglove.Ros2Bridge.Ros2BridgeTransportProvider
   _available: 1
   _autoConnect: 1
   _host: 127.0.0.1

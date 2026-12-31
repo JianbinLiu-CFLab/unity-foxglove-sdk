@@ -8,6 +8,7 @@ using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using Google.Protobuf.WellKnownTypes;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
@@ -26,6 +27,95 @@ namespace Unity2Foxglove.Tests.PlayMode
     [Category("DirectoryValidationMigration")]
     public sealed class ManagerOrdinaryBridgePublishTests
     {
+        [UnityTest]
+        public IEnumerator ManagerSendsFoxgloveProtobufMessageWhenBridgeProviderIsEnabled()
+            => RunProtobufPublishAndVerify(resetStaticsBeforeEnable: false);
+
+        [UnityTest]
+        public IEnumerator BridgeProviderResetStaticsPreservesCodecRegistration()
+            => RunProtobufPublishAndVerify(resetStaticsBeforeEnable: true);
+
+        private static IEnumerator RunProtobufPublishAndVerify(bool resetStaticsBeforeEnable)
+        {
+            const string topic = "/u2f_test/manager_protobuf_log";
+            const ulong timeNs = 1_712_345_678_901_234_567;
+            var log = new Foxglove.Log
+            {
+                Timestamp = Timestamp.FromDateTimeOffset(DateTimeOffset.FromUnixTimeSeconds(1712345678)),
+                Level = Foxglove.Log.Types.Level.Info,
+                Message = resetStaticsBeforeEnable ? "after-reset-statics" : "registered-on-enable",
+                Name = "playmode-test"
+            };
+            var expectedPayload = Ros2CdrSerializerRegistry.Serialize("foxglove_msgs/msg/Log", log);
+            var request = new TerunOrdinaryPayloadRequest(
+                "manager-protobuf-log",
+                topic,
+                "foxglove.Log",
+                log,
+                timeNs,
+                9,
+                TerunDeliveryPolicy.ProviderDefault);
+            var receiver = new TcpListener(IPAddress.Loopback, 0);
+            var host = new GameObject(nameof(ManagerOrdinaryBridgePublishTests));
+            host.SetActive(false);
+            Task<(U2R2Message Message, byte[] Payload)> received = null;
+
+            try
+            {
+                if (resetStaticsBeforeEnable)
+                {
+                    var reset = typeof(Ros2BridgeTransportProvider).GetMethod(
+                        "ResetStatics",
+                        BindingFlags.Static | BindingFlags.NonPublic);
+                    Assert.That(reset, Is.Not.Null);
+                    reset.Invoke(null, null);
+                }
+
+                receiver.Start(1);
+                received = ReceiveBridgePublish(receiver);
+
+                var manager = host.AddComponent<FoxgloveManager>();
+                var provider = host.AddComponent<Ros2BridgeTransportProvider>();
+                SetTransportConfiguration(manager, "_startOnEnable", false);
+                SetTransportConfiguration(provider, "_port", ((IPEndPoint)receiver.LocalEndpoint).Port);
+                manager.ConfigureTerunTransports(
+                    new[] { provider.Id.Value },
+                    subscriptionsEnabled: false,
+                    subscribeTransportId: null);
+                host.SetActive(true);
+
+                var deadline = Time.realtimeSinceStartupAsDouble + 15;
+                TerunOrdinaryTransportFanoutResult published = default;
+                while (!published.AnyAccepted && !received.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline)
+                {
+                    published = manager.PublishOrdinaryTransports(in request);
+                    yield return null;
+                }
+
+                if (received.IsFaulted)
+                    received.GetAwaiter().GetResult();
+                Assert.That(published.Matched, Is.EqualTo(1));
+                Assert.That(published.Accepted, Is.EqualTo(1));
+
+                while (!received.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+                Assert.That(received.IsCompleted, Is.True, provider.GetStatsSnapshot().LastError);
+                var publication = received.GetAwaiter().GetResult();
+                Assert.That(publication.Message.Topic, Is.EqualTo(topic));
+                Assert.That(publication.Message.SchemaName, Is.EqualTo("foxglove_msgs/msg/Log"));
+                Assert.That(publication.Message.LogTimeNs, Is.EqualTo(timeNs));
+                Assert.That(publication.Payload, Is.EqualTo(expectedPayload));
+            }
+            finally
+            {
+                host.SetActive(false);
+                Object.Destroy(host);
+                receiver.Stop();
+                if (received != null && !received.IsCompletedSuccessfully)
+                    _ = received.ContinueWith(task => _ = task.Exception, TaskContinuationOptions.OnlyOnFaulted);
+            }
+        }
+
         [UnityTest]
         public IEnumerator ManagerSendsNeutralCameraFrameToTheSelectedBridge()
         {

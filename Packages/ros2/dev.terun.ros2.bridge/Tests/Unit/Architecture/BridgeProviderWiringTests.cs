@@ -21,8 +21,9 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Architecture
     {
         private const string RuntimePath = "Packages/ros2/dev.terun.ros2.bridge/Runtime/";
         private const string WorkerPath = RuntimePath + "Ros2Bridge/Ros2BridgeWorkerLease/";
-        private const string ProviderPath = RuntimePath + "Schemas/Ros2Msg/Generated/";
-        private const string ProviderParts = ProviderPath + "Decomposed/Ros2BridgeTransportProvider/";
+        private const string ProviderPath = RuntimePath + "Ros2Bridge/Ros2BridgeTransportProvider/";
+        private const string ProviderParts = ProviderPath;
+        private const string GeneratedCodecPath = RuntimePath + "Schemas/Ros2Msg/Generated/Ros2BridgeGeneratedMessageCodec.cs";
         private const string NativePath = "Packages/ros2/dev.terun.ros2.native/Runtime/Native/";
 
         [Fact]
@@ -82,11 +83,19 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Architecture
         [Fact]
         public void OrdinaryProtobufUsesRegistrySerializerAfterLogicalSchemaValidation()
         {
-            var method = BridgeContractMethod(ProviderParts + "Mapping.cs", "TryMapOrdinary");
+            var mapping = BridgeContractMethod(ProviderParts + "Ros2BridgeTransportProvider.Mapping.cs", "TryMapOrdinary");
+            var delegateCall = AssertBridgeInvocation(mapping,
+                "Ros2BridgeMessageCodec.TryEncodeProtobuf(request.LogicalSchemaName, message, out schemaName, out var encodedPayload, out reason)");
+            var delegateGuard = Assert.IsType<IfStatementSyntax>(delegateCall.Parent.Parent);
+            Assert.True(delegateCall.Parent.IsKind(SyntaxKind.LogicalNotExpression));
+            Assert.Contains(delegateGuard.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(),
+                item => item.Expression.IsKind(SyntaxKind.FalseLiteralExpression));
+
+            var method = BridgeContractMethod(GeneratedCodecPath, "TryEncodeProtobuf");
             var registry = AssertBridgeInvocation(method,
                 "Ros2CdrSerializerRegistry.TryGetByClrType(message.GetType(), out var serializer)");
             var schema = AssertBridgeInvocation(method,
-                "Ros2BridgeOrdinaryLogicalSchema.Matches(request.LogicalSchemaName, message)");
+                "Ros2BridgeOrdinaryLogicalSchema.Matches(logicalSchemaName, message)");
             var body = registry.Ancestors().OfType<BlockSyntax>().First();
             var assignments = body.Statements.OfType<ExpressionStatementSyntax>().ToArray();
             Assert.Contains(assignments, item => SyntaxFactory.AreEquivalent(item.Expression,
@@ -94,19 +103,20 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Architecture
             var serialize = Assert.Single(assignments, item => SyntaxFactory.AreEquivalent(item.Expression,
                 SyntaxFactory.ParseExpression("payload = serializer.Serialize(message)")));
             Assert.True(registry.SpanStart < schema.SpanStart && schema.SpanStart < serialize.SpanStart);
-            foreach (var call in new[] { registry, schema })
-            {
-                var guard = Assert.IsType<IfStatementSyntax>(call.Parent.Parent);
-                Assert.True(call.Parent.IsKind(SyntaxKind.LogicalNotExpression));
-                Assert.Contains(guard.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(),
-                    item => item.Expression.IsKind(SyntaxKind.FalseLiteralExpression));
-            }
+            var registryGuard = Assert.IsType<IfStatementSyntax>(registry.Parent.Parent.Parent);
+            Assert.True(registry.Parent.IsKind(SyntaxKind.LogicalNotExpression));
+            Assert.Contains(registryGuard.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(),
+                item => item.Expression.IsKind(SyntaxKind.FalseLiteralExpression));
+            var schemaGuard = Assert.IsType<IfStatementSyntax>(schema.Parent.Parent);
+            Assert.True(schema.Parent.IsKind(SyntaxKind.LogicalNotExpression));
+            Assert.Contains(schemaGuard.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(),
+                item => item.Expression.IsKind(SyntaxKind.FalseLiteralExpression));
         }
 
         [Fact]
         public void PublisherQueuesTheFirstFrameUnlessPreparationWasRejected()
         {
-            var method = BridgeContractTree(ProviderParts + "Session.cs", "UNITY_5_3_OR_NEWER")
+            var method = BridgeContractTree(ProviderParts + "Ros2BridgeTransportProvider.Session.cs", "UNITY_5_3_OR_NEWER")
                 .DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(item => item.Identifier.ValueText == "Publish" &&
                     item.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call =>
