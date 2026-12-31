@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// and validation registry wiring.
         /// </summary>
         [Fact]
-        public void arkerArrayScriptDocsAndRegistryContractsHold()
+        public void MarkerArrayScriptDocsAndRegistryContractsHold()
         {
             var smokeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 OptionalPackage + "/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArraySample.cs");
@@ -108,7 +108,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void fuAdapterSampleContracts()
+        public void R2fuAdapterSampleContracts()
         {
             var sampleSymbols = new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN", "UNITY_STANDALONE_WIN" };
             var smoke = ParseCSharp("Packages/ros2/dev.terun.ros2.native/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityStringPublishSample.cs", sampleSymbols);

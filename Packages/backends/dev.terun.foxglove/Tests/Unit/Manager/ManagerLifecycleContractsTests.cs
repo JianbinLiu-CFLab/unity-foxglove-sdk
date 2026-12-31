@@ -108,7 +108,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
         }
 
         [Fact]
-        public void ditorCachesAndSelectorOwnershipContracts()
+        public void EditorCachesAndSelectorOwnershipContracts()
         {
             var managerEditor = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");
             var onEnable = GetMethod(managerEditor, "OnEnable");

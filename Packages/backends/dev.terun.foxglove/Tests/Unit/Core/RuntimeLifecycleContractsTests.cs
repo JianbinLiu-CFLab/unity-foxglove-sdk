@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         /// release ledgers, provenance hashes, and documentation contracts.
         /// </summary>
         [Fact]
-        public void ardeningBoundariesLedgerAndDocsContractsHold()
+        public void HardeningBoundariesLedgerAndDocsContractsHold()
         {
             var shippedRows = B3R1LoadAnalyzerReleaseRows(
                 "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
@@ -150,7 +150,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         /// assignment, sensor serializer path hygiene, and clean editor restart delegation.
         /// </summary>
         [Fact]
-        public void eviewAndRuntimeStopNegativeContractsHold()
+        public void RuntimeStopNegativeContractsHold()
         {
             var wsOptionsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/ManagedWebSocketOptions.cs");

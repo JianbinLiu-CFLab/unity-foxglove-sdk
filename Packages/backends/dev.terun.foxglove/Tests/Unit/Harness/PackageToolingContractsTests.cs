@@ -284,7 +284,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void uiltInCertificateBackendAndDemoDefaultsContracts()
+        public void BuiltInCertificateBackendAndDemoDefaultsContracts()
         {
             var certRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
             var certStrings = ContractStringLiterals(certRoot);

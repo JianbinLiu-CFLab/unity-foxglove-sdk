@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// constraints, Python smoke decoupling, README docs, runtime selector convention, and registry wiring.
         /// </summary>
         [Fact]
-        public void umbleRuntimePackageDocsAndRegistryContractsHold()
+        public void HumbleRuntimePackageDocsAndRegistryContractsHold()
         {
             var humbleRoots = R1P130ParseWithPartials(
                 "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void overnanceAndRegistryContracts()
+        public void GovernanceAndRegistryContracts()
         {
             AssertPythonRegressionPinned(ScriptContractTestPath, ScriptContractTestSha256);
         }
@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// and editor schema polish contracts.
         /// </summary>
         [Fact]
-        public void erunAndTerunServiceLedgerDocsAndCodeBoundariesHold()
+        public void TerunAndTerunServiceLedgerDocsAndCodeBoundariesHold()
         {
             var shippedRows = B2BrLoadAnalyzerReleaseRows(
                 "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
@@ -228,7 +228,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// Verifies Phase163-23 golden/ledger, Phase163-33 RViz QoS/README, and Phase163-38 cursor/tick contracts.
         /// </summary>
         [Fact]
-        public void eleaseLedgerRvizQosAndCursorBridgeContractsHold()
+        public void ReleaseLedgerRvizQosAndCursorBridgeContractsHold()
         {
             var goldenRoot = RoslynNegativeContractAssert.ParseRepositoryFile(
                 "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture_Terun.golden.g.cs.txt");
@@ -324,7 +324,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// Verifies Phase132 Python acceptance helper AST, sample README guidance, and registry wiring.
         /// </summary>
         [Fact]
-        public void tandardMessagesScriptDocsAndRegistryContractsHold()
+        public void StandardMessagesScriptDocsAndRegistryContractsHold()
         {
             var pyReport = PythonAstProbeHelpers.B3RunPythonReport(
                 "import ast, json, pathlib, sys\n"

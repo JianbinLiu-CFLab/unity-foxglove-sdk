@@ -152,7 +152,7 @@ namespace Unity.FoxgloveSDK.UnitTests
         /// Verifies Phase 164-11 replay/cursor and Phase 164-12 descriptor/manifest caching contracts.
         /// </summary>
         [Fact]
-        public void nd16412ReplayAndDescriptorHotPathContractsHold()
+        public void ReplayAndDescriptorHotPathContractsHold()
         {
             var replayRoots = B1cHotParseAcrossProfiles(McapReplayEnginePath);
             var tickMethods = replayRoots

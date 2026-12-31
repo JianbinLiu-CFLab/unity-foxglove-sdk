@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class OpenH264ProbeContractsTests
     {
         [Fact]
-        public void afeProcessHealthAndHygieneContracts()
+        public void SafeProcessHealthAndHygieneContracts()
         {
             var cert = ParseCSharp("Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
             AssertFieldExists(cert, "OpenSslToolTimeoutMs");

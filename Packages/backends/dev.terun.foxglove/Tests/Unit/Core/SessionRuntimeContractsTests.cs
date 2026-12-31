@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
     public sealed class SessionRuntimeContractsTests
     {
         [Fact]
-        public void ickCoordinatorLockBoundaryAndManagerTeardownContracts()
+        public void TickCoordinatorLockBoundaryAndManagerTeardownContracts()
         {
             // TickCoordinator: replay work stays inside lock (_playbackControlLock); live-time BroadcastTime stays outside.
             var tickRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/TickCoordinator.cs");
@@ -245,7 +245,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         /// Verifies Phase 164-49 schema/hasher and Phase 164-4 asset/parameter/graph/service hot-path contracts.
         /// </summary>
         [Fact]
-        public void nd1644SchemaAssetAndSessionContractsHold()
+        public void SchemaAssetAndSessionContractsHold()
         {
             var writerRoots = B1dSsParseAcrossProfiles(SchemaInfoWriterPath);
             B1dSsAssertNoNamespaceUsing(writerRoots, "System.Linq");
@@ -331,7 +331,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         /// Verifies Phase 163-35 stateless converter and Phase 163-3 session connection/publish/service contracts.
         /// </summary>
         [Fact]
-        public void nd1633SessionAndConverterContractsHold()
+        public void SessionAndConverterContractsHold()
         {
             var coordRoots = B1cSesParseAcrossProfiles(CoordConverterPath);
             foreach (var root in coordRoots)

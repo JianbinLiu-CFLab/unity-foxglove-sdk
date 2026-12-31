@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// Verifies Phase 163-30, 163-31, and 163-32 Humble/Jazzy/Lyrical runtime and selector contracts.
         /// </summary>
         [Fact]
-        public void o32R2fuDistroAndSelectorContractsHold()
+        public void R2fuDistroAndSelectorContractsHold()
         {
             var humbleRoots = B1bEdParseAcrossProfiles(HumbleRos2ForUnityPath);
             B1bEdAssertNoStackTraceReference(humbleRoots);

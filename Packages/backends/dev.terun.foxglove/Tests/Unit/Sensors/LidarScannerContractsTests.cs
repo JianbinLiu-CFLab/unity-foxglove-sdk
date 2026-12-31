@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         /// Verifies Phase 164-34 transform/maze, Phase 164-35 LiDAR crossings, and Phase 164-37 validation scan contracts.
         /// </summary>
         [Fact]
-        public void o16437TransformLidarAndValidationScanContractsHold()
+        public void TransformLidarAndValidationScanContractsHold()
         {
             var tfRoots = B1dTcParseAcrossProfiles(TransformPublisherPath);
             var updateMethods = B1dTcFindMethods(tfRoots, "Update");
@@ -270,7 +270,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         }
 
         [Fact]
-        public void ointCloudLaserScanAndDracoContracts()
+        public void PointCloudLaserScanAndDracoContracts()
         {
             var pcRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             var publishFrame = Assert.Single(
@@ -468,7 +468,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         /// plus Phase 163-17 Draco task wait and registry wiring contracts.
         /// </summary>
         [Fact]
-        public void PointCloudPublisherAndontractsHold()
+        public void PointCloudPublisherContractsHold()
         {
             PointCloudPartialBoundaryHelper.EnforcePointCloudDiagnosticsPartialBoundary();
 

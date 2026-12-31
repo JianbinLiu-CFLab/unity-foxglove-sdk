@@ -84,7 +84,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         /// Verifies Phase 164-17 QoS/LaserScan, Phase 164-18 LiDAR math/scheduler/job, and Phase 164-19 CDR contracts.
         /// </summary>
         [Fact]
-        public void o16419QosLidarAndCdrHotPathContractsHold()
+        public void QosLidarAndCdrHotPathContractsHold()
         {
             var qosRoots = B1cHotParseAcrossProfiles(PointCloudQoSReducerPath);
             var prepareMethods = B1cHotFindMethods(qosRoots, "PrepareFrameForQoS");

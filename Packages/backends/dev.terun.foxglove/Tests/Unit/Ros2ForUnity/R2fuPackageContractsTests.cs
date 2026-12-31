@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
     public sealed class R2fuPackageContractsTests
     {
         [Fact]
-        public void ridgeAndR2fuBoundaryContracts()
+        public void BridgeAndR2fuBoundaryContracts()
         {
             var tcp = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTcpClient.cs");
             var shell = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
@@ -127,7 +127,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         /// Verifies Phase 100, Phase 105, and Phase 111F negative Roslyn AST and MSBuild project boundaries.
         /// </summary>
         [Fact]
-        public void o111FNegativeBoundaryContractsHold()
+        public void NegativeBoundaryContractsHold()
         {
             var writerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs");

@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// method-declaration checks (including preceding calls and destructured parameters) catch mutations.
         /// </summary>
         [Fact]
-        public void ecomposedEventAndTypeScriptContractsCatchMutations()
+        public void DecomposedEventAndTypeScriptContractsCatchMutations()
         {
             var cleanSubSession = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
                 "class M { public event System.Action<int> TerunSubscriptionSessionChanged; void Notify(int p) { var h = TerunSubscriptionSessionChanged; if (h != null) { foreach (System.Action<int> d in h.GetInvocationList()) d(p); } } }",
@@ -118,7 +118,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// source-set validation reject regressions while allowing clean code.
         /// </summary>
         [Fact]
-        public void nd138NegativeGuardsCatchPreprocessorMethodGroupAndPartialDriftMutations()
+        public void NegativeGuardsCatchPreprocessorMethodGroupAndPartialDriftMutations()
         {
             var cleanWarningState = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
                 "internal sealed class WarningDebounceState { internal bool WarnedNotRunning; }",

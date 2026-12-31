@@ -260,7 +260,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         /// Verifies Phase 161 Jazzy package metadata, asmdef, inventory, adoption manifest, and Phase 145 SystemInfo contracts.
         /// </summary>
         [Fact]
-        public void azzyPackageAndystemInfoContractsHold()
+        public void JazzyPackageAndSystemInfoContractsHold()
         {
             using (var pkgDoc = StructuredConfigContract.LoadJsonDocument(JazzyPackageJsonPath))
             {
@@ -438,7 +438,7 @@ print('OK')
         /// and structured Markdown contracts.
         /// </summary>
         [Fact]
-        public void o107ContractsHold()
+        public void PackageBoundaryContractsHold()
         {
             var mirrorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/RemoteGatewayMirrorSink.cs");

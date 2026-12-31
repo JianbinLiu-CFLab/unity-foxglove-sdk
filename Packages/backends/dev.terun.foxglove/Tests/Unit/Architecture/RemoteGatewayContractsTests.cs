@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         /// mirror/controller/capability/callback AST boundaries, and registry wiring.
         /// </summary>
         [Fact]
-        public void emoteGatewayPackageBoundaryAndSecurityContractsHold()
+        public void RemoteGatewayPackageBoundaryAndSecurityContractsHold()
         {
             using (var gwPkg = StructuredConfigContract.LoadJsonDocument(
                 "Packages/backends/dev.terun.foxglove.gateway.win64/package.json"))

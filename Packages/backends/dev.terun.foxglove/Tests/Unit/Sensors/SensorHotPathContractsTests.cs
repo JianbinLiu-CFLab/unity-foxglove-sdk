@@ -69,7 +69,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         /// Verifies Phase173-085 through Phase173-089 review negative boundaries.
         /// </summary>
         [Fact]
-        public void o089NegativeContractsHold()
+        public void SensorNegativeContractsHold()
         {
             var imuEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/backends/dev.terun.foxglove/Editor/Sensors/VirtualImuEditor.cs");

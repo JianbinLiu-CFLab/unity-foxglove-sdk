@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Editor
         /// Verifies Phase173-090 through Phase173-095 review negative boundaries.
         /// </summary>
         [Fact]
-        public void o095NegativeContractsHold()
+        public void EditorNegativeContractsHold()
         {
             var manifestSerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Remote/RemoteMcapOfficialManifestSerializer.cs");

@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class VideoSidecarContractsTests
     {
         [Fact]
-        public void fmpegIntegrationAndeplayAdapterContracts()
+        public void FfmpegIntegrationAndReplayAdapterContracts()
         {
             var videoSessionRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
             var ffmpegSection = Assert.Single(
@@ -185,7 +185,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         }
 
         [Fact]
-        public void ediaFoundationSidecarContracts()
+        public void MediaFoundationSidecarContracts()
         {
             var mainRoot = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
             var mainClass = Assert.Single(mainRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "MediaFoundationH264EncoderSidecar");

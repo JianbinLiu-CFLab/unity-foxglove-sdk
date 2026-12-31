@@ -30,7 +30,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// and R2FU PublishPayload _backend.Register regression guards.
         /// </summary>
         [Fact]
-        public void ecomposedEmitterQualifiedNamespaceTypeHandlingAndBindingMutationsAreCaught()
+        public void DecomposedEmitterQualifiedNamespaceTypeHandlingAndBindingMutationsAreCaught()
         {
             var tempRepo = Path.Combine(Path.GetTempPath(), "r5pfe_mut_" + Guid.NewGuid().ToString("N"));
             try
@@ -165,7 +165,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// the C++ sidecar contract scans all manifest-included .inl sections and fails closed on manifest drift.
         /// </summary>
         [Fact]
-        public void nd13416SceneCubeDeclarationAndCppInlManifestContractsCatchMutations()
+        public void SceneCubeDeclarationAndCppInlManifestContractsCatchMutations()
         {
             var cleanCube = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
                 "public class FoxgloveSceneCubePublisher { private void PublishSceneUpdate() {} }",
@@ -229,7 +229,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// path+value projectName exemption with plain, quoted, and inline-comment YAML scalars.
         /// </summary>
         [Fact]
-        public void drSplitPackageSampleSceneBindingsAndYamlExemptionMutationsAreCaught()
+        public void CdrSplitPackageSampleSceneBindingsAndYamlExemptionMutationsAreCaught()
         {
             var tempRepo = Path.Combine(Path.GetTempPath(), "r6sel_mut_" + Guid.NewGuid().ToString("N"));
             try

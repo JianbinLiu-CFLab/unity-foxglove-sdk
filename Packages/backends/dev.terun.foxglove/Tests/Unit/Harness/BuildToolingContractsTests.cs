@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// Verifies Phase112, Phase112B, Phase115G, Phase116, and Phase126 Terun/Replay/MCAP/Architecture contracts.
         /// </summary>
         [Fact]
-        public void o126TerunReplayMcapAndArchitectureContractsHold()
+        public void TerunReplayMcapAndArchitectureContractsHold()
         {
             var debugOverlayRoots = B2BrParseWithPartials(
                 "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveDebugOverlay.cs");
@@ -211,7 +211,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// Verifies Phase 164-38 cursor endpoint/extension and Phase 164-41/43 Python tooling fast-path contracts.
         /// </summary>
         [Fact]
-        public void o16443CursorExtensionAndPythonToolingContractsHold()
+        public void CursorExtensionAndPythonToolingContractsHold()
         {
             var cursorRoots = B1dTcParseAcrossProfiles(CursorEndpointPath);
             foreach (var root in cursorRoots)

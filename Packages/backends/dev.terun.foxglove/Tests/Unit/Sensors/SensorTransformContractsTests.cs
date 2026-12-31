@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class SensorTransformContractsTests
     {
         [Fact]
-        public void untimeHardeningContracts()
+        public void RuntimeHardeningContracts()
         {
             var shellRoot = ParseCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeRuntimeShell.cs");
             var tryStart = Assert.Single(shellRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryStart");

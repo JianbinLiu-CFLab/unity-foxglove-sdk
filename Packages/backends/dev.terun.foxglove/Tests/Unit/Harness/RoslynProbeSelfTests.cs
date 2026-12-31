@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// and Python os.system attribute-reference guards catch regressions while allowing clean code.
         /// </summary>
         [Fact]
-        public void ecomposedValidatorQualifiedLoadAndPythonOsSystemContractsCatchMutations()
+        public void DecomposedValidatorQualifiedLoadAndPythonOsSystemContractsCatchMutations()
         {
             var cleanValidator = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
                 "internal static partial class TerunGenerationModelValidator { private const string OkDiag = \"TERUN008\"; }",
@@ -107,7 +107,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// unlisted conditional-compiled partial file must fail closed.
         /// </summary>
         [Fact]
-        public void ameraEditorPartialMutationsAreCaught()
+        public void CameraEditorPartialMutationsAreCaught()
         {
             var tempRepo = Path.Combine(Path.GetTempPath(), "r5ltc_cam_mut_" + Guid.NewGuid().ToString("N"));
             try
@@ -189,7 +189,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// simple, namespace-qualified, global::-qualified, and using-static forms.
         /// </summary>
         [Fact]
-        public void ualifiedTypeReceiverContractsCatchMutations()
+        public void QualifiedTypeReceiverContractsCatchMutations()
         {
             var clean = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
                 "class C { void Run() { var ok = 1; } }",

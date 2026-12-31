@@ -352,7 +352,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// covers the timestamps of the R2FU transform bridge.
         /// </summary>
         [Fact]
-        public void uTransformClampAndSampleHardeningContractsHold()
+        public void R2fuTransformClampAndSampleHardeningContractsHold()
         {
             AssertPinnedScriptHash();
 

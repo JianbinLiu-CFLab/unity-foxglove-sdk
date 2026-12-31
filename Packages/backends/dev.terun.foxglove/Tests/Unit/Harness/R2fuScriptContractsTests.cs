@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// fetches ROS2UnityComponent, calls instance Ok(), and creates subscription before publisher.
         /// </summary>
         [Fact]
-        public void uStandaloneAcceptanceComponentContractsHold()
+        public void R2fuStandaloneAcceptanceComponentContractsHold()
         {
             const string rel = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase106Ros2ForUnityAcceptance.cs";
             var tree = ParseTree(rel, "UNITY_5_3_OR_NEWER", "UNITY_EDITOR_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
@@ -274,7 +274,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void azzyRuntimeRefreshContracts()
+        public void JazzyRuntimeRefreshContracts()
         {
             var selector = ParseCSharp_S33(SelectorPath, EditorSymbols);
             var capabilities = ParseCSharp_S33(CapabilityPath, EditorSymbols);

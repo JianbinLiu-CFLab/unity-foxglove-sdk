@@ -267,7 +267,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// Verifies Phase 163-26 Zenoh setup, R2FU settings JSON, CI workflow validators, and diagnostics contracts.
         /// </summary>
         [Fact]
-        public void ditorSettingsWorkflowAndDiagnosticsContractsHold()
+        public void EditorSettingsWorkflowAndDiagnosticsContractsHold()
         {
             var zenohRoots = B1bEdParseAcrossProfiles(ZenohPlaySetupPath);
             foreach (var root in zenohRoots)

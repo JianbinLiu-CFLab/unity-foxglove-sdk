@@ -189,7 +189,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
         /// and Manager client event epoch dispatch boundaries.
         /// </summary>
         [Fact]
-        public void CursorBridgeRenderAndContractsHold()
+        public void CursorBridgeRenderContractsHold()
         {
             var renderTokens = TypeScriptAstProbeHelpers.U3PtExtractTypeScriptFunctionTokens(
                 "Tools/foxglove-extensions/unity-cursor-bridge/src/panel.ts",

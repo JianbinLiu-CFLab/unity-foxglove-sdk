@@ -77,7 +77,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         }
 
         [Fact]
-        public void ppSidecarQosAndBridgeProviderContracts()
+        public void CppSidecarQosAndBridgeProviderContracts()
         {
             // Structured token-sequence verification over comment-stripped C++ sidecar QoS validation & publisher creation (96E-1..7).
             var modelsPath = Path.Combine(TestSources.RepoRoot, "Tools", "ros2_bridge", "unity2foxglove_ros2_bridge", "src", "unity2foxglove_ros2_bridge", "ModelsAndBinding.inl");
@@ -233,7 +233,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         }
 
         [Fact]
-        public void ridgeSchedulerAndSidecarContracts()
+        public void BridgeSchedulerAndSidecarContracts()
         {
             var admissionRoot = ParseCSharp(
                 "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Decomposed/Ros2BridgeOutboundScheduler/AdmissionAndWrites.cs");

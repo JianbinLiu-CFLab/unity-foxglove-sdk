@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         /// and legacy runtime validation wiring for Phase 138I/S/T/U and Phase 139/B/C.
         /// </summary>
         [Fact]
-        public void emoteMcapSmokeAndRegistryContractsHold()
+        public void RemoteMcapSmokeAndRegistryContractsHold()
         {
             var mcapEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");

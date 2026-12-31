@@ -246,7 +246,7 @@ print('OK')
         }
 
         [Fact]
-        public void yricalRuntimeSelectionContracts()
+        public void LyricalRuntimeSelectionContracts()
         {
             var selector = ParseCSharp(SelectorPath, EditorSymbols);
             var inspector = ParseCSharp(InspectorPath, EditorSymbols);
@@ -367,7 +367,7 @@ print('OK')
         }
 
         [Fact]
-        public void untimeSelectionAndPlayModeContracts()
+        public void RuntimeSelectionAndPlayModeContracts()
         {
             var selector = ParseCSharp(SelectorPath, EditorSymbols);
             var inspector = ParseCSharp(InspectorPath, EditorSymbols);
@@ -507,7 +507,7 @@ print('OK')
         /// Verifies Phase 163-27 and 163-28 R2FU selector, setup drawer, and custom publisher binding contracts.
         /// </summary>
         [Fact]
-        public void nd16328R2fuSelectionAndBindingContractsHold()
+        public void R2fuSelectionAndBindingContractsHold()
         {
             var selectionRoots = B1bEdParseAcrossProfiles(R2fuSelectionPath);
             RoslynNegativeContractAssert.AssertNoInvocation(selectionRoots, "Join",
@@ -560,7 +560,7 @@ print('OK')
         /// Phase107 optional runtime boundary method, and core smoke script helpers.
         /// </summary>
         [Fact]
-        public void uPackageValidatorsAndLyricalMirrorContractsHold()
+        public void R2fuPackageValidatorsAndLyricalMirrorContractsHold()
         {
             const string pyR2fuProbe = @"
 import ast, pathlib, sys

@@ -135,7 +135,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         /// Verifies Phase 163-25 Manager and Camera Inspector UI isolation and undo contracts.
         /// </summary>
         [Fact]
-        public void nspectorUiAndUndoContractsHold()
+        public void InspectorUiAndUndoContractsHold()
         {
             var managerEditorRoots = B1bEdParseAcrossProfiles(ManagerEditorPath);
             B1bEdAssertNoIdentifier(managerEditorRoots, "_ros2BridgeHealthDrawer");
@@ -175,7 +175,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         /// Verifies Phase 163-6 scheduler/time/coordinator and Phase 163-8 replay adapter/snapshot contracts.
         /// </summary>
         [Fact]
-        public void nd1638TimingCoordinatorAndReplayContractsHold()
+        public void TimingCoordinatorAndReplayContractsHold()
         {
             var schedulerRoots = B1cSesParseAcrossProfiles(FixedRateSchedulerPath);
             foreach (var root in schedulerRoots)
@@ -246,7 +246,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         /// Verifies Phase 164-44 registry index and Phase 164-46..48 session/replay/handshake optimization contracts.
         /// </summary>
         [Fact]
-        public void o16448RegistryIndexSessionReplayAndHandshakeContractsHold()
+        public void RegistryIndexSessionReplayAndHandshakeContractsHold()
         {
             var srcHelperRoots = B1dTcParseAcrossProfiles(SourceHelpersPath);
             var readCamMethods = B1dTcFindMethods(srcHelperRoots, "ReadCameraPublisherSources");
@@ -344,7 +344,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         /// secret source priority docs, trailer field visibility, and native backend placeholder contracts.
         /// </summary>
         [Fact]
-        public void oticesDocsAndRuntimeContractsHold()
+        public void NoticesDocsAndRuntimeContractsHold()
         {
             var noticeDoc = MarkdownContractDocument.LoadRepositoryFile(
                 "Packages/backends/dev.terun.foxglove.gateway.win64/THIRD_PARTY_NOTICES.md");

@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed class TerunProviderContractsTests
     {
         [Fact]
-        public void erunHubContracts()
+        public void TerunHubContracts()
         {
             var trees = ParseCSharpWithDecomposed("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs");
 
@@ -131,7 +131,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         /// Verifies Phase186 third-party clean-room notice and core/Bridge provider generation boundaries.
         /// </summary>
         [Fact]
-        public void leanRoomNoticesAndProviderGenerationBoundariesHold()
+        public void CleanRoomNoticesAndProviderGenerationBoundariesHold()
         {
             var notices = MarkdownContractDocument.LoadRepositoryFile("THIRD_PARTY_NOTICES.md");
             Assert.True(notices.HasHeading("Unity-Technologies/ROS-TCP-Connector (reference-only review)", level: 2));
@@ -162,7 +162,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         /// rejection of untyped publish/subscribe routes.
         /// </summary>
         [Fact]
-        public void uTransportProviderBoundaryAndTypedBindingContractsHold()
+        public void R2fuTransportProviderBoundaryAndTypedBindingContractsHold()
         {
             using (var doc = JsonDocument.Parse(File.ReadAllText(ResolveFile("Packages/ros2/dev.terun.ros2.native/Runtime/Unity2Foxglove.Ros2ForUnity.asmdef"))))
             {

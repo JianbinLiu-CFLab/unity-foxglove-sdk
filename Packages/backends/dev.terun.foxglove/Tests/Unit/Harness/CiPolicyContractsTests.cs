@@ -30,7 +30,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// Verifies Phase 163-57 and 163-58 GitHub workflow and local run_ci isolation contracts.
         /// </summary>
         [Fact]
-        public void nd16358CiConformanceAndIsolationContractsHold()
+        public void CiConformanceAndIsolationContractsHold()
         {
             var dotnetWorkflow = StructuredYamlContract.LoadGitHubWorkflow(".github/workflows/dotnet-tests.yml");
             var allSteps = dotnetWorkflow.Jobs.Values.SelectMany(j => j.Steps).ToArray();
@@ -282,7 +282,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// ordering, Win64 typesupport validation, and performance threshold Gen2 ceilings.
         /// </summary>
         [Fact]
-        public void orkflowAndPerformanceThresholdContractsHold()
+        public void WorkflowAndPerformanceThresholdContractsHold()
         {
             var workflow = StructuredYamlContract.LoadGitHubWorkflow(".github/workflows/dotnet-tests.yml");
 

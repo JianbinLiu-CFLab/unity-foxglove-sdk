@@ -158,7 +158,7 @@ namespace Probe
         /// Verifies Phase 164-50..53 reflection, DataLoader, smoke wait, and validation helper optimization contracts.
         /// </summary>
         [Fact]
-        public void o16453ReflectionDataLoaderSmokeAndValidationContractsHold()
+        public void ReflectionDataLoaderSmokeAndValidationContractsHold()
         {
             var svcValRoots = B1dSsParseAcrossProfiles(ServiceValidatorPath);
             var byRefMethods = B1dSsFindMethods(svcValRoots, "IsByRefLike");

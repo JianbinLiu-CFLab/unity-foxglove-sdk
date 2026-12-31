@@ -156,7 +156,7 @@ print('OK')
         }
 
         [Fact]
-        public void ointCloudInspectorAndSmokeSourceContracts()
+        public void PointCloudInspectorAndSmokeSourceContracts()
         {
             var pcEditor = ParseCSharp_S10("Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
             Assert.Contains(pcEditor.DescendantNodes().OfType<AttributeSyntax>(),

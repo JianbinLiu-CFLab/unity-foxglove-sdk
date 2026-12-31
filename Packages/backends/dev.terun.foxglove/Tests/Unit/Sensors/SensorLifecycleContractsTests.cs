@@ -359,7 +359,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         /// Verifies Phase94 and Phase95 ROS2 Bridge Provider boundaries, package metadata, and protocol/README docs.
         /// </summary>
         [Fact]
-        public void nd95BridgeBoundaryAndDocsContractsHold()
+        public void BridgeBoundaryAndDocsContractsHold()
         {
             var sidecarReadme = MarkdownContractDocument.LoadRepositoryFile(
                 "Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md");

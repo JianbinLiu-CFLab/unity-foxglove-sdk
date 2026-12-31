@@ -92,7 +92,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
         /// Verifies Phase 164-5 WebSocket, Phase 164-6 binary encoding, and Phase 164-8 replay/cursor contracts.
         /// </summary>
         [Fact]
-        public void o1648TransportEncodingAndReplayContractsHold()
+        public void TransportEncodingAndReplayContractsHold()
         {
             var queueRoots = B1dSsParseAcrossProfiles(WsSendQueuePath);
             var clearMethods = B1dSsFindMethods(queueRoots, "ClearDataFrames");

@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// to SendBinary / SendDataBinary.
         /// </summary>
         [Fact]
-        public void CursorBridgeAllFilesAndockSendDelegateContractsCatchMutations()
+        public void CursorBridgeAllFilesAndLockSendDelegateContractsCatchMutations()
         {
             var tempSrc = Path.Combine(Path.GetTempPath(), "r2rcb_ts_guard_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempSrc);

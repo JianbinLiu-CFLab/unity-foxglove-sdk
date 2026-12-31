@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         /// Verifies Phase 113, Phase 114, and Phase 118 negative Roslyn AST isolation boundaries.
         /// </summary>
         [Fact]
-        public void o118NegativeBoundaryContractsHold()
+        public void NegativeBoundaryContractsHold()
         {
             var schemaWriterRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunSchemaInfoWriter.cs");

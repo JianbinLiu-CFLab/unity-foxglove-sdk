@@ -79,7 +79,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
         }
 
         [Fact]
-        public void ubscribeDataAndPublishPanelContracts()
+        public void SubscribeDataAndPublishPanelContracts()
         {
             var inbound = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
             var publishing = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunPublishing.cs");
@@ -438,7 +438,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
         /// Verifies Phase54/56 Chinese docs contracts and Phase70 Manager Inspector workflow AST and docs contracts.
         /// </summary>
         [Fact]
-        public void o70DocsAndManagerInspectorWorkflowContractsHold()
+        public void DocsAndManagerInspectorWorkflowContractsHold()
         {
             var zhArch = MarkdownContractDocument.LoadRepositoryFile(
                 "Packages/backends/dev.terun.foxglove/Documentation~/zh/10_架构说明.md");

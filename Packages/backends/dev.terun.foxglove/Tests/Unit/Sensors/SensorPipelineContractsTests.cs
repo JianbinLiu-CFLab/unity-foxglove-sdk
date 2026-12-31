@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class SensorPipelineContractsTests
     {
         [Fact]
-        public void ensorContracts()
+        public void SensorContracts()
         {
             foreach (var symbols in new[] { UnityEditorSymbols, UnityPlayerSymbols })
             {

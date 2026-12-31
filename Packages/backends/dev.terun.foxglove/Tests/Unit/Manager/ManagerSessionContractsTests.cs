@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
     public sealed class ManagerSessionContractsTests
     {
         [Fact]
-        public void tartupAndProviderContracts()
+        public void StartupAndProviderContracts()
         {
             var server = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var startServer = GetMethod(server, "StartServer");
@@ -142,7 +142,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
         }
 
         [Fact]
-        public void ifecycleHotPathContracts()
+        public void LifecycleHotPathContracts()
         {
             foreach (var symbols in new[] { R2fuEditorSymbols, R2fuPlayerSymbols })
             {

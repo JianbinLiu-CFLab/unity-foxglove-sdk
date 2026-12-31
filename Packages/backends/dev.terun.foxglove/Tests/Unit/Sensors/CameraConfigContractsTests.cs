@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class CameraConfigContractsTests
     {
         [Fact]
-        public void ameraAndTypedPublisherContracts()
+        public void CameraAndTypedPublisherContracts()
         {
             var camera = ParseCSharpDirectory("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers", "FoxgloveCameraPublisher*.cs");
             var runtimeLock = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraOutputModeRuntimeLock.cs");
@@ -224,7 +224,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         /// Verifies Phase 164-13 time utility, Phase 164-14 warning/hub caches, and Phase 164-15/16 camera/video contracts.
         /// </summary>
         [Fact]
-        public void o16416TimingHubAndCameraHotPathContractsHold()
+        public void TimingHubAndCameraHotPathContractsHold()
         {
             var timeRoots = B1cHotParseAcrossProfiles(TimeUtilPath);
             var nowMethods = B1cHotFindMethods(timeRoots, "NowUnixTimeNs");

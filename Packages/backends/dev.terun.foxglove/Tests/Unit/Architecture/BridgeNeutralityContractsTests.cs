@@ -277,7 +277,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         /// Verifies Phase 93 Manager/Bridge separation and Phase 97 C++ health-ping / options immutability contracts.
         /// </summary>
         [Fact]
-        public void nd97BridgeBoundaryAndHealthContractsHold()
+        public void BridgeBoundaryAndHealthContractsHold()
         {
             var pubRoots = B1dJsParseAcrossProfiles(ManagerPublishingPath);
             foreach (var root in pubRoots)

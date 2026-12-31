@@ -26,7 +26,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class SensorGuardContractsTests
     {
         [Fact]
-        public void anagerBridgeProviderAndInspectorContracts()
+        public void ManagerBridgeProviderAndInspectorContracts()
         {
             var managerProvidersRoot = ParseP3DCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var pubBaseRoot = ParseP3DCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
@@ -115,7 +115,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         }
 
         [Fact]
-        public void ridgeProviderIsolationAndInspectorContracts()
+        public void BridgeProviderIsolationAndInspectorContracts()
         {
             var providerRoot = ParseP3DCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
             var providerClass = Assert.Single(providerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Ros2BridgeTransportProvider");
@@ -324,7 +324,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         /// neutrality, Bridge package manifest, and sensor/README documentation contracts.
         /// </summary>
         [Fact]
-        public void ridgeNeutralityManifestAndDocsContractsHold()
+        public void BridgeNeutralityManifestAndDocsContractsHold()
         {
             var providerRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");

@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
         }
 
         [Fact]
-        public void ublisherAndChannelLifecycleContracts()
+        public void PublisherAndChannelLifecycleContracts()
         {
             var publisher = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs", UnityEditorSymbols);
             Assert.Contains(publisher.DescendantNodes().OfType<FieldDeclarationSyntax>(),
