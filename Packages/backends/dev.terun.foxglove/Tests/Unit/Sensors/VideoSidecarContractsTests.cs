@@ -563,7 +563,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             }
 
             var openH264 = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs", null);
-            var openWorker = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/WorkerLifecycle.cs", null);
+            var openWorker = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.WorkerLifecycle.cs", null);
             var openIds = CollectIdentifiers(openH264);
             Assert.Contains("ICameraVideoRgbFrameSourceSidecar", openIds);
             Assert.Contains("TrySubmitRgbFrame", openIds);
@@ -589,7 +589,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 inv => inv.Expression.ToString() == "ReadLittleEndianLength"
                     && inv.ArgumentList.Arguments.Count == 3
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "header");
-            var openProtocol = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/ProtocolAndOutput.cs", null);
+            var openProtocol = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.Output.cs", null);
             var readLength = RequireMethod(openProtocol, "ReadLittleEndianLength");
             Assert.Empty(readLength.DescendantNodes().OfType<ArrayCreationExpressionSyntax>());
             Assert.Empty(readLength.DescendantNodes().OfType<ImplicitArrayCreationExpressionSyntax>());

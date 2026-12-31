@@ -5,7 +5,7 @@
 // Module: Tests/Unit/Fixtures
 // Purpose: Preserve generated Terun contract names while the boundary lane
 //          intentionally excludes the full Unity FoxgloveLogHub host.
-// Contract source of truth: Runtime/Components/Terun/FoxgloveLogHub.cs.
+// Contract source of truth: Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.cs.
 // Keep these declarations signature-identical to that production host while
 // the boundary lane links only the Manager wiring under test.
 

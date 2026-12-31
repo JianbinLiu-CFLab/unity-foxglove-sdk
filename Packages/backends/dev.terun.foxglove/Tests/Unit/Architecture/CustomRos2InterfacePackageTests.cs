@@ -382,9 +382,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var publishEmitter = ParseTree(AdapterRoot + "/Editor/Native/Terun/Ros2CustomPublishEmitter.cs", R2fuEditorSymbols);
             Assert.Contains(CollectStringLiterals(publishEmitter), s => s.Contains("__TerunRos2CustomMapDtoToEnvelope", StringComparison.Ordinal));
 
-            var logHubTree = ParseTree(CoreRoot + "/Runtime/Components/Terun/FoxgloveLogHub.cs");
-            var logHubPub = ParseTree(CoreRoot + "/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
-            var logHubSel = ParseTree(CoreRoot + "/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/TransportSelection.cs");
+            var logHubTree = ParseTree(CoreRoot + "/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.cs");
+            var logHubPub = ParseTree(CoreRoot + "/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.Publishing.cs");
+            var logHubSel = ParseTree(CoreRoot + "/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.TransportSelection.cs");
             var logHubTypes = CollectTypeNames(logHubTree);
             Assert.Contains("IFoxgloveTopicBusSource", logHubTypes);
             Assert.Contains("IFoxgloveTopicSinkSource", logHubTypes);

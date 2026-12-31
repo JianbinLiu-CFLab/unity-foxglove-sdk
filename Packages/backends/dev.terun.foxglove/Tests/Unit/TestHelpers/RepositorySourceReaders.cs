@@ -20,13 +20,14 @@ namespace Unity.FoxgloveSDK.Tests
         private static readonly string[] FoxgloveSessionSourceFileNames =
         {
             "FoxgloveSession.cs",
-            "Decomposed/FoxgloveSession/FoxgloveSession.Lifecycle.cs",
-            "Decomposed/FoxgloveSession/FoxgloveSession.Channels.cs",
-            "Decomposed/FoxgloveSession/FoxgloveSession.SchemaChannels.cs",
-            "Decomposed/FoxgloveSession/FoxgloveSession.Publishing.cs",
-            "Decomposed/FoxgloveSession/FoxgloveSession.ServiceRegistration.cs",
-            "Decomposed/FoxgloveSession/FoxgloveSession.TimeAndEncoding.cs",
-            "Decomposed/FoxgloveSession/FoxgloveSession.TransportEvents.cs",
+            "FoxgloveSession.Lifecycle.cs",
+            "FoxgloveSession.Channels.cs",
+            "FoxgloveSession.SchemaChannels.cs",
+            "FoxgloveSession.Publishing.cs",
+            "FoxgloveSession.ServiceRegistration.cs",
+            "FoxgloveSession.Broadcast.cs",
+            "FoxgloveSession.Encoding.cs",
+            "FoxgloveSession.TransportEvents.cs",
         };
 
         public static string FindRequiredRepoRoot()
@@ -93,12 +94,12 @@ namespace Unity.FoxgloveSDK.Tests
                 return MediaFoundationSourceReaders.ReadFoxgloveRuntimeSources();
             if (string.Equals(
                     normalized,
-                    "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.cs",
                     StringComparison.Ordinal))
                 return ReadFoxgloveSessionSources();
             if (string.Equals(
                     normalized,
-                    "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/ManagedWsBackend.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/ManagedWsBackend/ManagedWsBackend.cs",
                     StringComparison.Ordinal))
                 return SplitSourceReaders.ReadManagedWsBackendSources();
             if (string.Equals(
@@ -396,7 +397,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "backends", "dev.terun.foxglove",
                 "Runtime",
                 "Core",
-                "Session");
+                "Session",
+                "FoxgloveSession");
             var paths = FoxgloveSessionSourceFileNames
                 .Select(relativePath => Path.Combine(
                     sessionRoot,
@@ -407,16 +409,13 @@ namespace Unity.FoxgloveSDK.Tests
                 if (!File.Exists(path))
                     throw new FileNotFoundException("Missing Foxglove session source: " + path, path);
 
-            var fragmentDirectory = Path.Combine(
-                sessionRoot,
-                "Decomposed",
-                "FoxgloveSession");
             var expectedFragments = new HashSet<string>(
                 paths.Skip(1).Select(Path.GetFileName),
                 StringComparer.Ordinal);
             var actualFragments = new HashSet<string>(
-                Directory.GetFiles(fragmentDirectory, "*.cs", SearchOption.TopDirectoryOnly)
-                    .Select(Path.GetFileName),
+                Directory.GetFiles(sessionRoot, "*.cs", SearchOption.TopDirectoryOnly)
+                    .Select(Path.GetFileName)
+                    .Where(name => !string.Equals(name, "FoxgloveSession.cs", StringComparison.Ordinal)),
                 StringComparer.Ordinal);
             if (!expectedFragments.SetEquals(actualFragments))
                 throw new InvalidDataException(

@@ -113,7 +113,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
             // OpenH264EncoderSidecar stdout reader handles skip sentinel and bounds check inside BOTH v2 and legacy branches.
             var workerRoot = ParseOpenH264ContractCSharp(
-                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/WorkerLifecycle.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.WorkerLifecycle.cs");
             var protoBranchIf = Assert.Single(
                 workerRoot.DescendantNodes().OfType<IfStatementSyntax>(),
                 ifs => ifs.Condition.ToString() == "Volatile.Read(ref _helperProtocolVersion) >= 2");

@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Certificates
         [Fact]
         public void SecureWssCertGeneratorAndSessionBackpressureContractsHold()
         {
-            var sessionRoots = R2RcbParseWithPartials(CoreRoot + "/Runtime/Core/Session/FoxgloveSession.cs");
+            var sessionRoots = R2RcbParseWithPartials(CoreRoot + "/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.cs");
             RoslynNegativeContractAssert.AssertNoMemberAccess(
                 sessionRoots,
                 "MaxQueuedFrames",
@@ -90,6 +90,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Certificates
                     var rel = Path.GetRelativePath(repoRoot, sibling).Replace('\\', '/');
                     if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
                         files.Add(rel);
+                }
+
+                var parentDir = string.Equals(Path.GetFileName(dir), stem, StringComparison.Ordinal)
+                    ? Path.GetDirectoryName(dir)
+                    : null;
+                if (!string.IsNullOrEmpty(parentDir))
+                {
+                    foreach (var sibling in Directory.GetFiles(parentDir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
+                                 .OrderBy(p => p, StringComparer.Ordinal))
+                    {
+                        var rel = Path.GetRelativePath(repoRoot, sibling).Replace('\\', '/');
+                        if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
+                            files.Add(rel);
+                    }
                 }
 
                 var decomposedDir = Path.Combine(dir, "Decomposed", stem);

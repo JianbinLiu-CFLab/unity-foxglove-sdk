@@ -678,7 +678,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
         private const string PublisherBasePath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherBase.cs";
 
-        private const string LogHubPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs";
+        private const string LogHubPath = "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.cs";
 
         private const string CameraCaptureResourcesPath = "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs";
 

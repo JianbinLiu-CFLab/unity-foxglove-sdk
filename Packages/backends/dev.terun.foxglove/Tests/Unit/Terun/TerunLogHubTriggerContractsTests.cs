@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         public void FoxgloveLogHubTriggerAndReplaySuppressionContractsHold()
         {
             var lifecycle = Parse(
-                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.Registration.cs");
             var trigger = lifecycle.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Trigger");
             var mods = trigger.Modifiers.Select(m => m.Kind()).OrderBy(k => k).ToArray();
@@ -40,7 +40,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                     && inv.ArgumentList.Arguments[2].Expression.IsKind(SyntaxKind.TrueLiteralExpression));
 
             var publishing = Parse(
-                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.Publishing.cs");
             var tryPublish = publishing.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "TryPublish");
             Assert.Contains(

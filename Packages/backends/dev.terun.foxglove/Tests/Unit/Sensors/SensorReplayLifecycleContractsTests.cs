@@ -50,7 +50,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.True(transformRoot.DescendantNodes().OfType<IdentifierNameSyntax>()
                 .Any(id => id.Identifier.ValueText == "SuppressLivePublishersForReplay"));
 
-            var runtimeReplayRoot = UsvParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.RecordingAndReplay.cs");
+            var runtimeReplayRoot = UsvParse("Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Replay.cs");
             Assert.True(runtimeReplayRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>()
                 .Any(p => p.Identifier.ValueText == "ReplaySuppressesLivePublishing"));
             Assert.True(runtimeReplayRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()

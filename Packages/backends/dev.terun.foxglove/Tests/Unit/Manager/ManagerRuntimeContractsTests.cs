@@ -116,7 +116,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(replayAdapterRoots, "_warnedAuto");
 
             var logHubRoots = R4SrcParseWithPartials(
-                CoreRoot + "/Runtime/Components/Terun/FoxgloveLogHub.cs");
+                CoreRoot + "/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.cs");
             var hubUpdates = logHubRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "Update"))
                 .ToArray();

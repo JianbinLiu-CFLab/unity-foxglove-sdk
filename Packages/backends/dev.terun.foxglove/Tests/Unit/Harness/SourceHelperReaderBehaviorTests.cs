@@ -61,8 +61,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInputRouter.cs",
                 new[]
                 {
-                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/TerunInputRouter/Dispatch.cs",
-                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/TerunInputRouter/Lifetime.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInputRouter.Dispatch.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInputRouter.Lifetime.cs",
                 }));
 
             SplitSourceReaders.ReadRegisteredCSharpSource(

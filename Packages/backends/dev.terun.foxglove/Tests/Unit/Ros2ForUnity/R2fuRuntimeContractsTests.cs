@@ -176,8 +176,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             Assert.DoesNotContain("EnqueueRaw", CollectIdentifiers(emitterTree));
 
             var routerTree = ParseTree(CoreRoot_S23 + "/Runtime/Components/Terun/TerunInputRouter.cs");
-            var routerDispatch = ParseTree(CoreRoot_S23 + "/Runtime/Components/Terun/Decomposed/TerunInputRouter/Dispatch.cs");
-            var routerLifetime = ParseTree(CoreRoot_S23 + "/Runtime/Components/Terun/Decomposed/TerunInputRouter/Lifetime.cs");
+            var routerDispatch = ParseTree(CoreRoot_S23 + "/Runtime/Components/Terun/TerunInputRouter.Dispatch.cs");
+            var routerLifetime = ParseTree(CoreRoot_S23 + "/Runtime/Components/Terun/TerunInputRouter.Lifetime.cs");
             var routerIds = new HashSet<string>(CollectIdentifiers(routerTree));
             routerIds.UnionWith(CollectIdentifiers(routerDispatch));
             routerIds.UnionWith(CollectIdentifiers(routerLifetime));

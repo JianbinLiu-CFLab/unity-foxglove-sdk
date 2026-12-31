@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Fact]
         public void TerunHubContracts()
         {
-            var trees = ParseCSharpWithDecomposed("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs");
+            var trees = ParseCSharpWithDecomposed("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.cs");
 
             var fields = trees.SelectMany(t => t.DescendantNodes().OfType<FieldDeclarationSyntax>()).ToList();
             Assert.Contains(fields, f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
@@ -273,12 +273,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             var stem = Path.GetFileNameWithoutExtension(fullPath);
             if (dir != null)
             {
+                var options = preprocessorSymbols == null
+                    ? CSharpParseOptions.Default
+                    : CSharpParseOptions.Default.WithPreprocessorSymbols(preprocessorSymbols);
+                foreach (var file in Directory.GetFiles(dir, stem + ".*.cs", SearchOption.TopDirectoryOnly).OrderBy(p => p, StringComparer.Ordinal))
+                    result.Add(CSharpSyntaxTree.ParseText(File.ReadAllText(file), options, path: file).GetRoot());
                 var decomposed = Path.Combine(dir, "Decomposed", stem);
                 if (Directory.Exists(decomposed))
                 {
-                    var options = preprocessorSymbols == null
-                        ? CSharpParseOptions.Default
-                        : CSharpParseOptions.Default.WithPreprocessorSymbols(preprocessorSymbols);
                     foreach (var file in Directory.GetFiles(decomposed, "*.cs").OrderBy(p => p, StringComparer.Ordinal))
                         result.Add(CSharpSyntaxTree.ParseText(File.ReadAllText(file), options, path: file).GetRoot());
                 }

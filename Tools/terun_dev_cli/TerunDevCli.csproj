@@ -26,7 +26,6 @@
     <Compile Include="../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Terun*.cs"
              Exclude="../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunInboundJson.cs;../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunProtobufWire.cs"
              LinkBase="SdkComponents/Terun" />
-    <Compile Include="../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/TerunInputRouter/*.cs" LinkBase="SdkComponents/Terun/Decomposed/TerunInputRouter" />
     <Compile Include="../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/ITerun*.cs" LinkBase="SdkComponents/Terun" />
     <Compile Include="../../Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Transport/*.cs" LinkBase="SdkComponents/Terun/Transport" />
     <Compile Include="../../Packages/backends/dev.terun.foxglove/Runtime/Components/Publishing/FoxglovePublisherEncoding.cs" Link="SdkComponents/Publishing/FoxglovePublisherEncoding.cs" />

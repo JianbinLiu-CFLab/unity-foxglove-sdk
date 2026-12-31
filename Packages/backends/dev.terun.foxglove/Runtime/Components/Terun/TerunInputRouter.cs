@@ -40,7 +40,6 @@ namespace Unity.FoxgloveSDK.Components
 
     public sealed partial class TerunInputRouter
     {
-        /// <remarks>Phase192 source sections: Dispatch.cs, Lifetime.cs</remarks>
         private const string RegistrationUnavailableDiagnostic =
             "A Terun input registration became unavailable during dispatch.";
         private const string SilentGeneratedRejectionDiagnostic =

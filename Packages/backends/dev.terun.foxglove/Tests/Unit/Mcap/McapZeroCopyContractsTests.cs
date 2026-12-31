@@ -44,7 +44,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
 
             var confWriterRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Tests/McapConformance/McapConformanceWriter.cs");
-            var recorderRoots = ParseWithPartialsAcrossProfiles(CoreRoot + "/Runtime/IO/Mcap/Recording/McapRecorder.cs");
+            var recorderRoots = ParseWithPartialsAcrossProfiles(CoreRoot + "/Runtime/IO/Mcap/Recording/McapRecorder/McapRecorder.cs");
             var summaryWriterRoots = confWriterRoots.Concat(recorderRoots).ToArray();
             RoslynNegativeContractAssert.AssertNoInvocation(
                 summaryWriterRoots,

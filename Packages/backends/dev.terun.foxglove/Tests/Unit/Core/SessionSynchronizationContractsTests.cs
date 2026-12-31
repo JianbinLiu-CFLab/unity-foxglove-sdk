@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         [Fact]
         public void SessionSynchronizationAndGraphAtomicityContractsHold()
         {
-            var session = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs");
+            var session = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.cs");
             var warnLock = FindFieldDeclarator(session, "_subscriptionBudgetWarnedClientsLock");
             var warnLockDecl = Assert.IsType<FieldDeclarationSyntax>(warnLock.Parent.Parent);
             Assert.Contains(warnLockDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
@@ -33,8 +33,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
                 || (warnLock.Initializer.Value is ObjectCreationExpressionSyntax obj
                     && obj.Type.ToString() == "object"
                     && (obj.ArgumentList == null || obj.ArgumentList.Arguments.Count == 0)));
-            var sessionLifecycle = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Lifecycle.cs");
-            var sessionTransport = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TransportEvents.cs");
+            var sessionLifecycle = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.Lifecycle.cs");
+            var sessionTransport = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.TransportEvents.cs");
             Assert.Contains(sessionLifecycle.DescendantNodes().OfType<LockStatementSyntax>(),
                 l => l.Expression.ToString() == "_subscriptionBudgetWarnedClientsLock");
             Assert.Contains(sessionTransport.DescendantNodes().OfType<LockStatementSyntax>(),
@@ -47,7 +47,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
                 c => c.Expression.ToString() == "Volatile.Read(ref _runtime)"
                     && c.WhenNotNull.ToString() == ".RequestReplaySubscriberBackfill()");
 
-            var sessionPub = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TimeAndEncoding.cs");
+            var sessionPub = ParseCSharp("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.Broadcast.cs");
             Assert.True(HasCall(sessionPub, "_timeBroadcaster.TryReserveBroadcast", "DateTime.UtcNow.Ticks", "rateHz")
                 || HasCall(session, "_timeBroadcaster.TryReserveBroadcast", "DateTime.UtcNow.Ticks", "rateHz"));
 
@@ -107,7 +107,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "_subscriberScratch");
 
-            var sessionTrees = ParseWithPartials("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs");
+            var sessionTrees = ParseWithPartials("Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.cs");
             var publishJson = sessionTrees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Single(m => m.Identifier.ValueText == "PublishJson" && m.ParameterList.Parameters.Count == 3);
             Assert.Contains(
@@ -127,6 +127,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             };
             var dir = Path.GetDirectoryName(full);
             var stem = Path.GetFileNameWithoutExtension(full);
+            if (dir != null)
+            {
+                foreach (var sibling in Directory.GetFiles(dir, stem + ".*.cs", SearchOption.TopDirectoryOnly).OrderBy(p => p, StringComparer.Ordinal))
+                    list.Add(CSharpSyntaxTree.ParseText(File.ReadAllText(sibling)).GetCompilationUnitRoot());
+                var parentDir = string.Equals(Path.GetFileName(dir), stem, StringComparison.Ordinal)
+                    ? Path.GetDirectoryName(dir)
+                    : null;
+                if (!string.IsNullOrEmpty(parentDir))
+                {
+                    foreach (var sibling in Directory.GetFiles(parentDir, stem + ".*.cs", SearchOption.TopDirectoryOnly).OrderBy(p => p, StringComparer.Ordinal))
+                        list.Add(CSharpSyntaxTree.ParseText(File.ReadAllText(sibling)).GetCompilationUnitRoot());
+                }
+            }
             var decomposed = dir == null ? null : Path.Combine(dir, "Decomposed", stem);
             if (decomposed != null && Directory.Exists(decomposed))
             {

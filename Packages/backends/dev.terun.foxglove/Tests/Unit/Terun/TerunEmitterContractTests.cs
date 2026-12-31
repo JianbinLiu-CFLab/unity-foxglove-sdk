@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Fact]
         public void TerunSinkEmitterAndLogHubWiringContractsHold()
         {
-            var hubRoot = ParseStructural("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs");
+            var hubRoot = ParseStructural("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.cs");
             Assert.Contains(hubRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "TopicSinkRouter"
                      && p.Modifiers.Any(SyntaxKind.PublicKeyword)
@@ -31,8 +31,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.Contains(hubRoot.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => NormalizeWs(f.Declaration.Type.ToString()) == "Dictionary<IFoxgloveLogSource, SourceState>");
 
-            var hubLifecycle = ParseStructural("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
-            Assert.Contains(hubLifecycle.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+            var hubLifecycle = ParseStructural("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.Lifecycle.cs");
+            var hubRegistration = ParseStructural("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.Registration.cs");
+            Assert.Contains(hubRegistration.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "TryGetTopicSinkRouter"
                      && m.Modifiers.Any(SyntaxKind.PublicKeyword)
                      && m.Modifiers.Any(SyntaxKind.StaticKeyword)
@@ -48,7 +49,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                     .Count(p => p.Pattern.ToString().StartsWith("MonoBehaviour", StringComparison.Ordinal));
             Assert.True(monoChecks <= 1, "FoxgloveLogHub.Update must perform at most one direct MonoBehaviour type-test.");
 
-            var hubScan = ParseStructural("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/ScanningAndDiagnostics.cs");
+            var hubScan = ParseStructural("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.Scanning.cs");
             Assert.Contains(hubScan.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_sinkRouter.Unregister" && i.ArgumentList.Arguments[0].ToString() == "contract.Topic");
             var onSinkFaulted = Assert.Single(hubScan.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "OnSinkFaulted");
@@ -59,14 +60,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.Contains(hubScan.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "Timers" && p.Type.ToString() == "FixedRatePublishState[]");
 
-            var hubAdd = ParseStructural("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/DeferredSourceChanges.cs");
+            var hubAdd = ParseStructural("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.DeferredSources.cs");
             var addSourceNow = Assert.Single(hubAdd.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "AddSourceNow");
             var arrayCreates = addSourceNow.DescendantNodes().OfType<ArrayCreationExpressionSyntax>().Select(a => NormalizeWs(a.Type.ToString())).ToArray();
             Assert.Contains("FoxgloveLogTopicInfo[count]", arrayCreates);
             Assert.Contains("bool[count]", arrayCreates);
             Assert.Contains("FixedRatePublishState[count]", arrayCreates);
 
-            var hubPub = ParseStructural("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
+            var hubPub = ParseStructural("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.Publishing.cs");
             var tryScheduled = Assert.Single(hubPub.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryPublishScheduled");
             Assert.Contains(tryScheduled.ParameterList.Parameters,
                 p => p.Type?.ToString() == "FoxgloveLogTopicInfo" && p.Identifier.ValueText == "info");

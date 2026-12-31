@@ -20,10 +20,13 @@ namespace Unity.FoxgloveSDK.Tests
         private static readonly string[] ManagedWsBackendSourceFileNames =
         {
             "ManagedWsBackend.cs",
-            "Decomposed/ManagedWsBackend/ManagedWsBackend.AdmissionAndHandshake.cs",
-            "Decomposed/ManagedWsBackend/ManagedWsBackend.LifecycleAndMessaging.cs",
-            "Decomposed/ManagedWsBackend/ManagedWsBackend.PublicationAndShutdown.cs",
-            "Decomposed/ManagedWsBackend/ManagedWsBackend.ReceiveAndDisconnect.cs",
+            "ManagedWsBackend.Handshake.cs",
+            "ManagedWsBackend.Admission.cs",
+            "ManagedWsBackend.Lifecycle.cs",
+            "ManagedWsBackend.Messaging.cs",
+            "ManagedWsBackend.Publication.cs",
+            "ManagedWsBackend.Receive.cs",
+            "ManagedWsBackend.Disconnect.cs",
         };
         private static readonly string[] Ros2BridgeRuntimeSourceFileNames =
         {
@@ -61,13 +64,18 @@ namespace Unity.FoxgloveSDK.Tests
                 .Select(RepositorySourceReaders.RepoPath)
                 .ToArray();
             var fragmentPaths = allPaths.Skip(1).ToArray();
+            var facadeDirectory = Path.GetDirectoryName(allPaths[0]);
+            var facadeStem = Path.GetFileNameWithoutExtension(allPaths[0]);
             foreach (var group in fragmentPaths.GroupBy(Path.GetDirectoryName))
             {
                 var expected = new HashSet<string>(
                     group.Select(path => Path.GetRelativePath(group.Key, path)),
                     StringComparer.OrdinalIgnoreCase);
+                var sameDirectoryAsFacade = string.Equals(group.Key, facadeDirectory, StringComparison.OrdinalIgnoreCase);
                 var actual = new HashSet<string>(
-                    Directory.GetFiles(group.Key, "*.cs", SearchOption.AllDirectories)
+                    (sameDirectoryAsFacade
+                        ? Directory.GetFiles(group.Key, facadeStem + ".*.cs", SearchOption.TopDirectoryOnly)
+                        : Directory.GetFiles(group.Key, "*.cs", SearchOption.AllDirectories))
                         .Select(path => Path.GetRelativePath(group.Key, path)),
                     StringComparer.OrdinalIgnoreCase);
                 if (!expected.SetEquals(actual))
@@ -341,7 +349,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "backends", "dev.terun.foxglove",
                 "Runtime",
                 "Transport",
-                "WebSocket");
+                "WebSocket",
+                "ManagedWsBackend");
             if (!Directory.Exists(transportRoot))
                 throw new DirectoryNotFoundException("Managed WebSocket directory was not found.");
 
@@ -354,16 +363,13 @@ namespace Unity.FoxgloveSDK.Tests
                 if (!File.Exists(file))
                     throw new FileNotFoundException("Missing Managed WebSocket source: " + file, file);
 
-            var fragmentDirectory = Path.Combine(
-                transportRoot,
-                "Decomposed",
-                "ManagedWsBackend");
             var expectedFragments = new HashSet<string>(
                 ManagedWsBackendSourceFileNames.Skip(1).Select(Path.GetFileName),
                 StringComparer.Ordinal);
             var actualFragments = new HashSet<string>(
-                Directory.GetFiles(fragmentDirectory, "*.cs", SearchOption.TopDirectoryOnly)
-                    .Select(Path.GetFileName),
+                Directory.GetFiles(transportRoot, "*.cs", SearchOption.TopDirectoryOnly)
+                    .Select(Path.GetFileName)
+                    .Where(name => !string.Equals(name, "ManagedWsBackend.cs", StringComparison.Ordinal)),
                 StringComparer.Ordinal);
             if (!expectedFragments.SetEquals(actualFragments))
                 throw new InvalidDataException("Managed WebSocket source fragment set does not match the expected files.");

@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var contractFiles = new[]
             {
                 "Packages/backends/dev.terun.foxglove/Runtime/Components/Attributes/TerunAttribute.cs",
-                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.cs",
                 "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs",
             };
 

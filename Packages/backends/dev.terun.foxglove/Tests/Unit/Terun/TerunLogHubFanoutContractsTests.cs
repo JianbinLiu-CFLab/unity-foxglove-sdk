@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             // FoxgloveLogHub publishes to external transports before gating FoxgloveLog_PublishToBus on FoxgloveLog_HasBusSubscribers.
             var hubPubRoot = ParseTerunContractCSharp(
-                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.Publishing.cs");
             var transportPublish = Assert.Single(
                 hubPubRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_manager.PublishGeneratedTransports");
