@@ -33,7 +33,7 @@ topic and TF anchor.
 
 ## Default Configuration
 
-- Node base: `phase138_virtual_lidar` (the runtime node appends a unique suffix,
+- Node base: `virtual_lidar` (the runtime node appends a unique suffix,
   shown as `Effective Node Name`, to avoid duplicate-node collisions)
 - Topic: `/points`
 - Publish interval: 0.1 s (10 Hz)

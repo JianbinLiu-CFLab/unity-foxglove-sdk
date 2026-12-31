@@ -54,7 +54,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             R2ExtAssertPhase129PythonHelperAvoidsForcedSubnetAndRos2RunRviz2(
-                "Scripts/smoke/ros2/phase129_pointcloud2_acceptance.py");
+                "Scripts/smoke/ros2/pointcloud2_acceptance.py");
 
             var optionalLines = R2ExtAllDocLines(MarkdownContractDocument.LoadRepositoryFile(OptionalPackage + "/README.md"));
             foreach (var token in new[] { "RViz2 PointCloud2 Acceptance", "/points", "sensor_msgs/msg/PointCloud2" })
@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var scriptsReadmeLines = R2ExtAllDocLines(MarkdownContractDocument.LoadRepositoryFile("Scripts/README.md"));
             foreach (var token in new[]
             {
-                "python Scripts\\smoke\\ros2\\phase129_pointcloud2_acceptance.py",
+                "python Scripts\\smoke\\ros2\\pointcloud2_acceptance.py",
                 "--ros2-root ros2-windows\\ros2_jazzy",
                 "--rviz-config",
             })

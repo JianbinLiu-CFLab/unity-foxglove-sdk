@@ -57,5 +57,5 @@ when remote access requires it, the current shared token.
 For the independent binary control path used during Protobuf acceptance, run:
 
 ```powershell
-python Scripts/smoke/websocket/phase176_terun_publish_panel_probe.py --port 8765 --value 10
+python Scripts/smoke/websocket/terun_publish_panel_probe.py --port 8765 --value 10
 ```

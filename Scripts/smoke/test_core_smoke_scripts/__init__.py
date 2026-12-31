@@ -15,10 +15,10 @@ if str(_PHASE192_PARENT) not in _phase192_sys.path:
 
 from . import foundation as _phase192_section_0
 from . import transport_core_tests as _phase192_section_1
-from . import phase139_acceptance_tests as _phase192_section_2
+from . import replay_acceptance_tests as _phase192_section_2
 from . import tls_mcap_tests as _phase192_section_3
-from . import phase110_fetch_tests as _phase192_section_4
-from . import phase138_rviz_tests as _phase192_section_5
+from . import asset_fetch_tests as _phase192_section_4
+from . import rviz_launcher_tests as _phase192_section_5
 from . import bridge_phase_tests as _phase192_section_6
 from . import matrix_tests as _phase192_section_7
 

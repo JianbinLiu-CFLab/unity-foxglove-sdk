@@ -33,9 +33,9 @@ class _FakeBoundedResult:
 class SmokeAndGovernanceContractsTests(unittest.TestCase):
     """Covers Plan 229B Python/script behavioral and AST contracts."""
 
-    def test_phase34_attachment_mcap_keys_statistics_and_chunk_index_by_channel_id(self) -> None:
+    def test_attachment_mcap_keys_statistics_and_chunk_index_by_channel_id(self) -> None:
         """134-29D-2: generated Phase34 attachment MCAP keys statistics and chunk index maps by CHANNEL_ID."""
-        from Scripts.smoke.mcap.phase34_attachment_mcap import fixture_builder, fixture_constants, record_encoding
+        from Scripts.smoke.mcap.attachment_mcap import fixture_builder, fixture_constants, record_encoding
 
         channel_id = fixture_constants.CHANNEL_ID
         stats = record_encoding.statistics_content()
@@ -81,20 +81,20 @@ class SmokeAndGovernanceContractsTests(unittest.TestCase):
 
     def test_dotnet_mcap_smoke_scripts_surface_captured_stdout_and_stderr_on_failure(self) -> None:
         """134-29G: phase44, phase68, and ros2_cdr print captured stdout and stderr when dotnet fails."""
-        phase44 = importlib.import_module("Scripts.smoke.mcap.phase44_all_schemas_mcap")
-        phase68 = importlib.import_module("Scripts.smoke.mcap.phase68_indexed_reader_smoke")
+        phase44 = importlib.import_module("Scripts.smoke.mcap.all_schemas_mcap")
+        phase68 = importlib.import_module("Scripts.smoke.mcap.indexed_reader_smoke")
         ros2_cdr = importlib.import_module("Scripts.smoke.mcap.ros2_cdr_mcap_inspect")
 
         fake_failure = _FakeBoundedResult(returncode=7, stdout="CAPTURED_STDOUT_TOKEN\n", stderr="CAPTURED_STDERR_TOKEN\n")
 
         with tempfile.TemporaryDirectory() as tmp:
-            # 1. phase44_all_schemas_mcap.main()
+            # 1. all_schemas_mcap.main()
             out_p44 = str(Path(tmp) / "p44.mcap")
             err_buf = io.StringIO()
             with (
                 mock.patch.object(phase44.shutil, "which", return_value="dotnet"),
                 mock.patch.object(phase44, "run_bounded", return_value=fake_failure),
-                mock.patch.object(sys, "argv", ["phase44_all_schemas_mcap.py", "--output", out_p44]),
+                mock.patch.object(sys, "argv", ["all_schemas_mcap.py", "--output", out_p44]),
                 redirect_stderr(err_buf),
             ):
                 rc = phase44.main()
@@ -102,14 +102,14 @@ class SmokeAndGovernanceContractsTests(unittest.TestCase):
             self.assertIn("CAPTURED_STDOUT_TOKEN", err_buf.getvalue())
             self.assertIn("CAPTURED_STDERR_TOKEN", err_buf.getvalue())
 
-            # 2. phase68_indexed_reader_smoke.main()
+            # 2. indexed_reader_smoke.main()
             dummy_mcap = Path(tmp) / "p68.mcap"
             dummy_mcap.write_bytes(b"MCAP-DUMMY-PAYLOAD")
             err_buf = io.StringIO()
             with (
                 mock.patch.object(phase68.shutil, "which", return_value="dotnet"),
                 mock.patch.object(phase68, "run_bounded", return_value=fake_failure),
-                mock.patch.object(sys, "argv", ["phase68_indexed_reader_smoke.py", str(dummy_mcap)]),
+                mock.patch.object(sys, "argv", ["indexed_reader_smoke.py", str(dummy_mcap)]),
                 redirect_stderr(err_buf),
             ):
                 rc = phase68.main()
@@ -141,10 +141,10 @@ class SmokeAndGovernanceContractsTests(unittest.TestCase):
             "launch_rviz",
         }
         smoke_scripts = (
-            "Scripts/smoke/ros2/phase128_rviz2_acceptance.py",
-            "Scripts/smoke/ros2/phase129_pointcloud2_acceptance.py",
-            "Scripts/smoke/ros2/phase130_markerarray_acceptance.py",
-            "Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py",
+            "Scripts/smoke/ros2/rviz2_tf_laserscan_acceptance.py",
+            "Scripts/smoke/ros2/pointcloud2_acceptance.py",
+            "Scripts/smoke/ros2/markerarray_acceptance.py",
+            "Scripts/smoke/ros2/standard_visualization_acceptance.py",
         )
         for rel_path in smoke_scripts:
             path = _REPO_ROOT / rel_path

@@ -33,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void R2fuStandaloneAcceptanceComponentContractsHold()
         {
-            const string rel = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase106Ros2ForUnityAcceptance.cs";
+            const string rel = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityStandaloneAcceptance.cs";
             var tree = ParseTree(rel, "UNITY_5_3_OR_NEWER", "UNITY_EDITOR_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             Assert.Contains(
                 tree.DescendantTrivia(descendIntoTrivia: true)
@@ -131,7 +131,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoInvocation(serializeMethods, "EnsureLittleEndianRuntime");
 
             var manualProfilerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase151ManualAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/ProfilerMarkerAcceptance.cs");
             RoslynNegativeContractAssert.AssertNoObjectCreation(
                 manualProfilerRoots,
                 "ProfilerMarker",

@@ -1,0 +1,384 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: ManualAcceptance/Phase184
+// Purpose: Case-isolated Unity evidence surface for Phase184 profile acceptance.
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using Newtonsoft.Json.Linq;
+using Terun;
+using Unity.FoxgloveSDK.Components;
+using UnityEngine;
+using Unity2Foxglove.Ros2Bridge;
+using Debug = UnityEngine.Debug;
+
+namespace Unity2Foxglove.ManualAcceptance
+{
+    using Terun.Samples;
+
+    public sealed partial class TerunProfileAcceptance
+    {
+        private void Awake()
+        {
+            DisableEveryRoute();
+            if (_manager == null)
+                _manager = FindFirstObjectByType<FoxgloveManager>();
+
+            if (!TryLoadContext(out var context, out var error))
+            {
+                FailContext(error);
+                return;
+            }
+
+            if (_manager == null)
+            {
+                FailContext("The Phase184 acceptance scene has no FoxgloveManager.");
+                return;
+            }
+
+            ConfigureDirectionalDefaults(context.CaseId);
+            var route = SelectRoute(context.CaseId);
+            if (route == null)
+            {
+                FailContext("The selected Phase184 route is absent from the scene.");
+                return;
+            }
+
+            _selectedCase = context.CaseId;
+            _tokenDigestPrefix = context.TokenDigestPrefix;
+            _contextValidated = true;
+            ResetTransportClientEvidence(context.Token);
+            _status = "Validated " + context.CaseId + "; activating its isolated route.";
+            CaptureProfiles();
+            _activeRoute = route;
+            _profileEvidenceEmitted = false;
+            route.Arm(context);
+            route.gameObject.SetActive(true);
+            Emit(
+                "PHASE184G_CONTEXT_READY",
+                "case=" + context.CaseId
+                + " token=" + TerunProfileAcceptanceText.SafeMarker(context.Token)
+                + " tokenDigest=" + context.TokenDigestPrefix);
+        }
+
+        private void Update()
+        {
+            if (!_contextValidated || _manager == null)
+                return;
+
+            CaptureRuntimeProfileEvidence();
+            if (!_contextValidated)
+                return;
+
+            CaptureTransportClientEvidence();
+            _effectivePublishProfile =
+                TerunProfileAcceptanceText.FormatTransportIds(
+                    _manager.ActiveTerunPublishSessionPolicy
+                        .PublishTransportIds)
+                + " / "
+                + _manager.ActiveTerunPublishEncoding;
+            _effectiveSubscribeProfile =
+                _manager.ActiveTerunSubscriptionSessionPolicy
+                    .DefaultProvider.Value
+                + " / "
+                + _manager.ActiveTerunSubscriptionEncoding;
+        }
+
+        private void CaptureRuntimeProfileEvidence()
+        {
+            if (_profileEvidenceEmitted || _activeRoute == null)
+                return;
+
+            var subscribeTransportIds =
+                new HashSet<string>(StringComparer.Ordinal);
+            var publishTransportIds =
+                new HashSet<string>(StringComparer.Ordinal);
+            var hasPublish = false;
+            var hasSubscribe = false;
+            var publishProtobuf = false;
+            var publishJson = false;
+            var subscribeProtobuf = false;
+            var subscribeJson = false;
+            var declarationCount = 0;
+            foreach (var field in _activeRoute.GetType().GetFields(
+                         BindingFlags.Instance
+                         | BindingFlags.Public
+                         | BindingFlags.NonPublic))
+            {
+                foreach (TerunAttribute declaration in field.GetCustomAttributes(
+                             typeof(TerunAttribute),
+                             false))
+                {
+                    declarationCount++;
+                    if (declaration.Mode == TerunFlow.Publish
+                        || declaration.Mode == TerunFlow.PublishAndSubscribe)
+                    {
+                        hasPublish = true;
+                        if (declaration.PublishTransportIds != null
+                            && declaration.PublishTransportIds.Length > 0)
+                        {
+                            AddTransportIds(
+                                publishTransportIds,
+                                declaration.PublishTransportIds);
+                        }
+                        else
+                        {
+                            foreach (var id in
+                                     _manager.ConfiguredTerunPublishTransportIds)
+                            {
+                                publishTransportIds.Add(id.Value);
+                            }
+                        }
+                        AddEncoding(
+                            declaration.Encoding != 0
+                                ? declaration.Encoding
+                                : _manager.ActiveTerunPublishEncoding,
+                            ref publishProtobuf,
+                            ref publishJson);
+                    }
+                    if (declaration.Mode == TerunFlow.Subscribe
+                        || declaration.Mode == TerunFlow.PublishAndSubscribe)
+                    {
+                        hasSubscribe = true;
+                        subscribeTransportIds.Add(
+                            string.IsNullOrWhiteSpace(
+                                declaration.SubscribeTransportId)
+                                ? _manager
+                                    .ConfiguredTerunSubscribeTransportId
+                                    .Value
+                                : declaration.SubscribeTransportId);
+                        AddEncoding(
+                            declaration.Encoding != 0
+                                ? declaration.Encoding
+                                : _manager.ActiveTerunSubscriptionEncoding,
+                            ref subscribeProtobuf,
+                            ref subscribeJson);
+                    }
+                }
+            }
+
+            if (declarationCount == 0)
+            {
+                FailContext("The selected Phase184 route has no Terun declaration.");
+                return;
+            }
+
+            Emit(
+                "PHASE184G_PROFILE_EVIDENCE",
+                "case=" + _selectedCase
+                + " token=" + TerunProfileAcceptanceText.SafeMarker(_runToken)
+                + " source="
+                + (hasSubscribe
+                    ? TerunProfileAcceptanceText.FormatTransportIds(
+                        subscribeTransportIds)
+                    : "None")
+                + " targets="
+                + (hasPublish
+                    ? TerunProfileAcceptanceText.FormatTransportIds(
+                        publishTransportIds)
+                    : "None")
+                + " publishEncoding="
+                + FormatEncodings(hasPublish, publishProtobuf, publishJson)
+                + " subscribeEncoding="
+                + FormatEncodings(hasSubscribe, subscribeProtobuf, subscribeJson));
+            _profileEvidenceEmitted = true;
+        }
+
+        private static void AddTransportIds(
+            ISet<string> destination,
+            IEnumerable<string> source)
+        {
+            foreach (var id in source)
+            {
+                if (!string.IsNullOrWhiteSpace(id))
+                    destination.Add(id);
+            }
+        }
+
+        private static void AddEncoding(
+            TerunEncoding encoding,
+            ref bool protobuf,
+            ref bool json)
+        {
+            protobuf |= encoding == TerunEncoding.Protobuf;
+            json |= encoding == TerunEncoding.JSON;
+        }
+
+        private static string FormatEncodings(
+            bool applicable,
+            bool protobuf,
+            bool json)
+        {
+            if (!applicable)
+                return "not_applicable";
+            if (protobuf && json)
+                return "protobuf,json";
+            if (protobuf)
+                return "protobuf";
+            if (json)
+                return "json";
+            return "None";
+        }
+
+        private void DisableEveryRoute()
+        {
+            SetRouteActive(_foxgloveProfile, false);
+            SetRouteActive(_multiTarget, false);
+            SetRouteActive(_degradedTarget, false);
+            SetRouteActive(_qosContract, false);
+            SetRouteActive(_stream, false);
+        }
+
+        private static void SetRouteActive(TerunProfileAcceptanceRoute route, bool active)
+        {
+            if (route != null && route.gameObject.activeSelf != active)
+                route.gameObject.SetActive(active);
+        }
+
+        private TerunProfileAcceptanceRoute SelectRoute(string caseId)
+        {
+            switch (caseId)
+            {
+                case FoxgloveProfileCase:
+                    return _foxgloveProfile;
+                case MultiTargetCase:
+                    return _multiTarget;
+                case DegradedTargetCase:
+                    return _degradedTarget;
+                case QosContractCase:
+                    return _qosContract;
+                case StreamCase:
+                    return _stream;
+                default:
+                    return null;
+            }
+        }
+
+        private void ConfigureDirectionalDefaults(string caseId)
+        {
+            _manager.DefaultTerunPublishEncoding = TerunEncoding.Protobuf;
+            _manager.DefaultTerunSubscriptionEncoding = TerunEncoding.Protobuf;
+            var publishTransportIds = new[]
+            {
+                FoxgloveWebSocketTransport.Id
+            };
+            var subscribeTransportId = FoxgloveWebSocketTransport.Id;
+
+            switch (caseId)
+            {
+                case MultiTargetCase:
+                    publishTransportIds = new[]
+                    {
+                        FoxgloveWebSocketTransport.Id,
+                        NativeTransportId,
+                        Ros2BridgeTransportProvider.ProviderId
+                    };
+                    subscribeTransportId =
+                        NativeTransportId;
+                    break;
+                case QosContractCase:
+                    publishTransportIds = new[]
+                    {
+                        NativeTransportId,
+                        Ros2BridgeTransportProvider.ProviderId
+                    };
+                    subscribeTransportId =
+                        NativeTransportId;
+                    break;
+                case StreamCase:
+                    publishTransportIds = new[]
+                    {
+                        NativeTransportId
+                    };
+                    subscribeTransportId =
+                        NativeTransportId;
+                    break;
+            }
+
+            _manager.ConfigureTerunTransports(
+                publishTransportIds,
+                subscriptionsEnabled: true,
+                subscribeTransportId);
+        }
+
+        private void CaptureProfiles()
+        {
+            _requestedPublishProfile =
+                TerunProfileAcceptanceText.FormatTransportIds(
+                    _manager.ConfiguredTerunPublishTransportIds)
+                + " / "
+                + _manager.DefaultTerunPublishEncoding;
+            _requestedSubscribeProfile =
+                _manager.ConfiguredTerunSubscribeTransportId.Value
+                + " / "
+                + _manager.DefaultTerunSubscriptionEncoding;
+            _effectivePublishProfile = _requestedPublishProfile;
+            _effectiveSubscribeProfile = _requestedSubscribeProfile;
+        }
+
+        private void ResetTransportClientEvidence(string runToken)
+        {
+            _runToken = runToken;
+            _transportClientMarkerState.Reset();
+            _nextTransportClientSampleAt = 0f;
+        }
+
+        private void CaptureTransportClientEvidence()
+        {
+            if (_transportClientMarkerState.IsOverflowed)
+                return;
+
+            var now = Time.unscaledTime;
+            if (now < _nextTransportClientSampleAt)
+                return;
+            _nextTransportClientSampleAt =
+                now + TransportClientSampleIntervalSeconds;
+
+            var stats = _manager.GetTransportStatsSnapshot();
+            if (stats == null || !stats.Supported)
+            {
+                _transportClientMarkerState.ResetPending();
+                return;
+            }
+
+            var active = stats.ActiveClientCount;
+            var accepted = stats.TotalAcceptedClients;
+            var decision =
+                _transportClientMarkerState.Observe(active, accepted);
+            switch (decision.Kind)
+            {
+                case TerunProfileClientMarkerKind.Normal:
+                    EmitTransportClientEvidence(
+                        "PHASE184H_TRANSPORT_CLIENTS",
+                        decision.ActiveClientCount,
+                        decision.TotalAcceptedClients);
+                    break;
+                case TerunProfileClientMarkerKind.Overflow:
+                    EmitTransportClientEvidence(
+                        "PHASE184H_TRANSPORT_CLIENTS_OVERFLOW",
+                        decision.ActiveClientCount,
+                        decision.TotalAcceptedClients);
+                    break;
+            }
+        }
+
+        private void EmitTransportClientEvidence(
+            string marker,
+            int active,
+            long accepted)
+        {
+            Emit(
+                marker,
+                "case=" + _selectedCase
+                + " token=" + TerunProfileAcceptanceText.SafeMarker(_runToken)
+                + " active=" + active
+                + " accepted=" + accepted);
+        }
+
+    }
+}

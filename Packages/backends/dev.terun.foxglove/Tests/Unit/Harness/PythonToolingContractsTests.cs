@@ -79,11 +79,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             + "    cond = gen.ifs[0]\n"
             + "    return isinstance(cond, ast.UnaryOp) and isinstance(cond.op, ast.Not) and isinstance(cond.operand, ast.Name) and cond.operand.id == ok_id\n"
             + "res['run_ci_has_failed_comp'] = False if rep_fn is None else any(is_valid_failed_comp(n) for n in ast.walk(rep_fn))\n"
-            + "p40 = parse_py('Scripts/smoke/websocket/phase40_slow_camera_client.py')\n"
+            + "p40 = parse_py('Scripts/smoke/websocket/slow_camera_client.py')\n"
             + "hs = find_fn(p40, 'read_handshake_response')\n"
             + "res['p40_has_hs'] = hs is not None\n"
             + "res['p40_has_recv_const'] = False if hs is None else any(isinstance(n, ast.Call) and qname(n.func) == 'sock.recv' and len(n.args) == 1 and qname(n.args[0]) == 'HANDSHAKE_READ_BYTES' for n in ast.walk(hs))\n"
-            + "p139 = parse_py('Scripts/smoke/replay/phase139_e2e_integration_smoke/websocket_collection.py')\n"
+            + "p139 = parse_py('Scripts/smoke/replay/e2e_integration_smoke/websocket_collection.py')\n"
             + "cm = find_fn(p139, 'collect_messages')\n"
             + "ca = find_fn(p139, 'collect_advertisements')\n"
             + "res['p139_has_fns'] = cm is not None and ca is not None\n"
@@ -173,7 +173,7 @@ assert any(
     for n in ast.walk(art_fn)
 )
 
-p40_src, p40_tree = parse('Scripts/smoke/websocket/phase40_slow_camera_client.py')
+p40_src, p40_tree = parse('Scripts/smoke/websocket/slow_camera_client.py')
 assert any(isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'HANDSHAKE_READ_CHUNK_BYTES' and ast.unparse(n.value) == '256' for n in p40_tree.body)
 hs_seg = ast.get_source_segment(p40_src, find_fn(p40_tree, 'read_handshake_response'))
 for frag in (
@@ -183,14 +183,14 @@ for frag in (
 ):
     assert frag in hs_seg, frag
 
-p139_src, p139_tree = parse('Scripts/smoke/replay/phase139_e2e_integration_smoke/websocket_collection.py')
+p139_src, p139_tree = parse('Scripts/smoke/replay/e2e_integration_smoke/websocket_collection.py')
 cm_seg = ast.get_source_segment(p139_src, find_fn(p139_tree, 'collect_messages'))
 assert 'data = frame if isinstance(frame, bytes) else bytes(frame)' in cm_seg
 ca_seg = ast.get_source_segment(p139_src, find_fn(p139_tree, 'collect_advertisements'))
 assert 'advertised_topics: set[str] = set()' in ca_seg
 assert 'advertised_topics.add(channel.get(""topic""))' in ca_seg
 
-p68_src, _ = parse('Scripts/smoke/mcap/phase68_indexed_reader_smoke.py')
+p68_src, _ = parse('Scripts/smoke/mcap/indexed_reader_smoke.py')
 assert 'sorted(matches, key=lambda path: path.stat().st_mtime' in p68_src
 
 tr_src, tr_tree = parse('Scripts/smoke/websocket/topic_rate_probe.py')

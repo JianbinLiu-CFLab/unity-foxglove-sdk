@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from typing import Sequence
 
 import _ros2_windows_env as ros2env
-import phase179_zenoh_topology as zenoh_topology
+import zenoh_topology as zenoh_topology
 import custom_ros2_peer as peer
 import custom_ros2_peer_protocol as protocol
 

@@ -56,14 +56,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var humbleSmokeModules = R1P130InspectPythonScriptOrPackage(
-                "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance.py");
+                "Scripts/smoke/ros2/humble_lidar_deskew_acceptance.py");
             Assert.NotEmpty(humbleSmokeModules);
             foreach (var mod in humbleSmokeModules)
             {
                 Assert.DoesNotContain(mod.Imports, imp =>
-                    imp.IndexOf("phase138u_lidar_deskew_rviz2_acceptance", StringComparison.Ordinal) >= 0);
+                    imp.IndexOf("lidar_deskew_rviz2_acceptance", StringComparison.Ordinal) >= 0);
                 Assert.DoesNotContain(mod.AllStringLiterals, lit =>
-                    lit.IndexOf("phase138u_lidar_deskew_rviz2_acceptance", StringComparison.Ordinal) >= 0);
+                    lit.IndexOf("lidar_deskew_rviz2_acceptance", StringComparison.Ordinal) >= 0);
             }
 
             var adapterReadme = MarkdownContractDocument.LoadRepositoryFile(OptionalPackage + "/README.md");
@@ -267,7 +267,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "pkg_dir = root / 'Scripts/smoke/ros2'\n"
                 + "sys.path.insert(0, str(pkg_dir))\n"
-                + "import phase160_humble_lidar_deskew_acceptance as p160\n"
+                + "import humble_lidar_deskew_acceptance as p160\n"
                 + "yaml_frag = p160.pointcloud_display('Lidar', '/points', '255;255;255', 3)\n"
                 + "print(json.dumps({\n"
                 + "    'non_empty': bool(yaml_frag),\n"
@@ -329,7 +329,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var pyReport = PythonAstProbeHelpers.B3RunPythonReport(
                 "import ast, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
-                + "files = [root / 'Scripts/smoke/ros2/phase132_standard_messages_acceptance.py'] + sorted((root / 'Scripts/smoke/ros2/phase132_standard_messages_acceptance').rglob('*.py'))\n"
+                + "files = [root / 'Scripts/smoke/ros2/standard_messages_acceptance.py'] + sorted((root / 'Scripts/smoke/ros2/standard_messages_acceptance').rglob('*.py'))\n"
                 + "bad_calls = []\n"
                 + "for p in files:\n"
                 + "    tree = ast.parse(p.read_text(encoding='utf-8'), filename=str(p))\n"
@@ -378,11 +378,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var scriptsReadmeLines = B3R1AllDocLines(MarkdownContractDocument.LoadRepositoryFile("Scripts/README.md"));
             foreach (var expected in new[]
             {
-                "python Scripts\\smoke\\ros2\\phase132_standard_messages_acceptance.py",
+                "python Scripts\\smoke\\ros2\\standard_messages_acceptance.py",
                 "--ros2-root ros2-windows\\ros2_jazzy",
                 "launches RViz2 by default",
                 "--no-launch-rviz",
-                "python Scripts\\smoke\\ros2\\launch_phase132_rviz2.py",
+                "python Scripts\\smoke\\ros2\\launch_rviz2_standard_messages.py",
             })
             {
                 B3R1AssertContainsLine(scriptsReadmeLines, expected, StringComparison.Ordinal);

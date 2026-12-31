@@ -273,7 +273,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eef4b5c8d8f9add4cbb8676ddb19dad1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Phase179TerunRos2NativeSubscribeAcceptance
+  m_EditorClassIdentifier: Assembly-CSharp::TerunRos2NativeSubscribeAcceptance
   _manager: {fileID: 160907795}
   _status: Waiting for native ROS2 subscription registration.
   _stringData: 

@@ -10,7 +10,7 @@ class BridgePhaseTests:
         """The strict wrapper must not silently downgrade an explicit motion gate."""
         module = load_smoke_module(
             "phase146b_flags_under_test",
-            "ros2/phase146b_lyrical_lidar_deskew_acceptance.py",
+            "ros2/lyrical_lidar_deskew_acceptance.py",
         )
 
         with mock.patch.object(module.phase138u, "main", return_value=0) as delegated:
@@ -39,14 +39,14 @@ class BridgePhaseTests:
 
     def test_phase138t_cleanup_uses_configured_camera_frame(self) -> None:
         """Camera raw RViz cleanup should not hardcode os_sensor."""
-        source = read_source("ros2/launch_phase138t_camera_raw_rviz2.py")
+        source = read_source("ros2/launch_rviz2_camera_raw.py")
 
         self.assertNotIn("--child-frame-id os_sensor", source)
         self.assertNotIn("child_frame_id: 'os_sensor'", source)
 
     def test_phase138t_cleanup_escapes_powershell_wildcards(self) -> None:
         """Phase138T cleanup should mirror the bounded wildcard-safe Phase138M cleanup."""
-        module = load_smoke_module("phase138t_cleanup_under_test", "ros2/launch_phase138t_camera_raw_rviz2.py")
+        module = load_smoke_module("phase138t_cleanup_under_test", "ros2/launch_rviz2_camera_raw.py")
         calls: list[tuple[list[str], dict]] = []
 
         def capture_run(args, **kwargs):
@@ -64,13 +64,13 @@ class BridgePhaseTests:
 
     def test_phase138t_source_uses_named_split_package(self) -> None:
         """Phase138T keeps its runtime sections in one named package."""
-        package = Path(__file__).resolve().parent / "ros2" / "launch_phase138t_camera_raw_rviz2"
+        package = Path(__file__).resolve().parent / "ros2" / "launch_rviz2_camera_raw"
         self.assertTrue(package.is_dir())
         self.assertTrue((package / "__main__.py").is_file())
 
     def test_phase160_source_uses_named_split_package(self) -> None:
         """Phase160 keeps its acceptance sections in one named package."""
-        package = Path(__file__).resolve().parent / "ros2" / "phase160_humble_lidar_deskew_acceptance"
+        package = Path(__file__).resolve().parent / "ros2" / "humble_lidar_deskew_acceptance"
         self.assertTrue(package.is_dir())
         self.assertTrue((package / "__main__.py").is_file())
 
@@ -109,7 +109,7 @@ except BaseException:
     print("CLI_CALLS=" + repr(cli_main.call_args_list))
     raise
 '''
-        package_name = "Scripts.smoke.ros2.phase160_humble_lidar_deskew_acceptance"
+        package_name = "Scripts.smoke.ros2.humble_lidar_deskew_acceptance"
         for case, expected_return in (("return", 3), ("keyboard", 130), ("runtime", 1)):
             with self.subTest(case=case):
                 completed = subprocess.run(
@@ -126,13 +126,6 @@ except BaseException:
                 if case == "runtime":
                     self.assertIn("[phase160-humble] FAIL: boom", completed.stderr)
                     self.assertIn("Check Unity Console", completed.stderr)
-
-    def test_phase138h_t_field_requires_exact_datatype_match(self) -> None:
-        """PointCloud2 t-field validation should not accept substring datatype matches."""
-        module = load_smoke_module("phase138h_t_field_under_test", "ros2/phase138h_pointcloud2_t_field_ros2_acceptance.py")
-
-        with self.assertRaises(RuntimeError):
-            module.validate_fields([{"name": "t", "datatype": "uint32_extra"}], "uint32")
 
 
 __all__ = ["BridgePhaseTests"]

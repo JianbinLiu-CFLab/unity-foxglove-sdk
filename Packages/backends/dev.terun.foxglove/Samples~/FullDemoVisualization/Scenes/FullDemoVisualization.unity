@@ -907,7 +907,7 @@ GameObject:
   - component: {fileID: 1691798672}
   - component: {fileID: 1691798671}
   m_Layer: 0
-  m_Name: Terun115FManualProbe
+  m_Name: TerunSchemaManualProbe
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -924,7 +924,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 16e2bce8534e4cd4aff23ad3f6f3f429, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Terun115FManualProbe
+  m_EditorClassIdentifier: Assembly-CSharp::TerunSchemaManualProbe
   _mutateValues: 1
   _publishNullOptional: 0
   _lastStatus: Reset probe values.

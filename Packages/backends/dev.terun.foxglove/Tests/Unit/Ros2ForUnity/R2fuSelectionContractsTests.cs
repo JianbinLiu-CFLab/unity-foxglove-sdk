@@ -591,7 +591,7 @@ assert any('byte-identical' in s for s in lyrical_strs)
 
 smoke_f = ast.parse((repo / 'Scripts/smoke/test_core_smoke_scripts/foundation.py').read_text(encoding='utf-8'))
 assert any(isinstance(n, ast.FunctionDef) and n.name == 'load_smoke_module' for n in smoke_f.body)
-smoke_p110 = ast.parse((repo / 'Scripts/smoke/test_core_smoke_scripts/phase110_fetch_tests.py').read_text(encoding='utf-8'))
+smoke_p110 = ast.parse((repo / 'Scripts/smoke/test_core_smoke_scripts/asset_fetch_tests.py').read_text(encoding='utf-8'))
 assert any(isinstance(n, ast.FunctionDef) and n.name == 'test_phase110_import_does_not_exit_when_ros2_env_helper_is_missing'
            for n in ast.walk(smoke_p110))
 print('OK')

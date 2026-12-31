@@ -22,10 +22,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_rviz_and_r2fu_script_contracts.py";
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_rviz_and_r2fu_script_contracts";
-        private const string ScriptContractTestSha256 = "1ea495f994986b8ad5aa5d5c55d30bb3a6887cd6d1356728a75f72e6233199a3";
+        private const string ScriptContractTestSha256 = "d73ebc8af8e933f14f7cc063b7224afc4a7de4bae3904aecfd4480ec6983c125";
         private const string SampleAndRvizV1ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_and_rviz_v1_script_contracts.py";
         private const string SampleAndRvizV1ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts";
-        private const string SampleAndRvizV1ScriptTestSha256 = "f7bf65aa7df5e7790159a640255f490d97b540e40e05c95719083b1d1b3ad132";
+        private const string SampleAndRvizV1ScriptTestSha256 = "980932f7dc8fd753527a32915045b2714f44ff77fd3b33220f5d3aa8cc05cd8e";
 
         private static readonly string[] UnguardedR2fuTokens =
         {
@@ -59,7 +59,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertHasFeatureDefineDirective(smokeRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var smokeClass = Assert.Single(smokeRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Rviz2PointCloud2Sample");
 
-            AssertConstString(smokeClass, "NodeName", "unity2foxglove_phase129_pointcloud2");
+            AssertConstString(smokeClass, "NodeName", "unity2foxglove_pointcloud2");
             AssertConstString(smokeClass, "TfTopic", "/tf");
             AssertConstString(smokeClass, "PointsTopic", "/points");
             AssertConstString(smokeClass, "FrameMap", "map");
@@ -217,11 +217,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertHasFeatureDefineDirective(smokeRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var smokeClass = Assert.Single(smokeRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Rviz2MarkerArraySample");
 
-            AssertConstString(smokeClass, "NodeName", "unity2foxglove_phase130_markerarray");
+            AssertConstString(smokeClass, "NodeName", "unity2foxglove_markerarray");
             AssertConstString(smokeClass, "MarkersTopic", "/markers");
             AssertConstString(smokeClass, "TfTopic", "/tf");
             AssertConstString(smokeClass, "FrameMap", "map");
-            AssertConstString(smokeClass, "FrameMarkerOrigin", "phase130_marker_origin");
+            AssertConstString(smokeClass, "FrameMarkerOrigin", "marker_origin");
             AssertFieldExists(smokeClass, "DeleteCycleLength");
             AssertNoStringLiteral(smokeClass, "/clock");
 
@@ -354,7 +354,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertHasFeatureDefineDirective(smokeRoot, "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var smokeClass = Assert.Single(smokeRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Rviz2TfLaserScanSample");
 
-            AssertConstString(smokeClass, "NodeName", "unity2foxglove_phase128_rviz2");
+            AssertConstString(smokeClass, "NodeName", "unity2foxglove_tf_laserscan");
             AssertConstString(smokeClass, "TfTopic", "/tf");
             AssertConstString(smokeClass, "ScanTopic", "/scan");
             AssertConstString(smokeClass, "FrameMap", "map");

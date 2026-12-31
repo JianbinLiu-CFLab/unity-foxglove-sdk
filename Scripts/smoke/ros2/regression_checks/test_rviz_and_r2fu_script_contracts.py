@@ -234,9 +234,9 @@ class RvizAndR2fuScriptContractTests(unittest.TestCase):
     def test_phase129_script_contracts(self) -> None:
         """Validate Phase 129 PointCloud2 acceptance and launcher script AST contracts."""
         _, tree = self._assert_acceptance_common(
-            "Scripts/smoke/ros2/phase129_pointcloud2_acceptance.py",
-            "Scripts/smoke/ros2/launch_phase129_rviz2.py",
-            "phase129", "unity2foxglove_phase129_pointcloud2", "/tf", "/points",
+            "Scripts/smoke/ros2/pointcloud2_acceptance.py",
+            "Scripts/smoke/ros2/launch_rviz2_pointcloud2.py",
+            "phase129", "unity2foxglove_pointcloud2", "/tf", "/points",
             "tf2_msgs/msg/TFMessage", "sensor_msgs/msg/PointCloud2",
             expected_wait_topics=(("POINTS_TOPIC", "POINTS_MSG_TYPE"),),
             expected_probe_topics=("TF_TOPIC",),
@@ -252,15 +252,15 @@ class RvizAndR2fuScriptContractTests(unittest.TestCase):
     def test_phase130_script_contracts(self) -> None:
         """Validate Phase 130 MarkerArray acceptance and launcher script AST contracts."""
         _, tree = self._assert_acceptance_common(
-            "Scripts/smoke/ros2/phase130_markerarray_acceptance.py",
-            "Scripts/smoke/ros2/launch_phase130_rviz2.py",
-            "phase130", "unity2foxglove_phase130_markerarray", "/tf", "/markers",
+            "Scripts/smoke/ros2/markerarray_acceptance.py",
+            "Scripts/smoke/ros2/launch_rviz2_markerarray.py",
+            "phase130", "unity2foxglove_markerarray", "/tf", "/markers",
             "tf2_msgs/msg/TFMessage", "visualization_msgs/msg/MarkerArray",
             expected_wait_topics=(("TF_TOPIC", "TF_MSG_TYPE"), ("MARKERS_TOPIC", "MARKERS_MSG_TYPE")),
             expected_probe_topics=(),
         )
         lits = _string_constants(tree)
-        for token in ("frame_id: map", "child_frame_id: phase130_marker_origin", "ns: unity2foxglove", "type: 1", "action: 0", "sec: 0", "nanosec: 0"):
+        for token in ("frame_id: map", "child_frame_id: marker_origin", "ns: unity2foxglove", "type: 1", "action: 0", "sec: 0", "nanosec: 0"):
             self.assertTrue(any(token in lit for lit in lits), f"Missing phase130 literal: {token}")
         funcs = _func_defs(tree)
         for local_def in ("build_ros_env", "validate_ros2_root", "run_ros2", "probe_node_list", "probe_topic_info", "wait_for_publisher", "echo_once", "launch_rviz"):
@@ -269,9 +269,9 @@ class RvizAndR2fuScriptContractTests(unittest.TestCase):
     def test_phase128_script_contracts(self) -> None:
         """Validate Phase 128 TF and LaserScan acceptance and launcher script AST contracts."""
         _, tree = self._assert_acceptance_common(
-            "Scripts/smoke/ros2/phase128_rviz2_acceptance.py",
-            "Scripts/smoke/ros2/launch_phase128_rviz2.py",
-            "phase128", "unity2foxglove_phase128_rviz2", "/tf", "/scan",
+            "Scripts/smoke/ros2/rviz2_tf_laserscan_acceptance.py",
+            "Scripts/smoke/ros2/launch_rviz2_tf_laserscan.py",
+            "phase128", "unity2foxglove_tf_laserscan", "/tf", "/scan",
             "tf2_msgs/msg/TFMessage", "sensor_msgs/msg/LaserScan",
             expected_wait_topics=(("SCAN_TOPIC", "SCAN_MSG_TYPE"),),
             expected_probe_topics=("TF_TOPIC",),

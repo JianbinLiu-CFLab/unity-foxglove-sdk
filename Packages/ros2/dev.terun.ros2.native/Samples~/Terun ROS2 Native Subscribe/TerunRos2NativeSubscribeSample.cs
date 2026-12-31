@@ -24,10 +24,10 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 [AddComponentMenu("Foxglove/ROS2 For Unity/Terun Native Subscribe")]
 public sealed partial class TerunRos2NativeSubscribeSample : MonoBehaviour
 {
-    public const string StringTopic = "/terun/phase179/string";
-    public const string TwistTopic = "/terun/phase179/twist";
-    public const string JoyTopic = "/terun/phase179/joy";
-    public const string ImuTopic = "/terun/phase179/imu";
+    public const string StringTopic = "/terun/ros2_inbound/string";
+    public const string TwistTopic = "/terun/ros2_inbound/twist";
+    public const string JoyTopic = "/terun/ros2_inbound/joy";
+    public const string ImuTopic = "/terun/ros2_inbound/imu";
 
     private const int MaximumStringLength = 256;
     private const int MaximumArrayLength = 8;

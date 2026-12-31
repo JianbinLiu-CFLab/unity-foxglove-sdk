@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertPinnedScriptHash();
 
             var root = ParseSyntax(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs",
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2StringSmokeBatchAcceptance.cs",
                 EditorR2fuWinSymbols);
 
             AssertStringConst(root, "ScenePath", "Assets/Scenes/ManualAcceptance/Ros2ExternalAdapterAcceptance.unity");
@@ -98,7 +98,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void RealProjectSmokeAndTypedPublisherBindingContractsHold()
         {
             var p127 = ParseTree(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs",
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs",
                 "UNITY_5_3_OR_NEWER",
                 "UNITY_EDITOR",
                 "UNITY_EDITOR_WIN",
@@ -149,7 +149,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void CoreSmokeLoaderAndSourceCacheContractsHold()
         {
             var foundationPath = ResolveFile_S58("Scripts/smoke/test_core_smoke_scripts/foundation.py");
-            var testPath = ResolveFile_S58("Scripts/smoke/test_core_smoke_scripts/phase110_fetch_tests.py");
+            var testPath = ResolveFile_S58("Scripts/smoke/test_core_smoke_scripts/asset_fetch_tests.py");
             const string smokeCacheProbe = @"
 import ast, pathlib, sys
 foundation_tree = ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))
@@ -202,7 +202,7 @@ print('OK')
             "Scripts/smoke/ros2/regression_checks/test_ros2_smoke_rviz_and_bridge_script_contracts.py";
 
         private const string SmokeScriptSha256 =
-            "5285c917315612359fa64d917b269a9e9ebb8c4b3139c06e246c6bdce9e25b67";
+            "6ad5b09368c4d88dccab8ee212a1e18ae079c2748ac62d65b5e3e8963a898efc";
 
         private static readonly string[] EditorR2fuWinSymbols =
         {

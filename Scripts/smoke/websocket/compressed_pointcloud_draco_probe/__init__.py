@@ -20,7 +20,7 @@ from . import protocol_surface as _phase192_section_0
 from . import channel_subscription as _phase192_section_1
 from . import payload_decoding as _phase192_section_2
 from . import measurement as _phase192_section_3
-from . import report_and_cli as _phase192_section_4
+from . import cli as _phase192_section_4
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,

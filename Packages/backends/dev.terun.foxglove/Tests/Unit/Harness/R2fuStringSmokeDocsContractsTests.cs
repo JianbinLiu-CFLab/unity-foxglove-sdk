@@ -65,7 +65,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             R2ExtAssertNoTokenOrLiteral(factoryRoots, "UnityEngine", StringComparison.Ordinal);
 
             R2ExtAssertPythonNoAdjacentArgs(
-                "Scripts/smoke/ros2/phase110_string_smoke_acceptance.py",
+                "Scripts/smoke/ros2/string_smoke_acceptance.py",
                 "--no-daemon",
                 "--times");
 

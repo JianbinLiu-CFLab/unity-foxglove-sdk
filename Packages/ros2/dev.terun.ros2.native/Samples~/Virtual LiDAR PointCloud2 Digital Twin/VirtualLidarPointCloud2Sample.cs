@@ -25,8 +25,8 @@ public sealed class VirtualLidarPointCloud2Sample : MonoBehaviour
     private const int MaxNodeCreateAttempts = 8;
 
     [Header("ROS2")]
-    [SerializeField] private string _nodeName = "phase138_virtual_lidar";
-    [SerializeField] private string _topic = "/diagnostics/phase138/points";
+    [SerializeField] private string _nodeName = "virtual_lidar";
+    [SerializeField] private string _topic = "/diagnostics/virtual_lidar/points";
     [SerializeField] private string _fallbackFrameId = "os_lidar";
     [SerializeField, Min(0.016f)] private float _publishIntervalSeconds = 0.1f;
     [SerializeField] private bool _copyDataBeforePublish;
@@ -369,7 +369,7 @@ public sealed class VirtualLidarPointCloud2Sample : MonoBehaviour
     private static string SanitizeRosNodeName(string configuredName)
     {
         var raw = string.IsNullOrWhiteSpace(configuredName)
-            ? "phase138_virtual_lidar"
+            ? "virtual_lidar"
             : configuredName.Trim();
         var chars = raw.ToCharArray();
         for (var i = 0; i < chars.Length; i++)
@@ -380,12 +380,12 @@ public sealed class VirtualLidarPointCloud2Sample : MonoBehaviour
 
         var sanitized = new string(chars).Trim('_');
         if (sanitized.Length == 0)
-            sanitized = "phase138_virtual_lidar";
+            sanitized = "virtual_lidar";
         if (!IsRosNodeNameStart(sanitized[0]))
             sanitized = "_" + sanitized;
         if (sanitized.Length > 180)
             sanitized = sanitized.Substring(0, 180).TrimEnd('_');
-        return sanitized.Length == 0 ? "phase138_virtual_lidar" : sanitized;
+        return sanitized.Length == 0 ? "virtual_lidar" : sanitized;
     }
 
     private static bool IsRosNodeNameStart(char c)

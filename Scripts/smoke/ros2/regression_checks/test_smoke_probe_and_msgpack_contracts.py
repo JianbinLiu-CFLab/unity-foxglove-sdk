@@ -126,7 +126,7 @@ class SmokeProbeAndMsgPackContractTests(unittest.TestCase):
         )
         self.assertIn("malformed_payload_count", {n.id for n in ast.walk(measurement) if isinstance(n, ast.Name)})
 
-        cli = _parse_python("Scripts/smoke/websocket/compressed_pointcloud_draco_probe/report_and_cli.py")
+        cli = _parse_python("Scripts/smoke/websocket/compressed_pointcloud_draco_probe/cli.py")
         self_test_fn = _find_function(cli, "run_self_test")
         self.assertIsNotNone(self_test_fn)
         cli_strings = _all_string_constants(cli)
@@ -176,19 +176,19 @@ class SmokeProbeAndMsgPackContractTests(unittest.TestCase):
 
     def test_msgpack_live_probe_contracts(self) -> None:
         """Verify Phase 168 MsgPack live probe validation and CLI contracts."""
-        proto = _parse_python("Scripts/smoke/websocket/phase168_msgpack_live_probe/protocol_surface.py")
+        proto = _parse_python("Scripts/smoke/websocket/msgpack_live_probe/protocol_surface.py")
         proto_assign = _assignments(proto)
         self.assertEqual("/phase168/msgpack_smoke", _const_value(proto_assign.get("DEFAULT_TOPIC")))
         self.assertEqual("msgpack", _const_value(proto_assign.get("EXPECTED_ENCODING")))
 
-        decoder = _parse_python("Scripts/smoke/websocket/phase168_msgpack_live_probe/msgpack_decoder.py")
+        decoder = _parse_python("Scripts/smoke/websocket/msgpack_live_probe/msgpack_decoder.py")
         self.assertIsNotNone(_find_function(decoder, "decode_msgpack_value"))
 
-        validation = _parse_python("Scripts/smoke/websocket/phase168_msgpack_live_probe/sample_validation.py")
+        validation = _parse_python("Scripts/smoke/websocket/msgpack_live_probe/sample_validation.py")
         validation_strings = _all_string_constants(validation)
         self.assertTrue(any("phase == 168" in text for text in validation_strings))
 
-        cli = _parse_python("Scripts/smoke/websocket/phase168_msgpack_live_probe/report_and_cli.py")
+        cli = _parse_python("Scripts/smoke/websocket/msgpack_live_probe/cli.py")
         self.assertIn("--self-test", _all_string_constants(cli))
 
     def test_core_smoke_script_hardening_contracts(self) -> None:
@@ -246,7 +246,7 @@ class SmokeProbeAndMsgPackContractTests(unittest.TestCase):
         )
         qos_conn = _parse_python("Scripts/smoke/websocket/pointcloud_qos_probe/connection_measurement.py")
         self.assertIsNotNone(_find_function(qos_conn, "wait_for_channel"))
-        qos_cli = _parse_python("Scripts/smoke/websocket/pointcloud_qos_probe/report_and_cli.py")
+        qos_cli = _parse_python("Scripts/smoke/websocket/pointcloud_qos_probe/cli.py")
         self.assertTrue(
             any(
                 isinstance(node, ast.Assign)
@@ -285,12 +285,12 @@ class SmokeProbeAndMsgPackContractTests(unittest.TestCase):
             )
         )
 
-        attach_consts = _parse_python("Scripts/smoke/mcap/phase34_attachment_mcap/fixture_constants.py")
+        attach_consts = _parse_python("Scripts/smoke/mcap/attachment_mcap/fixture_constants.py")
         attach_assign = _assignments(attach_consts)
         self.assertIn("MESSAGE_INDEX_RECORDS_BYTE_LENGTH", attach_assign)
         self.assertIn("ZERO_CRC_SENTINEL", attach_assign)
 
-        cam_mod = _parse_python("Scripts/smoke/websocket/phase40_slow_camera_client.py")
+        cam_mod = _parse_python("Scripts/smoke/websocket/slow_camera_client.py")
         self.assertEqual(8192, _const_value(_assignments(cam_mod).get("MAX_HANDSHAKE_RESPONSE_BYTES")))
         self.assertTrue(any("Handshake response exceeded" in text for text in _all_string_constants(cam_mod)))
         find_fn = _find_function(cam_mod, "find_channel_id_in_advertise_message")
@@ -329,7 +329,7 @@ class SmokeProbeAndMsgPackContractTests(unittest.TestCase):
         )
         cam_live = _load_module(
             "_p8_slow_camera_client_check",
-            "Scripts/smoke/websocket/phase40_slow_camera_client.py",
+            "Scripts/smoke/websocket/slow_camera_client.py",
         )
         escaped_topic = cam_live.CAMERA_TOPIC.replace("/", r"\/")
         escaped_adv = (

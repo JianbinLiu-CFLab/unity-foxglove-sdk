@@ -136,10 +136,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static readonly string[] RequiredTopics =
         {
-            "/phase189/component/scalar",
-            "/phase189/component/nested",
-            "/phase189/component/jpeg",
-            "/phase189/component/pointcloud"
+            "/terun/component/scalar",
+            "/terun/component/nested",
+            "/terun/component/jpeg",
+            "/terun/component/pointcloud"
         };
 
         private static void ValidateMessagePackPayload(byte[] payload, string topic, string binaryMember)
@@ -199,7 +199,7 @@ namespace Unity.FoxgloveSDK.Tests
             var topics = segments["topics"] as JObject;
             if (topics == null || topics.Count != 4)
                 throw new InvalidDataException("Final MessagePack segment must contain exactly four Phase189 topics.");
-            var required = new[] { "/phase189/component/scalar", "/phase189/component/nested", "/phase189/component/jpeg", "/phase189/component/pointcloud" };
+            var required = new[] { "/terun/component/scalar", "/terun/component/nested", "/terun/component/jpeg", "/terun/component/pointcloud" };
             foreach (var name in required)
                 if (topics[name] == null) throw new InvalidDataException("Required Phase189 topic is missing: " + name);
             foreach (var topic in topics.Properties())

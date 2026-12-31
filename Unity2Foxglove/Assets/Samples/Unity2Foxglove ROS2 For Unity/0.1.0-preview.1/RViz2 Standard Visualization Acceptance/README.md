@@ -41,7 +41,7 @@ Repository maintainers can also run the automated Windows acceptance helpers doc
 
 ## PASS Criteria
 
-- `/tf` and `/scan` each have a publisher endpoint from `unity2foxglove_phase128_rviz2`.
+- `/tf` and `/scan` each have a publisher endpoint from `unity2foxglove_tf_laserscan`.
 - `/tf` echo contains `map`, `base_link`, and `laser`.
 - `/scan` echo contains `frame_id: laser` and non-empty finite ranges.
 - RViz2 shows the TF tree and receives the LaserScan display without persistent fixed-frame, missing-transform, stale-transform, or extrapolation errors.

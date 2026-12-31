@@ -6,44 +6,44 @@ class _CiEntrypointAndBoundaryTests:
     PHASE184_ACCEPTANCE_TOOLING_SUITES = (
         (
             "PHASE184_PROFILE_ACCEPTANCE_PROTOCOL_REGRESSION",
-            "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance_protocol",
+            "Scripts.smoke.terun.regression_checks.test_terun_profile_acceptance_protocol",
             "Phase184 acceptance protocol tooling regressions",
         ),
         (
             "PHASE184_PROFILE_ACCEPTANCE_ORCHESTRATOR_REGRESSION",
-            "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance",
+            "Scripts.smoke.terun.regression_checks.test_terun_profile_acceptance",
             "Phase184 acceptance orchestrator tooling regressions",
         ),
         (
             "PHASE184_FOXGLOVE_DESKTOP_LIVE_PROTOCOL_REGRESSION",
-            "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_protocol",
+            "Scripts.smoke.terun.regression_checks.test_foxglove_desktop_live_protocol",
             "Phase184 Foxglove Desktop live protocol regressions",
         ),
         (
             "PHASE184_FOXGLOVE_CLI_INSTALL_REGRESSION",
-            "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_cli_install",
+            "Scripts.smoke.terun.regression_checks.test_foxglove_cli_install",
             "Phase184 Foxglove CLI installer regressions",
         ),
         (
             "PHASE184_WINDOWS_JOB_OWNER_REGRESSION",
-            "Scripts.smoke.terun.regression_checks.test_phase184_windows_job_owner",
+            "Scripts.smoke.terun.regression_checks.test_windows_job_owner",
             "Phase184 Windows Job owner regressions",
         ),
         (
             "PHASE184_FOXGLOVE_DESKTOP_LIVE_ACCEPTANCE_REGRESSION",
-            "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_acceptance",
+            "Scripts.smoke.terun.regression_checks.test_foxglove_desktop_live_acceptance",
             "Phase184 Foxglove Desktop live coordinator regressions",
         ),
     )
 
     PHASE186_BRIDGE_TOOLING_SUITES = (
-        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_acceptance_protocol",
-        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_acceptance",
-        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_live",
-        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_certification",
-        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_build",
-        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_capability_probe",
-        "Scripts.smoke.terun.regression_checks.test_phase186_provenance",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_acceptance_protocol",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_acceptance",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_live",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_certification",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_build",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_capability_probe",
+        "Scripts.smoke.terun.regression_checks.test_ros2_bridge_provenance",
     )
 
     def setUp(self) -> None:

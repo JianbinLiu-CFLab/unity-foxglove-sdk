@@ -105,24 +105,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Unity2Foxglove",
                 "Assets",
                 "Scripts",
-                "ManualAcceptance");
-            var sectionDirectory = Path.Combine(
-                directory,
-                "Decomposed",
-                "Phase184TerunProfileAcceptance");
-            var facadePath = Path.Combine(directory, "Phase184TerunProfileAcceptance.cs");
+                "ManualAcceptance",
+                "TerunProfileAcceptance");
+            var sectionDirectory = directory;
+            var facadePath = Path.Combine(directory, "TerunProfileAcceptance.cs");
             var facade = File.ReadAllText(facadePath);
             var mainSections = new[]
             {
-                "Phase184TerunProfileAcceptance.Lifecycle.cs",
-                "Phase184TerunProfileAcceptance.Context.cs",
+                "TerunProfileAcceptance.Lifecycle.cs",
+                "TerunProfileAcceptance.Context.cs",
             };
             var source = facade;
             var insertion = new StringBuilder();
             foreach (var name in mainSections)
             {
                 var section = File.ReadAllText(Path.Combine(sectionDirectory, name));
-                var declaration = "public sealed partial class Phase184TerunProfileAcceptance";
+                var declaration = "public sealed partial class TerunProfileAcceptance";
                 var declarationIndex = FindOrdinalOffset(section, declaration, 0);
                 if (declarationIndex < 0)
                     throw new InvalidDataException("Missing Phase184 acceptance declaration in " + name);
@@ -139,14 +137,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             source = source.Insert(facadeClose, insertion.ToString());
             var remaining = new[]
             {
-                "Phase184TransportClientMarkerState.cs",
-                "Phase184AcceptanceRoute.cs",
-                "Phase184FoxgloveProfileRoute.Implementation.cs",
-                "Phase184MultiTargetRoute.Implementation.cs",
-                "Phase184DegradedTargetRoute.Implementation.cs",
-                "Phase184QosContractRoute.Implementation.cs",
-                "Phase184StreamRoute.Implementation.cs",
-                "Phase184AcceptanceText.cs",
+                "TerunProfileClientMarkerState.cs",
+                "TerunProfileAcceptanceRoute.cs",
+                "TerunProfileFoxgloveRoute.Impl.cs",
+                "TerunProfileMultiTargetRoute.Impl.cs",
+                "TerunProfileDegradedTargetRoute.Impl.cs",
+                "TerunProfileQosContractRoute.Impl.cs",
+                "TerunProfileStreamRoute.Impl.cs",
+                "TerunProfileAcceptanceText.cs",
             };
             foreach (var name in remaining)
                 source += Environment.NewLine + File.ReadAllText(Path.Combine(sectionDirectory, name));

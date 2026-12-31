@@ -407,7 +407,7 @@ class SourceLayoutTests(unittest.TestCase):
                     (package / "__init__.py").write_text(
                         f"MARKER = {marker!r}\n", encoding="utf-8"
                     )
-                facade = scripts / "smoke/terun/phase184_profile_acceptance.py"
+                facade = scripts / "smoke/terun/terun_profile_acceptance.py"
                 facade.write_text(
                     "from Scripts import MARKER as SCRIPTS_MARKER\n"
                     "from Scripts.package import MARKER as PACKAGE_MARKER\n"
@@ -423,7 +423,7 @@ class SourceLayoutTests(unittest.TestCase):
                 checkouts.append((checkout, facade))
 
             names = [
-                "phase184_profile_acceptance",
+                "terun_profile_acceptance",
                 "Scripts",
                 "Scripts.package",
                 "Scripts.smoke",
@@ -438,9 +438,9 @@ class SourceLayoutTests(unittest.TestCase):
             for name in names:
                 sys.modules.pop(name, None)
             try:
-                first = source_layout.load_fresh_module("phase184_profile_acceptance", checkouts[0][1])
+                first = source_layout.load_fresh_module("terun_profile_acceptance", checkouts[0][1])
                 self.assertEqual(("A",) * 8, first.VALUE)
-                second = source_layout.load_fresh_module("phase184_profile_acceptance", checkouts[1][1])
+                second = source_layout.load_fresh_module("terun_profile_acceptance", checkouts[1][1])
                 self.assertEqual(("B",) * 8, second.VALUE)
                 for name in names[1:]:
                     module = sys.modules[name]
