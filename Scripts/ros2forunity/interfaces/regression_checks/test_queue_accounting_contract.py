@@ -4,8 +4,8 @@ ROOT = Path(__file__).resolve().parents[4]
 SRC = ROOT / 'Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeInboundQueue.cs'
 SOURCE_PARTS = (
     SRC,
-    SRC.parent / 'Decomposed' / 'Ros2BridgeInboundQueue' / 'SessionAndAdmission.cs',
-    SRC.parent / 'Decomposed' / 'Ros2BridgeInboundQueue' / 'ApplyLifecycle.cs',
+    SRC.parent / 'Ros2BridgeInboundQueue.Admission.cs',
+    SRC.parent / 'Ros2BridgeInboundQueue.ApplyLifecycle.cs',
 )
 
 class H07QueueAccountingTests(unittest.TestCase):

@@ -819,12 +819,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                       ?? throw new DirectoryNotFoundException("Missing directory for sidecar facade: " + fullPath);
             var expectedIncludes = new[]
             {
-                "unity2foxglove_ros2_bridge/SocketAndOptions.inl",
-                "unity2foxglove_ros2_bridge/ModelsAndBinding.inl",
-                "unity2foxglove_ros2_bridge/FramingAndParsing.inl",
+                "unity2foxglove_ros2_bridge/SocketPlatform.inl",
+                "unity2foxglove_ros2_bridge/BridgeModels.inl",
+                "unity2foxglove_ros2_bridge/PublisherContract.inl",
+                "unity2foxglove_ros2_bridge/BridgeOptions.inl",
+                "unity2foxglove_ros2_bridge/WireFraming.inl",
                 "unity2foxglove_ros2_bridge/PublisherRuntime.inl",
                 "unity2foxglove_ros2_bridge/SessionWriter.inl",
-                "unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl",
+                "unity2foxglove_ros2_bridge/ProtocolDispatch.inl",
+                "unity2foxglove_ros2_bridge/SessionWorkers.inl",
             };
             var facadeIncludes = File.ReadLines(fullPath)
                 .Select(line => line.Trim())

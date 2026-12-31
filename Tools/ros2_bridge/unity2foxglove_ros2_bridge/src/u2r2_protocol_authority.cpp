@@ -21,9 +21,11 @@
 
 namespace unity2foxglove::ros2_bridge::u2r2
 {
-#include "u2r2_protocol_authority/ValidationAndIdentity.inl"
-#include "u2r2_protocol_authority/LimitsAndResources.inl"
-#include "u2r2_protocol_authority/SchedulerAndReplay.inl"
+#include "u2r2_protocol_authority/ContractValidation.inl"
+#include "u2r2_protocol_authority/ProtocolLimits.inl"
+#include "u2r2_protocol_authority/ResourceAuthority.inl"
+#include "u2r2_protocol_authority/OutboundScheduler.inl"
+#include "u2r2_protocol_authority/ReplayAdmission.inl"
 #include "u2r2_protocol_authority/RequestReplay.inl"
 #include "u2r2_protocol_authority/Contracts.inl"
 #include "u2r2_protocol_authority/Lifecycle.inl"

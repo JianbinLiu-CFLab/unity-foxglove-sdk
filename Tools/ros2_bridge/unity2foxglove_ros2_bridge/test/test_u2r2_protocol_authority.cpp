@@ -383,8 +383,8 @@ void RegisterReady(
 }
 
 #include "test_u2r2_protocol_authority/Helpers.inl"
-#include "test_u2r2_protocol_authority/AdmissionAndScheduler.inl"
-#include "test_u2r2_protocol_authority/ReplayAndLifecycle.inl"
-#include "test_u2r2_protocol_authority/ConcurrencyAndResources.inl"
-#include "test_u2r2_protocol_authority/ScenarioAndContract.inl"
+#include "test_u2r2_protocol_authority/SchedulerScenarios.inl"
+#include "test_u2r2_protocol_authority/ContractLifecycleScenarios.inl"
+#include "test_u2r2_protocol_authority/ResourceLimitScenarios.inl"
+#include "test_u2r2_protocol_authority/ContractIdentityScenarios.inl"
 #include "test_u2r2_protocol_authority/RemainingAuthorityTests.inl"

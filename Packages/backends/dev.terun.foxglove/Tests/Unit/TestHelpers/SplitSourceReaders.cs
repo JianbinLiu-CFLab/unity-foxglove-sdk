@@ -30,14 +30,14 @@ namespace Unity.FoxgloveSDK.Tests
         };
         private static readonly string[] Ros2BridgeRuntimeSourceFileNames =
         {
-            "Ros2BridgeRuntime.cs",
-            "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
-            "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
-            "Decomposed/Ros2BridgeWorkerLease/ConnectionHandshake.cs",
-            "Decomposed/Ros2BridgeWorkerLease/PreparationFlow.cs",
-            "Decomposed/Ros2BridgeWorkerLease/Retirement.cs",
-            "Decomposed/Ros2BridgeWorkerLease/DisposalAndDiagnostics.cs",
-            "Decomposed/Ros2BridgeWorkerLease/ValueTypes.cs",
+            "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.cs",
+            "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Control.cs",
+            "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.WorkerLoop.cs",
+            "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Handshake.cs",
+            "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Preparation.cs",
+            "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Retirement.cs",
+            "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Disposal.cs",
+            "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.ValueTypes.cs",
         };
         private static readonly string[] Ros2CustomCdrEmitterSourceFileNames =
         {
@@ -421,11 +421,10 @@ namespace Unity.FoxgloveSDK.Tests
 
             var fragmentDirectory = Path.Combine(
                 runtimeRoot,
-                "Decomposed",
                 "Ros2BridgeWorkerLease");
             if (!Directory.Exists(fragmentDirectory))
                 throw new DirectoryNotFoundException(
-                    "ROS2 Bridge runtime decomposed directory was not found: " + fragmentDirectory);
+                    "ROS2 Bridge runtime directory was not found: " + fragmentDirectory);
             var expectedFragments = new HashSet<string>(
                 paths.Skip(1)
                     .Select(path => Path.GetRelativePath(fragmentDirectory, path).Replace('\\', '/')),
@@ -434,6 +433,10 @@ namespace Unity.FoxgloveSDK.Tests
                     fragmentDirectory,
                     "*.cs",
                     SearchOption.AllDirectories)
+                .Where(path => !string.Equals(
+                    Path.GetFullPath(path),
+                    Path.GetFullPath(paths[0]),
+                    StringComparison.OrdinalIgnoreCase))
                 .Select(path => Path.GetRelativePath(fragmentDirectory, path).Replace('\\', '/'))
                 .ToHashSet(StringComparer.Ordinal);
             if (!expectedFragments.SetEquals(actualFragments))

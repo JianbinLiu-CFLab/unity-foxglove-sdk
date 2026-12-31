@@ -45,7 +45,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
                     && b.Right.ToString() == "timeoutMs");
             Assert.True(HasCall(tcp, "Ros2BridgeFrameWriter.Write", "frame", "stream"));
 
-            var modelsInl = StripCppCommentsAndStrings(File.ReadAllText(ResolveFile("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/ModelsAndBinding.inl")));
+            var modelsInl = StripCppCommentsAndStrings(File.ReadAllText(ResolveFile("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/BridgeModels.inl")));
             Assert.Contains("struct PayloadView", modelsInl, StringComparison.Ordinal);
             var runtimeInl = StripCppCommentsAndStrings(File.ReadAllText(ResolveFile("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/PublisherRuntime.inl")));
             var payloadFn = ExtractCppBlock(runtimeInl, "PayloadView payload_for_publish(");

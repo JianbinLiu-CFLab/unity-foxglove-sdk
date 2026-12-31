@@ -579,14 +579,14 @@ print('OK')
             {
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge",
-                    "Ros2BridgeRuntime.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/PreparationFlow.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/ConnectionHandshake.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/Retirement.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/DisposalAndDiagnostics.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/ValueTypes.cs");
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Control.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.WorkerLoop.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Preparation.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Handshake.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Retirement.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Disposal.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.ValueTypes.cs");
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
@@ -610,14 +610,14 @@ print('OK')
             {
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge",
-                    "Ros2BridgeRuntime.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/PreparationFlow.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/ConnectionHandshake.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/Retirement.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/DisposalAndDiagnostics.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/ValueTypes.cs");
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Control.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.WorkerLoop.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Preparation.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Handshake.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Retirement.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Disposal.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.ValueTypes.cs");
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
@@ -642,14 +642,14 @@ print('OK')
             {
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge",
-                    "Ros2BridgeRuntime.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/PreparationFlow.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/ConnectionHandshake.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/Retirement.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/DisposalAndDiagnostics.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/ValueTypes.cs");
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Control.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.WorkerLoop.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Preparation.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Handshake.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Retirement.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Disposal.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.ValueTypes.cs");
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
@@ -674,14 +674,14 @@ print('OK')
             {
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge",
-                    "Ros2BridgeRuntime.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/PreparationFlow.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/ConnectionHandshake.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/Retirement.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/DisposalAndDiagnostics.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/ValueTypes.cs");
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Control.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.WorkerLoop.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Preparation.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Handshake.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Retirement.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Disposal.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.ValueTypes.cs");
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
@@ -706,14 +706,14 @@ print('OK')
             {
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge",
-                    "Ros2BridgeRuntime.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/PreparationFlow.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/ConnectionHandshake.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/Retirement.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/DisposalAndDiagnostics.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/ValueTypes.cs");
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Control.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.WorkerLoop.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Preparation.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Handshake.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Retirement.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Disposal.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.ValueTypes.cs");
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
@@ -738,23 +738,22 @@ print('OK')
             {
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge",
-                    "Ros2BridgeRuntime.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/RuntimeControl.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/WorkerLoop.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/PreparationFlow.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/ConnectionHandshake.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/Retirement.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/DisposalAndDiagnostics.cs",
-                    "Decomposed/Ros2BridgeWorkerLease/ValueTypes.cs");
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Control.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.WorkerLoop.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Preparation.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Handshake.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Retirement.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.Disposal.cs",
+                    "Ros2BridgeWorkerLease/Ros2BridgeWorkerLease.ValueTypes.cs");
                 var fragment = Path.Combine(
                     root,
                     "Packages",
                     "ros2", "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge",
-                    "Decomposed",
                     "Ros2BridgeWorkerLease",
-                    "RuntimeControl.cs");
+                    "Ros2BridgeWorkerLease.Control.cs");
                 try
                 {
                     File.Delete(fragment);

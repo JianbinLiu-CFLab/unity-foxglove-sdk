@@ -37,9 +37,10 @@ namespace
 #error "U2R2_PROTOCOL_FIXTURE_PATH must identify the shared v1 authority fixture"
 #endif
 
-#include "test_bridge_smoke/FixtureAndHelpers.inl"
+#include "test_bridge_smoke/BridgeSmokeFixtures.inl"
 #include "test_bridge_smoke/ProtocolContractTests.inl"
 #include "test_bridge_smoke/LifecycleSetup.inl"
-#include "test_bridge_smoke/SessionAndPublisherTests.inl"
+#include "test_bridge_smoke/SessionProtocolTests.inl"
+#include "test_bridge_smoke/TopicAllowlistTests.inl"
 #include "test_bridge_smoke/PublisherContractTests.inl"
 #include "test_bridge_smoke/TransportIntegrationTests.inl"

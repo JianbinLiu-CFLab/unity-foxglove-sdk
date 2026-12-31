@@ -195,10 +195,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Directory.CreateDirectory(fragmentDirectory);
             var names = new[]
             {
-                "FixtureAndHelpers.inl",
+                "BridgeSmokeFixtures.inl",
                 "ProtocolContractTests.inl",
                 "LifecycleSetup.inl",
-                "SessionAndPublisherTests.inl",
+                "SessionProtocolTests.inl",
+                "TopicAllowlistTests.inl",
                 "PublisherContractTests.inl",
                 "TransportIntegrationTests.inl",
             };
