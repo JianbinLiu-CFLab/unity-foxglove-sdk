@@ -155,6 +155,52 @@ class StartTests(WindowTestCase):
             self.assertEqual(self.run_page(), 1)
         self.assertEqual(called, ["/usr/bin/zenity", "/usr/bin/notify-send"])
 
+    def test_frozen_linux_notify_restores_ld_library_path_for_subprocess(self):
+        error = ImportError("libSDL2-2.0.so.0: cannot open shared object file")
+        state_home = self.repo / "xdg-state"
+        with (
+            mock.patch.object(gui, "FROZEN", True),
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.dict(
+                os.environ,
+                {
+                    "XDG_STATE_HOME": str(state_home),
+                    "DISPLAY": ":0",
+                    "LD_LIBRARY_PATH": "/tmp/_MEI123",
+                    "LD_LIBRARY_PATH_ORIG": "/usr/local/lib",
+                },
+            ),
+            mock.patch("builtins.__import__", side_effect=self._fail_gooey_import(error)),
+            mock.patch("shutil.which", side_effect=lambda name: f"/usr/bin/{name}" if name == "zenity" else None),
+            mock.patch("subprocess.run", return_value=mock.Mock(returncode=0)) as run_with_orig,
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            self.assertEqual(self.run_page(), 1)
+            self.assertEqual(os.environ["LD_LIBRARY_PATH"], "/tmp/_MEI123")
+        self.assertEqual(run_with_orig.call_args.kwargs["env"]["LD_LIBRARY_PATH"], "/usr/local/lib")
+
+        with (
+            mock.patch.object(gui, "FROZEN", True),
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.dict(
+                os.environ,
+                {
+                    "XDG_STATE_HOME": str(state_home),
+                    "DISPLAY": ":0",
+                    "LD_LIBRARY_PATH": "/tmp/_MEI123",
+                },
+                clear=False,
+            ),
+            mock.patch("builtins.__import__", side_effect=self._fail_gooey_import(error)),
+            mock.patch("shutil.which", side_effect=lambda name: f"/usr/bin/{name}" if name == "zenity" else None),
+            mock.patch("subprocess.run", return_value=mock.Mock(returncode=0)) as run_without_orig,
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            os.environ.pop("LD_LIBRARY_PATH_ORIG", None)
+            self.assertEqual(self.run_page(), 1)
+            self.assertEqual(os.environ["LD_LIBRARY_PATH"], "/tmp/_MEI123")
+        self.assertNotIn("LD_LIBRARY_PATH", run_without_orig.call_args.kwargs["env"])
+
     def test_frozen_linux_notify_skips_dialog_without_display_or_on_timeout(self):
         error = ImportError("libSDL2-2.0.so.0: cannot open shared object file")
         state_home = self.repo / "xdg-state"

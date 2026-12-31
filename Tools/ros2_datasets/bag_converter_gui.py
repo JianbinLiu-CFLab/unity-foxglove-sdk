@@ -346,6 +346,12 @@ def notify_startup_error(message: str, *, title: str = "ROS Bag Converter") -> N
         ("kdialog", ["--title", title, "--error", message]),
         ("notify-send", ["--urgency=critical", title, message]),
     )
+    env = os.environ.copy()
+    original = env.get("LD_LIBRARY_PATH_ORIG")
+    if original is not None:
+        env["LD_LIBRARY_PATH"] = original
+    else:
+        env.pop("LD_LIBRARY_PATH", None)
     for executable, args in candidates:
         resolved = shutil.which(executable)
         if not resolved:
@@ -353,6 +359,7 @@ def notify_startup_error(message: str, *, title: str = "ROS Bag Converter") -> N
         try:
             result = subprocess.run(
                 [resolved, *args],
+                env=env,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
