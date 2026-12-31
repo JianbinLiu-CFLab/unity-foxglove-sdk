@@ -289,9 +289,9 @@ class RvizAndR2fuScriptContractTests(unittest.TestCase):
         gen_lits: set[str] = set()
         for rel in (
             "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package.py",
-            "Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/02_package_files.py",
-            "Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/03_runtime_extraction_and_patching.py",
-            "Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/04_build_pipeline.py",
+            "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/package_files.py",
+            "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/runtime_payload.py",
+            "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/build_pipeline.py",
         ):
             _, tr = _parse_ast(rel)
             gen_funcs |= _func_defs(tr)

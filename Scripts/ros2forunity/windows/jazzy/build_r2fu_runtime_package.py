@@ -265,7 +265,7 @@ PACKAGE_CONSTANTS_BLOCK = """    private const string unity2FoxgloveRuntimePacka
 def _load_source_sections() -> None:
     """Load the decomposed source sections into the facade namespace."""
 
-    section_dir = Path(__file__).with_name("Decomposed") / "build_r2fu_runtime_package"
+    section_dir = Path(__file__).with_name("build_r2fu_runtime_package")
     manifest_path = section_dir / "sections.manifest"
     section_names = tuple(
         line.strip()

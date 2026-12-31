@@ -1,173 +1,80 @@
 from .foundation import *
-from .run_ci_tests_part_1 import _RunCiTestsPart1
-from .run_ci_tests_part_2 import _RunCiTestsPart2
-from .run_ci_tests_part_3 import _RunCiTestsPart3
-from .run_ci_tests_part_4 import _RunCiTestsPart4
+from .ci_entrypoint_and_boundary_tests import _CiEntrypointAndBoundaryTests
+from .workflow_contract_tests import _WorkflowContractTests
+from .unity_runner_gate_tests import _UnityRunnerGateTests
+from .unity_scope_gate_tests import _UnityScopeGateTests
+from .process_timeout_tests import _ProcessTimeoutTests
+from .runtime_guard_tests import _RuntimeGuardTests
+from .dotnet_lane_tests import _DotnetLaneTests
 
-class _RunCiTestsPart5:
-    """Decomposed RunCiTests method group 5."""
+class _LaneSchedulingTests:
+    """Parallel job scheduling and MCAP conformance timeout regression checks."""
 
-    def test_package_workflow_executes_every_r2fu_package_validator(self) -> None:
-        """Remote package CI must cover the same six distro and artifact validators."""
-        workflow = PACKAGE_WORKFLOW_PATH.read_text(encoding="utf-8")
+    def test_default_ci_builds_independent_subcommand_jobs(self) -> None:
+        """Default local CI should enqueue every dotnet lane as a self-subcommand."""
+        args = types.SimpleNamespace(skip_analyzer=False)
 
-        for distro in ("humble", "jazzy", "lyrical"):
-            for validator in (
-                "validate_r2fu_runtime_package",
-                "validate_ros2forunity_package",
-            ):
-                command = (
-                    "python3 Scripts/ros2forunity/windows/"
-                    f"{distro}/{validator}.py"
-                )
-                self.assertEqual(1, workflow.count(command), command)
+        jobs = self.run_ci.build_default_ci_jobs(args)
 
-    def test_flat_dotnet_selectors_restore_and_run_isolated_lanes(self) -> None:
-        """Each flat selector should restore its isolated lane then run it once without restore."""
-        cases = self._flat_dotnet_lane_cases()
-        xunit_artifacts: list[tuple[str, str]] = []
-        lane_msbuild_roots: list[tuple[str, ...]] = []
-
-        for (
-            selector,
-            project,
-            props,
-            restore_label,
-            command,
-            run_label,
-            trx_name,
-            results_dir,
-        ) in cases:
-            with self.subTest(selector=selector):
-                with mock.patch.object(
-                    self.run_ci,
-                    "restore_with_ignoring_failed_sources",
-                    return_value=True,
-                ) as restore:
-                    with mock.patch.object(self.run_ci, "run", return_value=True) as run:
-                        with mock.patch.object(self.run_ci, "run_with_restore_fallback") as fallback:
-                            with mock.patch.object(sys, "argv", ["run_ci.py", "--only", selector]):
-                                self.assertEqual(0, self.run_ci.main())
-
-                restore.assert_called_once_with(project, restore_label, props, fatal=False)
-                run.assert_called_once_with(command, run_label, **self._native_run_kwargs(selector))
-                fallback.assert_not_called()
-                self.assertIn("--no-restore", command)
-                isolated_roots = [
-                    prop.split("=", 1)[1]
-                    for prop in props
-                    if prop.startswith(
-                        (
-                            "-p:BaseOutputPath=",
-                            "-p:BaseIntermediateOutputPath=",
-                            "-p:MSBuildProjectExtensionsPath=",
-                            "-p:RestoreOutputPath=",
-                        )
-                    )
-                ]
-                self.assertEqual(4, len(isolated_roots))
-                isolated_root = str(self.run_ci.ISOLATED_DOTNET_ROOT.resolve()).replace("\\", "/") + "/"
-                self.assertTrue(all(root.startswith(isolated_root) for root in isolated_roots))
-                lane_msbuild_roots.append(
-                    tuple(root.replace("\\", "/").rstrip("/") for root in isolated_roots)
-                )
-
-                if selector == "xunit-adapter":
-                    self.assertIn("-p:IncludeRos2ForUnityAdapter=true", props)
-                if selector == "xunit-native":
-                    self.assertIn("-p:IncludeRos2ForUnityNative=true", props)
-                if selector == "xunit-manager-boundary":
-                    self.assertIn("-p:IncludeManagerProductionBoundary=true", props)
-                if trx_name is not None:
-                    self.assertIsNotNone(results_dir)
-                    self.assertIn(f"trx;LogFileName={trx_name}", command)
-                    self.assertIn(str(results_dir), command)
-                    xunit_artifacts.append((trx_name, str(results_dir)))
-
-        self.assertEqual(4, len({trx_name for trx_name, _ in xunit_artifacts}))
-        self.assertEqual(4, len({results_dir for _, results_dir in xunit_artifacts}))
-        self.assertEqual(4, len(lane_msbuild_roots))
-        self.assertEqual(4, len(set(lane_msbuild_roots)))
-
-    def test_flat_dotnet_lane_failure_does_not_retry_with_restore(self) -> None:
-        """Every failed lane should report failure after one no-restore command."""
-        for (
-            selector,
-            project,
-            props,
-            restore_label,
-            command,
-            run_label,
-            _trx_name,
-            _results_dir,
-        ) in self._flat_dotnet_lane_cases():
-            with self.subTest(selector=selector):
-                with mock.patch.object(
-                    self.run_ci,
-                    "restore_with_ignoring_failed_sources",
-                    return_value=True,
-                ) as restore:
-                    with mock.patch.object(self.run_ci, "run", return_value=False) as run:
-                        with mock.patch.object(self.run_ci, "run_with_restore_fallback") as fallback:
-                            with mock.patch.object(sys, "argv", ["run_ci.py", "--only", selector]):
-                                self.assertEqual(1, self.run_ci.main())
-
-                restore.assert_called_once_with(project, restore_label, props, fatal=False)
-                run.assert_called_once_with(command, run_label, **self._native_run_kwargs(selector))
-                self.assertIn("--no-restore", command)
-                fallback.assert_not_called()
-
-    def _native_run_kwargs(self, selector: str) -> dict[str, object]:
-        """Return the extra run() arguments one flat selector passes."""
-        return {"env": self.run_ci.native_xunit_environment()} if selector == "xunit-native" else {}
-
-    def test_native_xunit_environment_matches_the_windows_native_lane_path(self) -> None:
-        """Native xUnit should find rcl.dll the way windows-ros2-native.yml puts it on PATH."""
-        self.assertIsNone(self.run_ci.native_xunit_environment({"PATH": "base"}, windows=False))
-        plugins = (
-            self.run_ci.REPO_ROOT
-            / "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64"
+        self.assertEqual(
+            [
+                "analyzer",
+                "mediafoundation-native-smoke",
+                "xunit",
+                "xunit-adapter",
+                "xunit-native",
+                "xunit-manager-boundary",
+                "ros2bridge-xunit",
+                "performance-regression",
+                "terun-publish-panel",
+                "phase179-ros2-regression",
+                "phase181-ros2-regression",
+                "phase184-acceptance-tooling",
+                "phase186-bridge-tooling",
+                "mcap-conformance",
+                "packages",
+                "boundary",
+            ],
+            [job.name for job in jobs],
         )
-        self.assertTrue((plugins / "rcl.dll").is_file())
-        ros_root = Path("ros2-jazzy")
-        env = self.run_ci.native_xunit_environment(
-            {"PATH": "base", "PHASE186_ROS2_JAZZY_ROOT": str(ros_root)}, windows=True
+        for job in jobs:
+            self.assertEqual(
+                [sys.executable, str(RUN_CI_PATH.resolve()), "--only", job.name],
+                job.command,
         )
         self.assertEqual(
-            os.pathsep.join([str(plugins), str(ros_root / "bin"), str(ros_root / "Scripts"), "base"]),
-            env["PATH"],
+            {
+                "phase184-acceptance-tooling",
+            },
+            {job.name for job in jobs if job.disable_timeout},
         )
+
+    def test_default_ci_marks_resource_heavy_lanes_exclusive(self) -> None:
+        """Resource-heavy lanes serialize so concurrent jobs cannot exhaust the host."""
+        jobs = self.run_ci.build_default_ci_jobs(types.SimpleNamespace(skip_analyzer=False))
+
+        self.assertEqual("dotnet", self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP)
         self.assertEqual(
-            os.pathsep.join([str(plugins), "base"]),
-            self.run_ci.native_xunit_environment({"PATH": "base"}, windows=True)["PATH"],
+            {
+                "analyzer": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
+                "mediafoundation-native-smoke": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
+                "xunit": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
+                "xunit-adapter": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
+                "xunit-native": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
+                "xunit-manager-boundary": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
+                "ros2bridge-xunit": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
+                "performance-regression": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
+                "terun-publish-panel": None,
+                "phase179-ros2-regression": None,
+                "phase181-ros2-regression": None,
+                 "phase184-acceptance-tooling": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
+                 "phase186-bridge-tooling": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
+                 "mcap-conformance": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
+                 "packages": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
+                "boundary": None,
+            },
+            {job.name: job.exclusive_group for job in jobs},
         )
-
-    def test_flat_dotnet_lane_restore_failure_skips_the_no_restore_command(self) -> None:
-        """Every failed explicit restore should fail its lane without running its test command."""
-        for (
-            selector,
-            project,
-            props,
-            restore_label,
-            _command,
-            _run_label,
-            _trx_name,
-            _results_dir,
-        ) in self._flat_dotnet_lane_cases():
-            with self.subTest(selector=selector):
-                with mock.patch.object(
-                    self.run_ci,
-                    "restore_with_ignoring_failed_sources",
-                    return_value=False,
-                ) as restore:
-                    with mock.patch.object(self.run_ci, "run") as run:
-                        with mock.patch.object(self.run_ci, "run_with_restore_fallback") as fallback:
-                            with mock.patch.object(sys, "argv", ["run_ci.py", "--only", selector]):
-                                self.assertEqual(1, self.run_ci.main())
-
-                restore.assert_called_once_with(project, restore_label, props, fatal=False)
-                run.assert_not_called()
-                fallback.assert_not_called()
 
     def test_run_ci_jobs_limits_active_jobs_until_release(self) -> None:
         """The real top-level scheduler should not start a third job before release."""
@@ -465,10 +372,20 @@ class _RunCiTestsPart5:
         )
         self.assertEqual(2, observed["max_workers"])
 
-class RunCiTests(_RunCiTestsPart1, _RunCiTestsPart2, _RunCiTestsPart3, _RunCiTestsPart4, _RunCiTestsPart5, unittest.TestCase):
+class RunCiTests(
+    _CiEntrypointAndBoundaryTests,
+    _WorkflowContractTests,
+    _UnityRunnerGateTests,
+    _UnityScopeGateTests,
+    _ProcessTimeoutTests,
+    _RuntimeGuardTests,
+    _DotnetLaneTests,
+    _LaneSchedulingTests,
+    unittest.TestCase,
+):
     """Regression coverage for local CI runner reliability."""
     pass
 
 RunCiTests.__module__ = 'Scripts.release.regression_checks.test_release_tooling'
 
-__all__ = ["_RunCiTestsPart5", "RunCiTests"]
+__all__ = ['_LaneSchedulingTests', 'RunCiTests']

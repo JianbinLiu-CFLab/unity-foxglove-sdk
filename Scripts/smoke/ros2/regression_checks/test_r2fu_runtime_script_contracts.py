@@ -88,10 +88,10 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
         build = _parse_group(
             "Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package.py",
             "Scripts/ros2forunity/windows/lyrical/lyrical_artifact_config.py",
-            "Scripts/ros2forunity/windows/lyrical/Decomposed/build_r2fu_runtime_package/01_types_and_inputs.py",
-            "Scripts/ros2forunity/windows/lyrical/Decomposed/build_r2fu_runtime_package/02_package_files.py",
-            "Scripts/ros2forunity/windows/lyrical/Decomposed/build_r2fu_runtime_package/03_runtime_extraction_and_patching.py",
-            "Scripts/ros2forunity/windows/lyrical/Decomposed/build_r2fu_runtime_package/04_build_pipeline.py",
+            "Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package/build_inputs.py",
+            "Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package/package_files.py",
+            "Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package/runtime_payload.py",
+            "Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package/build_pipeline.py",
         )
         consts = _top_level_constants(build)
         self.assertIsInstance(consts.get("ARTIFACT_NAME"), ast.Constant)
@@ -192,10 +192,10 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
 
         build = _parse_group(
             "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package.py",
-            "Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/01_types_and_inputs.py",
-            "Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/02_package_files.py",
-            "Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/03_runtime_extraction_and_patching.py",
-            "Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/04_build_pipeline.py",
+            "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/build_inputs.py",
+            "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/package_files.py",
+            "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/runtime_payload.py",
+            "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/build_pipeline.py",
         )
         build_consts = _top_level_constants(build)
         self.assertIn("EXPECTED_ARTIFACT_SHA256", build_consts)
@@ -245,10 +245,10 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
 
         build = _parse_group(
             "Scripts/ros2forunity/windows/humble/build_r2fu_runtime_package.py",
-            "Scripts/ros2forunity/windows/humble/Decomposed/build_r2fu_runtime_package/01_types_and_inputs.py",
-            "Scripts/ros2forunity/windows/humble/Decomposed/build_r2fu_runtime_package/02_package_files.py",
-            "Scripts/ros2forunity/windows/humble/Decomposed/build_r2fu_runtime_package/03_runtime_extraction_and_patching.py",
-            "Scripts/ros2forunity/windows/humble/Decomposed/build_r2fu_runtime_package/04_build_pipeline.py",
+            "Scripts/ros2forunity/windows/humble/build_r2fu_runtime_package/build_inputs.py",
+            "Scripts/ros2forunity/windows/humble/build_r2fu_runtime_package/package_files.py",
+            "Scripts/ros2forunity/windows/humble/build_r2fu_runtime_package/runtime_payload.py",
+            "Scripts/ros2forunity/windows/humble/build_r2fu_runtime_package/build_pipeline.py",
         )
         build_consts = _top_level_constants(build)
         self.assertEqual(getattr(build_consts["ARTIFACT_NAME"], "value", None), "Ros2ForUnity_humble_standalone_windows_x86_64.zip")

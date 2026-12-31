@@ -1,7 +1,190 @@
 from .foundation import *
 
-class _RunCiTestsPart4:
-    """Decomposed RunCiTests method group 4."""
+class _RuntimeGuardTests:
+    """Selector help, acceptance tooling, and maintained runtime guard checks."""
+
+    def test_phase184_acceptance_regression_module_constants_are_exact(self) -> None:
+        """The tooling lane must name only the six maintained pure unittest modules."""
+        expected = {
+            name: module
+            for name, module, _label in self.PHASE184_ACCEPTANCE_TOOLING_SUITES
+        }
+
+        self.assertEqual(
+            expected,
+            {name: getattr(self.run_ci, name, None) for name in expected},
+        )
+
+    def test_maintained_ci_dispatches_phase185_and_phase186_manual_regressions(self) -> None:
+        """Maintained CI must execute the standalone Phase185 and Phase186-H suites."""
+        self.assertIn(
+            "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
+            self.run_ci.PACKAGE_LANE_REGRESSION_MODULES,
+        )
+        self.assertIn(
+            "Scripts.smoke.terun.regression_checks.test_phase186_bridge_manual",
+            self.run_ci.PACKAGE_LANE_REGRESSION_MODULES,
+        )
+
+    def test_unity_build_requires_succeeded_build_result(self) -> None:
+        """Unity build helper must gate success on BuildReport.summary.result."""
+        source = (ROOT / "Unity2Foxglove" / "Assets" / "Editor" / "FoxgloveBuild.cs").read_text(encoding="utf-8")
+        self.assertIn("report.summary.result == BuildResult.Succeeded", source)
+        self.assertIn("report.summary.totalErrors == 0", source)
+
+    def test_mcap_preflight_binds_latest_completion_and_clears_stale_evidence(self) -> None:
+        """Replay preflight must not overwrite edits or expose evidence for a failed path."""
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Manager" / "McapReplayPreflightDrawer.cs").read_text(encoding="utf-8")
+        self.assertIn("_pendingLatestReplayPathSnapshot", source)
+        self.assertIn("ClearCurrentEvidence", source)
+
+    def test_latest_recording_scan_is_streaming_and_cancellable(self) -> None:
+        """Latest-recording discovery must avoid eager path-array materialization."""
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Manager" / "McapReplayPreflightDrawer.cs").read_text(encoding="utf-8")
+        self.assertIn("Directory.EnumerateFiles", source)
+        self.assertNotIn("Directory.GetFiles(recordingsDir, \"*.mcap\", SearchOption.AllDirectories)", source)
+
+    def test_mcap_preflight_rejects_malformed_manifest_hash_identity(self) -> None:
+        """Replay identity must not classify arbitrary text as a manifest hash."""
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Manager" / "McapReplayPreflightDrawer.cs").read_text(encoding="utf-8")
+        self.assertIn("IsValidTerunHash", source)
+        self.assertIn("if (!IsValidTerunHash(hash))", source)
+        self.assertIn("return string.Empty;", source)
+
+    def test_encoding_inspectors_preserve_unsupported_serialized_values(self) -> None:
+        """Enum inspectors must not rewrite forward-compatible raw values on repaint."""
+        terun = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Shared" / "TerunEncodingEditorLabels.cs").read_text(encoding="utf-8")
+        publisher = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Shared" / "PublisherEncodingEditorLabels.cs").read_text(encoding="utf-8")
+        self.assertIn("EditorGUI.BeginChangeCheck", terun)
+        self.assertIn("EditorGUI.EndChangeCheck", terun)
+        self.assertIn("EditorGUI.BeginChangeCheck", publisher)
+
+    def test_phase13_try_read_repo_text_fails_closed_on_missing_source(self) -> None:
+        """Shared runtime validation source helper must fail closed on missing files."""
+        source = read_runtime_validation_source(
+            ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Unit" / "TestHelpers" / "RepositorySourceReaders.cs"
+        )
+        self.assertIn("if (!File.Exists(path))", source)
+        self.assertIn("throw new FileNotFoundException", source)
+
+    def test_phase13_recording_fixture_owns_and_cleans_temp_path(self) -> None:
+        """Recording validation must retain the temp-path identity through cleanup."""
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Unit" / "Replay" / "ReplayPipelineLifecycleTests.cs").read_text(encoding="utf-8")
+        self.assertIn("var recordingPath = Path.GetTempFileName()", source)
+        self.assertIn("File.Delete(recordingPath)", source)
+
+    def test_editor_security_uses_canonical_loopback_host_policy(self) -> None:
+        """Root-CA exposure warnings must normalize IPv4/IPv6 loopback forms."""
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Manager" / "FoxgloveManagerEditor.Security.cs").read_text(encoding="utf-8")
+        self.assertIn("FoxgloveManager.IsLoopbackHost(distributorHost)", source)
+
+    def test_editor_path_picker_tolerates_malformed_existing_value(self) -> None:
+        """Passive inspector rendering must survive malformed serialized paths."""
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Editor" / "Manager" / "FoxgloveManagerEditor.Helpers.cs").read_text(encoding="utf-8")
+        self.assertIn("catch (Exception)", source)
+        self.assertIn("return GetDefaultDir();", source)
+
+    def test_phase140_queue_stress_bounds_thread_joins(self) -> None:
+        """Concurrent queue validation must not hang indefinitely on a stalled worker."""
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Unit" / "Core" / "RuntimeUtilitiesEdgeTests.cs").read_text(encoding="utf-8")
+        self.assertIn("producer.Join(TimeSpan.FromSeconds", source)
+        self.assertIn("consumer.Join(TimeSpan.FromSeconds", source)
+
+    def test_phase162_bounded_runner_does_not_turn_timeout_into_success(self) -> None:
+        """A timed-out ROS2 helper must return a nonzero status even if the child lingers."""
+        facade = ROOT / "Scripts" / "smoke" / "ros2" / "phase162_lyrical_zenoh_player_smoke.py"
+        package = facade.with_suffix("")
+        sources = [facade]
+        if package.is_dir():
+            sources.extend(sorted(package.glob("*.py")))
+        source = "\n".join(path.read_text(encoding="utf-8") for path in sources)
+        self.assertIn("if process.poll() is None", source)
+        self.assertIn("returncode = 124", source)
+
+    def test_phase184_acceptance_regressions_have_a_truthful_dedicated_lane(self) -> None:
+        """The selector must execute exactly six pure unittest suites in locked order."""
+        with mock.patch.object(self.run_ci, "run", return_value=True) as run:
+            with mock.patch.object(
+                sys,
+                "argv",
+                ["run_ci.py", "--only", "phase184-acceptance-tooling"],
+            ):
+                self.assertEqual(0, self.run_ci.main())
+
+        observed = [(call.args[0], call.args[1]) for call in run.call_args_list]
+        self.assertEqual(
+            [
+                ([sys.executable, "-m", "unittest", module], label)
+                for _name, module, label in self.PHASE184_ACCEPTANCE_TOOLING_SUITES
+            ],
+            observed,
+        )
+        self.assertTrue(
+            all(
+                call.kwargs.get("disable_timeout", False) is False
+                for call in run.call_args_list
+            )
+        )
+
+        phase184_modules = [
+            module
+            for _name, module, _label in self.PHASE184_ACCEPTANCE_TOOLING_SUITES
+        ]
+        self.assertTrue(
+            all(
+                command[:3] == [sys.executable, "-m", "unittest"]
+                and len(command) == 4
+                for command, _label in observed
+            )
+        )
+        self.assertTrue(
+            all(
+                module.startswith("Scripts.smoke.terun.regression_checks.test_")
+                for module in phase184_modules
+            )
+        )
+        self.assertTrue(
+            {
+                "Scripts.smoke.terun.phase184_profile_acceptance",
+                "Scripts.smoke.terun.phase184_foxglove_cli_install",
+                "Scripts.smoke.terun.phase184_foxglove_desktop_live_acceptance",
+            }.isdisjoint(phase184_modules)
+        )
+
+        with mock.patch.object(self.run_ci, "run", return_value=True) as phase181_run:
+            with mock.patch.object(
+                sys,
+                "argv",
+                ["run_ci.py", "--only", "phase181-ros2-regression"],
+            ):
+                self.assertEqual(0, self.run_ci.main())
+
+        phase181_commands = {
+            tuple(call.args[0])
+            for call in phase181_run.call_args_list
+        }
+        self.assertTrue(
+            all(
+                (sys.executable, "-m", "unittest", module)
+                not in phase181_commands
+                for module in phase184_modules
+            )
+        )
+
+    def test_phase184_acceptance_tooling_lane_propagates_failure(self) -> None:
+        """A failing Phase184 tooling suite must fail its dedicated selector."""
+
+        with mock.patch.object(
+            self.run_ci,
+            "run",
+            side_effect=(False, True, True, True, True, True),
+        ):
+            with mock.patch.object(
+                sys,
+                "argv",
+                ["run_ci.py", "--only", "phase184-acceptance-tooling"],
+            ):
+                self.assertEqual(1, self.run_ci.main())
 
     def test_only_help_lists_phase184_acceptance_tooling_selector(self) -> None:
         """CLI help must name the dedicated Phase184 tooling lane honestly."""
@@ -149,33 +332,6 @@ class _RunCiTestsPart4:
         self.assertIn("phase186-bridge-tooling", rendered)
         self.assertIn("ros2-bridge-windows-live", rendered)
 
-    def test_phase186_workflows_keep_tooling_and_provisioned_live_separate(self) -> None:
-        """Hosted CI runs tooling while live certification requires a labeled owner."""
-
-        dotnet_workflow = DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn(
-            "run_ci.py --only phase186-bridge-tooling",
-            dotnet_workflow,
-        )
-        live_workflow = PHASE186_WINDOWS_LIVE_WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn("workflow_dispatch:", live_workflow)
-        self.assertIn("unity2foxglove-phase186-live", live_workflow)
-        self.assertIn("run_ci.py --only ros2-bridge-windows-live", live_workflow)
-        self.assertIn("build/phase186/windows-live", live_workflow)
-        self.assertNotRegex(live_workflow, r"(?m)^\s+push:")
-        self.assertNotRegex(live_workflow, r"(?m)^\s+pull_request:")
-
-    def test_u2r2_native_container_uses_an_immutable_ros_digest(self) -> None:
-        """The required native gate must use a reviewed immutable ROS image."""
-        workflow = DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8")
-        job = re.search(r"(?ms)^  u2r2-native:\n(?P<body>.*?)(?=^  [A-Za-z0-9_-]+:|\Z)", workflow)
-        self.assertIsNotNone(job)
-        container = re.search(r"(?ms)^    container:\n(?P<body>.*?)(?=^    [A-Za-z0-9_-]+:|\Z)", job.group("body"))
-        self.assertIsNotNone(container)
-        image = re.search(r"(?m)^      image:\s*(?P<image>[^\s#]+)", container.group("body"))
-        self.assertIsNotNone(image)
-        self.assertRegex(image.group("image"), r"^ros@sha256:[0-9a-f]{64}$")
-
     def test_only_help_lists_dotnet_lane_selectors(self) -> None:
         """CLI help should expose each direct dotnet lane selector."""
         with mock.patch.object(sys, "argv", ["run_ci.py", "--help"]):
@@ -283,148 +439,6 @@ class _RunCiTestsPart4:
         self.assertIn("All executed CI checks passed.", rendered)
         self.assertNotIn("All CI checks passed.", rendered)
 
-    def test_default_ci_marks_resource_heavy_lanes_exclusive(self) -> None:
-        """Resource-heavy lanes serialize so concurrent jobs cannot exhaust the host."""
-        jobs = self.run_ci.build_default_ci_jobs(types.SimpleNamespace(skip_analyzer=False))
-
-        self.assertEqual("dotnet", self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP)
-        self.assertEqual(
-            {
-                "analyzer": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                "mediafoundation-native-smoke": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                "xunit": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                "xunit-adapter": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                "xunit-native": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                "xunit-manager-boundary": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                "ros2bridge-xunit": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                "performance-regression": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                "terun-publish-panel": None,
-                "phase179-ros2-regression": None,
-                "phase181-ros2-regression": None,
-                 "phase184-acceptance-tooling": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                 "phase186-bridge-tooling": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                 "mcap-conformance": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                 "packages": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                "boundary": None,
-            },
-            {job.name: job.exclusive_group for job in jobs},
-        )
-
-    def test_main_dispatches_dotnet_parent_through_flat_parallel_jobs(self) -> None:
-        """The dotnet parent selection should use the top-level lane scheduler."""
-        observed: dict[str, object] = {}
-
-        def fake_run_ci_jobs(jobs, max_workers):
-            """Capture the flattened lane jobs without executing subprocesses."""
-            observed["names"] = [job.name for job in jobs]
-            observed["max_workers"] = max_workers
-            return {job.name: True for job in jobs}
-
-        with mock.patch.object(self.run_ci, "run_ci_jobs", side_effect=fake_run_ci_jobs):
-            with mock.patch.object(self.run_ci, "restore_with_ignoring_failed_sources", return_value=True):
-                with mock.patch.object(self.run_ci, "run_with_restore_fallback", return_value=True):
-                    with mock.patch.object(sys, "argv", ["run_ci.py", "--only", "dotnet", "--jobs", "2"]):
-                        self.assertEqual(0, self.run_ci.main())
-
-        self.assertEqual(
-            [
-                "mediafoundation-native-smoke",
-                "xunit",
-                "xunit-adapter",
-                "xunit-native",
-                "xunit-manager-boundary",
-                "ros2bridge-xunit",
-                "performance-regression",
-            ],
-            observed.get("names"),
-        )
-        self.assertEqual(2, observed.get("max_workers"))
-
-    def _flat_dotnet_lane_cases(self):
-        """Return the exact restore and command contracts for every flat dotnet lane."""
-        return [
-            (
-                "xunit",
-                self.run_ci.UNIT_TESTS_PROJ,
-                self.run_ci.UNIT_TEST_PROPS,
-                "Restore xUnit unit test project",
-                [
-                    "dotnet",
-                    "test",
-                    "--no-restore",
-                    self.run_ci.UNIT_TESTS_PROJ,
-                    *self.run_ci.UNIT_TEST_PROPS,
-                    "--logger",
-                    "trx;LogFileName=unit-tests.trx",
-                    "--results-directory",
-                    str(self.run_ci.UNIT_TEST_RESULTS_DIR),
-                ],
-                "xUnit unit tests",
-                "unit-tests.trx",
-                self.run_ci.CI_ROOT / "test-results" / "unit",
-            ),
-            (
-                "xunit-adapter",
-                self.run_ci.UNIT_TESTS_PROJ,
-                self.run_ci.UNIT_ADAPTER_TEST_PROPS,
-                "Restore xUnit optional ROS2 adapter lane",
-                [
-                    "dotnet",
-                    "test",
-                    "--no-restore",
-                    self.run_ci.UNIT_TESTS_PROJ,
-                    *self.run_ci.UNIT_ADAPTER_TEST_PROPS,
-                    "--logger",
-                    "trx;LogFileName=unit-tests-adapter.trx",
-                    "--results-directory",
-                    str(self.run_ci.UNIT_ADAPTER_TEST_RESULTS_DIR),
-                ],
-                "xUnit optional ROS2 adapter unit tests",
-                "unit-tests-adapter.trx",
-                self.run_ci.CI_ROOT / "test-results" / "unit-adapter",
-            ),
-            (
-                "xunit-native",
-                self.run_ci.UNIT_TESTS_PROJ,
-                self.run_ci.UNIT_NATIVE_TEST_PROPS,
-                "Restore xUnit Native ROS2 compilation lane",
-                [
-                    "dotnet",
-                    "test",
-                    "--no-restore",
-                    self.run_ci.UNIT_TESTS_PROJ,
-                    *self.run_ci.UNIT_NATIVE_TEST_PROPS,
-                    "--logger",
-                    "trx;LogFileName=unit-tests-native.trx",
-                    "--results-directory",
-                    str(self.run_ci.UNIT_NATIVE_TEST_RESULTS_DIR),
-                ],
-                "xUnit Native ROS2 compilation unit tests",
-                "unit-tests-native.trx",
-                self.run_ci.CI_ROOT / "test-results" / "unit-native",
-            ),
-            (
-                "xunit-manager-boundary",
-                self.run_ci.UNIT_TESTS_PROJ,
-                self.run_ci.UNIT_MANAGER_BOUNDARY_TEST_PROPS,
-                "Restore Manager production-boundary xUnit lane",
-                [
-                    "dotnet",
-                    "test",
-                    "--no-restore",
-                    self.run_ci.UNIT_TESTS_PROJ,
-                    *self.run_ci.UNIT_MANAGER_BOUNDARY_TEST_PROPS,
-                    "--logger",
-                    "trx;LogFileName=unit-tests-manager-boundary.trx",
-                    "--results-directory",
-                    str(self.run_ci.UNIT_MANAGER_BOUNDARY_TEST_RESULTS_DIR),
-                ],
-                "xUnit Manager production-boundary tests",
-                "unit-tests-manager-boundary.trx",
-                self.run_ci.UNIT_MANAGER_BOUNDARY_TEST_RESULTS_DIR,
-            ),
-        ]
-
     def test_mediafoundation_native_smoke_classifies_trx_outcomes(self) -> None:
         """Native smoke classification must read TRX and fail closed on missing or unmatched results."""
         cases = (
@@ -459,4 +473,4 @@ class _RunCiTestsPart4:
                     )
                 self.assertEqual(expected, actual)
 
-__all__ = ["_RunCiTestsPart4"]
+__all__ = ['_RuntimeGuardTests']

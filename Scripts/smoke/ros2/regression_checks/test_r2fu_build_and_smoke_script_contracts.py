@@ -403,7 +403,7 @@ class R2fuBuildAndSmokeScriptContractTests(unittest.TestCase):
             )
         )
 
-        pkg_files = _parse(HUMBLE_SCRIPTS / "Decomposed" / "build_r2fu_runtime_package" / "02_package_files.py")
+        pkg_files = _parse(HUMBLE_SCRIPTS / "build_r2fu_runtime_package" / "package_files.py")
         ensure_meta = _find_function(pkg_files, "ensure_generated_meta")
         arg_ann = {a.arg: ast.unparse(a.annotation) if a.annotation else "" for a in ensure_meta.args.args}
         self.assertEqual("set[str]", arg_ann.get("existing_paths"))

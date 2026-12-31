@@ -128,7 +128,7 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
         )
         self.assertLess(min(n.lineno for n in preflight_calls), min(dry_run_ifs))
 
-        rel_tests = _parse_python("Scripts/release/regression_checks/test_release_tooling/unity_il2cpp_tests_part_1.py")
+        rel_tests = _parse_python("Scripts/release/regression_checks/test_release_tooling/unity_il2cpp_log_tests.py")
         self.assertIsNotNone(_find_function(rel_tests, "test_generated_artifact_preflight_reports_missing_files"))
 
     def test_sample_sync_and_humble_env_contracts(self) -> None:
@@ -231,7 +231,7 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
 
     def test_jazzy_builder_safety_and_validator_contracts(self) -> None:
         """Verify Jazzy package builder write stability, zip-slip, and validator contracts."""
-        pkg_files = _parse_python("Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/02_package_files.py")
+        pkg_files = _parse_python("Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/package_files.py")
         write_fn = _find_function(pkg_files, "write_text")
         self.assertIsNotNone(write_fn)
         self.assertEqual("content.rstrip() + '\\n'", ast.unparse(_assignments(write_fn)["normalized"]))
@@ -296,7 +296,7 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
         )
 
         extract_mod = _parse_python(
-            "Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/03_runtime_extraction_and_patching.py"
+            "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/runtime_payload.py"
         )
         safe_fn = _find_function(extract_mod, "safe_runtime_zip_relative_path")
         self.assertIsNotNone(safe_fn)

@@ -300,6 +300,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private const string ProbeTestPath = "Scripts/smoke/ros2/regression_checks/test_schema_sample_and_r2fu_builder_contracts.py";
 
-        private const string ProbeTestSha256 = "8d024e45a9438aa64d675c626351f54a710fc2afd60bcb89094be28a1f97cb54";
+        private const string ProbeTestSha256 = "3e01429e21638b57ae8eaf242a9fae602dde8da461d874cf91cf1988041f185d";
     }
 }

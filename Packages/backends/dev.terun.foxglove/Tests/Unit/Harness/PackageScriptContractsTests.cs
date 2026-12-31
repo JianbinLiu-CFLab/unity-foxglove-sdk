@@ -472,7 +472,7 @@ print('OK')
             "Scripts/smoke/ros2/regression_checks/test_r2fu_build_and_smoke_script_contracts.py";
 
         private const string ExpectedScriptContractTestSha256 =
-            "fda4dab57d54265fdc87ffb0300c06606b09c880ea69b5b373373829b5577542";
+            "cb6e9f1cd42ef4d3f2e8b56316330319ac9023d69a49fdfdc306721527018c4d";
 
         private static string RepoRoot
         {
@@ -667,7 +667,7 @@ print('OK')
 
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_rviz_and_r2fu_script_contracts";
 
-        private const string ScriptContractTestSha256 = "1f80b4a0528626b0ec752d5feb27b23cac8025ba54a7c1a7411cdf06bd567e8b";
+        private const string ScriptContractTestSha256 = "1ea495f994986b8ad5aa5d5c55d30bb3a6887cd6d1356728a75f72e6233199a3";
 
         private static void AssertPythonRegressionPinnedAndRegistered(string relativePath, string moduleName, string expectedLfSha256)
         {

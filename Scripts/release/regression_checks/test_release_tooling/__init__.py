@@ -16,16 +16,20 @@ from . import foundation as _phase192_section_0
 from . import version_bump_tests as _phase192_section_1
 from . import version_bump_contract_tests as _phase192_section_14
 from . import version_bump_publish_tests as _phase192_section_13
-from . import run_ci_tests_part_1 as _phase192_section_2
-from . import run_ci_tests_part_2 as _phase192_section_3
-from . import run_ci_tests_part_3 as _phase192_section_4
-from . import run_ci_tests_part_4 as _phase192_section_5
-from . import run_ci_tests_part_5 as _phase192_section_6
+from . import ci_entrypoint_and_boundary_tests as _phase192_section_2
+from . import workflow_contract_tests as _phase192_section_3
+from . import unity_runner_gate_tests as _phase192_section_4
+from . import unity_scope_gate_tests as _phase192_section_5
+from . import process_timeout_tests as _phase192_section_6
+from . import runtime_guard_tests as _phase192_section_15
+from . import dotnet_lane_tests as _phase192_section_16
+from . import lane_scheduling_tests as _phase192_section_17
 from . import local_entrypoint_tests as _phase192_section_7
 from . import mcap_conformance_tests as _phase192_section_8
 from . import r2fu_artifact_handoff_tests as _phase192_section_9
-from . import unity_il2cpp_tests_part_1 as _phase192_section_10
-from . import unity_il2cpp_tests_part_2 as _phase192_section_11
+from . import unity_il2cpp_log_tests as _phase192_section_10
+from . import unity_il2cpp_discovery_tests as _phase192_section_11
+from . import unity_il2cpp_process_tests as _phase192_section_18
 from . import unity_batch_compile_gate_tests as _phase192_section_12
 
 _PHASE192_SECTION_MODULES = (
@@ -44,6 +48,10 @@ _PHASE192_SECTION_MODULES = (
     _phase192_section_12,
     _phase192_section_13,
     _phase192_section_14,
+    _phase192_section_15,
+    _phase192_section_16,
+    _phase192_section_17,
+    _phase192_section_18,
 )
 _PHASE192_EXPORT_NAMES = set()
 for _phase192_section in _PHASE192_SECTION_MODULES:
