@@ -13,7 +13,7 @@ the selected RMW.  A successful Linux publish without a matching Unity marker
 is reported as ``PEER_PUBLISH_COMPLETE_UNITY_PROOF_PENDING``, never PASS.
 """
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase179_terun_ros2_inbound_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "terun_ros2_inbound_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import argparse
@@ -30,7 +30,7 @@ import time
 import uuid
 from dataclasses import dataclass
 from typing import Callable, Mapping, Sequence
-import phase179_zenoh_topology as zenoh_topology
+import zenoh_topology as zenoh_topology
 SUPPORTED_DISTROS = ("humble", "jazzy", "lyrical")
 SUPPORTED_RMWS = ("rmw_fastrtps_cpp", "rmw_zenoh_cpp")
 SUPPORTED_MESSAGE_NAMES = ("string", "twist", "joy", "imu")
@@ -274,7 +274,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--rmw", choices=SUPPORTED_RMWS, default="rmw_fastrtps_cpp")
     parser.add_argument("--domain-id", type=parse_domain_id, default=0)
     parser.add_argument("--discovery-range", default="SUBNET")
-    parser.add_argument("--topic-prefix", type=parse_topic_prefix, default="/terun/phase179")
+    parser.add_argument("--topic-prefix", type=parse_topic_prefix, default="/terun/ros2_inbound")
     parser.add_argument("--message-set", type=parse_message_set, default=parse_message_set("string,twist,joy"))
     parser.add_argument("--timeout-seconds", type=positive_seconds, default=45.0)
     parser.add_argument(

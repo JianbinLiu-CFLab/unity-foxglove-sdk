@@ -15,7 +15,7 @@ named profile wrapper also exposes a deliberately separate Windows-local
 loopback command for its immediate Unity manual smoke path.
 """
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase179_terun_ros2_matrix_profiles.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "terun_ros2_matrix_profiles.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import argparse
@@ -31,24 +31,24 @@ import uuid
 from dataclasses import dataclass
 from typing import Mapping, Sequence
 import _ros2_windows_env as ros2env
-import phase179_terun_ros2_inbound_acceptance as inbound
-import phase179_terun_ros2_player_host as player_host
-import phase179_zenoh_topology as zenoh_topology
-DEFAULT_TOPIC_PREFIX = "/terun/phase179"
+import terun_ros2_inbound_acceptance as inbound
+import terun_ros2_player_host as player_host
+import zenoh_topology as zenoh_topology
+DEFAULT_TOPIC_PREFIX = "/terun/ros2_inbound"
 DEFAULT_MESSAGE_SET = ("string", "twist", "joy")
 PROFILE_OVERRIDE_OPTIONS = ("--distro", "--rmw", "--topic-prefix", "--message-set")
 WRAPPER_FILENAMES = {
-    "humble-fastrtps": "phase179_humble_fastrtps_acceptance.py",
-    "jazzy-fastrtps": "phase179_jazzy_fastrtps_acceptance.py",
-    "lyrical-fastrtps": "phase179_lyrical_fastrtps_acceptance.py",
-    "lyrical-zenoh": "phase179_lyrical_zenoh_acceptance.py",
+    "humble-fastrtps": "terun_inbound_humble_fastrtps_acceptance.py",
+    "jazzy-fastrtps": "terun_inbound_jazzy_fastrtps_acceptance.py",
+    "lyrical-fastrtps": "terun_inbound_lyrical_fastrtps_acceptance.py",
+    "lyrical-zenoh": "terun_inbound_lyrical_zenoh_acceptance.py",
 }
 LOCAL_EDITOR_DEFAULT_PROFILE_IDS = frozenset(
     {"humble-fastrtps", "jazzy-fastrtps", "lyrical-fastrtps", "lyrical-zenoh"}
 )
 LOCAL_ZENOH_TOPOLOGY_ID = "phase179-lyrical-zenoh-local-router"
 WINDOWS_LOCAL_PUBLISH_MAX_WAIT_DISTROS = frozenset({"jazzy", "lyrical"})
-WINDOWS_RCLPY_ENDPOINT_PROBE = pathlib.Path(__file__).with_name("phase179_windows_rclpy_endpoint_probe.py")
+WINDOWS_RCLPY_ENDPOINT_PROBE = pathlib.Path(__file__).with_name("windows_rclpy_endpoint_probe.py")
 LOCAL_EDITOR_READY_TIMEOUT_SECONDS = 300
 LOCAL_EDITOR_APPLY_TIMEOUT_SECONDS = 90
 LOCAL_EDITOR_CORRELATION_MESSAGE = "string"

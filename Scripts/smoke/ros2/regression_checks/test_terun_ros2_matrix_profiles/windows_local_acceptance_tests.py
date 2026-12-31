@@ -25,7 +25,7 @@ class Phase179WindowsLocalAcceptanceTests:
             markers = {
                 name: self.profiles.inbound.UnityMarker(
                     session=8,
-                    topic=f"/terun/phase179/{name}",
+                    topic=f"/terun/ros2_inbound/{name}",
                     token=token,
                     received=1,
                     applied=1,
@@ -159,7 +159,7 @@ class Phase179WindowsLocalAcceptanceTests:
             markers = {
                 name: self.profiles.inbound.UnityMarker(
                     session=9,
-                    topic=f"/terun/phase179/{name}",
+                    topic=f"/terun/ros2_inbound/{name}",
                     token=token,
                     received=1,
                     applied=1,

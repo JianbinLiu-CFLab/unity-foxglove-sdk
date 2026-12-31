@@ -6,7 +6,7 @@
 
 """Regression coverage for Phase179 Linux-to-Unity ROS2 acceptance evidence."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase179_terun_ros2_inbound_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_terun_ros2_inbound_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import contextlib
@@ -22,7 +22,7 @@ from types import SimpleNamespace
 from unittest import mock
 from Scripts.validation.source_decomposition.source_layout import load_fresh_module as __load_fresh_module
 ROOT = Path(__file__).resolve().parents[4]
-SMOKE_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "phase179_terun_ros2_inbound_acceptance.py"
+SMOKE_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "terun_ros2_inbound_acceptance.py"
 def load_smoke_module():
     """Load the helper under test without requiring a ROS2 Python installation."""
 
@@ -30,10 +30,10 @@ def load_smoke_module():
     if smoke_dir not in sys.path:
         sys.path.insert(0, smoke_dir)
     return __load_fresh_module(
-        "phase179_terun_ros2_inbound_acceptance",
+        "terun_ros2_inbound_acceptance",
         SMOKE_PATH,
     )
-class _Phase179TerunRos2InboundAcceptanceTests_support:
+class _TerunRos2InboundAcceptanceTestsSupport:
     """Decomposed Phase192 implementation component."""
     def setUp(self) -> None:
         """Load a fresh module for each isolated test."""
@@ -117,7 +117,7 @@ class _Phase179TerunRos2InboundAcceptanceTests_support:
         self.assertEqual(["string", "twist", "joy"], [result["name"] for result in summary["messageResults"]])
         self.assertEqual("std_msgs/msg/String", command.call_args_list[0].args[0][3])
         first_publish = command.call_args_list[1].args[0]
-        self.assertIn("/terun/phase179/string", first_publish)
+        self.assertIn("/terun/ros2_inbound/string", first_publish)
     def test_arguments_reject_ambiguous_zenoh_topology_and_unsafe_token(self) -> None:
         """One run must name one topology and use a marker-safe correlation token."""
 
@@ -152,7 +152,7 @@ class _Phase179TerunRos2InboundAcceptanceTests_support:
                 "--surface",
                 "editor",
                 "--topic-prefix",
-                "/terun/phase179",
+                "/terun/ros2_inbound",
                 "--message-set",
                 "string,twist,joy",
             ]
@@ -160,7 +160,7 @@ class _Phase179TerunRos2InboundAcceptanceTests_support:
 
         self.assertEqual("humble-fastrtps", args.profile_id)
         self.assertEqual("editor", args.surface)
-        self.assertEqual("/terun/phase179", args.topic_prefix)
+        self.assertEqual("/terun/ros2_inbound", args.topic_prefix)
 
         with contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit):
@@ -316,7 +316,7 @@ class _Phase179TerunRos2InboundAcceptanceTests_support:
             self.assertIn("--once", command)
             self.assertNotIn("--no-daemon", command)
             self.assertIn("--qos-reliability", command)
-            topic_index = command.index(self.smoke.topic_for_spec("/terun/phase179", spec))
+            topic_index = command.index(self.smoke.topic_for_spec("/terun/ros2_inbound", spec))
             self.assertLess(command.index("--qos-reliability"), topic_index)
             self.assertLess(command.index("--qos-history"), topic_index)
             self.assertLess(command.index("--qos-depth"), topic_index)
@@ -344,13 +344,13 @@ class _Phase179TerunRos2InboundAcceptanceTests_support:
         expected_value = {"type": "String", "data": token}
         text = (
             "PHASE179_ROS2_INBOUND_APPLIED\n"
-            f"session=5 topic=/terun/phase179/string token={token} received=2 applied=1 replaced=1 "
+            f"session=5 topic=/terun/ros2_inbound/string token={token} received=2 applied=1 replaced=1 "
             f"value={json.dumps(expected_value, separators=(',', ':'))}\n"
         )
 
         marker = self.smoke.find_matching_unity_marker(
             text,
-            "/terun/phase179/string",
+            "/terun/ros2_inbound/string",
             token,
             expected_value,
         )
@@ -363,12 +363,12 @@ class _Phase179TerunRos2InboundAcceptanceTests_support:
 
         text = (
             "PHASE179_ROS2_INBOUND_APPLIED\n"
-            "session=5 topic=/terun/phase179/string token=phase179-proof received=1 applied=1 replaced=0\n"
+            "session=5 topic=/terun/ros2_inbound/string token=phase179-proof received=1 applied=1 replaced=0\n"
         )
         with self.assertRaises(self.smoke.AcceptanceFailure) as context:
             self.smoke.find_matching_unity_marker(
                 text,
-                "/terun/phase179/string",
+                "/terun/ros2_inbound/string",
                 "phase179-proof",
                 {"type": "String", "data": "phase179-proof"},
             )
@@ -381,7 +381,7 @@ class _Phase179TerunRos2InboundAcceptanceTests_support:
         expected_value = {"type": "String", "data": token}
         stale = (
             "PHASE179_ROS2_INBOUND_APPLIED\n"
-            f"session=8 topic=/terun/phase179/string token={token} received=4 applied=4 replaced=0 "
+            f"session=8 topic=/terun/ros2_inbound/string token={token} received=4 applied=4 replaced=0 "
             f"value={json.dumps(expected_value, separators=(',', ':'))}\n"
         )
         with tempfile.TemporaryDirectory() as temp:
@@ -391,7 +391,7 @@ class _Phase179TerunRos2InboundAcceptanceTests_support:
             with self.assertRaises(self.smoke.AcceptanceFailure) as context:
                 self.smoke.wait_for_unity_marker(
                     log,
-                    "/terun/phase179/string",
+                    "/terun/ros2_inbound/string",
                     token,
                     expected_value,
                     timeout_seconds=0.0,

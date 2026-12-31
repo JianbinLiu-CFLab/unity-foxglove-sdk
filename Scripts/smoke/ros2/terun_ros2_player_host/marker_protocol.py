@@ -7,7 +7,7 @@ from __future__ import annotations
 from .foundation import *
 
 from pathlib import Path as _Phase192Path
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase179_terun_ros2_player_host.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "terun_ros2_player_host.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 
@@ -90,7 +90,7 @@ def verify_required_applied_markers(
         try:
             markers[name] = inbound.find_matching_unity_marker(
                 text,
-                inbound.topic_for_spec("/terun/phase179", spec),
+                inbound.topic_for_spec("/terun/ros2_inbound", spec),
                 token,
                 spec.expected_value(token),
             )
@@ -102,7 +102,7 @@ def verify_required_applied_markers(
         try:
             final_marker = inbound.find_matching_unity_marker(
                 text,
-                inbound.topic_for_spec("/terun/phase179", inbound.MESSAGE_SPECS["string"]),
+                inbound.topic_for_spec("/terun/ros2_inbound", inbound.MESSAGE_SPECS["string"]),
                 token,
                 inbound.expected_string_burst_value(token, string_burst_final_sequence),
             )

@@ -22,7 +22,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 /// </summary>
 /// <remarks>
 /// Publish values such as <c>run-001|seq=0|total=64</c> through a matching local
-/// ROS2 runtime on <c>/terun/phase179/string</c>. The packaged lifetime probe
+/// ROS2 runtime on <c>/terun/ros2_inbound/string</c>. The packaged lifetime probe
 /// proves that the original callback object is invalid after callback return;
 /// this component independently proves that the generated owned copy remains
 /// readable on the following Unity frame.
@@ -30,9 +30,9 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(10000)]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase179 ROS2 Ownership Probe")]
-public sealed partial class Phase179Ros2OwnershipProbe : MonoBehaviour
+public sealed partial class TerunRos2OwnershipProbe : MonoBehaviour
 {
-    public const string Topic = "/terun/phase179/string";
+    public const string Topic = "/terun/ros2_inbound/string";
     private const int MaximumMarkersPerEnable = 32;
     private const int MaximumInspectorValueLength = 256;
     private const int MaximumMarkerTokenLength = 96;

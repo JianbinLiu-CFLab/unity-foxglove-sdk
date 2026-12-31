@@ -346,7 +346,7 @@ def _prepare_ros_runtime(
     zenoh_router_endpoint: UnityZenohRouterEndpoint | None = None
     if rmw == "rmw_zenoh_cpp":
         try:
-            import phase179_zenoh_topology as zenoh
+            import zenoh_topology as zenoh
         except ImportError as exc:
             raise AcceptanceFailure(
                 "FAIL_RUNTIME_SELECTION",

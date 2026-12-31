@@ -1,6 +1,6 @@
 from __future__ import annotations
 from .foundation import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase179_terun_ros2_matrix_profiles.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "terun_ros2_matrix_profiles.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 def validate_windows_subscription_endpoints(

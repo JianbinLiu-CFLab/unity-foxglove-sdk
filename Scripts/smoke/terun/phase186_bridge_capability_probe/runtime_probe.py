@@ -152,7 +152,7 @@ def run_row(
             ros_scripts = repository / "Scripts" / "smoke" / "ros2"
             if str(ros_scripts) not in sys.path:
                 sys.path.insert(0, str(ros_scripts))
-            import phase179_zenoh_topology as zenoh
+            import zenoh_topology as zenoh
 
             ros2_root = pathlib.Path(
                 os.environ.get(
@@ -361,7 +361,7 @@ def run_row(
             subscriber_log_stream.close()
         if topology_handle is not None:
             try:
-                import phase179_zenoh_topology as zenoh
+                import zenoh_topology as zenoh
 
                 zenoh.close_topology(topology_handle)
             except Exception:

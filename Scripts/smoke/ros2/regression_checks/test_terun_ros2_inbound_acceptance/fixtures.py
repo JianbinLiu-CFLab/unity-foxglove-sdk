@@ -1,9 +1,9 @@
 from __future__ import annotations
 from .foundation import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase179_terun_ros2_inbound_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_terun_ros2_inbound_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
-class _Phase179TerunRos2InboundAcceptanceTests_fixtures:
+class _TerunRos2InboundAcceptanceTestsFixtures:
     """Decomposed Phase192 implementation component."""
     def test_ready_marker_baseline_requires_a_new_unseen_token_when_editor_log_is_reused(self) -> None:
         """A reused Editor.log may overwrite below EOF, so local acceptance must reject its pre-run READY token."""
@@ -140,7 +140,7 @@ class _Phase179TerunRos2InboundAcceptanceTests_fixtures:
                 evidence = self.smoke.query_unity_subscription_endpoint(
                     Path("/usr/bin/ros2"),
                     {},
-                    "/terun/phase179/string",
+                    "/terun/ros2_inbound/string",
                     spec,
                     timeout_seconds=1.0,
                 )
@@ -162,7 +162,7 @@ class _Phase179TerunRos2InboundAcceptanceTests_fixtures:
         )
         marker = self.smoke.UnityMarker(
             1,
-            "/terun/phase179/string",
+            "/terun/ros2_inbound/string",
             token,
             1,
             1,
@@ -223,10 +223,10 @@ class _Phase179TerunRos2InboundAcceptanceTests_fixtures:
             spec.qos_depth,
             spec.qos_durability,
         )
-        baseline = self.smoke.UnityMarker(1, "/terun/phase179/string", token, 1, 1, 0, spec.expected_value(token))
+        baseline = self.smoke.UnityMarker(1, "/terun/ros2_inbound/string", token, 1, 1, 0, spec.expected_value(token))
         final = self.smoke.UnityMarker(
             1,
-            "/terun/phase179/string",
+            "/terun/ros2_inbound/string",
             token,
             3,
             2,
@@ -290,7 +290,7 @@ class _Phase179TerunRos2InboundAcceptanceTests_fixtures:
             "type-mismatch",
         )
         self.assertIsInstance(type_mismatch, list)
-        type_topic_index = type_mismatch.index("/terun/phase179/string")
+        type_topic_index = type_mismatch.index("/terun/ros2_inbound/string")
         self.assertEqual("geometry_msgs/msg/Twist", type_mismatch[type_topic_index + 1])
         self.assertNotIn("shell", " ".join(type_mismatch).lower())
 
@@ -300,7 +300,7 @@ class _Phase179TerunRos2InboundAcceptanceTests_fixtures:
             "phase179-negative",
             "qos-incompatible",
         )
-        qos_topic_index = qos_mismatch.index("/terun/phase179/string")
+        qos_topic_index = qos_mismatch.index("/terun/ros2_inbound/string")
         self.assertEqual("std_msgs/msg/String", qos_mismatch[qos_topic_index + 1])
         self.assertEqual("best_effort", qos_mismatch[qos_mismatch.index("--qos-reliability") + 1])
         self.assertEqual("keep_last", qos_mismatch[qos_mismatch.index("--qos-history") + 1])

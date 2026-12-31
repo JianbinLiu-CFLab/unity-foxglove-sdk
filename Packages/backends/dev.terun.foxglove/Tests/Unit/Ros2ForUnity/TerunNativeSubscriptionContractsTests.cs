@@ -167,7 +167,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         {
             var metaPaths = new[]
             {
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase179Ros2OwnershipProbe.cs.meta"
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunRos2OwnershipProbe.cs.meta"
             };
             foreach (var rel in metaPaths)
             {

@@ -19,19 +19,19 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 /// It has no normal Editor or Player behavior: it activates only when the
 /// command line names <see cref="Run"/> as its execute method.
 /// </summary>
-public static class Phase179BatchModeNativeLifecycleProbe
+public static class BatchModeNativeLifecycleProbe
 {
     private const string ExecuteMethodName =
-        "Phase179BatchModeNativeLifecycleProbe.Run";
+        "BatchModeNativeLifecycleProbe.Run";
     private const string AcceptanceScenePath =
         "Assets/Scenes/ManualAcceptance/TerunRos2NativeSubscribeAcceptance.unity";
-    private const string StringTopic = "/terun/phase179/string";
+    private const string StringTopic = "/terun/ros2_inbound/string";
     private const double RegistrationTimeoutSeconds = 90.0;
     private const double PrePlayTimeoutSeconds = 120.0;
     private const double ReadyDwellSeconds = 10.0;
 
     private static readonly string SessionPrefix =
-        "Unity2Foxglove.Phase179BatchModeNativeLifecycleProbe."
+        "Unity2Foxglove.BatchModeNativeLifecycleProbe."
         + Process.GetCurrentProcess().Id + ".";
 
     private static bool _handlersAttached;
@@ -52,7 +52,7 @@ public static class Phase179BatchModeNativeLifecycleProbe
 
     /// <summary>
     /// Batch entry point:
-    /// <c>-executeMethod Phase179BatchModeNativeLifecycleProbe.Run</c>.
+    /// <c>-executeMethod BatchModeNativeLifecycleProbe.Run</c>.
     /// The caller owns the process environment, including ROS_DISTRO,
     /// RMW_IMPLEMENTATION, PATH, and any Zenoh router topology.
     /// </summary>
@@ -61,7 +61,7 @@ public static class Phase179BatchModeNativeLifecycleProbe
         if (!Application.isBatchMode)
         {
             throw new InvalidOperationException(
-                "Phase179BatchModeNativeLifecycleProbe only runs in a Unity batch-mode process.");
+                "BatchModeNativeLifecycleProbe only runs in a Unity batch-mode process.");
         }
 
         AttachHandlers();

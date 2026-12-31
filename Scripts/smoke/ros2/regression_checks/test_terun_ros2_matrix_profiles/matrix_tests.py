@@ -27,7 +27,7 @@ class Phase179TerunRos2MatrixProfileTests(
     def test_source_uses_named_split_package(self) -> None:
         """Require this suite to keep one named package with a runnable entrypoint."""
         module = __import__(
-            "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_matrix_profiles",
+            "Scripts.smoke.ros2.regression_checks.test_terun_ros2_matrix_profiles",
             fromlist=["__file__"],
         )
         package = Path(module.__file__).with_suffix("")

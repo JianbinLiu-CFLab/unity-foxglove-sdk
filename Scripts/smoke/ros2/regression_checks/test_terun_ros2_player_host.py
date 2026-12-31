@@ -21,7 +21,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[4]
-SMOKE_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "phase179_terun_ros2_player_host.py"
+SMOKE_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "terun_ros2_player_host.py"
 
 
 def load_smoke_module():
@@ -30,7 +30,7 @@ def load_smoke_module():
     smoke_dir = str(SMOKE_PATH.parent)
     if smoke_dir not in sys.path:
         sys.path.insert(0, smoke_dir)
-    spec = importlib.util.spec_from_file_location("phase179_terun_ros2_player_host", SMOKE_PATH)
+    spec = importlib.util.spec_from_file_location("terun_ros2_player_host", SMOKE_PATH)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     assert spec.loader is not None
@@ -121,14 +121,14 @@ class Phase179TerunRos2PlayerHostTests(unittest.TestCase):
                 "--message-set",
                 "string,twist,joy",
                 "--topic-prefix",
-                "/terun/phase179",
+                "/terun/ros2_inbound",
             ]
         )
 
         self.assertEqual("humble-fastrtps", args.profile_id)
         self.assertEqual("player", args.surface)
         self.assertEqual(("string", "twist", "joy"), args.message_set)
-        self.assertEqual("/terun/phase179", args.topic_prefix)
+        self.assertEqual("/terun/ros2_inbound", args.topic_prefix)
 
         with contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit):
@@ -196,8 +196,8 @@ class Phase179TerunRos2PlayerHostTests(unittest.TestCase):
         self.assertIn("--phase179-player-auto-quit", command)
         self.assertIn("--phase179-token", command)
         self.assertEqual("phase179-shared-token", command[command.index("--phase179-token") + 1])
-        self.assertIn("--phase179-player-burst-final-sequence", command)
-        self.assertEqual("8", command[command.index("--phase179-player-burst-final-sequence") + 1])
+        self.assertIn("--player-burst-final-sequence", command)
+        self.assertEqual("8", command[command.index("--player-burst-final-sequence") + 1])
 
     def test_ready_marker_must_report_actual_matching_runtime_and_rmw(self) -> None:
         """Requested CLI options cannot substitute for a Player's own active-runtime evidence."""
@@ -264,14 +264,14 @@ class Phase179TerunRos2PlayerHostTests(unittest.TestCase):
             separators=(",", ":"),
         )
         log = (
-            "PHASE179_ROS2_INBOUND_APPLIED session=3 topic=/terun/phase179/string "
+            "PHASE179_ROS2_INBOUND_APPLIED session=3 topic=/terun/ros2_inbound/string "
             f"token={token} received=1 applied=1 replaced=0 value={standard_value}\n"
-            "PHASE179_ROS2_INBOUND_APPLIED session=3 topic=/terun/phase179/string "
+            "PHASE179_ROS2_INBOUND_APPLIED session=3 topic=/terun/ros2_inbound/string "
             f"token={token} received=9 applied=2 replaced=7 value={final_value}\n"
-            "PHASE179_ROS2_INBOUND_APPLIED session=3 topic=/terun/phase179/twist "
+            "PHASE179_ROS2_INBOUND_APPLIED session=3 topic=/terun/ros2_inbound/twist "
             f"token={token} received=1 applied=1 replaced=0 "
             "value={\"type\":\"Twist\",\"linear\":{\"x\":1.25,\"y\":-0.25},\"angular\":{\"z\":-0.5}}\n"
-            "PHASE179_ROS2_INBOUND_APPLIED session=3 topic=/terun/phase179/joy "
+            "PHASE179_ROS2_INBOUND_APPLIED session=3 topic=/terun/ros2_inbound/joy "
             f"token={token} received=1 applied=1 replaced=0 "
             f"value={{\"type\":\"Joy\",\"frameId\":\"{token}\",\"axes\":[0.125,-0.5,1.0],\"buttons\":[1,0,1]}}\n"
         )

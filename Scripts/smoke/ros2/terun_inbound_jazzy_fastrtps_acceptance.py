@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import sys
 
-from phase179_terun_ros2_matrix_profiles import profile_wrapper_argv, run_profile
+from terun_ros2_matrix_profiles import profile_wrapper_argv, run_profile
 
 
 PROFILE_ID = "jazzy-fastrtps"

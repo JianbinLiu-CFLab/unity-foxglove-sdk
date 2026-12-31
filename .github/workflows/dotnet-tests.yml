@@ -208,10 +208,10 @@ jobs:
       - name: Run Phase179 ROS2 acceptance helper regressions
         if: always()
         run: |
-          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_inbound_acceptance
-          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_player_host
-          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_matrix_profiles
-          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase179_zenoh_topology
+          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_terun_ros2_inbound_acceptance
+          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_terun_ros2_player_host
+          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_terun_ros2_matrix_profiles
+          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_zenoh_topology
 
       - name: Run Phase181 custom ROS2 acceptance helper regressions
         if: always()

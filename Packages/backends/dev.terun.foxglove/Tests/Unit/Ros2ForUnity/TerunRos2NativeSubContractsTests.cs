@@ -159,7 +159,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         public void OwnershipProbeSampleAndDocsContractsHold()
         {
             var probeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase179Ros2OwnershipProbe.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunRos2OwnershipProbe.cs");
             var attachMethods = probeRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "AttachManagerSessionPolicyObserver"))
                 .ToArray();
@@ -205,7 +205,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             R1P179AssertNoTokenOrLiteral(sampleRoots, "TerunEndpoint", StringComparison.Ordinal);
 
             var playerBuilderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase179AcceptancePlayerBuilder.cs");
+                "Unity2Foxglove/Assets/Editor/ManualAcceptance/TerunRos2InboundPlayerBuilder.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 playerBuilderRoots,
                 "ImportAsset",
@@ -222,7 +222,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                        && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "acceptanceScene", StringComparison.Ordinal));
 
             var acceptanceRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase179TerunRos2NativeSubscribeAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunRos2NativeSubscribeAcceptance.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(acceptanceRoots, "CreateSubscription");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(acceptanceRoots, "CreateNode");
 
@@ -233,10 +233,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             };
             var helperDocTokens = new[]
             {
-                "phase179_humble_fastrtps_acceptance.py",
-                "phase179_jazzy_fastrtps_acceptance.py",
-                "phase179_lyrical_fastrtps_acceptance.py",
-                "phase179_lyrical_zenoh_acceptance.py",
+                "terun_inbound_humble_fastrtps_acceptance.py",
+                "terun_inbound_jazzy_fastrtps_acceptance.py",
+                "terun_inbound_lyrical_fastrtps_acceptance.py",
+                "terun_inbound_lyrical_zenoh_acceptance.py",
                 "ros2-windows/ros2_<distro>",
                 "PEER_PUBLISH_COMPLETE_UNITY_PROOF_PENDING",
                 "ZENOH_SESSION_CONFIG_URI",

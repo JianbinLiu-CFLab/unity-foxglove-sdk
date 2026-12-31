@@ -6,15 +6,15 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase179_terun_ros2_matrix_profiles.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "terun_ros2_matrix_profiles.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:
     _phase192_sys.path.insert(0, str(_PHASE192_PARENT))
 
 from . import foundation as _phase192_section_0
-from . import validate_windows_subscription_endpoints_and_append_zenoh_topology_argv as _phase192_section_1
-from . import build_windows_local_publish_command_and_local_editor_publish_stages as _phase192_section_2
+from . import endpoints_cli as _phase192_section_1
+from . import local_editor_runner as _phase192_section_2
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,

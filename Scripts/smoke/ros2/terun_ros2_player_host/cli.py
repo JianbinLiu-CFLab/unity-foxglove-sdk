@@ -9,7 +9,7 @@ from .marker_protocol import *
 from .runtime import *
 
 from pathlib import Path as _Phase192Path
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase179_terun_ros2_player_host.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "terun_ros2_player_host.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 

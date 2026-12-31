@@ -6,20 +6,20 @@ import sys as _phase192_sys
 import types as _phase192_types
 
 if __package__:
-    from .phase179_terun_ros2_matrix_profiles import *
-    _phase192_package_module = _phase192_sys.modules.get(__package__ + "." + "phase179_terun_ros2_matrix_profiles")
+    from .terun_ros2_matrix_profiles import *
+    _phase192_package_module = _phase192_sys.modules.get(__package__ + "." + "terun_ros2_matrix_profiles")
 else:
     from pathlib import Path as _Phase192Path
     _phase192_parent = _Phase192Path(__file__).resolve().parent
     if str(_phase192_parent) not in _phase192_sys.path:
         _phase192_sys.path.insert(0, str(_phase192_parent))
-    _phase192_self = _phase192_sys.modules.get(__name__) if __name__ == "phase179_terun_ros2_matrix_profiles" else None
-    if _phase192_self is not None: _phase192_sys.modules.pop("phase179_terun_ros2_matrix_profiles", None)
+    _phase192_self = _phase192_sys.modules.get(__name__) if __name__ == "terun_ros2_matrix_profiles" else None
+    if _phase192_self is not None: _phase192_sys.modules.pop("terun_ros2_matrix_profiles", None)
     try:
-        from phase179_terun_ros2_matrix_profiles import *
-        _phase192_package_module = _phase192_sys.modules.get("phase179_terun_ros2_matrix_profiles")
+        from terun_ros2_matrix_profiles import *
+        _phase192_package_module = _phase192_sys.modules.get("terun_ros2_matrix_profiles")
     finally:
-        if _phase192_self is not None: _phase192_sys.modules["phase179_terun_ros2_matrix_profiles"] = _phase192_self
+        if _phase192_self is not None: _phase192_sys.modules["terun_ros2_matrix_profiles"] = _phase192_self
 
 class _Phase192FacadeModule(_phase192_types.ModuleType):
     """Mirror facade attribute updates into the decomposed implementation module."""

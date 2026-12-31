@@ -1,9 +1,9 @@
 from __future__ import annotations
 from .foundation import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase179_terun_ros2_inbound_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "terun_ros2_inbound_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
-def build_publish_command(ros2_executable: pathlib.Path, spec: MessageSpec, token: str, topic_prefix: str = "/terun/phase179") -> list[str]:
+def build_publish_command(ros2_executable: pathlib.Path, spec: MessageSpec, token: str, topic_prefix: str = "/terun/ros2_inbound") -> list[str]:
     """Build a bounded ``ros2 topic pub --once`` argv with no shell interpolation."""
 
     return _build_publish_command(
@@ -21,7 +21,7 @@ def build_negative_publish_command(
     spec: MessageSpec,
     token: str,
     negative_case: str,
-    topic_prefix: str = "/terun/phase179",
+    topic_prefix: str = "/terun/ros2_inbound",
 ) -> list[str]:
     """Build a deliberate wrong-type or wrong-QoS publication without changing the selected RMW."""
 

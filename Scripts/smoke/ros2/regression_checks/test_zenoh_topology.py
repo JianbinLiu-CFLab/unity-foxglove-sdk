@@ -17,7 +17,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[4]
-TOPOLOGY_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "phase179_zenoh_topology.py"
+TOPOLOGY_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "zenoh_topology.py"
 
 
 def load_topology_module():
@@ -26,7 +26,7 @@ def load_topology_module():
     smoke_dir = str(TOPOLOGY_PATH.parent)
     if smoke_dir not in sys.path:
         sys.path.insert(0, smoke_dir)
-    spec = importlib.util.spec_from_file_location("phase179_zenoh_topology", TOPOLOGY_PATH)
+    spec = importlib.util.spec_from_file_location("zenoh_topology", TOPOLOGY_PATH)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     assert spec.loader is not None

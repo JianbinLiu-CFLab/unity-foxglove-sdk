@@ -136,7 +136,7 @@ class Phase179CorrelationEvidenceTests:
                     returncode=0,
                     stdout=json.dumps(
                         {
-                            "topic": f"/terun/phase179/{name}",
+                            "topic": f"/terun/ros2_inbound/{name}",
                             "subscriptionCount": 1,
                             "endpoints": [
                                 {
@@ -258,7 +258,7 @@ class Phase179CorrelationEvidenceTests:
             marker_by_name = {
                 name: self.profiles.inbound.UnityMarker(
                     session=4,
-                    topic=f"/terun/phase179/{name}",
+                    topic=f"/terun/ros2_inbound/{name}",
                     token=token,
                     received=1,
                     applied=1,

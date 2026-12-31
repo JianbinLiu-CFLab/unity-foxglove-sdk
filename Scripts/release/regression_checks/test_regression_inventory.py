@@ -221,7 +221,7 @@ class RegressionInventoryTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[3]
         expected = {
             'Scripts/mcap/conformance/run_mcap_conformance.py': 'phase121-conformance',
-            'Scripts/smoke/ros2/phase179_terun_ros2_player_host.py': 'phase179-player-host',
+            'Scripts/smoke/ros2/terun_ros2_player_host.py': 'phase179-player-host',
             'Scripts/ros2forunity/interfaces/characterize_terun_custom_interface.py': 'phase181-characterization',
         }
         for relative, label in expected.items():
@@ -356,7 +356,7 @@ class RegressionInventoryTests(unittest.TestCase):
             "verify_terun_custom_typesupport_toolchain.py",
             "characterize_terun_custom_interface.py",
             "run_mcap_conformance.py",
-            "phase179_terun_ros2_player_host.py",
+            "terun_ros2_player_host.py",
             "KeyboardInterrupt",
             "130",
         ):
@@ -376,8 +376,8 @@ class RegressionInventoryTests(unittest.TestCase):
                 [sys.executable, "-B", "-m", "Scripts.smoke.ros2.phase138u_lidar_deskew_rviz2_acceptance", "--help"],
             ],
             "phase179": [
-                [sys.executable, "-B", "Scripts/smoke/ros2/phase179_terun_ros2_player_host.py", "--help"],
-                [sys.executable, "-B", "-m", "Scripts.smoke.ros2.phase179_terun_ros2_player_host", "--help"],
+                [sys.executable, "-B", "Scripts/smoke/ros2/terun_ros2_player_host.py", "--help"],
+                [sys.executable, "-B", "-m", "Scripts.smoke.ros2.terun_ros2_player_host", "--help"],
             ],
         }
         markers = {

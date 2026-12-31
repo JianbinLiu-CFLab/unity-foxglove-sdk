@@ -24,7 +24,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 /// It deliberately reads the resolved runtime package directly rather than
 /// binding this project-level tool to optional-package internal editor APIs.
 /// </summary>
-public static class Phase179AcceptancePlayerBuilder
+public static class TerunRos2InboundPlayerBuilder
 {
     public const string AcceptanceSceneAssetPath =
         "Assets/Scenes/ManualAcceptance/TerunRos2NativeSubscribeAcceptance.unity";
@@ -72,7 +72,7 @@ public static class Phase179AcceptancePlayerBuilder
             var receiverObject = new GameObject("Phase179 ROS2 Native Subscribe Acceptance");
             SceneManager.MoveGameObjectToScene(receiverObject, acceptanceScene);
             receiverObject.SetActive(false);
-            var receiver = receiverObject.AddComponent<Phase179TerunRos2NativeSubscribeAcceptance>();
+            var receiver = receiverObject.AddComponent<TerunRos2NativeSubscribeAcceptance>();
             ConfigureAcceptanceReceiver(receiver, manager);
             managerObject.SetActive(true);
             receiverObject.SetActive(true);
@@ -113,7 +113,7 @@ public static class Phase179AcceptancePlayerBuilder
 
     /// <summary>
     /// Batch entry point. Invoke only after Unity is not already editing the
-    /// project: <c>-executeMethod Phase179AcceptancePlayerBuilder.BuildWindowsStandalone64FromCommandLine</c>.
+    /// project: <c>-executeMethod TerunRos2InboundPlayerBuilder.BuildWindowsStandalone64FromCommandLine</c>.
     /// </summary>
     public static void BuildWindowsStandalone64FromCommandLine()
         => BuildWindowsStandalone64Core();
@@ -141,7 +141,7 @@ public static class Phase179AcceptancePlayerBuilder
             "[Phase179] Building WindowsStandalone64 native ROS2 acceptance Player for "
             + runtime.PackageName + " (" + runtime.RosDistro + ").");
         var buildReport = BuildPipeline.BuildPlayer(options);
-        var outputReport = new Phase179BuildReport
+        var outputReport = new TerunRos2InboundBuildReport
         {
             runtimePackage = runtime.PackageName,
             runtimeId = runtime.RuntimeId,
@@ -377,7 +377,7 @@ public static class Phase179AcceptancePlayerBuilder
     }
 
     private static void ConfigureAcceptanceReceiver(
-        Phase179TerunRos2NativeSubscribeAcceptance receiver,
+        TerunRos2NativeSubscribeAcceptance receiver,
         FoxgloveManager manager)
     {
         var serialized = new SerializedObject(receiver);
@@ -430,7 +430,7 @@ public static class Phase179AcceptancePlayerBuilder
         try
         {
             var managers = FindComponentsInScene<FoxgloveManager>(scene);
-            var receivers = FindComponentsInScene<Phase179TerunRos2NativeSubscribeAcceptance>(scene);
+            var receivers = FindComponentsInScene<TerunRos2NativeSubscribeAcceptance>(scene);
             if (managers.Count != 1 || receivers.Count != 1)
             {
                 throw new InvalidOperationException(
@@ -678,7 +678,7 @@ public static class Phase179AcceptancePlayerBuilder
     }
 
     [Serializable]
-    private sealed class Phase179BuildReport
+    private sealed class TerunRos2InboundBuildReport
     {
         public string runtimePackage;
         public string runtimeId;

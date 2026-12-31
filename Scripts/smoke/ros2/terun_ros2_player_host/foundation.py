@@ -27,11 +27,11 @@ import time
 from dataclasses import dataclass
 from typing import Mapping, Sequence
 
-import phase179_terun_ros2_inbound_acceptance as inbound
-import phase179_zenoh_topology as zenoh_topology
+import terun_ros2_inbound_acceptance as inbound
+import zenoh_topology as zenoh_topology
 
 from pathlib import Path as _Phase192Path
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase179_terun_ros2_player_host.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "terun_ros2_player_host.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 
@@ -86,7 +86,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--profile-id", type=inbound.parse_token, default=None)
     parser.add_argument("--surface", choices=("editor", "player"), default=None)
     parser.add_argument("--message-set", type=inbound.parse_message_set, default=REQUIRED_MESSAGE_NAMES)
-    parser.add_argument("--topic-prefix", type=inbound.parse_topic_prefix, default="/terun/phase179")
+    parser.add_argument("--topic-prefix", type=inbound.parse_topic_prefix, default="/terun/ros2_inbound")
     parser.add_argument("--zenoh-topology-id", type=inbound.parse_token, default=None)
     parser.add_argument(
         "--string-burst-final-sequence",
@@ -124,8 +124,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         parser.error("Phase179 Player host profile evidence requires --surface player")
     if tuple(args.message_set) != REQUIRED_MESSAGE_NAMES:
         parser.error("Phase179 Player host requires --message-set string,twist,joy")
-    if args.topic_prefix != "/terun/phase179":
-        parser.error("Phase179 Player host requires --topic-prefix /terun/phase179")
+    if args.topic_prefix != "/terun/ros2_inbound":
+        parser.error("Phase179 Player host requires --topic-prefix /terun/ros2_inbound")
     if args.rmw != "rmw_zenoh_cpp" and args.zenoh_topology_id is not None:
         parser.error("--zenoh-topology-id is valid only with --rmw rmw_zenoh_cpp")
     if args.rmw == "rmw_zenoh_cpp" and args.distro != "lyrical":
@@ -174,7 +174,7 @@ def build_player_command(
     if string_burst_final_sequence is not None:
         command.extend(
             [
-                "--phase179-player-burst-final-sequence",
+                "--player-burst-final-sequence",
                 str(string_burst_final_sequence),
             ]
         )

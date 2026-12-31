@@ -25,12 +25,12 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(10000)]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase179 ROS2 Native Subscribe")]
-public sealed partial class Phase179TerunRos2NativeSubscribeAcceptance : MonoBehaviour
+public sealed partial class TerunRos2NativeSubscribeAcceptance : MonoBehaviour
 {
-    public const string StringTopic = "/terun/phase179/string";
-    public const string TwistTopic = "/terun/phase179/twist";
-    public const string JoyTopic = "/terun/phase179/joy";
-    public const string ImuTopic = "/terun/phase179/imu";
+    public const string StringTopic = "/terun/ros2_inbound/string";
+    public const string TwistTopic = "/terun/ros2_inbound/twist";
+    public const string JoyTopic = "/terun/ros2_inbound/joy";
+    public const string ImuTopic = "/terun/ros2_inbound/imu";
 
     private const int MaximumMarkerCount = 48;
     private const int MaximumTokenLength = 96;
@@ -198,8 +198,8 @@ public sealed partial class Phase179TerunRos2NativeSubscribeAcceptance : MonoBeh
         _playerToken = ReadCommandLineValue("--phase179-token") ?? string.Empty;
         _playerToken = _playerToken.Trim();
         _playerBurstFinalSequence = -1;
-        var burstFinalSequenceText = ReadCommandLineValue("--phase179-player-burst-final-sequence");
-        var hasBurstFinalSequence = HasCommandLineFlag("--phase179-player-burst-final-sequence");
+        var burstFinalSequenceText = ReadCommandLineValue("--player-burst-final-sequence");
+        var hasBurstFinalSequence = HasCommandLineFlag("--player-burst-final-sequence");
         if (hasBurstFinalSequence
             && (string.IsNullOrEmpty(burstFinalSequenceText)
                 || !TryParseNonNegativeInt(

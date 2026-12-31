@@ -6,4 +6,4 @@ from __future__ import annotations
 import unittest
 
 if __name__ == "__main__":
-    raise SystemExit(unittest.main(module="Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_matrix_profiles"))
+    raise SystemExit(unittest.main(module="Scripts.smoke.ros2.regression_checks.test_terun_ros2_matrix_profiles"))

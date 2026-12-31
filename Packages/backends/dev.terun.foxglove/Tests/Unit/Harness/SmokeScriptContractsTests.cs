@@ -204,14 +204,14 @@ print('OK')
         [Fact]
         public void OwnershipProbeAndAcceptanceSurfaceContracts()
         {
-            const string probePath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase179Ros2OwnershipProbe.cs";
+            const string probePath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunRos2OwnershipProbe.cs";
             var probeEditor = ParseTree(probePath, R2fuEditorSymbols);
             var probePlayer = ParseTree(probePath, R2fuPlayerSymbols);
             var probeNoRos = ParseTree(probePath, new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN" });
 
             Assert.Contains(CollectStringLiterals(probeNoRos), s => s.Contains("ROS2 native subscription support is unavailable", StringComparison.Ordinal));
-            Assert.Contains("/terun/phase179/string", CollectStringLiterals(probeEditor));
-            Assert.Contains("/terun/phase179/string", CollectStringLiterals(probePlayer));
+            Assert.Contains("/terun/ros2_inbound/string", CollectStringLiterals(probeEditor));
+            Assert.Contains("/terun/ros2_inbound/string", CollectStringLiterals(probePlayer));
             var probeFields = CollectFieldNames(probeEditor);
             foreach (var field in new[]
             {
@@ -347,7 +347,7 @@ print('OK')
                 .Count(m => m.ToString() == "TerunRos2TransportProvider.IdValue"));
             Assert.Contains("CopyBounded", CollectIdentifiers(sampleTree));
 
-            var acceptanceTree = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase179TerunRos2NativeSubscribeAcceptance.cs", R2fuEditorSymbols);
+            var acceptanceTree = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunRos2NativeSubscribeAcceptance.cs", R2fuEditorSymbols);
             var emitReady = FindMethod(acceptanceTree, "EmitReadyMarkerWhenRuntimeIsObserved");
             var emitReadyIds = CollectIdentifiers(emitReady);
             Assert.Contains("Ready", emitReadyIds);
@@ -407,7 +407,7 @@ print('OK')
                 "PHASE179_ROS2_INBOUND_COMPLETE",
                 "--phase179-player-auto-quit",
                 "--phase179-token",
-                "--phase179-player-burst-final-sequence",
+                "--player-burst-final-sequence",
             })
             {
                 Assert.Contains(acceptanceStrings, s => s.Contains(literal, StringComparison.Ordinal));
@@ -432,7 +432,7 @@ print('OK')
             }
             Assert.DoesNotContain("CreateNode", acceptanceIds);
 
-            var builderTree = ParseTree("Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase179AcceptancePlayerBuilder.cs", R2fuEditorSymbols);
+            var builderTree = ParseTree("Unity2Foxglove/Assets/Editor/ManualAcceptance/TerunRos2InboundPlayerBuilder.cs", R2fuEditorSymbols);
             var builderIds = CollectIdentifiers(builderTree);
             builderIds.UnionWith(CollectMethodNames(builderTree));
             foreach (var id in new[]

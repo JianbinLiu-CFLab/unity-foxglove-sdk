@@ -23,7 +23,7 @@ class Phase179ProfileDefinitionTests:
             actual,
         )
         for profile in self.profiles.PROFILES.values():
-            self.assertEqual("/terun/phase179", profile.topic_prefix)
+            self.assertEqual("/terun/ros2_inbound", profile.topic_prefix)
             self.assertEqual(("string", "twist", "joy"), profile.message_set)
 
     def test_linux_and_player_argv_are_pinned_to_the_selected_profile(self) -> None:
@@ -60,7 +60,7 @@ class Phase179ProfileDefinitionTests:
                 "--discovery-range",
                 "SUBNET",
                 "--topic-prefix",
-                "/terun/phase179",
+                "/terun/ros2_inbound",
                 "--message-set",
                 "string,twist,joy",
                 "--token",
@@ -93,10 +93,10 @@ class Phase179ProfileDefinitionTests:
         """Operators choose a named row instead of a generic script plus hidden distro defaults."""
 
         expected_wrappers = {
-            "humble-fastrtps": "phase179_humble_fastrtps_acceptance.py",
-            "jazzy-fastrtps": "phase179_jazzy_fastrtps_acceptance.py",
-            "lyrical-fastrtps": "phase179_lyrical_fastrtps_acceptance.py",
-            "lyrical-zenoh": "phase179_lyrical_zenoh_acceptance.py",
+            "humble-fastrtps": "terun_inbound_humble_fastrtps_acceptance.py",
+            "jazzy-fastrtps": "terun_inbound_jazzy_fastrtps_acceptance.py",
+            "lyrical-fastrtps": "terun_inbound_lyrical_fastrtps_acceptance.py",
+            "lyrical-zenoh": "terun_inbound_lyrical_zenoh_acceptance.py",
         }
 
         self.assertEqual(expected_wrappers, self.profiles.WRAPPER_FILENAMES)

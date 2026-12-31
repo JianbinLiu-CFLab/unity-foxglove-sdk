@@ -29,7 +29,7 @@ from Scripts.smoke.terun import phase184_profile_acceptance as process_support
 from Scripts.smoke.terun import phase186_bridge_acceptance_protocol as protocol
 from Scripts.smoke.terun import phase186_bridge_build as bridge_build
 from Scripts.smoke.terun import phase186_bridge_live_peer as live_peer
-from Scripts.smoke.ros2 import phase179_zenoh_topology
+from Scripts.smoke.ros2 import zenoh_topology
 from Scripts.smoke.ros2 import custom_ros2_peer as phase181_peer
 
 
@@ -421,7 +421,7 @@ def prepare_runtime(
         port = _choose_port({int(config["bridgePort"]), int(config["foxglovePort"])})
         endpoint = f"tcp/127.0.0.1:{port}"
         templates = ros2_root / "share" / "rmw_zenoh_cpp" / "config"
-        owned = phase179_zenoh_topology.create_owned_local_router_config(
+        owned = zenoh_topology.create_owned_local_router_config(
             router_template=templates / "DEFAULT_RMW_ZENOH_ROUTER_CONFIG.json5",
             session_template=templates / "DEFAULT_RMW_ZENOH_SESSION_CONFIG.json5",
             output_directory=pathlib.Path(str(config["outputRoot"])) / "zenoh",

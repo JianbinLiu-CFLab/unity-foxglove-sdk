@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .validate_windows_subscription_endpoints_and_append_zenoh_topology_argv import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase179_terun_ros2_matrix_profiles.py"
+from .endpoints_cli import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "terun_ros2_matrix_profiles.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 def build_windows_local_publish_command(
