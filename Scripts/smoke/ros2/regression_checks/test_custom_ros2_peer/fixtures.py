@@ -1,9 +1,9 @@
 from __future__ import annotations
 from .foundation import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase181_custom_ros2_peer.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_custom_ros2_peer.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
-class _Phase181CustomRos2PeerTests_fixtures:
+class _CustomRos2PeerTestsFixtures:
     """Decomposed Phase192 implementation component."""
     def test_one_sided_graph_or_inspector_evidence_cannot_pass(self):
         """Verify Phase181 behavior: one sided graph or inspector evidence cannot pass."""

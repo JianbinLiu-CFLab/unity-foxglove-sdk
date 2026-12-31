@@ -28,10 +28,10 @@ From this directory, each Windows-local Editor row has one no-argument entry
 point:
 
 ```powershell
-python .\phase181_humble_fastrtps_acceptance.py
-python .\phase181_jazzy_fastrtps_acceptance.py
-python .\phase181_lyrical_fastrtps_acceptance.py
-python .\phase181_lyrical_zenoh_acceptance.py
+python .\custom_message_humble_fastrtps_acceptance.py
+python .\custom_message_jazzy_fastrtps_acceptance.py
+python .\custom_message_lyrical_fastrtps_acceptance.py
+python .\custom_message_lyrical_zenoh_acceptance.py
 ```
 
 Every wrapper waits up to 300 seconds for the custom String subscription. It
@@ -53,7 +53,7 @@ The Linux helper is intentionally explicit because the caller owns the Linux
 ROS2 workspace and sourced distribution:
 
 ```text
-phase181_custom_ros2_linux_peer.py --role <publisher|subscriber|bidirectional|orchestrate> \
+custom_ros2_linux_peer.py --role <publisher|subscriber|bidirectional|orchestrate> \
   --profile-id <row> --surface <editor|player> --distro <humble|jazzy|lyrical> \
   --rmw <rmw_fastrtps_cpp|rmw_zenoh_cpp> --workspace <absolute-caller-workspace> \
   --unity-log <append-only-player-or-editor-log>

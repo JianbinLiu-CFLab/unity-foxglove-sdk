@@ -294,7 +294,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: efc4ea469b491584d825a9f7ec91fe56, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.Phase181TerunCustomRos2InterfaceAcceptance
+  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.TerunCustomRos2InterfaceAcceptance
   _manager: {fileID: 976954319}
   _status: Waiting for custom native ROS2 registration.
   _emittedMarkerCount: 0

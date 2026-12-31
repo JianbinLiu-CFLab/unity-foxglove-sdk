@@ -1,9 +1,9 @@
 from __future__ import annotations
-from .class_phase181_custom_ros2_peer_tests_validation import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase181_custom_ros2_peer.py"
+from .validation import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_custom_ros2_peer.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
-class _Phase181CustomRos2PeerTests_runtime:
+class _CustomRos2PeerTestsRuntime:
     """Decomposed Phase192 implementation component."""
     def test_streamed_owned_command_tees_live_progress_to_the_console_and_log(self):
         """Verify Phase181 behavior: cold builds visibly stream their bounded helper output."""
@@ -412,32 +412,6 @@ class _Phase181CustomRos2PeerTests_runtime:
 
         self.assertFalse(clean_stop)
         self.assertGreater(end_offset, offset)
-class _Phase181CustomRos2PeerTests_cleanup:
-    """Decomposed Phase192 implementation component."""
-    def test_worker_main_writes_a_bounded_result_for_an_unhandled_runtime_setup_error(self):
-        """Verify Phase181 behavior: worker main writes a bounded result for an unhandled runtime setup error."""
-        peer = load_peer_module()
-        with temporary_directory("peer-") as temporary:
-            result_path = pathlib.Path(temporary) / "worker-result.json"
-            args = SimpleNamespace(worker_result_json=result_path)
-            original = peer.run_typed_worker
-            try:
-                def fail_runtime(_):
-                    """Implement the Phase181 fail runtime step."""
-                    raise RuntimeError("unbounded native setup detail")
-
-                peer.run_typed_worker = fail_runtime
-                with contextlib.redirect_stderr(io.StringIO()):
-                    self.assertEqual(1, peer.worker_main(args))
-            finally:
-                peer.run_typed_worker = original
-
-            result = json.loads(result_path.read_text(encoding="utf-8"))
-            self.assertEqual("FAIL_PEER_RUNTIME", result["verdict"])
-            self.assertEqual("redacted", result["error"])
-class Phase181CustomRos2PeerTests(_Phase181CustomRos2PeerTests_support, _Phase181CustomRos2PeerTests_fixtures, _Phase181CustomRos2PeerTests_validation, _Phase181CustomRos2PeerTests_runtime, _Phase181CustomRos2PeerTests_cleanup, unittest.TestCase):
-    """Verify peer setup cannot turn a partial observation into a PASS."""
-    pass
 
 
 __all__ = [name for name in globals() if not name.startswith("__")]

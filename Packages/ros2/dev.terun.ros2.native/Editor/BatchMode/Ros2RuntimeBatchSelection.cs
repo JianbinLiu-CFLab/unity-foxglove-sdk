@@ -196,7 +196,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
             DetachCallbacks();
             Debug.Log(
-                "PHASE181_BATCH_RUNTIME_SELECTION_READY runtime=" + _runtimePackage
+                "ROS2_BATCH_RUNTIME_SELECTION_READY runtime=" + _runtimePackage
                 + " addon=" + _addOnPackage
                 + " communicationMode=" + _validatedCommunicationMode
                 + " rmw=" + _validatedRmw
@@ -284,7 +284,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 _failureExitCode = 7;
             }
             Debug.LogError(
-                "PHASE181_BATCH_RUNTIME_SELECTION_FAIL reason="
+                "ROS2_BATCH_RUNTIME_SELECTION_FAIL reason="
                 + exception.GetType().Name);
         }
 
@@ -302,7 +302,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             catch (Exception exception)
             {
                 Debug.LogError(
-                    "PHASE181_BATCH_RUNTIME_SELECTION_RESTORE_FAILED type="
+                    "ROS2_BATCH_RUNTIME_SELECTION_RESTORE_FAILED type="
                     + exception.GetType().Name);
             }
         }
@@ -313,7 +313,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             _lifecycle?.Fail();
             DetachCallbacks();
             ClearPendingSelection();
-            Debug.LogError("PHASE181_BATCH_RUNTIME_SELECTION_FAIL outcome=" + outcome + " exitCode=" + exitCode);
+            Debug.LogError("ROS2_BATCH_RUNTIME_SELECTION_FAIL outcome=" + outcome + " exitCode=" + exitCode);
             EditorApplication.Exit(exitCode);
         }
 

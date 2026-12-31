@@ -27,7 +27,7 @@ namespace Unity2Foxglove.ManualAcceptance
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(10000)]
     [AddComponentMenu("Foxglove/Manual Acceptance/Phase181 Custom ROS2 Interface")]
-    public sealed partial class Phase181TerunCustomRos2InterfaceAcceptance : MonoBehaviour
+    public sealed partial class TerunCustomRos2InterfaceAcceptance : MonoBehaviour
     {
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && TERUN_CUSTOM_ROS2_INTERFACES && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
         private enum BidirectionalEvidenceStage
@@ -175,7 +175,7 @@ namespace Unity2Foxglove.ManualAcceptance
             _emittedMarkers.Clear();
 #endif
             _completed = false;
-            _playerAutoQuitRequested = HasCommandLineFlag("--phase181-custom-ros2-player-auto-quit");
+            _playerAutoQuitRequested = HasCommandLineFlag("--custom-ros2-player-auto-quit");
             var requestedPlayerToken = (ReadCommandLineValue("--phase181-custom-ros2-token") ?? string.Empty).Trim();
             _runToken = IsSafeToken(requestedPlayerToken) ? requestedPlayerToken : GenerateRunToken();
             _playerToken = _runToken;

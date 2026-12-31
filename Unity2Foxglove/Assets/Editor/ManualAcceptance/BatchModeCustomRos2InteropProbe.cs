@@ -23,10 +23,10 @@ using Process = System.Diagnostics.Process;
 /// execute method. It observes the component's bounded evidence markers rather
 /// than creating a ROS node, reading peer files, or changing package selection.
 /// </summary>
-public static class Phase181BatchModeCustomRos2InteropProbe
+public static class BatchModeCustomRos2InteropProbe
 {
     private const string ExecuteMethodName =
-        "Phase181BatchModeCustomRos2InteropProbe.Run";
+        "BatchModeCustomRos2InteropProbe.Run";
     private const double EvidenceTimeoutSeconds = 480.0;
     private const double CompletionDwellSeconds = 3.0;
     private const int MaximumPlayEntryRetries = 3;
@@ -43,7 +43,7 @@ public static class Phase181BatchModeCustomRos2InteropProbe
         RegexOptions.CultureInvariant);
 
     private static readonly string SessionPrefix =
-        "Unity2Foxglove.Phase181BatchModeCustomRos2InteropProbe."
+        "Unity2Foxglove.BatchModeCustomRos2InteropProbe."
         + Process.GetCurrentProcess().Id + ".";
 
     private static bool _handlersAttached;
@@ -77,7 +77,7 @@ public static class Phase181BatchModeCustomRos2InteropProbe
 
     /// <summary>
     /// Batch entry point:
-    /// <c>-executeMethod Phase181BatchModeCustomRos2InteropProbe.Run</c>.
+    /// <c>-executeMethod BatchModeCustomRos2InteropProbe.Run</c>.
     /// The caller owns the selected R2FU package and every ROS environment
     /// variable. This probe owns only Editor Play Mode lifetime.
     /// </summary>
@@ -86,7 +86,7 @@ public static class Phase181BatchModeCustomRos2InteropProbe
         if (!Application.isBatchMode)
         {
             throw new InvalidOperationException(
-                "Phase181BatchModeCustomRos2InteropProbe only runs in a Unity batch-mode process.");
+                "BatchModeCustomRos2InteropProbe only runs in a Unity batch-mode process.");
         }
 
         AttachHandlers();
@@ -139,7 +139,7 @@ public static class Phase181BatchModeCustomRos2InteropProbe
         SessionState.SetBool(SessionKey("play-entry-pending"), false);
         SessionState.SetBool(SessionKey("play-entry-retry-queued"), false);
         ResetEvidence();
-        EditorSceneManager.OpenScene(Phase181CustomRos2InterfacePlayerBuilder.AcceptanceSceneAssetPath);
+        EditorSceneManager.OpenScene(CustomRos2InterfacePlayerBuilder.AcceptanceSceneAssetPath);
         if (!NormalizeLegacyDuplicateReceiver())
         {
             Debug.LogError("PHASE181_BATCH_CUSTOM_ROS2_PROBE_EXIT outcome=invalid-acceptance-scene exitCode=5");
@@ -160,7 +160,7 @@ public static class Phase181BatchModeCustomRos2InteropProbe
         }
         Debug.Log(
             "PHASE181_BATCH_CUSTOM_ROS2_PROBE_SCENE_OPENED scene="
-            + Phase181CustomRos2InterfacePlayerBuilder.AcceptanceSceneAssetPath);
+            + CustomRos2InterfacePlayerBuilder.AcceptanceSceneAssetPath);
         SessionState.SetBool(SessionKey("play-entry-pending"), true);
         EditorApplication.EnterPlaymode();
         EditorApplication.delayCall += RetryCanceledPlayEntry;
@@ -322,16 +322,16 @@ public static class Phase181BatchModeCustomRos2InteropProbe
     private static bool NormalizeLegacyDuplicateReceiver()
     {
         var acceptanceScene = SceneManager.GetSceneByPath(
-            Phase181CustomRos2InterfacePlayerBuilder.AcceptanceSceneAssetPath);
+            CustomRos2InterfacePlayerBuilder.AcceptanceSceneAssetPath);
         if (!acceptanceScene.IsValid() || !acceptanceScene.isLoaded)
             return false;
 
         var managers = new List<FoxgloveManager>();
-        var receivers = new List<Phase181TerunCustomRos2InterfaceAcceptance>();
+        var receivers = new List<TerunCustomRos2InterfaceAcceptance>();
         foreach (var root in acceptanceScene.GetRootGameObjects())
         {
             managers.AddRange(root.GetComponentsInChildren<FoxgloveManager>(includeInactive: true));
-            receivers.AddRange(root.GetComponentsInChildren<Phase181TerunCustomRos2InterfaceAcceptance>(includeInactive: true));
+            receivers.AddRange(root.GetComponentsInChildren<TerunCustomRos2InterfaceAcceptance>(includeInactive: true));
         }
 
         if (managers.Count != 1)
@@ -341,7 +341,7 @@ public static class Phase181BatchModeCustomRos2InteropProbe
         if (receivers.Count != 2)
             return false;
 
-        Phase181TerunCustomRos2InterfaceAcceptance managerAttached = null;
+        TerunCustomRos2InterfaceAcceptance managerAttached = null;
         var standaloneCount = 0;
         foreach (var receiver in receivers)
         {

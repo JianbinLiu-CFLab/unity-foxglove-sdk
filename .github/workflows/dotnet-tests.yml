@@ -216,10 +216,10 @@ jobs:
       - name: Run Phase181 custom ROS2 acceptance helper regressions
         if: always()
         run: |
-          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase181_custom_ros2_peer_protocol
-          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase181_custom_ros2_peer
-          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase181_custom_ros2_matrix_profiles
-          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase181_custom_ros2_linux_peer
+          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_custom_ros2_peer_protocol
+          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_custom_ros2_peer
+          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_custom_ros2_matrix_profiles
+          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_custom_ros2_linux_peer
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_interface_digest
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_characterize_terun_custom_interface
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_build_terun_custom_typesupport_addon

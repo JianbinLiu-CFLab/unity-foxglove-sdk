@@ -124,7 +124,7 @@ def _load_phase181_peer(repository: pathlib.Path):
     if str(ros_scripts) not in sys.path:
         sys.path.insert(0, str(ros_scripts))
     try:
-        import phase181_custom_ros2_peer as peer
+        import custom_ros2_peer as peer
     except ImportError as exc:
         raise BridgeBuildFailure(
             "maintained Phase181 peer tooling could not be imported"

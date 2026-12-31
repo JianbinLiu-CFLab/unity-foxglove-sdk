@@ -121,7 +121,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             foreach (var path in new[]
                      {
                          "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
-                         + "Phase181BatchModeCustomRos2InteropProbe.cs",
+                         + "BatchModeCustomRos2InteropProbe.cs",
                          "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
                          + "Phase184BatchModeProfileProbe.cs",
                      })

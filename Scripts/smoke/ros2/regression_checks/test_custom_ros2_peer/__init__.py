@@ -6,22 +6,26 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "test_phase181_custom_ros2_peer.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "test_custom_ros2_peer.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:
     _phase192_sys.path.insert(0, str(_PHASE192_PARENT))
 
 from . import foundation as _phase192_section_0
-from . import class_phase181_custom_ros2_peer_tests_fixtures as _phase192_section_1
-from . import class_phase181_custom_ros2_peer_tests_validation as _phase192_section_2
-from . import class_phase181_custom_ros2_peer_tests_runtime_and_class_phase181_custom_ros2_peer_tests_cleanup as _phase192_section_3
+from . import fixtures as _phase192_section_1
+from . import validation as _phase192_section_2
+from . import runtime as _phase192_section_3
+from . import cleanup as _phase192_section_4
+from . import suite as _phase192_section_5
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,
     _phase192_section_1,
     _phase192_section_2,
     _phase192_section_3,
+    _phase192_section_4,
+    _phase192_section_5,
 )
 _PHASE192_EXPORT_NAMES = set()
 for _phase192_section in _PHASE192_SECTION_MODULES:

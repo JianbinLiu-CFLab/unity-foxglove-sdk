@@ -14,7 +14,7 @@ entry point is intentionally separate so the peer uses the pinned Python from
 the selected ROS2 distribution after the exact interface source is built.
 """
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase181_custom_ros2_peer.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "custom_ros2_peer.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import argparse
@@ -34,7 +34,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Iterator, Mapping, Sequence
 import _ros2_windows_env as ros2env
-import phase181_custom_ros2_peer_protocol as protocol
+import custom_ros2_peer_protocol as protocol
 STATIC_INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
 ROS_PACKAGE_NAME = "terun_interfaces_v1"
 LOCK_RELATIVE_PATH = pathlib.PurePosixPath("RuntimeSupport/terun-ros2-interface-lock.json")
@@ -58,7 +58,7 @@ _RUNTIME_SELECTION_MAX_SECONDS = 3600.0
 _RUNTIME_SELECTION_MAX_LOG_BYTES = 8 * 1024 * 1024
 _TOOLCHAIN_CAPTURE_MAX_BYTES = 64 * 1024
 _RUNTIME_SELECTION_PROGRESS_INTERVAL_SECONDS = 30.0
-_RUNTIME_SELECTION_READY_MARKER = "PHASE181_BATCH_RUNTIME_SELECTION_READY"
+_RUNTIME_SELECTION_READY_MARKER = "ROS2_BATCH_RUNTIME_SELECTION_READY"
 _RUNTIME_SELECTION_EXECUTE_METHOD = (
     "Unity2Foxglove.Ros2ForUnity.Editor.Ros2RuntimeBatchSelection.SelectFromCommandLine"
 )

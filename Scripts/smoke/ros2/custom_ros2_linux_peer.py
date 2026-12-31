@@ -28,8 +28,8 @@ import time
 import uuid
 from typing import Mapping, Sequence
 
-import phase181_custom_ros2_peer as peer
-import phase181_custom_ros2_peer_protocol as protocol
+import custom_ros2_peer as peer
+import custom_ros2_peer_protocol as protocol
 
 
 SUPPORTED_DISTROS = ("humble", "jazzy", "lyrical")

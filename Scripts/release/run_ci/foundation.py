@@ -136,16 +136,16 @@ PHASE179_ZENOH_TOPOLOGY_REGRESSION = (
     "Scripts.smoke.ros2.regression_checks.test_phase179_zenoh_topology"
 )
 PHASE181_ROS2_PEER_PROTOCOL_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase181_custom_ros2_peer_protocol"
+    "Scripts.smoke.ros2.regression_checks.test_custom_ros2_peer_protocol"
 )
 PHASE181_ROS2_PEER_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase181_custom_ros2_peer"
+    "Scripts.smoke.ros2.regression_checks.test_custom_ros2_peer"
 )
 PHASE181_ROS2_MATRIX_PROFILES_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase181_custom_ros2_matrix_profiles"
+    "Scripts.smoke.ros2.regression_checks.test_custom_ros2_matrix_profiles"
 )
 PHASE181_ROS2_LINUX_PEER_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase181_custom_ros2_linux_peer"
+    "Scripts.smoke.ros2.regression_checks.test_custom_ros2_linux_peer"
 )
 PHASE184_PROFILE_ACCEPTANCE_PROTOCOL_REGRESSION = (
     "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance_protocol"

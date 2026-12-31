@@ -25,10 +25,10 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 /// build. The tool reads resolved package manifests rather than adding an
 /// editor assembly reference from the project to an optional R2FU package.
 /// </summary>
-public static class Phase181CustomRos2InterfacePlayerBuilder
+public static class CustomRos2InterfacePlayerBuilder
 {
     public const string AcceptanceSceneAssetPath =
-        "Assets/Scenes/ManualAcceptance/Phase181TerunCustomRos2InterfaceAcceptance.unity";
+        "Assets/Scenes/ManualAcceptance/TerunCustomRos2InterfaceAcceptance.unity";
 
     private const string RuntimePackagePrefix =
         "dev.terun.ros2.runtime.";
@@ -101,7 +101,7 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
             var receiverObject = new GameObject("Phase181 Custom ROS2 Interface Acceptance");
             SceneManager.MoveGameObjectToScene(receiverObject, acceptanceScene);
             receiverObject.SetActive(false);
-            var receiver = receiverObject.AddComponent<Phase181TerunCustomRos2InterfaceAcceptance>();
+            var receiver = receiverObject.AddComponent<TerunCustomRos2InterfaceAcceptance>();
             ConfigureAcceptanceReceiver(receiver, manager);
 
             managerObject.SetActive(true);
@@ -149,7 +149,7 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
     /// <summary>
     /// Batch entry point. Invoke only when no interactive Unity Editor holds
     /// this project: <c>-executeMethod
-    /// Phase181CustomRos2InterfacePlayerBuilder.BuildWindowsStandalone64FromCommandLine</c>.
+    /// CustomRos2InterfacePlayerBuilder.BuildWindowsStandalone64FromCommandLine</c>.
     /// </summary>
     public static void BuildWindowsStandalone64FromCommandLine()
         => BuildWindowsStandalone64Core();
@@ -190,7 +190,7 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
             playerEnvironmentKeys = PlayerEnvironmentKeys,
             acceptanceScene = AcceptanceSceneAssetPath,
             executablePath = RelativeToRepository(executablePath),
-            playerAutoQuitFlag = "--phase181-custom-ros2-player-auto-quit",
+            playerAutoQuitFlag = "--custom-ros2-player-auto-quit",
             totalErrors = buildReport.summary.totalErrors,
             totalWarnings = buildReport.summary.totalWarnings,
             outputSize = buildReport.summary.totalSize,
@@ -384,7 +384,7 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
     }
 
     private static void ConfigureAcceptanceReceiver(
-        Phase181TerunCustomRos2InterfaceAcceptance receiver,
+        TerunCustomRos2InterfaceAcceptance receiver,
         FoxgloveManager manager)
     {
         var serialized = new SerializedObject(receiver);
@@ -422,7 +422,7 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
         try
         {
             var managers = FindComponentsInScene<FoxgloveManager>(scene);
-            var receivers = FindComponentsInScene<Phase181TerunCustomRos2InterfaceAcceptance>(scene);
+            var receivers = FindComponentsInScene<TerunCustomRos2InterfaceAcceptance>(scene);
             if (managers.Count != 1 || receivers.Count != 1)
             {
                 throw new InvalidOperationException(

@@ -4,7 +4,7 @@
 
 """Regression checks for the executable Phase181 custom ROS2 peer harness."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase181_custom_ros2_peer.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_custom_ros2_peer.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import contextlib
@@ -21,14 +21,14 @@ from unittest import mock
 from Scripts.validation.source_decomposition.source_layout import load_fresh_module as __load_fresh_module
 from Scripts.test_support.repo_temp_dir import temporary_directory
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-PEER_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "phase181_custom_ros2_peer.py"
+PEER_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "custom_ros2_peer.py"
 def load_peer_module():
     """Load the Phase181 module under test."""
     script_directory = str(PEER_PATH.parent)
     if script_directory not in sys.path:
         sys.path.insert(0, script_directory)
-    return __load_fresh_module("phase181_custom_ros2_peer", PEER_PATH)
-class _Phase181CustomRos2PeerTests_support:
+    return __load_fresh_module("custom_ros2_peer", PEER_PATH)
+class _CustomRos2PeerTestsSupport:
     """Decomposed Phase192 implementation component."""
     def test_peer_build_has_a_separate_bounded_window_from_unity_readiness(self):
         """Verify Phase181 behavior: a cold rosidl build cannot consume the Unity readiness window."""
@@ -220,7 +220,7 @@ class _Phase181CustomRos2PeerTests_support:
         )
 
         self.assertEqual(str(pathlib.Path("C:/build/TerunCustomRos2InterfaceSample.exe")), command[0])
-        self.assertIn("--phase181-custom-ros2-player-auto-quit", command)
+        self.assertIn("--custom-ros2-player-auto-quit", command)
         self.assertIn("--phase181-custom-ros2-token", command)
         self.assertIn("phase181-player-token", command)
         self.assertIn("450", command)
@@ -242,7 +242,7 @@ class _Phase181CustomRos2PeerTests_support:
         self.assertIn("-batchmode", command)
         self.assertIn("-nographics", command)
         self.assertEqual(
-            "Phase181BatchModeCustomRos2InteropProbe.Run",
+            "BatchModeCustomRos2InteropProbe.Run",
             command[command.index("-executeMethod") + 1],
         )
         self.assertEqual(

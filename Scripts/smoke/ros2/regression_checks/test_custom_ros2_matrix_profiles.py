@@ -17,7 +17,7 @@ from Scripts.test_support.repo_temp_dir import temporary_directory
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-MODULE_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "phase181_custom_ros2_matrix_profiles.py"
+MODULE_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "custom_ros2_matrix_profiles.py"
 
 
 def load_profiles_module():
@@ -25,7 +25,7 @@ def load_profiles_module():
     script_directory = str(MODULE_PATH.parent)
     if script_directory not in sys.path:
         sys.path.insert(0, script_directory)
-    spec = importlib.util.spec_from_file_location("phase181_custom_ros2_matrix_profiles", MODULE_PATH)
+    spec = importlib.util.spec_from_file_location("custom_ros2_matrix_profiles", MODULE_PATH)
     if spec is None or spec.loader is None:
         raise RuntimeError("Could not load the Phase181 profile module.")
     module = importlib.util.module_from_spec(spec)

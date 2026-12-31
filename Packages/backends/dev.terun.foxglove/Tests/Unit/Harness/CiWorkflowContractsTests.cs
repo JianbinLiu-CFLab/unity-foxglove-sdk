@@ -161,7 +161,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(drawerRoots, "GetGeneratedCustomNativeContracts");
 
             var acceptanceRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase181TerunCustomRos2InterfaceAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunCustomRos2InterfaceAcceptance.cs");
             foreach (var root in acceptanceRoots)
             {
                 Assert.DoesNotContain(
@@ -187,16 +187,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var batchProbeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase181BatchModeCustomRos2InteropProbe.cs");
+                "Unity2Foxglove/Assets/Editor/ManualAcceptance/BatchModeCustomRos2InteropProbe.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(batchProbeRoots, "ROS2");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(batchProbeRoots, "CreateNode");
 
             foreach (var pyPath in new[]
             {
-                "Scripts/smoke/ros2/phase181_custom_ros2_peer_protocol.py",
-                "Scripts/smoke/ros2/phase181_custom_ros2_peer.py",
-                "Scripts/smoke/ros2/phase181_custom_ros2_linux_peer.py",
-                "Scripts/smoke/ros2/phase181_custom_ros2_matrix_profiles.py",
+                "Scripts/smoke/ros2/custom_ros2_peer_protocol.py",
+                "Scripts/smoke/ros2/custom_ros2_peer.py",
+                "Scripts/smoke/ros2/custom_ros2_linux_peer.py",
+                "Scripts/smoke/ros2/custom_ros2_matrix_profiles.py",
             })
             {
                 R2CrdAssertPythonNoShellTrueOrOsSystem(pyPath);
@@ -242,8 +242,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var token in new[]
             {
                 "Phase181 Windows-local Editor bring-up",
-                "phase181_humble_fastrtps_acceptance.py",
-                "phase181_lyrical_zenoh_acceptance.py",
+                "custom_message_humble_fastrtps_acceptance.py",
+                "custom_message_lyrical_zenoh_acceptance.py",
                 "FixedRate",
                 "Linux",
                 "Player",

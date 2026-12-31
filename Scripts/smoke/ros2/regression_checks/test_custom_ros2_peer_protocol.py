@@ -17,12 +17,12 @@ from Scripts.test_support.repo_temp_dir import temporary_directory
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-PROTOCOL_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "phase181_custom_ros2_peer_protocol.py"
+PROTOCOL_PATH = ROOT / "Scripts" / "smoke" / "ros2" / "custom_ros2_peer_protocol.py"
 
 
 def load_protocol_module():
     """Load the Phase181 module under test."""
-    spec = importlib.util.spec_from_file_location("phase181_custom_ros2_peer_protocol", PROTOCOL_PATH)
+    spec = importlib.util.spec_from_file_location("custom_ros2_peer_protocol", PROTOCOL_PATH)
     if spec is None or spec.loader is None:
         raise RuntimeError("Could not load the Phase181 custom ROS2 peer protocol module.")
     module = importlib.util.module_from_spec(spec)

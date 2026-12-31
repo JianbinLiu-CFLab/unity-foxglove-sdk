@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .require_matching_unity_readiness_and_worker_phase_deadline import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase181_custom_ros2_peer.py"
+from .readiness_lock import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "custom_ros2_peer.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 def apply_explicit_zenoh_session_config(
@@ -162,7 +162,7 @@ def build_player_command(
         "-nographics",
         "-logFile",
         str(pathlib.Path(player_log)),
-        "--phase181-custom-ros2-player-auto-quit",
+        "--custom-ros2-player-auto-quit",
         "--phase181-custom-ros2-token",
         token,
         "--phase181-custom-ros2-timeout-seconds",
@@ -182,7 +182,7 @@ def build_editor_batch_command(
         "-projectPath",
         str(pathlib.Path(project)),
         "-executeMethod",
-        "Phase181BatchModeCustomRos2InteropProbe.Run",
+        "BatchModeCustomRos2InteropProbe.Run",
         "-logFile",
         str(pathlib.Path(editor_log)),
     ]

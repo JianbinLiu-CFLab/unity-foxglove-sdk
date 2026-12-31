@@ -1,11 +1,11 @@
 from __future__ import annotations
-from .class_phase181_custom_ros2_peer_tests_fixtures import *
+from .fixtures import *
 from Scripts.package.package_catalog import PACKAGES
 from Scripts.validation.source_decomposition.source_layout import read_split_source
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase181_custom_ros2_peer.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_custom_ros2_peer.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
-class _Phase181CustomRos2PeerTests_validation:
+class _CustomRos2PeerTestsValidation:
     """Decomposed Phase192 implementation component."""
     def test_colcon_command_pins_ninja_release_and_cmake_safe_pixi_python(self):
         """Verify Phase181 behavior: colcon receives the portable native-interface build contract."""
@@ -238,7 +238,7 @@ class _Phase181CustomRos2PeerTests_validation:
         """The digest prefix saved in the acceptance scene passes the peer's check of the real lock."""
         peer = load_peer_module()
         lock = peer.load_static_interface_lock(ROOT / PACKAGES["dev.terun.ros2.interfaces"].directory)
-        scene = ROOT / "Unity2Foxglove/Assets/Scenes/ManualAcceptance/Phase181TerunCustomRos2InterfaceAcceptance.unity"
+        scene = ROOT / "Unity2Foxglove/Assets/Scenes/ManualAcceptance/TerunCustomRos2InterfaceAcceptance.unity"
         fields = (line.partition(":") for line in scene.read_text(encoding="utf-8").splitlines())
         digests = [value.strip() for name, _, value in fields if name.strip() == "_interfaceDigestPrefix"]
         self.assertEqual(1, len(digests))

@@ -9,7 +9,7 @@
 
 The profile module pins distribution, RMW, static source identity, readiness
 window, and summary location.  It deliberately keeps all real peer behavior in
-``phase181_custom_ros2_peer`` so Windows-local, Player, and Linux paths share
+``custom_ros2_peer`` so Windows-local, Player, and Linux paths share
 the same lock/digest/marker protocol rather than drifting into four copies.
 """
 
@@ -23,8 +23,8 @@ from typing import Sequence
 
 import _ros2_windows_env as ros2env
 import phase179_zenoh_topology as zenoh_topology
-import phase181_custom_ros2_peer as peer
-import phase181_custom_ros2_peer_protocol as protocol
+import custom_ros2_peer as peer
+import custom_ros2_peer_protocol as protocol
 
 
 DEFAULT_READY_TIMEOUT_SECONDS = 300
