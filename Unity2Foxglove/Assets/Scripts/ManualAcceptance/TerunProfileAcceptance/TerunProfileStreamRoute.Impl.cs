@@ -26,7 +26,7 @@ namespace Unity2Foxglove.ManualAcceptance
     using Terun.Samples;
 
     [DisallowMultipleComponent]
-    public sealed partial class Phase184StreamRoute : Phase184AcceptanceRoute
+    public sealed partial class TerunProfileStreamRoute : TerunProfileAcceptanceRoute
     {
         public const string StreamTopic = "/terun/phase184/stream/state";
         public const string OriginTopic = "/terun/phase184/zenoh/origin";
@@ -38,7 +38,7 @@ namespace Unity2Foxglove.ManualAcceptance
             StreamTopic,
             Mode = TerunFlow.Subscribe,
             SubscribeTransportId =
-                Phase184TerunProfileAcceptance.NativeTransportId,
+                TerunProfileAcceptance.NativeTransportId,
             Reliability = TerunDeliveryReliability.BestEffort,
             Durability = TerunDeliveryDurability.Volatile,
             History = TerunDeliveryHistory.KeepLast,
@@ -55,10 +55,10 @@ namespace Unity2Foxglove.ManualAcceptance
             OriginTopic,
             Mode = TerunFlow.PublishAndSubscribe,
             SubscribeTransportId =
-                Phase184TerunProfileAcceptance.NativeTransportId,
+                TerunProfileAcceptance.NativeTransportId,
             PublishTransportIds = new[]
             {
-                Phase184TerunProfileAcceptance.NativeTransportId
+                TerunProfileAcceptance.NativeTransportId
             },
             Reliability = TerunDeliveryReliability.BestEffort,
             Durability = TerunDeliveryDurability.Volatile,
@@ -94,7 +94,7 @@ namespace Unity2Foxglove.ManualAcceptance
         private long _subscriptionRejectedAfterStop;
 
         protected override string RouteCaseId =>
-            Phase184TerunProfileAcceptance.StreamCase;
+            TerunProfileAcceptance.StreamCase;
 
         private void OnEnable()
         {

@@ -6,7 +6,7 @@
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    public sealed partial class Phase184QosContractRoute
+    public sealed partial class TerunProfileQosContractRoute
     {
     }
 }

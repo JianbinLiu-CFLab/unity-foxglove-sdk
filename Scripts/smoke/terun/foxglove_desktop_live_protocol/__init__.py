@@ -6,14 +6,14 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase184_foxglove_desktop_live_protocol.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "foxglove_desktop_live_protocol.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:
     _phase192_sys.path.insert(0, str(_PHASE192_PARENT))
 
-from . import identity_and_receipt_contracts as _phase192_section_0
-from . import json_and_barrier_paths as _phase192_section_1
+from . import receipt_contracts as _phase192_section_0
+from . import barrier_io as _phase192_section_1
 from . import desktop_barrier_wait as _phase192_section_2
 from . import transport_client_contract as _phase192_section_3
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .actor_startup_and_summary import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase184_profile_acceptance.py"
+from .actor_startup import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "terun_profile_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 def _required_section(values: Mapping[str, object]) -> dict[str, object]:

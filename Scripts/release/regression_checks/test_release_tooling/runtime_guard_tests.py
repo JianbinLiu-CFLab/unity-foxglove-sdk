@@ -18,7 +18,7 @@ class _RuntimeGuardTests:
     def test_maintained_ci_dispatches_phase185_and_phase186_manual_regressions(self) -> None:
         """Maintained CI must execute the standalone Phase185 and Phase186-H suites."""
         self.assertIn(
-            "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
+            "Scripts.smoke.terun.regression_checks.test_terun_messagepack_probe",
             self.run_ci.PACKAGE_LANE_REGRESSION_MODULES,
         )
         self.assertIn(
@@ -145,9 +145,9 @@ class _RuntimeGuardTests:
         )
         self.assertTrue(
             {
-                "Scripts.smoke.terun.phase184_profile_acceptance",
-                "Scripts.smoke.terun.phase184_foxglove_cli_install",
-                "Scripts.smoke.terun.phase184_foxglove_desktop_live_acceptance",
+                "Scripts.smoke.terun.terun_profile_acceptance",
+                "Scripts.smoke.terun.foxglove_cli_install",
+                "Scripts.smoke.terun.foxglove_desktop_live_acceptance",
             }.isdisjoint(phase184_modules)
         )
 

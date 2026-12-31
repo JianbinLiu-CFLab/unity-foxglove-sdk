@@ -6,7 +6,7 @@
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    public sealed partial class Phase184DegradedTargetRoute
+    public sealed partial class TerunProfileDegradedTargetRoute
     {
     }
 }

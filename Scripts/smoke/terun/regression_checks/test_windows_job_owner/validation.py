@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .class_windows_job_owner_pure_tests_fixtures import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_windows_job_owner.py"
+from .fixtures import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_windows_job_owner.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 class _WindowsJobOwnerPureTests_validation:
@@ -322,9 +322,5 @@ class _WindowsJobOwnerPureTests_validation:
         self.assertGreaterEqual(ctypes_api.set_calls.count(0), 2)
         self.assertEqual([606], kernel.closed_handles)
         owner.close()
-class WindowsJobOwnerPureTests(_WindowsJobOwnerPureTests_support, _WindowsJobOwnerPureTests_fixtures, _WindowsJobOwnerPureTests_validation, unittest.TestCase):
-    """Exercise the windows job owner pure tests behavior."""
-    pass
-
 
 __all__ = [name for name in globals() if not name.startswith("__")]

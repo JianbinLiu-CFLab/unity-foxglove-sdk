@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 from pathlib import Path as _Phase192Path
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase184_windows_job_owner.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "windows_job_owner.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 
@@ -21,7 +21,7 @@ import subprocess
 import time
 from collections.abc import Mapping, Sequence
 
-from Scripts.smoke.terun import phase184_foxglove_desktop_live_protocol as protocol
+from Scripts.smoke.terun import foxglove_desktop_live_protocol as protocol
 
 
 MAX_DIAGNOSTIC_CHARACTERS = 512

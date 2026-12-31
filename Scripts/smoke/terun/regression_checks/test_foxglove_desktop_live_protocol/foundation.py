@@ -4,7 +4,7 @@
 
 """Pure regressions for the Phase184-H Foxglove tooling protocol."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_foxglove_desktop_live_protocol.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_foxglove_desktop_live_protocol.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import copy
@@ -17,7 +17,7 @@ import pathlib
 import tempfile
 import unittest
 from unittest import mock
-from Scripts.smoke.terun import phase184_foxglove_desktop_live_protocol as protocol
+from Scripts.smoke.terun import foxglove_desktop_live_protocol as protocol
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 TEST_ROOT = ROOT / "build" / "Tests" / "Phase184HProtocol"
 def valid_receipt() -> dict[str, object]:

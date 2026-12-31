@@ -5,7 +5,7 @@
 """Pure provenance protocol for Phase184-H Foxglove tooling acceptance."""
 
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase184_foxglove_desktop_live_protocol.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "foxglove_desktop_live_protocol.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 

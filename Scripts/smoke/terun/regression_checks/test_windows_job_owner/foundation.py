@@ -4,7 +4,7 @@
 
 """Regressions for assign-before-resume Windows Desktop process ownership."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_windows_job_owner.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_windows_job_owner.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import ctypes
@@ -31,7 +31,7 @@ class _InjectedProcessOpenFailure(OSError):
         self.win32_error = int(win32_error)
         super().__init__(self.win32_error, "injected process-open failure")
 try:
-    from Scripts.smoke.terun import phase184_windows_job_owner as job_owner
+    from Scripts.smoke.terun import windows_job_owner as job_owner
 except ImportError:
     job_owner = None
 class WindowsJobOwnerModuleRedTests(unittest.TestCase):

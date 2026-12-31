@@ -306,7 +306,7 @@ class RegressionInventoryTests(unittest.TestCase):
                 }
                 missing = sorted(name for name in loads if name not in module.__dict__ and name not in builtins_names and name not in bindings)
                 allowed_missing = {
-                    "Scripts.smoke.terun.phase184_profile_acceptance.process_lifecycle": {
+                    "Scripts.smoke.terun.terun_profile_acceptance.process_lifecycle": {
                         "_BASIC_LIMIT_INFORMATION",
                         "_EXTENDED_LIMIT_INFORMATION",
                         "_IO_COUNTERS",

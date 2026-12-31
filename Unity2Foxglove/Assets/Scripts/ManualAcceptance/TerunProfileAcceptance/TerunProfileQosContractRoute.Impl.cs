@@ -22,7 +22,7 @@ namespace Unity2Foxglove.ManualAcceptance
     using Terun.Samples;
 
     [DisallowMultipleComponent]
-    public sealed partial class Phase184QosContractRoute : Phase184AcceptanceRoute
+    public sealed partial class TerunProfileQosContractRoute : TerunProfileAcceptanceRoute
     {
         public const string SystemDefaultTopic =
             "/terun/phase184/qos/system_default";
@@ -36,7 +36,7 @@ namespace Unity2Foxglove.ManualAcceptance
             Mode = TerunFlow.Publish,
             PublishTransportIds = new[]
             {
-                Phase184TerunProfileAcceptance.NativeTransportId,
+                TerunProfileAcceptance.NativeTransportId,
                 Ros2BridgeTransportProvider.ProviderId
             },
             Reliability = TerunDeliveryReliability.SystemDefault,
@@ -49,7 +49,7 @@ namespace Unity2Foxglove.ManualAcceptance
             Mode = TerunFlow.Publish,
             PublishTransportIds = new[]
             {
-                Phase184TerunProfileAcceptance.NativeTransportId,
+                TerunProfileAcceptance.NativeTransportId,
                 Ros2BridgeTransportProvider.ProviderId
             },
             History = TerunDeliveryHistory.KeepAll)]
@@ -60,7 +60,7 @@ namespace Unity2Foxglove.ManualAcceptance
             Mode = TerunFlow.Publish,
             PublishTransportIds = new[]
             {
-                Phase184TerunProfileAcceptance.NativeTransportId,
+                TerunProfileAcceptance.NativeTransportId,
                 Ros2BridgeTransportProvider.ProviderId
             },
             Reliability = TerunDeliveryReliability.BestEffort,
@@ -77,7 +77,7 @@ namespace Unity2Foxglove.ManualAcceptance
         private string _lastKeepLastDepthEvidence = string.Empty;
 
         protected override string RouteCaseId =>
-            Phase184TerunProfileAcceptance.QosContractCase;
+            TerunProfileAcceptance.QosContractCase;
 
         private void OnEnable()
         {
@@ -102,13 +102,13 @@ namespace Unity2Foxglove.ManualAcceptance
 
             if (!_nativeReadyForBridge
                 && HasActivePublishTransport(
-                    Phase184TerunProfileAcceptance.NativeTransportId))
+                    TerunProfileAcceptance.NativeTransportId))
             {
                 _nativeReadyForBridge = true;
                 Emit(
                     "PHASE184G_NATIVE_READY_FOR_BRIDGE",
                     "topic=" + SystemDefaultTopic + " target="
-                    + Phase184TerunProfileAcceptance.NativeTransportId);
+                    + TerunProfileAcceptance.NativeTransportId);
             }
 
             _readyContracts = 0;
@@ -123,21 +123,21 @@ namespace Unity2Foxglove.ManualAcceptance
         {
             var nativeActive =
                 HasActivePublishTransport(
-                    Phase184TerunProfileAcceptance.NativeTransportId);
+                    TerunProfileAcceptance.NativeTransportId);
             var bridgeActive =
                 HasActivePublishTransport(
                     Ros2BridgeTransportProvider.ProviderId);
             var evidence =
-                "topic=" + Phase184AcceptanceText.SafeMarker(topic)
+                "topic=" + TerunProfileAcceptanceText.SafeMarker(topic)
                 + " status="
                 + (nativeActive && bridgeActive
                     ? "Active"
                     : "Waiting")
                 + " succeeded="
-                + Phase184AcceptanceText.FormatTransportIds(
+                + TerunProfileAcceptanceText.FormatTransportIds(
                     ActiveProviderIds(nativeActive, bridgeActive))
                 + " failed="
-                + Phase184AcceptanceText.FormatTransportIds(
+                + TerunProfileAcceptanceText.FormatTransportIds(
                     InactiveProviderIds(nativeActive, bridgeActive));
             if (!string.Equals(evidence, lastEvidence, StringComparison.Ordinal))
             {
@@ -154,7 +154,7 @@ namespace Unity2Foxglove.ManualAcceptance
             bool bridgeActive)
         {
             if (nativeActive)
-                yield return Phase184TerunProfileAcceptance.NativeTransportId;
+                yield return TerunProfileAcceptance.NativeTransportId;
             if (bridgeActive)
                 yield return Ros2BridgeTransportProvider.ProviderId;
         }
@@ -164,7 +164,7 @@ namespace Unity2Foxglove.ManualAcceptance
             bool bridgeActive)
         {
             if (!nativeActive)
-                yield return Phase184TerunProfileAcceptance.NativeTransportId;
+                yield return TerunProfileAcceptance.NativeTransportId;
             if (!bridgeActive)
                 yield return Ros2BridgeTransportProvider.ProviderId;
         }

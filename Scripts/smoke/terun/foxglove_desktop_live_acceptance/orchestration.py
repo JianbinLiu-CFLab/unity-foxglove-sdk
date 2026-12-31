@@ -551,7 +551,7 @@ def _base_command(
             / "Scripts"
             / "smoke"
             / "terun"
-            / "phase184_profile_acceptance.py"
+            / "terun_profile_acceptance.py"
         ),
         "--case",
         BASE_CASE,

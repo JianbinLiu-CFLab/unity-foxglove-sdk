@@ -27,10 +27,10 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 
 namespace Unity2Foxglove
 {
-public static class Phase184TerunProfileAcceptanceBuilder
+public static class TerunProfileAcceptanceBuilder
 {
     public const string AcceptanceSceneAssetPath =
-        "Assets/Scenes/ManualAcceptance/Phase184TerunProfileAcceptance.unity";
+        "Assets/Scenes/ManualAcceptance/TerunProfileAcceptance.unity";
 
     private const string ProfileRouteName = "Helper-owned Route - Foxglove Profile";
     private const string MultiTargetRouteName = "Helper-owned Route - Multi Target";
@@ -61,22 +61,22 @@ public static class Phase184TerunProfileAcceptanceBuilder
         try
         {
             FoxgloveManager manager;
-            Phase184TerunProfileAcceptance controller;
-            Phase184FoxgloveProfileRoute profile;
-            Phase184MultiTargetRoute multi;
-            Phase184DegradedTargetRoute degraded;
-            Phase184QosContractRoute qos;
-            Phase184StreamRoute stream;
+            TerunProfileAcceptance controller;
+            TerunProfileFoxgloveRoute profile;
+            TerunProfileMultiTargetRoute multi;
+            TerunProfileDegradedTargetRoute degraded;
+            TerunProfileQosContractRoute qos;
+            TerunProfileStreamRoute stream;
 
             if (sceneExists)
             {
                 manager = RequireExactlyOne<FoxgloveManager>(scene);
-                controller = RequireExactlyOne<Phase184TerunProfileAcceptance>(scene);
-                profile = RequireExactlyOne<Phase184FoxgloveProfileRoute>(scene);
-                multi = RequireExactlyOne<Phase184MultiTargetRoute>(scene);
-                degraded = RequireExactlyOne<Phase184DegradedTargetRoute>(scene);
-                qos = RequireExactlyOne<Phase184QosContractRoute>(scene);
-                stream = RequireExactlyOne<Phase184StreamRoute>(scene);
+                controller = RequireExactlyOne<TerunProfileAcceptance>(scene);
+                profile = RequireExactlyOne<TerunProfileFoxgloveRoute>(scene);
+                multi = RequireExactlyOne<TerunProfileMultiTargetRoute>(scene);
+                degraded = RequireExactlyOne<TerunProfileDegradedTargetRoute>(scene);
+                qos = RequireExactlyOne<TerunProfileQosContractRoute>(scene);
+                stream = RequireExactlyOne<TerunProfileStreamRoute>(scene);
             }
             else
             {
@@ -87,7 +87,7 @@ public static class Phase184TerunProfileAcceptanceBuilder
                 var controllerObject = NewObject(scene, "Phase184 Profile Acceptance");
                 controllerObject.SetActive(false);
                 controller =
-                    controllerObject.AddComponent<Phase184TerunProfileAcceptance>();
+                    controllerObject.AddComponent<TerunProfileAcceptance>();
 
                 var routes = CreateFreshRouteSet(scene);
                 profile = routes.Profile;
@@ -107,7 +107,7 @@ public static class Phase184TerunProfileAcceptanceBuilder
             controller.gameObject.SetActive(false);
             ConfigureManager(
                 manager,
-                Phase184TerunProfileAcceptance.MultiTargetCase,
+                TerunProfileAcceptance.MultiTargetCase,
                 foxglovePort: 8765,
                 bridgePort: 8767);
 
@@ -179,12 +179,12 @@ public static class Phase184TerunProfileAcceptanceBuilder
         try
         {
             RequireExactlyOne<FoxgloveManager>(scene);
-            RequireExactlyOne<Phase184TerunProfileAcceptance>(scene);
-            RequireHelperOwnedRoute<Phase184FoxgloveProfileRoute>(scene, ProfileRouteName);
-            RequireHelperOwnedRoute<Phase184MultiTargetRoute>(scene, MultiTargetRouteName);
-            RequireHelperOwnedRoute<Phase184DegradedTargetRoute>(scene, DegradedTargetRouteName);
-            RequireHelperOwnedRoute<Phase184QosContractRoute>(scene, QosRouteName);
-            RequireHelperOwnedRoute<Phase184StreamRoute>(scene, StreamRouteName);
+            RequireExactlyOne<TerunProfileAcceptance>(scene);
+            RequireHelperOwnedRoute<TerunProfileFoxgloveRoute>(scene, ProfileRouteName);
+            RequireHelperOwnedRoute<TerunProfileMultiTargetRoute>(scene, MultiTargetRouteName);
+            RequireHelperOwnedRoute<TerunProfileDegradedTargetRoute>(scene, DegradedTargetRouteName);
+            RequireHelperOwnedRoute<TerunProfileQosContractRoute>(scene, QosRouteName);
+            RequireHelperOwnedRoute<TerunProfileStreamRoute>(scene, StreamRouteName);
             var guid = AssetDatabase.AssetPathToGUID(AcceptanceSceneAssetPath);
             if (!IsUnityGuid(guid))
                 throw new InvalidOperationException("The Phase184 scene has no valid Unity GUID.");
@@ -241,17 +241,17 @@ public static class Phase184TerunProfileAcceptanceBuilder
         }
 
         var foxglove =
-            caseId == Phase184TerunProfileAcceptance.FoxgloveProfileCase
-            || caseId == Phase184TerunProfileAcceptance.MultiTargetCase
-            || caseId == Phase184TerunProfileAcceptance.DegradedTargetCase;
+            caseId == TerunProfileAcceptance.FoxgloveProfileCase
+            || caseId == TerunProfileAcceptance.MultiTargetCase
+            || caseId == TerunProfileAcceptance.DegradedTargetCase;
         var native =
-            caseId == Phase184TerunProfileAcceptance.MultiTargetCase
-            || caseId == Phase184TerunProfileAcceptance.QosContractCase
-            || caseId == Phase184TerunProfileAcceptance.StreamCase;
+            caseId == TerunProfileAcceptance.MultiTargetCase
+            || caseId == TerunProfileAcceptance.QosContractCase
+            || caseId == TerunProfileAcceptance.StreamCase;
         var bridge =
-            caseId == Phase184TerunProfileAcceptance.MultiTargetCase
-            || caseId == Phase184TerunProfileAcceptance.DegradedTargetCase
-            || caseId == Phase184TerunProfileAcceptance.QosContractCase;
+            caseId == TerunProfileAcceptance.MultiTargetCase
+            || caseId == TerunProfileAcceptance.DegradedTargetCase
+            || caseId == TerunProfileAcceptance.QosContractCase;
         if (!foxglove && !native && !bridge)
             throw new ArgumentException("Unknown Phase184 acceptance case.", nameof(caseId));
 
@@ -295,7 +295,7 @@ public static class Phase184TerunProfileAcceptanceBuilder
             if (manager.GetComponent<TerunRos2TransportProvider>() == null)
                 manager.gameObject.AddComponent<TerunRos2TransportProvider>();
             publishTransportIds.Add(
-                Phase184TerunProfileAcceptance.NativeTransportId);
+                TerunProfileAcceptance.NativeTransportId);
         }
 #endif
         if (bridge)
@@ -324,7 +324,7 @@ public static class Phase184TerunProfileAcceptanceBuilder
             publishTransportIds,
             subscriptionsEnabled: true,
             native
-                ? Phase184TerunProfileAcceptance.NativeTransportId
+                ? TerunProfileAcceptance.NativeTransportId
                 : FoxgloveWebSocketTransport.Id);
         EditorUtility.SetDirty(manager);
     }
@@ -345,7 +345,7 @@ public static class Phase184TerunProfileAcceptanceBuilder
     }
 
     private static T AddInactiveRoute<T>(Scene scene, string name)
-        where T : Phase184AcceptanceRoute
+        where T : TerunProfileAcceptanceRoute
     {
         var value = NewObject(scene, name);
         value.SetActive(false);
@@ -355,15 +355,15 @@ public static class Phase184TerunProfileAcceptanceBuilder
     private static RouteSet CreateFreshRouteSet(Scene scene)
     {
         return new RouteSet(
-            AddInactiveRoute<Phase184FoxgloveProfileRoute>(scene, ProfileRouteName),
-            AddInactiveRoute<Phase184MultiTargetRoute>(scene, MultiTargetRouteName),
-            AddInactiveRoute<Phase184DegradedTargetRoute>(scene, DegradedTargetRouteName),
-            AddInactiveRoute<Phase184QosContractRoute>(scene, QosRouteName),
-            AddInactiveRoute<Phase184StreamRoute>(scene, StreamRouteName));
+            AddInactiveRoute<TerunProfileFoxgloveRoute>(scene, ProfileRouteName),
+            AddInactiveRoute<TerunProfileMultiTargetRoute>(scene, MultiTargetRouteName),
+            AddInactiveRoute<TerunProfileDegradedTargetRoute>(scene, DegradedTargetRouteName),
+            AddInactiveRoute<TerunProfileQosContractRoute>(scene, QosRouteName),
+            AddInactiveRoute<TerunProfileStreamRoute>(scene, StreamRouteName));
     }
 
     private static void NormalizeHelperOwnedRoute<T>(T route, string name)
-        where T : Phase184AcceptanceRoute
+        where T : TerunProfileAcceptanceRoute
     {
         if (route == null)
             throw new ArgumentNullException(nameof(route));
@@ -376,7 +376,7 @@ public static class Phase184TerunProfileAcceptanceBuilder
     }
 
     private static T RequireHelperOwnedRoute<T>(Scene scene, string name)
-        where T : Phase184AcceptanceRoute
+        where T : TerunProfileAcceptanceRoute
     {
         var route = RequireExactlyOne<T>(scene, requireInactive: true);
         if (!string.Equals(route.gameObject.name, name, StringComparison.Ordinal)
@@ -401,11 +401,11 @@ public static class Phase184TerunProfileAcceptanceBuilder
             NormalizeHelperOwnedRoute(routes.Degraded, DegradedTargetRouteName);
             NormalizeHelperOwnedRoute(routes.Qos, QosRouteName);
             NormalizeHelperOwnedRoute(routes.Stream, StreamRouteName);
-            RequireHelperOwnedRoute<Phase184FoxgloveProfileRoute>(scene, ProfileRouteName);
-            RequireHelperOwnedRoute<Phase184MultiTargetRoute>(scene, MultiTargetRouteName);
-            RequireHelperOwnedRoute<Phase184DegradedTargetRoute>(scene, DegradedTargetRouteName);
-            RequireHelperOwnedRoute<Phase184QosContractRoute>(scene, QosRouteName);
-            RequireHelperOwnedRoute<Phase184StreamRoute>(scene, StreamRouteName);
+            RequireHelperOwnedRoute<TerunProfileFoxgloveRoute>(scene, ProfileRouteName);
+            RequireHelperOwnedRoute<TerunProfileMultiTargetRoute>(scene, MultiTargetRouteName);
+            RequireHelperOwnedRoute<TerunProfileDegradedTargetRoute>(scene, DegradedTargetRouteName);
+            RequireHelperOwnedRoute<TerunProfileQosContractRoute>(scene, QosRouteName);
+            RequireHelperOwnedRoute<TerunProfileStreamRoute>(scene, StreamRouteName);
         }
         catch (Exception exception)
         {
@@ -525,11 +525,11 @@ public static class Phase184TerunProfileAcceptanceBuilder
     private sealed class RouteSet
     {
         internal RouteSet(
-            Phase184FoxgloveProfileRoute profile,
-            Phase184MultiTargetRoute multi,
-            Phase184DegradedTargetRoute degraded,
-            Phase184QosContractRoute qos,
-            Phase184StreamRoute stream)
+            TerunProfileFoxgloveRoute profile,
+            TerunProfileMultiTargetRoute multi,
+            TerunProfileDegradedTargetRoute degraded,
+            TerunProfileQosContractRoute qos,
+            TerunProfileStreamRoute stream)
         {
             Profile = profile;
             Multi = multi;
@@ -538,11 +538,11 @@ public static class Phase184TerunProfileAcceptanceBuilder
             Stream = stream;
         }
 
-        internal Phase184FoxgloveProfileRoute Profile { get; }
-        internal Phase184MultiTargetRoute Multi { get; }
-        internal Phase184DegradedTargetRoute Degraded { get; }
-        internal Phase184QosContractRoute Qos { get; }
-        internal Phase184StreamRoute Stream { get; }
+        internal TerunProfileFoxgloveRoute Profile { get; }
+        internal TerunProfileMultiTargetRoute Multi { get; }
+        internal TerunProfileDegradedTargetRoute Degraded { get; }
+        internal TerunProfileQosContractRoute Qos { get; }
+        internal TerunProfileStreamRoute Stream { get; }
     }
 
     private static void SetObject(

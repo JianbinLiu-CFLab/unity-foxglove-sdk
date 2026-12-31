@@ -4,7 +4,7 @@
 
 """Regression checks for the pure Phase184-G acceptance evidence protocol."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_profile_acceptance_protocol.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_terun_profile_acceptance_protocol.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import copy
@@ -22,14 +22,14 @@ PROTOCOL_PATH = (
     / "Scripts"
     / "smoke"
     / "terun"
-    / "phase184_profile_acceptance_protocol.py"
+    / "terun_profile_acceptance_protocol.py"
 )
 PHASE184_TEST_ROOT = ROOT / "build" / "Tests" / "Phase184"
 def load_protocol_module():
     """Load the Phase184-G protocol module under test."""
 
     return __load_fresh_module(
-        "phase184_profile_acceptance_protocol",
+        "terun_profile_acceptance_protocol",
         PROTOCOL_PATH,
     )
 def temporary_directory(prefix: str):

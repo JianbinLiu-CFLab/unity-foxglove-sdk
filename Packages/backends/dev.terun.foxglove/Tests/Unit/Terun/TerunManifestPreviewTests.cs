@@ -197,9 +197,9 @@ namespace Demo
         public void ManualContextDiagnosticsPreserveReasonAndConstrainPlayAuthorization()
         {
             var acceptanceSource = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
-                + "Phase184TerunProfileAcceptance.cs");
-            var diagnostic = new Phase184ContextDiagnosticProbe(acceptanceSource);
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunProfileAcceptance/"
+                + "TerunProfileAcceptance.cs");
+            var diagnostic = new TerunProfileContextDiagnosticProbe(acceptanceSource);
 
             foreach (var reason in new[]
                      {
@@ -225,7 +225,7 @@ namespace Demo
             var acceptanceRoot = CSharpSyntaxTree.ParseText(acceptanceSource).GetRoot();
             var acceptanceInvocations = acceptanceRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
             var formatCalls = acceptanceInvocations.Where(inv =>
-                SyntaxFactory.AreEquivalent(inv.Expression, SyntaxFactory.ParseExpression("Phase184ContextDiagnostic.Format"))).ToArray();
+                SyntaxFactory.AreEquivalent(inv.Expression, SyntaxFactory.ParseExpression("TerunProfileContextDiagnostic.Format"))).ToArray();
             Assert.NotEmpty(formatCalls);
             Assert.True(formatCalls.Any(inv => inv.ArgumentList.Arguments.Any(arg =>
                 arg.NameColon != null
@@ -247,7 +247,7 @@ namespace Demo
 
             var builderSource = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
-                + "Phase184TerunProfileAcceptanceBuilder.cs");
+                + "TerunProfileAcceptanceBuilder.cs");
             var builderRoot = CSharpSyntaxTree.ParseText(
                 builderSource,
                 new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_EDITOR" }))

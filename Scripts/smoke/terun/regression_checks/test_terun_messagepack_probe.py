@@ -21,7 +21,7 @@ PROBE_PATH = (
     / "Scripts"
     / "smoke"
     / "websocket"
-    / "phase185_terun_messagepack_probe.py"
+    / "terun_messagepack_probe.py"
 )
 ACCEPTANCE_SOURCES = (
     ROOT
@@ -44,7 +44,7 @@ ACCEPTANCE_SOURCES = (
 def load_probe():
     """Load the maintained probe from its CLI path."""
     return __load_fresh_module(
-        "phase185_terun_messagepack_probe_under_test",
+        "terun_messagepack_probe_under_test",
         PROBE_PATH,
     )
 

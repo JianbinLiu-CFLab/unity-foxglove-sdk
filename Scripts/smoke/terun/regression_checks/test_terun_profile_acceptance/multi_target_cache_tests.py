@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .class_phase184_profile_acceptance_orchestrator_tests_edge_cases import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_profile_acceptance.py"
+from .manual_rescue_health_tests import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_terun_profile_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 class _Phase184ProfileAcceptanceOrchestratorTests_additional:
@@ -15,7 +15,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_additional:
         self.assertNotEqual(-1.0, second._PROCESS_IMPORTED_UNIX_SECONDS)
 
         qualified = __import__(
-            "Scripts.smoke.terun.phase184_profile_acceptance",
+            "Scripts.smoke.terun.terun_profile_acceptance",
             fromlist=["*"],
         )
         qualified._PROCESS_IMPORTED_UNIX_SECONDS = -2.0
@@ -67,8 +67,19 @@ class _Phase184ProfileAcceptanceOrchestratorTests_additional:
 
     def test_scene_route_scripts_have_unique_filenames(self):
         """Keep one matching MonoScript filename for each scene route."""
-        directory = ROOT / "Unity2Foxglove" / "Assets" / "Scripts" / "ManualAcceptance"
-        routes = sorted(directory.glob("Phase184*Route.cs"))
+        directory = (
+            ROOT
+            / "Unity2Foxglove"
+            / "Assets"
+            / "Scripts"
+            / "ManualAcceptance"
+            / "TerunProfileAcceptance"
+        )
+        routes = sorted(
+            path
+            for path in directory.glob("TerunProfile*Route.cs")
+            if path.name != "TerunProfileAcceptanceRoute.cs"
+        )
         self.assertEqual(5, len(routes))
         for route in routes:
             with self.subTest(route=route.name):
@@ -83,31 +94,32 @@ class _Phase184ProfileAcceptanceOrchestratorTests_additional:
             / "Assets"
             / "Scripts"
             / "ManualAcceptance"
-            / "Phase184TerunProfileAcceptance.cs"
+            / "TerunProfileAcceptance"
+            / "TerunProfileAcceptance.cs"
         )
-        directory = facade.parent / "Decomposed" / "Phase184TerunProfileAcceptance"
+        directory = facade.parent
         names = (
-            "Phase184TerunProfileAcceptance.Lifecycle.cs",
-            "Phase184TerunProfileAcceptance.Context.cs",
-            "Phase184TransportClientMarkerState.cs",
-            "Phase184AcceptanceRoute.cs",
-            "Phase184FoxgloveProfileRoute.Implementation.cs",
-            "Phase184MultiTargetRoute.Implementation.cs",
-            "Phase184DegradedTargetRoute.Implementation.cs",
-            "Phase184QosContractRoute.Implementation.cs",
-            "Phase184StreamRoute.Implementation.cs",
-            "Phase184AcceptanceText.cs",
+            "TerunProfileAcceptance.Lifecycle.cs",
+            "TerunProfileAcceptance.Context.cs",
+            "TerunProfileClientMarkerState.cs",
+            "TerunProfileAcceptanceRoute.cs",
+            "TerunProfileFoxgloveRoute.Impl.cs",
+            "TerunProfileMultiTargetRoute.Impl.cs",
+            "TerunProfileDegradedTargetRoute.Impl.cs",
+            "TerunProfileQosContractRoute.Impl.cs",
+            "TerunProfileStreamRoute.Impl.cs",
+            "TerunProfileAcceptanceText.cs",
         )
         source = facade.read_text(encoding="utf-8") + "\n" + "\n".join(
             (directory / name).read_text(encoding="utf-8") for name in names
         )
         multi = source[
-            source.index("public sealed partial class Phase184MultiTargetRoute") :
-            source.index("public sealed partial class Phase184DegradedTargetRoute")
+            source.index("public sealed partial class TerunProfileMultiTargetRoute") :
+            source.index("public sealed partial class TerunProfileDegradedTargetRoute")
         ]
         qos = source[
-            source.index("public sealed partial class Phase184QosContractRoute") :
-            source.index("public sealed partial class Phase184StreamRoute")
+            source.index("public sealed partial class TerunProfileQosContractRoute") :
+            source.index("public sealed partial class TerunProfileStreamRoute")
         ]
 
         marker = '"PHASE184G_NATIVE_READY_FOR_BRIDGE"'
@@ -305,7 +317,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_additional:
                 / "Assets"
                 / "Scenes"
                 / "ManualAcceptance"
-                / "Phase184TerunProfileAcceptance.unity"
+                / "TerunProfileAcceptance.unity"
             )
             scene.parent.mkdir(parents=True, exist_ok=True)
             scene.write_text("tracked scene\n", encoding="utf-8")
@@ -328,7 +340,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_additional:
             run.assert_called_once()
             command = run.call_args.args[0]
             self.assertIn(
-                "Unity2Foxglove.Phase184TerunProfileAcceptanceBuilder.CreateOrRefreshAcceptanceScene",
+                "Unity2Foxglove.TerunProfileAcceptanceBuilder.CreateOrRefreshAcceptanceScene",
                 command,
             )
     def test_manual_play_prompt_is_helper_selected_and_single_play(self):
@@ -351,7 +363,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_additional:
             / "Assets"
             / "Scenes"
             / "ManualAcceptance"
-            / "Phase184TerunProfileAcceptance.unity"
+            / "TerunProfileAcceptance.unity"
         )
         contents = scene.read_text(encoding="utf-8")
         object_blocks = re.findall(

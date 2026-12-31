@@ -4,7 +4,7 @@
 
 """Regressions for the reversible Phase184-H Foxglove CLI installer."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_foxglove_cli_install.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_foxglove_cli_install.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import dataclasses
@@ -25,13 +25,13 @@ import unittest
 import urllib.request
 from unittest import mock
 from Scripts.validation.source_decomposition.source_layout import read_split_source
-from Scripts.smoke.terun import phase184_foxglove_desktop_live_protocol as protocol
+from Scripts.smoke.terun import foxglove_desktop_live_protocol as protocol
 try:
-    from Scripts.smoke.terun import phase184_foxglove_cli_install as installer
+    from Scripts.smoke.terun import foxglove_cli_install as installer
 except ImportError:
     installer = None
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-MODULE_PATH = ROOT / "Scripts" / "smoke" / "terun" / "phase184_foxglove_cli_install.py"
+MODULE_PATH = ROOT / "Scripts" / "smoke" / "terun" / "foxglove_cli_install.py"
 OFFICIAL_ASSET_URL = (
     "https://github.com/foxglove/foxglove-cli/releases/download/"
     "v1.2.3/foxglove-windows-amd64.exe"

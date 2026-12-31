@@ -11,7 +11,7 @@ ROS installation, domain, endpoint, topic, or output path from ambient state.
 """
 
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase184_profile_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "terun_profile_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 
@@ -48,13 +48,13 @@ for _import_directory in (SCRIPT_DIRECTORY, ROS2_SMOKE_DIRECTORY):
     if str(_import_directory) not in sys.path:
         sys.path.insert(0, str(_import_directory))
 
-import phase184_profile_acceptance_protocol as protocol
-import phase184_foxglove_desktop_live_protocol as desktop_live_protocol
+import terun_profile_acceptance_protocol as protocol
+import foxglove_desktop_live_protocol as desktop_live_protocol
 
 
 WORKER_ROLES = ("foxglove-client", "ros2-peer", "graph-observer")
 DESKTOP_CLIENT_BARRIER_ENV = "PHASE184H_DESKTOP_CLIENT_BARRIER"
-UNITY_EXECUTE_METHOD = "Unity2Foxglove.Phase184BatchModeProfileProbe.Run"
+UNITY_EXECUTE_METHOD = "Unity2Foxglove.BatchModeTerunProfileProbe.Run"
 INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
 LOCK_RELATIVE_PATH = pathlib.Path("RuntimeSupport/terun-ros2-interface-lock.json")
 UNITY_ZENOH_SETTINGS_RELATIVE_PATH = pathlib.Path(
@@ -248,7 +248,7 @@ def build_unity_batch_command(
         str(pathlib.Path(project)),
         "-executeMethod",
         UNITY_EXECUTE_METHOD,
-        "-phase184RunConfig",
+        "-terunProfileRunConfig",
         str(pathlib.Path(run_config)),
         "-logFile",
         str(pathlib.Path(unity_log)),

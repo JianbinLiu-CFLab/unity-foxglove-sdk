@@ -1,6 +1,6 @@
 from __future__ import annotations
 from .foxglove_client_stages import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase184_profile_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "terun_profile_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 def _ros_payload_fields(token: str, stage: str, count: int) -> dict[str, object]:

@@ -22,7 +22,7 @@ namespace Unity2Foxglove.ManualAcceptance
     using Terun.Samples;
 
     [DisallowMultipleComponent]
-    public sealed partial class Phase184DegradedTargetRoute : Phase184AcceptanceRoute
+    public sealed partial class TerunProfileDegradedTargetRoute : TerunProfileAcceptanceRoute
     {
         public const string Topic = "/terun/phase184/degraded/state";
         public const string DegradedClientReadyTopic =
@@ -60,7 +60,7 @@ namespace Unity2Foxglove.ManualAcceptance
         private int _degradedDeliveryPulses;
 
         protected override string RouteCaseId =>
-            Phase184TerunProfileAcceptance.DegradedTargetCase;
+            TerunProfileAcceptance.DegradedTargetCase;
 
         private void OnEnable()
         {

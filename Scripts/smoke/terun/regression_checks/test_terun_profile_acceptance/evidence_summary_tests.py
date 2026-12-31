@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .class_phase184_profile_acceptance_orchestrator_tests_extension_9 import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_profile_acceptance.py"
+from .bridge_qos_protocol_tests import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_terun_profile_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 class _Phase184ProfileAcceptanceOrchestratorTests_extension_10:
@@ -380,9 +380,5 @@ class _Phase184ProfileAcceptanceOrchestratorTests_extension_10:
         self.assertEqual(0, result)
         manual.assert_called_once()
         batch.assert_not_called()
-class Phase184ProfileAcceptanceOrchestratorTests(_Phase184ProfileAcceptanceOrchestratorTests_support, _Phase184ProfileAcceptanceOrchestratorTests_fixtures, _Phase184ProfileAcceptanceOrchestratorTests_validation, _Phase184ProfileAcceptanceOrchestratorTests_runtime, _Phase184ProfileAcceptanceOrchestratorTests_cleanup, _Phase184ProfileAcceptanceOrchestratorTests_edge_cases, _Phase184ProfileAcceptanceOrchestratorTests_additional, _Phase184ProfileAcceptanceOrchestratorTests_extension_8, _Phase184ProfileAcceptanceOrchestratorTests_extension_9, _Phase184ProfileAcceptanceOrchestratorTests_extension_10, unittest.TestCase):
-    """Lock command, ownership, configuration, and evidence boundaries."""
-    pass
-
 
 __all__ = [name for name in globals() if not name.startswith("__")]

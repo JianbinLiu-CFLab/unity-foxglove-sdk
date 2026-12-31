@@ -5,7 +5,7 @@
 """Reversible Foxglove CLI installer for Phase184-H tooling provenance."""
 
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase184_foxglove_cli_install.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "foxglove_cli_install.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 
@@ -40,7 +40,7 @@ if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from Scripts.smoke.terun import (
-    phase184_foxglove_desktop_live_protocol as protocol,
+    foxglove_desktop_live_protocol as protocol,
 )
 
 

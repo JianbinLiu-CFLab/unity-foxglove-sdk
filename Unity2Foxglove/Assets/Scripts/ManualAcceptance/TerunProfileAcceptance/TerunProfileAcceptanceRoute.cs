@@ -20,7 +20,7 @@ namespace Unity2Foxglove.ManualAcceptance
 {
     using Terun.Samples;
 
-    public abstract class Phase184AcceptanceRoute : MonoBehaviour
+    public abstract class TerunProfileAcceptanceRoute : MonoBehaviour
     {
         private const int MaximumMarkerCount = 64;
 
@@ -33,7 +33,7 @@ namespace Unity2Foxglove.ManualAcceptance
 
         private readonly HashSet<string> _markerKeys =
             new HashSet<string>(StringComparer.Ordinal);
-        private Phase184AcceptanceRunContext _context;
+        private TerunProfileRunContext _context;
         private bool _armed;
 
         protected string RunToken => _context.Token;
@@ -43,7 +43,7 @@ namespace Unity2Foxglove.ManualAcceptance
         public bool Passed => _passed;
         protected abstract string RouteCaseId { get; }
 
-        internal void Arm(Phase184AcceptanceRunContext context)
+        internal void Arm(TerunProfileRunContext context)
         {
             _context = context;
             _caseId = context.CaseId;
@@ -77,10 +77,10 @@ namespace Unity2Foxglove.ManualAcceptance
                 return;
             _terminal = true;
             _passed = false;
-            _status = Phase184AcceptanceText.Bound(reason, 512);
+            _status = TerunProfileAcceptanceText.Bound(reason, 512);
             Emit(
                 "PHASE184G_CASE_FAIL",
-                "reason=" + Phase184AcceptanceText.SafeMarker(_status));
+                "reason=" + TerunProfileAcceptanceText.SafeMarker(_status));
         }
 
         protected void Emit(string marker, string fields)
@@ -88,10 +88,10 @@ namespace Unity2Foxglove.ManualAcceptance
             if (!_armed || _emittedMarkers >= MaximumMarkerCount)
                 return;
 
-            var bounded = Phase184AcceptanceText.Bound(fields, 512);
+            var bounded = TerunProfileAcceptanceText.Bound(fields, 512);
             var line = marker
                        + " case=" + RouteCaseId
-                       + " token=" + Phase184AcceptanceText.SafeMarker(RunToken)
+                       + " token=" + TerunProfileAcceptanceText.SafeMarker(RunToken)
                        + (string.IsNullOrEmpty(bounded) ? string.Empty : " " + bounded);
             if (!_markerKeys.Add(line))
                 return;

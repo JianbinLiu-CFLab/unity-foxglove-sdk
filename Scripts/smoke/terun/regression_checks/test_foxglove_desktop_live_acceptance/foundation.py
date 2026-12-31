@@ -4,7 +4,7 @@
 
 """Regression checks for the Phase184-H Desktop-live coordinator."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_foxglove_desktop_live_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_foxglove_desktop_live_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import argparse
@@ -19,18 +19,18 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr
-from Scripts.smoke.terun import phase184_foxglove_cli_install as cli_install
-from Scripts.smoke.terun import phase184_foxglove_desktop_live_acceptance as coordinator
-from Scripts.smoke.terun import phase184_foxglove_desktop_live_protocol as live_protocol
-from Scripts.smoke.terun import phase184_profile_acceptance_protocol as base_protocol
-from Scripts.smoke.terun import phase184_windows_job_owner as job_owner
+from Scripts.smoke.terun import foxglove_cli_install as cli_install
+from Scripts.smoke.terun import foxglove_desktop_live_acceptance as coordinator
+from Scripts.smoke.terun import foxglove_desktop_live_protocol as live_protocol
+from Scripts.smoke.terun import terun_profile_acceptance_protocol as base_protocol
+from Scripts.smoke.terun import windows_job_owner as job_owner
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 COORDINATOR_PATH = (
     ROOT
     / "Scripts"
     / "smoke"
     / "terun"
-    / "phase184_foxglove_desktop_live_acceptance.py"
+    / "foxglove_desktop_live_acceptance.py"
 )
 PHASE184_TEST_ROOT = ROOT / "build" / "Tests" / "Phase184"
 def valid_process(pid: int = 101) -> job_owner.ProcessIdentity:

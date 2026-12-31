@@ -20,7 +20,7 @@ namespace Unity2Foxglove.ManualAcceptance
 {
     using Terun.Samples;
 
-    internal static class Phase184AcceptanceText
+    internal static class TerunProfileAcceptanceText
     {
         internal static bool IsSafeToken(string token)
         {

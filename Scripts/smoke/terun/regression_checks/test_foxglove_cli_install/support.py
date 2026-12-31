@@ -1,6 +1,6 @@
 from __future__ import annotations
 from .fake_environment import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_foxglove_cli_install.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_foxglove_cli_install.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 class _Phase184FoxgloveCliInstallTests_support:
@@ -9,7 +9,7 @@ class _Phase184FoxgloveCliInstallTests_support:
         """Prepare isolated test state."""
 
         if installer is None:
-            self.fail("phase184_foxglove_cli_install is not implemented")
+            self.fail("foxglove_cli_install is not implemented")
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.physical_root = pathlib.Path(self.temporary.name)
@@ -130,7 +130,7 @@ class _Phase184FoxgloveCliInstallTests_support:
             / "Scripts"
             / "smoke"
             / "terun"
-            / "phase184_foxglove_cli_install.py"
+            / "foxglove_cli_install.py"
         )
 
         completed = subprocess.run(

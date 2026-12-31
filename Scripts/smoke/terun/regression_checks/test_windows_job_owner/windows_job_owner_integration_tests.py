@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .class_windows_job_owner_pure_tests_validation_and_windows_job_owner_pure_tests_public import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_windows_job_owner.py"
+from .validation import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_windows_job_owner.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 @unittest.skipUnless(
@@ -41,7 +41,7 @@ class WindowsJobOwnerIntegrationTests(unittest.TestCase):
             helper_code = "\n".join(
                 (
                     "import json, os, pathlib, sys, time",
-                    "from Scripts.smoke.terun import phase184_windows_job_owner as owner",
+                    "from Scripts.smoke.terun import windows_job_owner as owner",
                     "root = pathlib.Path(sys.argv[1])",
                     "identity_path = pathlib.Path(sys.argv[2])",
                     "job = owner.WindowsJobOwner(",

@@ -20,17 +20,17 @@ namespace Unity2Foxglove.ManualAcceptance
 {
     using Terun.Samples;
 
-    internal enum Phase184TransportClientMarkerKind
+    internal enum TerunProfileClientMarkerKind
     {
         None = 0,
         Normal = 1,
         Overflow = 2,
     }
 
-    internal readonly struct Phase184TransportClientMarkerDecision
+    internal readonly struct TerunProfileClientMarkerDecision
     {
-        internal Phase184TransportClientMarkerDecision(
-            Phase184TransportClientMarkerKind kind,
+        internal TerunProfileClientMarkerDecision(
+            TerunProfileClientMarkerKind kind,
             int activeClientCount,
             long totalAcceptedClients)
         {
@@ -39,12 +39,12 @@ namespace Unity2Foxglove.ManualAcceptance
             TotalAcceptedClients = totalAcceptedClients;
         }
 
-        internal Phase184TransportClientMarkerKind Kind { get; }
+        internal TerunProfileClientMarkerKind Kind { get; }
         internal int ActiveClientCount { get; }
         internal long TotalAcceptedClients { get; }
     }
 
-    internal sealed class Phase184TransportClientMarkerState
+    internal sealed class TerunProfileClientMarkerState
     {
         private readonly int[] _committedActiveCounts;
         private readonly long[] _committedAcceptedCounts;
@@ -54,7 +54,7 @@ namespace Unity2Foxglove.ManualAcceptance
         private bool _hasPending;
         private bool _overflowed;
 
-        internal Phase184TransportClientMarkerState(int maximumMarkerCount)
+        internal TerunProfileClientMarkerState(int maximumMarkerCount)
         {
             if (maximumMarkerCount <= 0)
             {
@@ -68,7 +68,7 @@ namespace Unity2Foxglove.ManualAcceptance
 
         internal bool IsOverflowed => _overflowed;
 
-        internal Phase184TransportClientMarkerDecision Observe(
+        internal TerunProfileClientMarkerDecision Observe(
             int active,
             long accepted)
         {
@@ -101,8 +101,8 @@ namespace Unity2Foxglove.ManualAcceptance
             if (_committedPairCount >= _committedActiveCounts.Length)
             {
                 _overflowed = true;
-                return new Phase184TransportClientMarkerDecision(
-                    Phase184TransportClientMarkerKind.Overflow,
+                return new TerunProfileClientMarkerDecision(
+                    TerunProfileClientMarkerKind.Overflow,
                     active,
                     accepted);
             }
@@ -110,8 +110,8 @@ namespace Unity2Foxglove.ManualAcceptance
             _committedActiveCounts[_committedPairCount] = active;
             _committedAcceptedCounts[_committedPairCount] = accepted;
             _committedPairCount++;
-            return new Phase184TransportClientMarkerDecision(
-                Phase184TransportClientMarkerKind.Normal,
+            return new TerunProfileClientMarkerDecision(
+                TerunProfileClientMarkerKind.Normal,
                 active,
                 accepted);
         }
@@ -145,9 +145,9 @@ namespace Unity2Foxglove.ManualAcceptance
         }
     }
 
-    internal readonly struct Phase184AcceptanceRunContext
+    internal readonly struct TerunProfileRunContext
     {
-        internal Phase184AcceptanceRunContext(
+        internal TerunProfileRunContext(
             string caseId,
             string token,
             int negativeSeconds)
@@ -155,7 +155,7 @@ namespace Unity2Foxglove.ManualAcceptance
             CaseId = caseId;
             Token = token;
             NegativeSeconds = negativeSeconds;
-            TokenDigestPrefix = Phase184AcceptanceText.TokenDigestPrefix(token);
+            TokenDigestPrefix = TerunProfileAcceptanceText.TokenDigestPrefix(token);
         }
 
         internal string CaseId { get; }
@@ -164,7 +164,7 @@ namespace Unity2Foxglove.ManualAcceptance
         internal string TokenDigestPrefix { get; }
     }
 
-    internal static class Phase184ContextDiagnostic
+    internal static class TerunProfileContextDiagnostic
     {
         internal const string ManualRecoveryAction =
             " Start a fresh Phase184 helper, wait for endpoint readiness, enter Play Mode once; "

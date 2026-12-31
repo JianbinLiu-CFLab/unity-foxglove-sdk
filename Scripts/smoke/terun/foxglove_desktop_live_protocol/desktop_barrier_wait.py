@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .json_and_barrier_paths import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase184_foxglove_desktop_live_protocol.py"
+from .barrier_io import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "foxglove_desktop_live_protocol.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 def _same_file_snapshot(left: os.stat_result, right: os.stat_result) -> bool:

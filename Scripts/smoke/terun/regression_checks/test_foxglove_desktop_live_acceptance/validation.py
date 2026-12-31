@@ -1,7 +1,7 @@
 from __future__ import annotations
 from unittest import mock
-from .class_phase184_foxglove_desktop_live_acceptance_tests_fixtures import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_foxglove_desktop_live_acceptance.py"
+from .fixtures import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_foxglove_desktop_live_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 class _Phase184FoxgloveDesktopLiveAcceptanceTests_validation:
@@ -10,7 +10,7 @@ class _Phase184FoxgloveDesktopLiveAcceptanceTests_validation:
         """Verify package and direct entrypoints expose the repository root and help exit."""
         self.assertEqual(coordinator.REPOSITORY_ROOT, coordinator._default_dependencies().repository_root)
         for command, emits_help in (
-            ([sys.executable, "-m", "Scripts.smoke.terun.phase184_foxglove_desktop_live_acceptance", "--help"], False),
+            ([sys.executable, "-m", "Scripts.smoke.terun.foxglove_desktop_live_acceptance", "--help"], False),
             ([sys.executable, str(COORDINATOR_PATH), "--help"], True),
         ):
             completed = subprocess.run(
@@ -437,7 +437,7 @@ class _Phase184FoxgloveDesktopLiveAcceptanceTests_validation:
             "module": [
                 sys.executable,
                 "-m",
-                "Scripts.smoke.terun.phase184_foxglove_desktop_live_acceptance",
+                "Scripts.smoke.terun.foxglove_desktop_live_acceptance",
             ],
             "facade": [sys.executable, str(COORDINATOR_PATH)],
         }

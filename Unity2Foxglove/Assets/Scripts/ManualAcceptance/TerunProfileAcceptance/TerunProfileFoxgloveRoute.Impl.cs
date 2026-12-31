@@ -22,7 +22,7 @@ namespace Unity2Foxglove.ManualAcceptance
     using Terun.Samples;
 
     [DisallowMultipleComponent]
-    public sealed partial class Phase184FoxgloveProfileRoute : Phase184AcceptanceRoute
+    public sealed partial class TerunProfileFoxgloveRoute : TerunProfileAcceptanceRoute
     {
         public const string InheritedTopic = "/terun/phase184/profile/default";
         public const string JsonTopic = "/terun/phase184/profile/json";
@@ -64,7 +64,7 @@ namespace Unity2Foxglove.ManualAcceptance
         private string _lastTargetEvidence = string.Empty;
 
         protected override string RouteCaseId =>
-            Phase184TerunProfileAcceptance.FoxgloveProfileCase;
+            TerunProfileAcceptance.FoxgloveProfileCase;
 
         private bool AcceptExplicitJson() => _acceptExplicitJson;
 

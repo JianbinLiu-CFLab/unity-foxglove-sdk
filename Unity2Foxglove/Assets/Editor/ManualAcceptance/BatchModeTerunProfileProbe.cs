@@ -19,11 +19,11 @@ using Process = System.Diagnostics.Process;
 
 namespace Unity2Foxglove
 {
-public static class Phase184BatchModeProfileProbe
+public static class BatchModeTerunProfileProbe
 {
     private const string ExecuteMethodName =
-        "Unity2Foxglove.Phase184BatchModeProfileProbe.Run";
-    private const string RunConfigArgument = "-phase184RunConfig";
+        "Unity2Foxglove.BatchModeTerunProfileProbe.Run";
+    private const string RunConfigArgument = "-terunProfileRunConfig";
     private const double StartupAndEvidenceTimeoutSeconds = 900d;
     private const double WorkerResultDrainTimeoutSeconds = 30d;
     private const int MaximumPlayEntryRetries = 3;
@@ -34,7 +34,7 @@ public static class Phase184BatchModeProfileProbe
         "graph-observer",
     };
     private static readonly string SessionPrefix =
-        "Unity2Foxglove.Phase184BatchModeProfileProbe."
+        "Unity2Foxglove.BatchModeTerunProfileProbe."
         + Process.GetCurrentProcess().Id + ".";
 
     private static bool _handlersAttached;
@@ -51,7 +51,7 @@ public static class Phase184BatchModeProfileProbe
     [InitializeOnLoadMethod]
     private static void RegisterFromCommandLine()
     {
-        Phase184ManualProfilePreflight.EnsureRegistered();
+        TerunProfileManualPreflight.EnsureRegistered();
         if (!IsRequestedBatchRun())
             return;
         AttachHandlers();
@@ -82,7 +82,7 @@ public static class Phase184BatchModeProfileProbe
         if (!Application.isBatchMode)
         {
             throw new InvalidOperationException(
-                "Phase184BatchModeProfileProbe only runs in Unity Batch mode.");
+                "BatchModeTerunProfileProbe only runs in Unity Batch mode.");
         }
         AttachHandlers();
         if (SessionState.GetBool(SessionKey("requested"), false))
@@ -155,12 +155,12 @@ public static class Phase184BatchModeProfileProbe
             _token = (string)config["token"] ?? string.Empty;
             PersistRunIdentity();
             EditorSceneManager.OpenScene(
-                Phase184TerunProfileAcceptanceBuilder.AcceptanceSceneAssetPath);
-            Phase184TerunProfileAcceptanceBuilder.ConfigureOpenSceneForRun(config);
+                TerunProfileAcceptanceBuilder.AcceptanceSceneAssetPath);
+            TerunProfileAcceptanceBuilder.ConfigureOpenSceneForRun(config);
             Debug.Log(
                 "PHASE184G_BATCH_SCENE_OPENED case=" + _caseId
                 + " scene="
-                + Phase184TerunProfileAcceptanceBuilder.AcceptanceSceneAssetPath);
+                + TerunProfileAcceptanceBuilder.AcceptanceSceneAssetPath);
             SessionState.SetBool(SessionKey("play-entry-pending"), true);
             EditorApplication.EnterPlaymode();
             EditorApplication.delayCall += RetryCanceledPlayEntry;
@@ -299,7 +299,7 @@ public static class Phase184BatchModeProfileProbe
     {
         var path = ReadCommandLineValue(RunConfigArgument);
         if (string.IsNullOrWhiteSpace(path))
-            throw new InvalidOperationException("Missing -phase184RunConfig.");
+            throw new InvalidOperationException("Missing -terunProfileRunConfig.");
         var info = new FileInfo(Path.GetFullPath(path));
         if (!info.Exists || info.Length <= 0 || info.Length > 1024 * 1024)
             throw new InvalidOperationException("Run config is missing, empty, or oversized.");
@@ -591,7 +591,7 @@ public static class Phase184BatchModeProfileProbe
 
     private static void QuiesceAcceptanceSources()
     {
-        var routes = UnityEngine.Object.FindObjectsByType<Phase184AcceptanceRoute>(
+        var routes = UnityEngine.Object.FindObjectsByType<TerunProfileAcceptanceRoute>(
             FindObjectsInactive.Include,
             FindObjectsSortMode.None);
         var disabled = 0;
@@ -709,17 +709,17 @@ public static class Phase184BatchModeProfileProbe
 /// the user remains the sole owner of interactive Editor and Play Mode.
 /// </summary>
 [InitializeOnLoad]
-internal static class Phase184ManualProfilePreflight
+internal static class TerunProfileManualPreflight
 {
     private const string ManualCaseSessionKey =
-        "Unity2Foxglove.Phase184ManualProfilePreflight.Case";
+        "Unity2Foxglove.TerunProfileManualPreflight.Case";
     private const string ManualTokenSessionKey =
-        "Unity2Foxglove.Phase184ManualProfilePreflight.Token";
+        "Unity2Foxglove.TerunProfileManualPreflight.Token";
     private static bool _registered;
     private static string _manualCase = string.Empty;
     private static string _manualToken = string.Empty;
 
-    static Phase184ManualProfilePreflight()
+    static TerunProfileManualPreflight()
     {
         EnsureRegistered();
     }
@@ -791,7 +791,7 @@ internal static class Phase184ManualProfilePreflight
             _manualToken = (string)config["token"] ?? string.Empty;
             SessionState.SetString(ManualCaseSessionKey, _manualCase);
             SessionState.SetString(ManualTokenSessionKey, _manualToken);
-            Phase184TerunProfileAcceptanceBuilder.ConfigureOpenSceneForRun(config);
+            TerunProfileAcceptanceBuilder.ConfigureOpenSceneForRun(config);
             Debug.Log(
                 "PHASE184G_MANUAL_PROFILE_PREPARED case="
                 + _manualCase

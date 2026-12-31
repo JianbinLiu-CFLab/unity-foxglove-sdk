@@ -80,7 +80,7 @@ def run_acceptance(
             / "Scripts"
             / "smoke"
             / "terun"
-            / "phase184_profile_acceptance.py"
+            / "terun_profile_acceptance.py"
         )
         if active.is_file(base_script) is not True:
             _raise(

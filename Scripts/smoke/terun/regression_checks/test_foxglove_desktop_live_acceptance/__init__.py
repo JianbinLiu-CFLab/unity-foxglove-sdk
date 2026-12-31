@@ -6,7 +6,7 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "test_phase184_foxglove_desktop_live_acceptance.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "test_foxglove_desktop_live_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:
@@ -14,12 +14,13 @@ if str(_PHASE192_PARENT) not in _phase192_sys.path:
 
 from . import foundation as _phase192_section_0
 from . import fake_job_owner as _phase192_section_1
-from . import class_coordinator_harness_support as _phase192_section_2
-from . import class_coordinator_harness_fixtures_and_coordinator_harness_public as _phase192_section_3
-from . import class_phase184_foxglove_desktop_live_acceptance_tests_support as _phase192_section_4
-from . import class_phase184_foxglove_desktop_live_acceptance_tests_fixtures as _phase192_section_5
-from . import class_phase184_foxglove_desktop_live_acceptance_tests_validation as _phase192_section_6
-from . import class_phase184_foxglove_desktop_live_acceptance_tests_runtime_and_phase184_foxglove_desktop_live_acceptance_tests_public as _phase192_section_7
+from . import harness_support as _phase192_section_2
+from . import harness_fixtures as _phase192_section_3
+from . import support as _phase192_section_4
+from . import fixtures as _phase192_section_5
+from . import validation as _phase192_section_6
+from . import runtime as _phase192_section_7
+from . import suite as _phase192_section_8
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,
@@ -30,6 +31,7 @@ _PHASE192_SECTION_MODULES = (
     _phase192_section_5,
     _phase192_section_6,
     _phase192_section_7,
+    _phase192_section_8,
 )
 _PHASE192_EXPORT_NAMES = set()
 for _phase192_section in _PHASE192_SECTION_MODULES:

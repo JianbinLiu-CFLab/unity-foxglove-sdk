@@ -26,7 +26,7 @@ namespace Unity2Foxglove.ManualAcceptance
     using Terun.Samples;
 
     [DisallowMultipleComponent]
-    public sealed partial class Phase184MultiTargetRoute : Phase184AcceptanceRoute
+    public sealed partial class TerunProfileMultiTargetRoute : TerunProfileAcceptanceRoute
     {
         public const string Topic = "/terun/phase184/multi/state";
         private const float WarmupPulseIntervalSeconds = 0.25f;
@@ -36,11 +36,11 @@ namespace Unity2Foxglove.ManualAcceptance
             Topic,
             Mode = TerunFlow.PublishAndSubscribe,
             SubscribeTransportId =
-                Phase184TerunProfileAcceptance.NativeTransportId,
+                TerunProfileAcceptance.NativeTransportId,
             PublishTransportIds = new[]
             {
                 FoxgloveWebSocketTransport.Id,
-                Phase184TerunProfileAcceptance.NativeTransportId,
+                TerunProfileAcceptance.NativeTransportId,
                 Ros2BridgeTransportProvider.ProviderId
             },
             Encoding = TerunEncoding.Protobuf,
@@ -66,7 +66,7 @@ namespace Unity2Foxglove.ManualAcceptance
         private int _bridgeRuntimeFailures;
 
         protected override string RouteCaseId =>
-            Phase184TerunProfileAcceptance.MultiTargetCase;
+            TerunProfileAcceptance.MultiTargetCase;
 
         private void OnEnable()
         {
@@ -95,20 +95,20 @@ namespace Unity2Foxglove.ManualAcceptance
             EmitBridgeRuntimeFailure();
             var allProvidersActive = HasActivePublishTransports(
                 FoxgloveWebSocketTransport.Id,
-                Phase184TerunProfileAcceptance.NativeTransportId,
+                TerunProfileAcceptance.NativeTransportId,
                 Ros2BridgeTransportProvider.ProviderId);
             EmitTargetStatus(allProvidersActive);
             _targetStatus =
                 allProvidersActive ? "Active" : "Waiting";
             if (!_nativeReadyForBridge
                 && HasActivePublishTransport(
-                    Phase184TerunProfileAcceptance.NativeTransportId))
+                    TerunProfileAcceptance.NativeTransportId))
             {
                 _nativeReadyForBridge = true;
                 Emit(
                     "PHASE184G_NATIVE_READY_FOR_BRIDGE",
                     "topic=" + Topic + " target="
-                    + Phase184TerunProfileAcceptance.NativeTransportId);
+                    + TerunProfileAcceptance.NativeTransportId);
             }
             if (!_initialArmed && allProvidersActive)
             {
@@ -200,7 +200,7 @@ namespace Unity2Foxglove.ManualAcceptance
                 "connected=" + stats.Connected
                 + " connecting=" + stats.Connecting
                 + " lastError="
-                + Phase184AcceptanceText.SafeMarker(error));
+                + TerunProfileAcceptanceText.SafeMarker(error));
         }
 
         private void EmitTargetStatus(bool allProvidersActive)
@@ -209,16 +209,16 @@ namespace Unity2Foxglove.ManualAcceptance
                 "status="
                 + (allProvidersActive ? "Active" : "Waiting")
                 + " succeeded="
-                + Phase184AcceptanceText.FormatTransportIds(
+                + TerunProfileAcceptanceText.FormatTransportIds(
                     ActiveProviderIds(
                         FoxgloveWebSocketTransport.Id,
-                        Phase184TerunProfileAcceptance.NativeTransportId,
+                        TerunProfileAcceptance.NativeTransportId,
                         Ros2BridgeTransportProvider.ProviderId))
                 + " failed="
-                + Phase184AcceptanceText.FormatTransportIds(
+                + TerunProfileAcceptanceText.FormatTransportIds(
                     InactiveProviderIds(
                         FoxgloveWebSocketTransport.Id,
-                        Phase184TerunProfileAcceptance.NativeTransportId,
+                        TerunProfileAcceptance.NativeTransportId,
                         Ros2BridgeTransportProvider.ProviderId))
                 + " bridgeRuntimeFailures="
                 + _bridgeRuntimeFailures.ToString(CultureInfo.InvariantCulture);

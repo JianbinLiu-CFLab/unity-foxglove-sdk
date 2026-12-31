@@ -147,7 +147,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f08839578006415a9d94a9ce4ef663a9, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.Phase184StreamRoute
+  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.TerunProfileStreamRoute
   _caseId:
   _status: Inactive
   _emittedMarkers: 0
@@ -209,7 +209,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7f1320889ffd4aae8580cf5507278c6a, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.Phase184DegradedTargetRoute
+  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.TerunProfileDegradedTargetRoute
   _caseId:
   _status: Inactive
   _emittedMarkers: 0
@@ -263,7 +263,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 983acb559504477ebd0c4d69a7d1edbe, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.Phase184FoxgloveProfileRoute
+  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.TerunProfileFoxgloveRoute
   _caseId:
   _status: Inactive
   _emittedMarkers: 0
@@ -317,7 +317,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b14099543264181bef8eb4dd8c743b2, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.Phase184TerunProfileAcceptance
+  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.TerunProfileAcceptance
   _manager: {fileID: 2041068851}
   _foxgloveProfile: {fileID: 877278917}
   _multiTarget: {fileID: 1298538958}
@@ -375,7 +375,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7b052fef51264defb3b5934d0271da7a, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.Phase184MultiTargetRoute
+  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.TerunProfileMultiTargetRoute
   _caseId:
   _status: Inactive
   _emittedMarkers: 0
@@ -428,7 +428,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ae2bf84a4ef244ccb4185841a415279b, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.Phase184QosContractRoute
+  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.TerunProfileQosContractRoute
   _caseId:
   _status: Inactive
   _emittedMarkers: 0

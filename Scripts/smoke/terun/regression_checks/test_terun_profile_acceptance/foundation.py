@@ -4,7 +4,7 @@
 
 """Regression checks for the owned Phase184-G acceptance orchestrator."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_profile_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_terun_profile_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import copy
@@ -21,7 +21,7 @@ import unittest
 from unittest import mock
 from Scripts.validation.source_decomposition.source_layout import load_fresh_module as __load_fresh_module, read_split_source
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-MODULE_PATH = ROOT / "Scripts" / "smoke" / "terun" / "phase184_profile_acceptance.py"
+MODULE_PATH = ROOT / "Scripts" / "smoke" / "terun" / "terun_profile_acceptance.py"
 TEST_ROOT = ROOT / "build" / "phase184" / "test-orchestrator"
 def read_orchestrator_source():
     """Read the facade and exported orchestrator package sections."""
@@ -32,7 +32,7 @@ def load_module():
     """Load the script as a fresh module without running its CLI."""
 
     return __load_fresh_module(
-        "phase184_profile_acceptance_under_test",
+        "terun_profile_acceptance_under_test",
         MODULE_PATH,
     )
 class FakeProcess:

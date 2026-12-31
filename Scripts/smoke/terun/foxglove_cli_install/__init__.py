@@ -6,18 +6,18 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase184_foxglove_cli_install.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "foxglove_cli_install.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:
     _phase192_sys.path.insert(0, str(_PHASE192_PARENT))
 
 from . import cli_identity_contracts as _phase192_section_0
-from . import filesystem_and_executable_lease as _phase192_section_1
-from . import release_download_and_urls as _phase192_section_2
-from . import process_execution_and_dependencies as _phase192_section_3
-from . import backup_and_provenance as _phase192_section_4
-from . import installation_and_entrypoint as _phase192_section_5
+from . import executable_lease as _phase192_section_1
+from . import release_download as _phase192_section_2
+from . import process_runner as _phase192_section_3
+from . import provenance as _phase192_section_4
+from . import installer_cli as _phase192_section_5
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,

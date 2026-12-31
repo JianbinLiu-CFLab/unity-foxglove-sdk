@@ -3,11 +3,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Purpose: Fail-closed typed Terun MessagePack full-duplex acceptance probe.
-# Usage: python Scripts/smoke/websocket/phase185_terun_messagepack_probe.py --url ws://127.0.0.1:8765 --output build/phase185/probe/report.json
+# Usage: python Scripts/smoke/websocket/terun_messagepack_probe.py --url ws://127.0.0.1:8765 --output build/phase185/probe/report.json
 
 """Verify the controlled Full Demo typed MessagePack full-duplex contract."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase185_terun_messagepack_probe.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "terun_messagepack_probe.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 try:

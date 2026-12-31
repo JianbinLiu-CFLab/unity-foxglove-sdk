@@ -6,23 +6,24 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "test_phase184_profile_acceptance.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "test_terun_profile_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:
     _phase192_sys.path.insert(0, str(_PHASE192_PARENT))
 
 from . import foundation as _phase192_section_0
-from . import class_phase184_profile_acceptance_orchestrator_tests_support as _phase192_section_1
-from . import class_phase184_profile_acceptance_orchestrator_tests_fixtures as _phase192_section_2
-from . import class_phase184_profile_acceptance_orchestrator_tests_validation as _phase192_section_3
-from . import class_phase184_profile_acceptance_orchestrator_tests_runtime as _phase192_section_4
-from . import class_phase184_profile_acceptance_orchestrator_tests_cleanup as _phase192_section_5
-from . import class_phase184_profile_acceptance_orchestrator_tests_edge_cases as _phase192_section_6
-from . import class_phase184_profile_acceptance_orchestrator_tests_additional as _phase192_section_7
-from . import class_phase184_profile_acceptance_orchestrator_tests_extension_8 as _phase192_section_8
-from . import class_phase184_profile_acceptance_orchestrator_tests_extension_9 as _phase192_section_9
-from . import class_phase184_profile_acceptance_orchestrator_tests_extension_10_and_phase184_profile_acceptance_orchestrator_tests_public as _phase192_section_10
+from . import support as _phase192_section_1
+from . import fixtures as _phase192_section_2
+from . import validation as _phase192_section_3
+from . import runtime as _phase192_section_4
+from . import cleanup as _phase192_section_5
+from . import manual_rescue_health_tests as _phase192_section_6
+from . import multi_target_cache_tests as _phase192_section_7
+from . import foxglove_handshake_tests as _phase192_section_8
+from . import bridge_qos_protocol_tests as _phase192_section_9
+from . import evidence_summary_tests as _phase192_section_10
+from . import suite as _phase192_section_11
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,
@@ -36,6 +37,7 @@ _PHASE192_SECTION_MODULES = (
     _phase192_section_8,
     _phase192_section_9,
     _phase192_section_10,
+    _phase192_section_11,
 )
 _PHASE192_EXPORT_NAMES = set()
 for _phase192_section in _PHASE192_SECTION_MODULES:

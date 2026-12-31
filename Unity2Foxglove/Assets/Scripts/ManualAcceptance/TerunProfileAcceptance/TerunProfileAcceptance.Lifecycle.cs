@@ -21,7 +21,7 @@ namespace Unity2Foxglove.ManualAcceptance
 {
     using Terun.Samples;
 
-    public sealed partial class Phase184TerunProfileAcceptance
+    public sealed partial class TerunProfileAcceptance
     {
         private void Awake()
         {
@@ -62,7 +62,7 @@ namespace Unity2Foxglove.ManualAcceptance
             Emit(
                 "PHASE184G_CONTEXT_READY",
                 "case=" + context.CaseId
-                + " token=" + Phase184AcceptanceText.SafeMarker(context.Token)
+                + " token=" + TerunProfileAcceptanceText.SafeMarker(context.Token)
                 + " tokenDigest=" + context.TokenDigestPrefix);
         }
 
@@ -77,7 +77,7 @@ namespace Unity2Foxglove.ManualAcceptance
 
             CaptureTransportClientEvidence();
             _effectivePublishProfile =
-                Phase184AcceptanceText.FormatTransportIds(
+                TerunProfileAcceptanceText.FormatTransportIds(
                     _manager.ActiveTerunPublishSessionPolicy
                         .PublishTransportIds)
                 + " / "
@@ -171,15 +171,15 @@ namespace Unity2Foxglove.ManualAcceptance
             Emit(
                 "PHASE184G_PROFILE_EVIDENCE",
                 "case=" + _selectedCase
-                + " token=" + Phase184AcceptanceText.SafeMarker(_runToken)
+                + " token=" + TerunProfileAcceptanceText.SafeMarker(_runToken)
                 + " source="
                 + (hasSubscribe
-                    ? Phase184AcceptanceText.FormatTransportIds(
+                    ? TerunProfileAcceptanceText.FormatTransportIds(
                         subscribeTransportIds)
                     : "None")
                 + " targets="
                 + (hasPublish
-                    ? Phase184AcceptanceText.FormatTransportIds(
+                    ? TerunProfileAcceptanceText.FormatTransportIds(
                         publishTransportIds)
                     : "None")
                 + " publishEncoding="
@@ -234,13 +234,13 @@ namespace Unity2Foxglove.ManualAcceptance
             SetRouteActive(_stream, false);
         }
 
-        private static void SetRouteActive(Phase184AcceptanceRoute route, bool active)
+        private static void SetRouteActive(TerunProfileAcceptanceRoute route, bool active)
         {
             if (route != null && route.gameObject.activeSelf != active)
                 route.gameObject.SetActive(active);
         }
 
-        private Phase184AcceptanceRoute SelectRoute(string caseId)
+        private TerunProfileAcceptanceRoute SelectRoute(string caseId)
         {
             switch (caseId)
             {
@@ -309,7 +309,7 @@ namespace Unity2Foxglove.ManualAcceptance
         private void CaptureProfiles()
         {
             _requestedPublishProfile =
-                Phase184AcceptanceText.FormatTransportIds(
+                TerunProfileAcceptanceText.FormatTransportIds(
                     _manager.ConfiguredTerunPublishTransportIds)
                 + " / "
                 + _manager.DefaultTerunPublishEncoding;
@@ -352,13 +352,13 @@ namespace Unity2Foxglove.ManualAcceptance
                 _transportClientMarkerState.Observe(active, accepted);
             switch (decision.Kind)
             {
-                case Phase184TransportClientMarkerKind.Normal:
+                case TerunProfileClientMarkerKind.Normal:
                     EmitTransportClientEvidence(
                         "PHASE184H_TRANSPORT_CLIENTS",
                         decision.ActiveClientCount,
                         decision.TotalAcceptedClients);
                     break;
-                case Phase184TransportClientMarkerKind.Overflow:
+                case TerunProfileClientMarkerKind.Overflow:
                     EmitTransportClientEvidence(
                         "PHASE184H_TRANSPORT_CLIENTS_OVERFLOW",
                         decision.ActiveClientCount,
@@ -375,7 +375,7 @@ namespace Unity2Foxglove.ManualAcceptance
             Emit(
                 marker,
                 "case=" + _selectedCase
-                + " token=" + Phase184AcceptanceText.SafeMarker(_runToken)
+                + " token=" + TerunProfileAcceptanceText.SafeMarker(_runToken)
                 + " active=" + active
                 + " accepted=" + accepted);
         }

@@ -20,20 +20,20 @@ namespace Unity2Foxglove.ManualAcceptance
 {
     using Terun.Samples;
 
-    public sealed partial class Phase184TerunProfileAcceptance
+    public sealed partial class TerunProfileAcceptance
     {
         private void FailContext(string reason)
         {
             _contextValidated = false;
-            _status = Phase184AcceptanceText.Bound(reason, MaximumStatusCharacters);
+            _status = TerunProfileAcceptanceText.Bound(reason, MaximumStatusCharacters);
             Debug.LogError(
                 "PHASE184G_CONTEXT_FAIL reason="
-                + Phase184AcceptanceText.SafeMarker(_status),
+                + TerunProfileAcceptanceText.SafeMarker(_status),
                 this);
         }
 
         private static bool TryLoadContext(
-            out Phase184AcceptanceRunContext context,
+            out TerunProfileRunContext context,
             out string error)
         {
             context = default;
@@ -48,7 +48,7 @@ namespace Unity2Foxglove.ManualAcceptance
                 var pointerToken = string.Empty;
                 if (isBatchContext && string.IsNullOrWhiteSpace(configPath))
                 {
-                    error = Phase184ContextDiagnostic.Format(
+                    error = TerunProfileContextDiagnostic.Format(
                         "The Batch Phase184 run config argument is missing or blank.",
                         isManual: false);
                     return false;
@@ -61,7 +61,7 @@ namespace Unity2Foxglove.ManualAcceptance
                         ?? string.Empty)?.FullName;
                     if (string.IsNullOrWhiteSpace(repository))
                     {
-                        error = Phase184ContextDiagnostic.Format(
+                        error = TerunProfileContextDiagnostic.Format(
                             "Could not resolve the repository root for manual-active.json.",
                             isManual: !isBatchContext);
                         return false;
@@ -77,7 +77,7 @@ namespace Unity2Foxglove.ManualAcceptance
                             out pointerToken,
                             out error))
                     {
-                        error = Phase184ContextDiagnostic.Format(
+                        error = TerunProfileContextDiagnostic.Format(
                             error,
                             isManual: !isBatchContext);
                         return false;
@@ -88,7 +88,7 @@ namespace Unity2Foxglove.ManualAcceptance
                 var info = new FileInfo(fullPath);
                 if (!info.Exists || info.Length <= 0 || info.Length > MaximumConfigBytes)
                 {
-                    error = Phase184ContextDiagnostic.Format(
+                    error = TerunProfileContextDiagnostic.Format(
                         "The Phase184 run config is missing, empty, or oversized.",
                         isManual: !isBatchContext);
                     return false;
@@ -101,7 +101,7 @@ namespace Unity2Foxglove.ManualAcceptance
                 var windows = json["observationWindows"] as JObject;
                 var negativeSeconds = (int?)windows?["negativeSeconds"] ?? 3;
                 if (!IsKnownCase(caseId)
-                    || !Phase184AcceptanceText.IsSafeToken(token)
+                    || !TerunProfileAcceptanceText.IsSafeToken(token)
                     || (!string.IsNullOrEmpty(pointerToken)
                         && !string.Equals(token, pointerToken, StringComparison.Ordinal))
                     || (isBatchContext && executionMode != "batch")
@@ -109,13 +109,13 @@ namespace Unity2Foxglove.ManualAcceptance
                     || negativeSeconds < 1
                     || negativeSeconds > 30)
                 {
-                    error = Phase184ContextDiagnostic.Format(
+                    error = TerunProfileContextDiagnostic.Format(
                         "The Phase184 run config has an invalid case, token, mode, or window.",
                         isManual: !isBatchContext);
                     return false;
                 }
 
-                context = new Phase184AcceptanceRunContext(
+                context = new TerunProfileRunContext(
                     caseId,
                     token,
                     Math.Max(1, negativeSeconds));
@@ -128,7 +128,7 @@ namespace Unity2Foxglove.ManualAcceptance
                 || exception is ArgumentException
                 || exception is InvalidOperationException)
             {
-                error = Phase184ContextDiagnostic.Format(
+                error = TerunProfileContextDiagnostic.Format(
                     exception.GetType().Name + ": " + exception.Message,
                     isManual: !isBatchContext);
                 return false;
@@ -158,7 +158,7 @@ namespace Unity2Foxglove.ManualAcceptance
             var helperPid = (int?)pointer["helperPid"] ?? 0;
             var helperCreated = (double?)pointer["helperCreationUnixSeconds"] ?? 0d;
             var expires = (string)pointer["expiresUtc"] ?? string.Empty;
-            if (!Phase184AcceptanceText.IsSafeToken(pointerToken)
+            if (!TerunProfileAcceptanceText.IsSafeToken(pointerToken)
                 || helperPid <= 0
                 || helperCreated <= 0d
                 || !DateTimeOffset.TryParse(

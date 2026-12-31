@@ -35,9 +35,9 @@ import time
 from collections.abc import Mapping, Sequence
 
 try:
-    from Scripts.smoke.terun import phase184_profile_acceptance as process_support
+    from Scripts.smoke.terun import terun_profile_acceptance as process_support
 except ImportError:  # Direct script execution from outside the repository root.
-    import phase184_profile_acceptance as process_support
+    import terun_profile_acceptance as process_support
 
 
 INTERFACE_TYPE = (

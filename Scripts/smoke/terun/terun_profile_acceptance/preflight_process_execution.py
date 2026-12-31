@@ -1,6 +1,6 @@
 from __future__ import annotations
 from .preflight_process_setup import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase184_profile_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "terun_profile_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 
@@ -161,7 +161,7 @@ def _ensure_acceptance_scene(
         / "Assets"
         / "Scenes"
         / "ManualAcceptance"
-        / "Phase184TerunProfileAcceptance.unity"
+        / "TerunProfileAcceptance.unity"
     )
     command = [
         str(editor),
@@ -171,7 +171,7 @@ def _ensure_acceptance_scene(
         "-projectPath",
         str(pathlib.Path(repository) / "Unity2Foxglove"),
         "-executeMethod",
-        "Unity2Foxglove.Phase184TerunProfileAcceptanceBuilder.CreateOrRefreshAcceptanceScene",
+        "Unity2Foxglove.TerunProfileAcceptanceBuilder.CreateOrRefreshAcceptanceScene",
         "-logFile",
         str(output / "scene-builder.log"),
     ]

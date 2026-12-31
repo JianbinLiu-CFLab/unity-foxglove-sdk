@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .class_phase184_profile_acceptance_orchestrator_tests_support import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_profile_acceptance.py"
+from .support import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_terun_profile_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 class _Phase184ProfileAcceptanceOrchestratorTests_fixtures:
@@ -92,10 +92,10 @@ class _Phase184ProfileAcceptanceOrchestratorTests_fixtures:
         self.assertIn("-batchmode", unity)
         self.assertIn("-nographics", unity)
         self.assertEqual(
-            "Unity2Foxglove.Phase184BatchModeProfileProbe.Run",
+            "Unity2Foxglove.BatchModeTerunProfileProbe.Run",
             unity[unity.index("-executeMethod") + 1],
         )
-        self.assertEqual(str(config), unity[unity.index("-phase184RunConfig") + 1])
+        self.assertEqual(str(config), unity[unity.index("-terunProfileRunConfig") + 1])
         self.assertNotIn("cmd.exe", " ".join(unity).lower())
 
         worker = module.build_worker_command(

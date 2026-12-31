@@ -35,10 +35,10 @@ REPOSITORY_ROOT = SCRIPT_PATH.parents[4]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
-from Scripts.smoke.terun import phase184_foxglove_cli_install as cli_install
-from Scripts.smoke.terun import phase184_foxglove_desktop_live_protocol as protocol
-from Scripts.smoke.terun import phase184_profile_acceptance_protocol as base_protocol
-from Scripts.smoke.terun import phase184_windows_job_owner as job_owner
+from Scripts.smoke.terun import foxglove_cli_install as cli_install
+from Scripts.smoke.terun import foxglove_desktop_live_protocol as protocol
+from Scripts.smoke.terun import terun_profile_acceptance_protocol as base_protocol
+from Scripts.smoke.terun import windows_job_owner as job_owner
 
 
 BASE_CASE = "foxglove-profile"

@@ -33,8 +33,8 @@ namespace Unity2Foxglove.ManualAcceptance
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-32000)]
     [AddComponentMenu("Foxglove/Manual Acceptance/Phase184 Profile Acceptance")]
-    /// <remarks>Phase192 source sections: Phase184TerunProfileAcceptance.Lifecycle.cs, Phase184TerunProfileAcceptance.Context.cs, Phase184TransportClientMarkerState.cs, Phase184AcceptanceRoute.cs, Phase184FoxgloveProfileRoute.Implementation.cs, Phase184MultiTargetRoute.Implementation.cs, Phase184DegradedTargetRoute.Implementation.cs, Phase184QosContractRoute.Implementation.cs, Phase184StreamRoute.Implementation.cs, Phase184AcceptanceText.cs</remarks>
-    public sealed partial class Phase184TerunProfileAcceptance : MonoBehaviour
+    /// <remarks>Phase192 source sections: TerunProfileAcceptance.Lifecycle.cs, TerunProfileAcceptance.Context.cs, TerunProfileClientMarkerState.cs, TerunProfileAcceptanceRoute.cs, TerunProfileFoxgloveRoute.Impl.cs, TerunProfileMultiTargetRoute.Impl.cs, TerunProfileDegradedTargetRoute.Impl.cs, TerunProfileQosContractRoute.Impl.cs, TerunProfileStreamRoute.Impl.cs, TerunProfileAcceptanceText.cs</remarks>
+    public sealed partial class TerunProfileAcceptance : MonoBehaviour
     {
         public const string FoxgloveProfileCase = "foxglove-profile";
         public const string MultiTargetCase = "multi-target";
@@ -47,7 +47,7 @@ namespace Unity2Foxglove.ManualAcceptance
         private const int MaximumConfigBytes = 1024 * 1024;
         private const int MaximumTransportClientMarkerCount = 8;
         private const float TransportClientSampleIntervalSeconds = 0.05f;
-        private const string BatchConfigArgument = "-phase184RunConfig";
+        private const string BatchConfigArgument = "-terunProfileRunConfig";
         private const string ManualPointerRelativePath =
             "build/phase184/acceptance/manual-active.json";
 
@@ -55,11 +55,11 @@ namespace Unity2Foxglove.ManualAcceptance
         [SerializeField] private FoxgloveManager _manager;
 
         [Header("Case-isolated Routes")]
-        [SerializeField] private Phase184FoxgloveProfileRoute _foxgloveProfile;
-        [SerializeField] private Phase184MultiTargetRoute _multiTarget;
-        [SerializeField] private Phase184DegradedTargetRoute _degradedTarget;
-        [SerializeField] private Phase184QosContractRoute _qosContract;
-        [SerializeField] private Phase184StreamRoute _stream;
+        [SerializeField] private TerunProfileFoxgloveRoute _foxgloveProfile;
+        [SerializeField] private TerunProfileMultiTargetRoute _multiTarget;
+        [SerializeField] private TerunProfileDegradedTargetRoute _degradedTarget;
+        [SerializeField] private TerunProfileQosContractRoute _qosContract;
+        [SerializeField] private TerunProfileStreamRoute _stream;
 
         [Header("Read-only Run Evidence")]
         [SerializeField] private string _selectedCase = string.Empty;
@@ -72,11 +72,11 @@ namespace Unity2Foxglove.ManualAcceptance
         [SerializeField] private bool _contextValidated;
 
         [NonSerialized] private string _runToken = string.Empty;
-        private Phase184AcceptanceRoute _activeRoute;
+        private TerunProfileAcceptanceRoute _activeRoute;
         private bool _profileEvidenceEmitted;
-        private readonly Phase184TransportClientMarkerState
+        private readonly TerunProfileClientMarkerState
             _transportClientMarkerState =
-                new Phase184TransportClientMarkerState(
+                new TerunProfileClientMarkerState(
                     MaximumTransportClientMarkerCount);
         private float _nextTransportClientSampleAt;
 

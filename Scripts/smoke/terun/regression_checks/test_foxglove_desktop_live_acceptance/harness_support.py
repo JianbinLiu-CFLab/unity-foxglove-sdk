@@ -1,6 +1,6 @@
 from __future__ import annotations
 from .fake_job_owner import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase184_foxglove_desktop_live_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_foxglove_desktop_live_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 class _CoordinatorHarness_support:
@@ -83,7 +83,7 @@ class _CoordinatorHarness_support:
             b"{}",
         )
         self._write_file(
-            "Scripts/smoke/terun/phase184_profile_acceptance.py",
+            "Scripts/smoke/terun/terun_profile_acceptance.py",
             b"# fake base runner\n",
         )
     def args(self) -> argparse.Namespace:
