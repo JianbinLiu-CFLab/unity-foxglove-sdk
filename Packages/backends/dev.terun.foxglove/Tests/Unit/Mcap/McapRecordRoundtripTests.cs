@@ -302,10 +302,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
         private sealed class Phase10FakeTransport : IFoxgloveTransport
         {
             public bool IsRunning => true;
-            public event Action<uint> OnClientConnected;
-            public event Action<uint> OnClientDisconnected;
-            public event Action<uint, string> OnTextReceived;
-            public event Action<uint, byte[]> OnBinaryReceived;
+            public event Action<uint> OnClientConnected { add { } remove { } }
+            public event Action<uint> OnClientDisconnected { add { } remove { } }
+            public event Action<uint, string> OnTextReceived { add { } remove { } }
+            public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
             public void Start(string h, int p) { }
             public void Stop() { }
             public void Dispose() { }

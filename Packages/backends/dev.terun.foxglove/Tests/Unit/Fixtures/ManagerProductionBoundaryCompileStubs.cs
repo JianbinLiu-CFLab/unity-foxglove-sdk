@@ -569,9 +569,11 @@ namespace Unity.FoxgloveSDK.Components
             new SystemClock(),
             new DefaultSchemaRegistry());
 
+#pragma warning disable CS0067 // Compile stub events vary by compile surface.
         internal event Action<string, byte[]> OnReplayMessage;
         internal event Action<ReplayMessageContext> OnReplayMessageContext;
         internal event Action<ReplayBatchContext> OnReplayBatchCompleted;
+#pragma warning restore CS0067
         internal ISchemaRegistry Schemas => _runtime.Schemas;
         internal FoxgloveSession Session => _runtime.Session;
         internal FoxgloveSession CleanupSession => _runtime.CleanupSession;
@@ -640,9 +642,11 @@ namespace Unity.FoxgloveSDK.Components
     {
         public bool IsRunning { get; private set; }
         public event Action<uint> OnClientConnected;
+#pragma warning disable CS0067 // Compile stub events vary by compile surface.
         public event Action<uint> OnClientDisconnected;
         public event Action<uint, string> OnTextReceived;
         public event Action<uint, byte[]> OnBinaryReceived;
+#pragma warning restore CS0067
         public void Start(string host, int port) => IsRunning = true;
         public void Stop() => IsRunning = false;
         public void BroadcastText(string json) { }

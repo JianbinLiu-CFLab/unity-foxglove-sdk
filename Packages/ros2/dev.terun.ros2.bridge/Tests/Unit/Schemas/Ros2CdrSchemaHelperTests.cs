@@ -796,9 +796,9 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
         private sealed class CapturingTransport : IFoxgloveTransport
         {
             public event Action<uint> OnClientConnected;
-            public event Action<uint> OnClientDisconnected;
+            public event Action<uint> OnClientDisconnected { add { } remove { } }
             public event Action<uint, string> OnTextReceived;
-            public event Action<uint, byte[]> OnBinaryReceived;
+            public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
             public bool IsRunning { get; private set; }
             public string LastSentText;
             public string LastBroadcastText;

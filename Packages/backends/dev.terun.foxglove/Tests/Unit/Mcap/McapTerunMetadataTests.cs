@@ -338,9 +338,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                     public string LastBroadcastText { get; private set; }
                     public byte[] LastSentBinary { get; private set; }
                     public event Action<uint> OnClientConnected;
-                    public event Action<uint> OnClientDisconnected;
+                    public event Action<uint> OnClientDisconnected { add { } remove { } }
                     public event Action<uint, string> OnTextReceived;
-                    public event Action<uint, byte[]> OnBinaryReceived;
+                    public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
                     public void Start(string host, int port) { }
                     public void Stop() { }
                     public void Dispose() { }

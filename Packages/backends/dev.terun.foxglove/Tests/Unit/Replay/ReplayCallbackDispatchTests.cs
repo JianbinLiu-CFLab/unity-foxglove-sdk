@@ -545,10 +545,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
         private sealed class NoopTransport : IFoxgloveTransport, IReplayResettableFoxgloveTransport, IClientDataQueueResettableFoxgloveTransport, IFoxgloveTransportStatsProvider
                 {
                     public bool IsRunning { get; private set; }
-                    public event Action<uint> OnClientConnected;
-                    public event Action<uint> OnClientDisconnected;
-                    public event Action<uint, string> OnTextReceived;
-                    public event Action<uint, byte[]> OnBinaryReceived;
+                    public event Action<uint> OnClientConnected { add { } remove { } }
+                    public event Action<uint> OnClientDisconnected { add { } remove { } }
+                    public event Action<uint, string> OnTextReceived { add { } remove { } }
+                    public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
                     public void Start(string host, int port) => IsRunning = true;
                     public void Stop() => IsRunning = false;
                     public void Dispose() => Stop();

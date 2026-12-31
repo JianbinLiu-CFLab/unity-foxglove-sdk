@@ -448,10 +448,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
         private sealed class Phase36FakeTransport : IFoxgloveTransport
         {
             public bool IsRunning => true;
-            public event System.Action<uint> OnClientConnected;
-            public event System.Action<uint> OnClientDisconnected;
-            public event System.Action<uint, string> OnTextReceived;
-            public event System.Action<uint, byte[]> OnBinaryReceived;
+            public event System.Action<uint> OnClientConnected { add { } remove { } }
+            public event System.Action<uint> OnClientDisconnected { add { } remove { } }
+            public event System.Action<uint, string> OnTextReceived { add { } remove { } }
+            public event System.Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
             public void Start(string host, int port) { }
             public void Stop() { }
             public void SendText(uint clientId, string json) { }

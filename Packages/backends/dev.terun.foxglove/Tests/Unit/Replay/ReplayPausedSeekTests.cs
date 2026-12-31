@@ -208,7 +208,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                     public int ControlBroadcastBinaryCount { get; private set; }
                     public bool IsRunning { get; private set; }
                     public event Action<uint> OnClientConnected;
-                    public event Action<uint> OnClientDisconnected;
+                    public event Action<uint> OnClientDisconnected { add { } remove { } }
                     public event Action<uint, string> OnTextReceived;
                     public event Action<uint, byte[]> OnBinaryReceived;
 

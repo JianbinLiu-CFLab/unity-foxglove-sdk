@@ -333,10 +333,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         {
             public readonly List<(uint ClientId, string Message)> TextMessages = new();
             public bool IsRunning { get; private set; }
-            public event Action<uint> OnClientConnected;
-            public event Action<uint> OnClientDisconnected;
-            public event Action<uint, string> OnTextReceived;
-            public event Action<uint, byte[]> OnBinaryReceived;
+            public event Action<uint> OnClientConnected { add { } remove { } }
+            public event Action<uint> OnClientDisconnected { add { } remove { } }
+            public event Action<uint, string> OnTextReceived { add { } remove { } }
+            public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
             public void Start(string host, int port) => IsRunning = true;
             public void Stop() => IsRunning = false;
             public void SendText(uint clientId, string message) => TextMessages.Add((clientId, message));
@@ -349,10 +349,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         private sealed class FailingStartTransport : IFoxgloveTransport
         {
             public bool IsRunning => false;
-            public event Action<uint> OnClientConnected;
-            public event Action<uint> OnClientDisconnected;
-            public event Action<uint, string> OnTextReceived;
-            public event Action<uint, byte[]> OnBinaryReceived;
+            public event Action<uint> OnClientConnected { add { } remove { } }
+            public event Action<uint> OnClientDisconnected { add { } remove { } }
+            public event Action<uint, string> OnTextReceived { add { } remove { } }
+            public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
             public void Start(string host, int port) => throw new InvalidOperationException("transport-start-failed");
             public void Stop() { }
             public void SendText(uint clientId, string message) { }

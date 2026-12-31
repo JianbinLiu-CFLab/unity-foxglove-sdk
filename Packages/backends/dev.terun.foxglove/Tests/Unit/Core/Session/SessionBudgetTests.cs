@@ -494,7 +494,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             public readonly List<(uint ClientId, byte[] Data)> DataBinary = new();
             public bool IsRunning { get; private set; }
             public event Action<uint> OnClientConnected;
-            public event Action<uint> OnClientDisconnected;
+            public event Action<uint> OnClientDisconnected { add { } remove { } }
             public event Action<uint, string> OnTextReceived;
             public event Action<uint, byte[]> OnBinaryReceived;
 
@@ -517,10 +517,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             public bool ThrowOnSendText;
             public int SendTextThrowCount;
             public bool IsRunning { get; private set; }
-            public event Action<uint> OnClientConnected;
-            public event Action<uint> OnClientDisconnected;
+            public event Action<uint> OnClientConnected { add { } remove { } }
+            public event Action<uint> OnClientDisconnected { add { } remove { } }
             public event Action<uint, string> OnTextReceived;
-            public event Action<uint, byte[]> OnBinaryReceived;
+            public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
 
             public void Start(string host, int port) => IsRunning = true;
             public void Stop() => IsRunning = false;
@@ -609,7 +609,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             public int ClearDataQueuesCount { get; private set; }
             public List<uint> ClearDataQueueClientIds { get; } = new List<uint>();
             public event Action<uint> OnClientConnected;
-            public event Action<uint> OnClientDisconnected;
+            public event Action<uint> OnClientDisconnected { add { } remove { } }
             public event Action<uint, string> OnTextReceived;
             public event Action<uint, byte[]> OnBinaryReceived;
 
