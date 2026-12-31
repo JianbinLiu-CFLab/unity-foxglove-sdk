@@ -12,14 +12,14 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
     /// <summary>
     /// Verifies structural contracts for FoxgloveManager server partials and decomposed
     /// recording, replay, and statistics runtime state containers.
     /// </summary>
     [Trait("Domain", "Manager")]
-    public sealed class ManagerStateDecompositionContractsTests
+    public sealed class ManagerStateContractsTests
     {
         /// <summary>
         /// Verifies server lifecycle, remote MCAP, replay cursor, and secrets partials keep

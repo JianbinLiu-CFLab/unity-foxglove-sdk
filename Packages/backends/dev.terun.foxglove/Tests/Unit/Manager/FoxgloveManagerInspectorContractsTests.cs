@@ -11,11 +11,12 @@ using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
-    public sealed class FoxgloveManagerServerAndInspectorContractTests
+    public sealed class FoxgloveManagerInspectorContractsTests
     {
         [Fact]
         public void RemoteMcapRefreshReusesCachedReplayPathAndBearerToken()

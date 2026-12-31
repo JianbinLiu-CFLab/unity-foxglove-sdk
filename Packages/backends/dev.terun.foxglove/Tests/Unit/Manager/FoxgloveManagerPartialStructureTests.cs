@@ -9,11 +9,11 @@ using System.IO;
 using System.Linq;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
     [Trait("Phase", "140I2")]
     [Trait("Domain", "Harness")]
-    public sealed class FoxgloveManagerStructureTests
+    public sealed class FoxgloveManagerPartialStructureTests
     {
         [Fact]
         public void ServiceAndParameterFacadeLivesInFocusedPartial()

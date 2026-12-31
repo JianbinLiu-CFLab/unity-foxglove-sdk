@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using Unity.FoxgloveSDK.Core;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Core
+namespace Unity.FoxgloveSDK.UnitTests.Core
 {
     public sealed class FoxgloveAssetRegistryTests
     {

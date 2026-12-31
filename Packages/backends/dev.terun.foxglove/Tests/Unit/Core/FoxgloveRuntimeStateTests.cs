@@ -18,11 +18,11 @@ using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Core
 {
     [Trait("Phase", "187")]
     [Trait("Domain", "Runtime state")]
-    public sealed partial class RuntimeStateReviewTests
+    public sealed partial class FoxgloveRuntimeStateTests
     {
         [Fact]
         public void ActiveRecorderReceivesCoordinateModeChanges()

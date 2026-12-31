@@ -13,9 +13,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Core
 {
-    public partial class RuntimeHarnessTests
+    public partial class FoxgloveSessionCompositionTests
     {
         private static Task VerifyFoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethodsAsync()
         {

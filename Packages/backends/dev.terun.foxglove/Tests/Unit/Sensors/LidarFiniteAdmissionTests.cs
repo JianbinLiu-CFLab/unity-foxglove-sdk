@@ -11,7 +11,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     [Trait("Phase", "187-R2-G03")]
     [Trait("Domain", "Lidar")]
-    public sealed class G03LidarFiniteAdmissionTests
+    public sealed class LidarFiniteAdmissionTests
     {
         [Theory]
         [InlineData(double.NaN)]

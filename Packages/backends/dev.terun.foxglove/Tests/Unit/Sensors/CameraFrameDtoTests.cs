@@ -5,10 +5,10 @@ using System;
 using Unity.FoxgloveSDK.Schemas.Camera;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     [Trait("Phase", "173-104")]
-    public sealed class Phase173104ReviewTests
+    public sealed class CameraFrameDtoTests
     {
         [Fact]
         public void CameraDtosRejectAmbiguousDimensionsAndExposeBoolEndianness()

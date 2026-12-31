@@ -4,7 +4,7 @@
 using Unity.FoxgloveSDK.Components;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
     [Trait("Phase", "170D")]
     [Trait("Domain", "Manager")]

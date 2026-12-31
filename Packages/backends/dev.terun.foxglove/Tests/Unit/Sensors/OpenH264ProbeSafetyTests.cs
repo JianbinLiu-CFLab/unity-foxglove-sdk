@@ -10,13 +10,14 @@ using System.Linq;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Editor;
+using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     [Trait("Phase", "187")]
     [Trait("Domain", "Editor safety")]
-    public sealed class EditorSafetyReviewTests
+    public sealed class OpenH264ProbeSafetyTests
     {
         [Fact]
         public void TimedOutOpenH264ProbeWaitsForKilledProcessBeforeDrainingPipes()

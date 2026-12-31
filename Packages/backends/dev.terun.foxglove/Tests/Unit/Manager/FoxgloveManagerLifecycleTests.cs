@@ -8,9 +8,9 @@ using System.Collections.Generic;
 using Unity.FoxgloveSDK.Components;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
-    public sealed class FoxgloveManagerLifecycleRegressionTests
+    public sealed class FoxgloveManagerLifecycleTests
     {
         [Fact]
         public void ComponentSessionAdvancesBeforeCaptureAndUsesActiveGeneration()

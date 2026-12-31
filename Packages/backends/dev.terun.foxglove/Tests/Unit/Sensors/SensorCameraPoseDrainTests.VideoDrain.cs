@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
 
 
-public sealed partial class RuntimeReviewFindingTests
+public sealed partial class SensorCameraPoseDrainTests
     {
         [Fact]
         public void VideoDrainUsesAStablePerTickBudget()

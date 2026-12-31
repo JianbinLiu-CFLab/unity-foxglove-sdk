@@ -6,7 +6,7 @@
 
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
     public sealed class TerunEncodingInspectorTests
     {

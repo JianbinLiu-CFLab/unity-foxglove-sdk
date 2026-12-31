@@ -38,7 +38,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 { "(root)", 0 },
             };
 
-        private const int LegacyBatchWordCount = 60;
+        private const int LegacyBatchWordCount = 55;
 
         // Composite conformance vectors executed by name via Scripts/validation/conformance/run_conformance.py.
         private static readonly HashSet<string> AllowedForwardingMethods = new HashSet<string>(StringComparer.Ordinal)

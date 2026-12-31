@@ -9,7 +9,7 @@ using System.IO;
 using Unity.FoxgloveSDK.Editor;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     [Trait("Phase", "81")]
     [Trait("Domain", "OpenH264")]

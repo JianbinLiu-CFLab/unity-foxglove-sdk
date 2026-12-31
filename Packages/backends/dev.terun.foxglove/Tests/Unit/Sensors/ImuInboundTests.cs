@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using Unity2Foxglove.Ros2ForUnity.Native;
 #endif
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Sensors
+namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     public sealed class ImuInboundTests
     {

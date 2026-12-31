@@ -13,7 +13,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
     /// <summary>
     /// Verifies structural contracts for topic contract schemas, ledger types, channel
@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     [Trait("Domain", "ComponentMessagePack")]
     [Trait("Domain", "Harness")]
-    public sealed class ComponentTopicContractIntegrationContractsTests
+    public sealed class ManagerTopicContractIntegrationTests
     {
         /// <summary>
         /// Verifies TopicContractItemSchema JSON fields and scope enum values, service

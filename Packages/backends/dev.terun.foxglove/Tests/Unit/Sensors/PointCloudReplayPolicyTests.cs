@@ -13,7 +13,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     [Trait("Phase", "187-R4-G03")]
     [Trait("Domain", "Sensors")]
-    public sealed class G03PointCloudReplayPolicyTests
+    public sealed class PointCloudReplayPolicyTests
     {
         [Fact]
         public void DracoVirtualLidarAdmissionUsesManagerSuppressionPolicy()

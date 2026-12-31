@@ -18,10 +18,10 @@ using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Core
 {
 
-public sealed partial class RuntimeStateReviewTests
+public sealed partial class FoxgloveRuntimeStateTests
     {
         [Fact]
         public void RuntimeStartRollsBackFactoryConstructorSubscriptions()

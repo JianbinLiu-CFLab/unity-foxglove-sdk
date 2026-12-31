@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     /// </summary>
     [Trait("Phase", "169B")]
     [Trait("Domain", "Sensors")]
-    public sealed class CameraDiagnosticsAndGatingContractsTests
+    public sealed class CameraPipelineDiagnosticsTests
     {
         /// <summary>
         /// Verifies slow-stage and video diagnostics stay gated, threshold-bounded, and emit

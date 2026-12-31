@@ -12,7 +12,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
     /// <summary>
     /// Verifies structural contracts for non-blocking editor executable checks, MCAP replay
@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     [Trait("Phase", "140-22")]
     [Trait("Domain", "Harness")]
-    public sealed class InspectorPublisherHardeningContractsTests
+    public sealed class ManagerPublisherInspectorContractsTests
     {
         /// <summary>
         /// Verifies FoxgloveCameraPublisherEditor runs executable probes asynchronously, guards

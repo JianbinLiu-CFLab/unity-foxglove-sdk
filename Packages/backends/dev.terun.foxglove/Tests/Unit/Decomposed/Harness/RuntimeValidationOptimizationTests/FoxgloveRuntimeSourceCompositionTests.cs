@@ -935,7 +935,7 @@ print('OK')
 
                 foreach (var (path, methodName) in new[]
                 {
-                    ("Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/RuntimeHarnessTests.cs", "FoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethods"),
+                    ("Packages/backends/dev.terun.foxglove/Tests/Unit/Core/FoxgloveSessionCompositionTests.cs", "FoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethods"),
                 })
                 {
                     var standaloneRoot = CSharpSyntaxTree.ParseText(TestSources.Text(path)).GetRoot();

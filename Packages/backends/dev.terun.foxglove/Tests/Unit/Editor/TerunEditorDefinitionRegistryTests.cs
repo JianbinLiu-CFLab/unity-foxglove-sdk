@@ -5,7 +5,7 @@ using System.Linq;
 using Unity.FoxgloveSDK.Editor;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Editor
+namespace Unity.FoxgloveSDK.UnitTests.Editor
 {
     public sealed class TerunEditorDefinitionRegistryTests
     {

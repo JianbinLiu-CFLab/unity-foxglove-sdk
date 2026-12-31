@@ -23,9 +23,9 @@ using Unity.FoxgloveSDK.UnitTests.Harness;
 using UnityEngine;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Manager
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
-    public sealed partial class ManagerProductionBoundaryRegressionTests
+    public sealed partial class ManagerProductionBoundaryTests
     {
         [Fact]
         public void TopicContractDiagnosticsWarnOnceFilterByTopicAndClearThroughManagerHelper()

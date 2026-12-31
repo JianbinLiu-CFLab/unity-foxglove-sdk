@@ -8,10 +8,10 @@ using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Components.Publishing.Session;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
     [Trait("Domain", "ManagerLifecycle")]
-    public sealed class ManagerLifecycleBoundaryRegressionTests
+    public sealed class ManagerComponentSessionTests
     {
         [Fact]
         public void ComponentCaptureResolvesPublisherBeforePublisherEnableLifecycle()

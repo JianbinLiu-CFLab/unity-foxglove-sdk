@@ -8,7 +8,7 @@ using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Manager
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
     public sealed class ClientEventDispatchStateTests
     {

@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Util;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Core
 {
     [Trait("Phase", "187")]
     [Trait("Domain", "Utilities")]

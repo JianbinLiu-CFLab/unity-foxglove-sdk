@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     [Trait("Phase", "173-079")]
     [Trait("Domain", "Runtime")]
-    public sealed partial class RuntimeReviewFindingTests
+    public sealed partial class SensorCameraPoseDrainTests
     {
         [Theory]
         [InlineData(0.0)]

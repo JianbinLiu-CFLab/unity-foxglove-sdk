@@ -11,9 +11,10 @@ using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using Unity.FoxgloveSDK.Editor;
+using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     /// <summary>Runs a test only when the Windows handle fixture is available.</summary>
     public sealed class WindowsSafeFileFactAttribute : FactAttribute

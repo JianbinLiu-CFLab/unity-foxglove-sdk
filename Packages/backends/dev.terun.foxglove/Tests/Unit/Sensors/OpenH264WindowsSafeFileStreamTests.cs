@@ -9,9 +9,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using Unity.FoxgloveSDK.Editor;
+using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     public sealed class OpenH264WindowsSafeFileStreamTests
     {

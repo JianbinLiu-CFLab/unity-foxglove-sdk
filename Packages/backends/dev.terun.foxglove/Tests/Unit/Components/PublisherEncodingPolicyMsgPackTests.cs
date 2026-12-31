@@ -9,7 +9,7 @@ using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Protocol;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Components
 {
     [Trait("Phase", "168")]
     [Trait("Domain", "Publishing")]

@@ -7,11 +7,11 @@
 using System.Threading.Tasks;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Core
 {
     [Trait("Phase", "140-35")]
     [Trait("Domain", "Harness")]
-    public partial class RuntimeHarnessTests
+    public partial class FoxgloveSessionCompositionTests
     {
         [Fact]
         public Task FoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethods()

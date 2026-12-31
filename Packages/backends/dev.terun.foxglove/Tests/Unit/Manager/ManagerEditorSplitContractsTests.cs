@@ -11,11 +11,12 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
-    public sealed class EditorSplitAndValidationRobustnessStructuralContractTests
+    public sealed class ManagerEditorSplitContractsTests
     {
         private const string EditorDir = "Packages/backends/dev.terun.foxglove/Editor/Manager";
 

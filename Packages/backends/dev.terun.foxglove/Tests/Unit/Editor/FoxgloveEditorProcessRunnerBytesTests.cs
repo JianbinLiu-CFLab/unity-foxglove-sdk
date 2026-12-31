@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 using Unity.FoxgloveSDK.Editor;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Editor
 {
     public sealed class FoxgloveEditorProcessRunnerBytesTests
     {

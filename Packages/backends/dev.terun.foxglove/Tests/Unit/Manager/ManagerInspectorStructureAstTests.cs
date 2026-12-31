@@ -13,9 +13,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Architecture
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
-    public sealed class ManagerInspectorStructureAstContractTests
+    public sealed class ManagerInspectorStructureAstTests
     {
         [Fact]
         public void ManagerInspectorOnInspectorGuiOrdersDataTransportMcapTerunServicesAndDiagnostics()

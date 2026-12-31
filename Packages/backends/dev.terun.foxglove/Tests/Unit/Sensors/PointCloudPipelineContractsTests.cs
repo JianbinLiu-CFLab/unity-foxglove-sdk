@@ -9,10 +9,10 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     [Trait("Domain", "Harness")]
-    public sealed class PointCloudPipelineAndRateGateContractsTests
+    public sealed class PointCloudPipelineContractsTests
     {
         private static readonly string PcPipeRepoRoot = PcPipeFindRepoRoot();
 

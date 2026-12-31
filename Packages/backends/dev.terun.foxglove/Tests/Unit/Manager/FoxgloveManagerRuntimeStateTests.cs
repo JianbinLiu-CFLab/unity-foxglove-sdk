@@ -8,11 +8,11 @@ using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
     [Trait("Phase", "170D")]
     [Trait("Domain", "Manager")]
-    public sealed class FoxgloveManagerStateDecompositionTests
+    public sealed class FoxgloveManagerRuntimeStateTests
     {
         [Fact]
         public void RecordingRuntimeStateCanClearAndTakePendingSidecar()

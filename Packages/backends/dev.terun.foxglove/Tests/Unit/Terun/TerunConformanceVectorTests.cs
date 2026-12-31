@@ -100,7 +100,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             new FoxgloveManagerTeardownTests().DisableTeardownRunsEveryMandatoryStepInOrderAndRethrowsFirstFatal();
             new Unity.FoxgloveSDK.UnitTests.Manager.RuntimeStopCleanupContractsTests().RuntimeStopCleanupContractHolds();
-            var runtime = new Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests();
+            var runtime = new Unity.FoxgloveSDK.UnitTests.Core.FoxgloveRuntimeStateTests();
             runtime.RuntimeStartFailureDisposesPartiallyStartedSessionBeforeRethrowing();
             runtime.RuntimeDisposePreservesCleanupAndReleasesTransportAfterStopFailure();
         }

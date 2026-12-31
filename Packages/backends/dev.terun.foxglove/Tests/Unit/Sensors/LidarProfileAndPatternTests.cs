@@ -15,7 +15,7 @@ using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Unity.FoxgloveSDK.Sensors.Lidar;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     /// <summary>
     /// Behavioral coverage for the LiDAR scan pattern and metadata profile loader.

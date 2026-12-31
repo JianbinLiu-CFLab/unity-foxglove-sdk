@@ -13,7 +13,7 @@ using Unity.FoxgloveSDK.Transport;
 using UnityEngine;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Manager
+namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
     public sealed class ClientEventAdmissionStateTests
     {

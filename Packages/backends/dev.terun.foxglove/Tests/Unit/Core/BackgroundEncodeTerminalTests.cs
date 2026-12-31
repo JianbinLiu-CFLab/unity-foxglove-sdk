@@ -12,11 +12,11 @@ using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Util;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Core
 {
     [Trait("Phase", "187-R2-G04")]
     [Trait("Domain", "BackgroundUtilities")]
-    public sealed class G04BackgroundTerminalLifecycleTests
+    public sealed class BackgroundEncodeTerminalTests
     {
         [Fact]
         public async Task DisposeRejectsSubmitThatPassedTheInitialGuard()
