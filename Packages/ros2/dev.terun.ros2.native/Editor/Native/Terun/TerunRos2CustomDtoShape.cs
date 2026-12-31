@@ -12,8 +12,8 @@ namespace Unity.FoxgloveSDK.Editor
 {
     /// <summary>
     /// Identifies the native-contract family without using a type-name heuristic.
-    /// PackagedRos2Message is Phase179's precompiled ros2cs path; CustomDto is
-    /// the Phase181 project-owned interface path.
+    /// PackagedRos2Message is the precompiled ros2cs path; CustomDto is
+    /// the project-owned custom interface path.
     /// </summary>
     public enum TerunRos2ContractKind
     {
@@ -88,7 +88,7 @@ namespace Unity.FoxgloveSDK.Editor
 
     /// <summary>
     /// A deterministic, ROS-free DTO schema. It intentionally does not model
-    /// Phase179's packaged-message or ros2cs implementation details.
+    /// packaged-message or ros2cs implementation details.
     /// </summary>
     public sealed class TerunRos2CustomDtoShape
     {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Shared/FoxgloveSourceEmitter
-// Purpose: Emits direct DTO/custom-ROS2-envelope mapping for Phase181 contracts.
+// Purpose: Emits direct DTO/custom-ROS2-envelope mapping for custom interface contracts.
 
 using System;
 using System.Collections.Generic;
@@ -15,8 +15,8 @@ namespace Unity.FoxgloveSDK.Editor
     /// <summary>
     /// Emits the optional custom-interface half of a generated Terun class.
     /// This is deliberately separate from <see cref="Ros2InputDispatchEmitter"/>:
-    /// Phase179 packaged ROS2 messages keep their byte-for-byte established
-    /// generated path, while Phase181 DTOs use only generated project message
+    /// Packaged ROS2 messages keep their byte-for-byte established
+    /// generated path, while custom DTOs use only generated project message
     /// types behind the additional custom-interface compile symbol.
     /// </summary>
     /// <remarks>Phase192 source sections: Ros2CustomDtoMapperEmitter.Mapping.cs, Ros2CustomDtoMapperEmitter.RosPayload.cs, Ros2CustomDtoMapperEmitter.Equality.cs, Ros2CustomDtoMapperEmitter.Utilities.cs</remarks>

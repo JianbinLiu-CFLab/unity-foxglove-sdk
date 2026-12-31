@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Editor
-// Purpose: Atomically select at most one validated Phase181 custom ROS2 typesupport add-on.
+// Purpose: Atomically select at most one validated custom ROS2 typesupport add-on.
 
 using System;
 using System.Collections.Generic;

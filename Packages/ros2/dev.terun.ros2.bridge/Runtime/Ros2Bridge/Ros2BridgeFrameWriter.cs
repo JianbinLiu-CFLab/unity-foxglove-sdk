@@ -36,7 +36,7 @@ namespace Unity2Foxglove.Ros2Bridge
         internal int TotalWireBytes { get; }
     }
 
-    /// <summary>Encodes <see cref="Ros2BridgeFrame"/> values to the Phase 94 U2R2 wire frame.</summary>
+    /// <summary>Encodes <see cref="Ros2BridgeFrame"/> values to the U2R2 wire frame.</summary>
     public static class Ros2BridgeFrameWriter
     {
         /// <summary>Maximum JSON header size in bytes for one U2R2 frame.</summary>

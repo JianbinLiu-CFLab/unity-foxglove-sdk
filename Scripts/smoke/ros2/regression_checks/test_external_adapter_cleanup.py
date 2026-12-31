@@ -3,7 +3,7 @@
 #
 # Module: Scripts/smoke
 # Purpose: Regression coverage for retryable ROS2 native endpoint cleanup.
-# Usage: python -m unittest Scripts.smoke.ros2.regression_checks.test_i10_native_cleanup
+# Usage: python -m unittest Scripts.smoke.ros2.regression_checks.test_external_adapter_cleanup
 # Inputs: Phase110 ROS2 For Unity context source.
 # Outputs: unittest pass/fail status.
 

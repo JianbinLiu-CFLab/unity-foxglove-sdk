@@ -8,7 +8,7 @@
 namespace Unity2Foxglove.Ros2ForUnity.Native
 {
     /// <summary>
-    /// Kept separate from the packaged-message source seam so Phase179 source
+    /// Kept separate from the packaged-message source seam so packaged-message source
     /// discovery and lifecycle remain byte-for-byte compatible.
     /// </summary>
     public interface ITerunRos2CustomSubscriptionSource

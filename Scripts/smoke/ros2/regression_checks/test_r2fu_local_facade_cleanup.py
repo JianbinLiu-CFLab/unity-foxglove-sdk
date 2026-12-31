@@ -3,7 +3,7 @@
 #
 # Module: Scripts/smoke
 # Purpose: Regression coverage for retryable Phase109 ROS2 cleanup.
-# Usage: python -m unittest Scripts.smoke.ros2.regression_checks.test_i10_phase109_cleanup
+# Usage: python -m unittest Scripts.smoke.ros2.regression_checks.test_r2fu_local_facade_cleanup
 # Inputs: Phase109 ROS2 For Unity context source.
 # Outputs: unittest pass/fail status.
 

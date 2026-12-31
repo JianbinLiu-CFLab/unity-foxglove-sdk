@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/Schemas/Ros2Msg/Generated
-// Purpose: Message-to-CDR-to-bridge publisher wrapper for the Phase 94 spike.
+// Purpose: Message-to-CDR-to-bridge publisher wrapper.
 
 using System;
 using System.Threading;

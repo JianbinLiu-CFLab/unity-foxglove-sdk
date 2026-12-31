@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Ros2ForUnity.Editor/Phase181
-// Purpose: Select one explicit Phase181 runtime/add-on pair in Unity Batch Mode.
+// Module: Ros2ForUnity.Editor/BatchMode
+// Purpose: Select one explicit runtime/add-on pair in Unity Batch Mode.
 
 #if UNITY_EDITOR
 using System;
@@ -15,7 +15,7 @@ using PackageManagerPackageInfo = UnityEditor.PackageManager.PackageInfo;
 namespace Unity2Foxglove.Ros2ForUnity.Editor
 {
     /// <summary>
-    /// Explicit Batch-only runtime selector for the isolated Phase181 Windows
+    /// Explicit Batch-only runtime selector for isolated Windows
     /// acceptance rows. It uses the shared selection lifecycle core and waits
     /// for its Package Manager resolve; it never infers a runtime from the host
     /// environment or initializes ROS2.

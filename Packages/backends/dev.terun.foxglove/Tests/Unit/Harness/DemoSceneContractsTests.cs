@@ -168,7 +168,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         /// <summary>
         /// Verifies Full Demo setup/TestLog lookup guards, scene YAML bindings, manual smoke script
-        /// contracts, and the Workstream G structured closure ledger.
+        /// contracts, and the structured closure ledger.
         /// </summary>
         [Fact]
         public void UnityDemoRuntimeSceneAndLedgerContractsHold()

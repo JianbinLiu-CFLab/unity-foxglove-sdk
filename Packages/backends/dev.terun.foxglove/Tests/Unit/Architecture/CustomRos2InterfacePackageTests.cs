@@ -115,7 +115,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var writerTree = ParseTree(AdapterRoot + "/Editor/Native/Terun/TerunRos2InterfacePackageWriter.cs", R2fuEditorSymbols);
             var writerStrings = CollectStringLiterals(writerTree);
             Assert.Contains("build", writerStrings);
-            Assert.Contains("phase181", writerStrings);
+            Assert.Contains("terun-ros2-interface", writerStrings);
             Assert.Contains("interface-generation", writerStrings);
             Assert.Contains("RestoreBackup", CollectIdentifiers(writerTree));
             Assert.Contains(writerTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),

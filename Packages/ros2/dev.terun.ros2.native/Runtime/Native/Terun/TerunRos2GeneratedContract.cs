@@ -13,7 +13,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 {
     /// <summary>
     /// Declares whether a generated native contract targets one of the
-    /// precompiled ROS2 message assemblies or a locked Phase181 custom
+    /// precompiled ROS2 message assemblies or a locked custom
     /// interface package.  This is intentionally an explicit semantic axis:
     /// callers must never infer it from a type-name convention.
     /// </summary>
@@ -87,8 +87,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         }
 
         /// <summary>
-        /// Full generated-contract constructor for Phase181 custom ROS2
-        /// interfaces.  Existing Phase179 constructors deliberately retain
+        /// Full generated-contract constructor for custom ROS2
+        /// interfaces.  Existing packaged-message constructors deliberately retain
         /// their packaged-message defaults for source and binary compatibility.
         /// </summary>
         public TerunRos2GeneratedContract(

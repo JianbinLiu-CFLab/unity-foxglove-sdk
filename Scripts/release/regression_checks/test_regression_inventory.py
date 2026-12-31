@@ -477,7 +477,7 @@ jobs:
             )
             modules = regression_inventory.discover_ci_modules(root)
             self.assertIn(
-                "Scripts.ros2forunity.interfaces.regression_checks.test_h01_delivery_enum_contract",
+                "Scripts.ros2forunity.interfaces.regression_checks.test_delivery_enum_contract",
                 modules,
             )
 
@@ -515,10 +515,10 @@ jobs:
             "Scripts.smoke.terun.regression_checks.test_phase189_component_messagepack_probe",
             "Scripts.smoke.ros2.regression_checks.test_custom_ros2_interop_script_contracts",
             "Scripts.smoke.ros2.regression_checks.test_gateway_and_governance_script_contracts",
-            "Scripts.smoke.ros2.regression_checks.test_i10_native_cleanup",
-            "Scripts.smoke.ros2.regression_checks.test_i10_phase106_cleanup",
-            "Scripts.smoke.ros2.regression_checks.test_i10_phase109_cleanup",
-            "Scripts.smoke.ros2.regression_checks.test_i10_remaining_cleanup",
+            "Scripts.smoke.ros2.regression_checks.test_external_adapter_cleanup",
+            "Scripts.smoke.ros2.regression_checks.test_r2fu_standalone_acceptance_cleanup",
+            "Scripts.smoke.ros2.regression_checks.test_r2fu_local_facade_cleanup",
+            "Scripts.smoke.ros2.regression_checks.test_rviz_sample_cleanup",
             "Scripts.smoke.ros2.regression_checks.test_launch_phase138l_rviz2",
             "Scripts.smoke.ros2.regression_checks.test_phase138u_followup",
             "Scripts.smoke.ros2.regression_checks.test_pointcloud_qos_and_publish_panel_contracts",
@@ -536,11 +536,11 @@ jobs:
         self.assertEqual(expected, set(portable_lane))
         self.assertEqual({}, regression_inventory.EXPLICIT_EXCLUSIONS)
         self.assertNotIn(
-            "Scripts.ros2forunity.interfaces.regression_checks.test_h04_tool_identity_contract",
+            "Scripts.ros2forunity.interfaces.regression_checks.test_tool_identity_contract",
             linux_lane,
         )
         self.assertIn(
-            "Scripts.ros2forunity.interfaces.regression_checks.test_h04_tool_identity_contract",
+            "Scripts.ros2forunity.interfaces.regression_checks.test_tool_identity_contract",
             windows_lane,
         )
 

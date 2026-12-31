@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit
-// Purpose: Keep Workstream B Editor transaction, cache, cleanup, and platform contracts executable.
+// Purpose: Keep interactive Editor selection transaction, cache, cleanup, and platform contracts executable.
 
 using System;
 using Unity2Foxglove.Ros2ForUnity.Editor;

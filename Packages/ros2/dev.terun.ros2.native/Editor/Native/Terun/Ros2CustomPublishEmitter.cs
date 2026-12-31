@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Shared/FoxgloveSourceEmitter
-// Purpose: Emits closed custom-ROS2 publisher registration for Phase181 DTO contracts.
+// Purpose: Emits closed custom-ROS2 publisher registration for custom DTO contracts.
 
 using System;
 using System.Collections.Generic;

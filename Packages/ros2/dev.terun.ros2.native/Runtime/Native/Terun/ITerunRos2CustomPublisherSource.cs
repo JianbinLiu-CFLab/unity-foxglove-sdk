@@ -7,7 +7,7 @@
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
 namespace Unity2Foxglove.Ros2ForUnity.Native
 {
-    /// <summary>Implemented only by generated Phase181 custom DTO publisher partials.</summary>
+    /// <summary>Implemented only by generated custom DTO publisher partials.</summary>
     public interface ITerunRos2CustomPublisherSource
     {
         int TerunRos2CustomPublisherCount { get; }
