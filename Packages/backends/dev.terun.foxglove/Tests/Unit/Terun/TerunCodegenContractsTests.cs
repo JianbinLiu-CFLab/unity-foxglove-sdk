@@ -294,7 +294,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "SchemaEncoding"));
             Assert.True(HasModifier(encodingField.Modifiers, SyntaxKind.PublicKeyword));
             Assert.True(HasModifier(encodingField.Modifiers, SyntaxKind.ConstKeyword));
-            Assert.True(IsStringLiteral(encodingField.Declaration.Variables.Single().Initializer?.Value, "ros2msg"));
+            Assert.Equal(
+                "Ros2BridgeMessageCodec.SchemaEncoding",
+                encodingField.Declaration.Variables.Single().Initializer?.Value.ToString());
+            var codecSeamRoot = ParseP3DCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/IRos2BridgeMessageCodec.cs");
+            var codecSeamClass = Assert.Single(codecSeamRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Ros2BridgeMessageCodec");
+            var seamEncodingField = Assert.Single(
+                codecSeamClass.Members.OfType<FieldDeclarationSyntax>(),
+                f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "SchemaEncoding"));
+            Assert.Equal(
+                "FoxgloveRos2MsgSchemaCatalog.SchemaEncoding",
+                seamEncodingField.Declaration.Variables.Single().Initializer?.Value.ToString());
+            var catalogRoot = ParseP3DCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/FoxgloveRos2MsgSchemaCatalog.cs");
+            var catalogClass = Assert.Single(catalogRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "FoxgloveRos2MsgSchemaCatalog");
+            var catalogEncodingField = Assert.Single(
+                catalogClass.Members.OfType<FieldDeclarationSyntax>(),
+                f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "SchemaEncoding"));
+            Assert.True(HasModifier(catalogEncodingField.Modifiers, SyntaxKind.PublicKeyword));
+            Assert.True(HasModifier(catalogEncodingField.Modifiers, SyntaxKind.ConstKeyword));
+            Assert.True(IsStringLiteral(catalogEncodingField.Declaration.Variables.Single().Initializer?.Value, "ros2msg"));
             Assert.Single(codecsClass.Members.OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "CreateFactories" && HasModifier(m.Modifiers, SyntaxKind.PublicKeyword) && HasModifier(m.Modifiers, SyntaxKind.StaticKeyword));
 
             var editorRoot = ParseP3DCSharp("Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.cs");

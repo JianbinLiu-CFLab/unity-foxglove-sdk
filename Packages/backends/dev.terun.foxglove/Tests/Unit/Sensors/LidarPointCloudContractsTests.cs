@@ -26,7 +26,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void PointCloudLaserScanAndVirtualLidarNegativeContractsHold()
         {
             var providerTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.cs");
             AssertNoPointCloudPackedDataBuilderBuildCalls(providerTrees);
 
             foreach (var sampleCall in new[]

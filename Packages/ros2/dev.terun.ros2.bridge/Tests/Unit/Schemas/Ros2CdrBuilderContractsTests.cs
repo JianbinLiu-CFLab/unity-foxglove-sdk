@@ -65,7 +65,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
             Assert.Contains(pubDraco.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "_cachedNativeDracoPublishIntervalNs");
 
             var mapping = ParseTree(
-                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Mapping.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.Mapping.cs",
                 "UNITY_5_3_OR_NEWER");
             var serializeCall = mapping.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => i.Expression.ToString() == "Ros2CdrSensorPointCloud2Builder.SerializeOwned");

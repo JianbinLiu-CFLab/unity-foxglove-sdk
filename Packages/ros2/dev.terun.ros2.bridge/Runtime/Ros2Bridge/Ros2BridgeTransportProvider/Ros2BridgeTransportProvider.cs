@@ -26,7 +26,6 @@ namespace Unity2Foxglove.Ros2Bridge
     /// </summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("")]
-    /// <remarks>Phase192 source sections: Mapping.cs, LifecycleAndAccounting.cs, Session.cs, GeneratedSourceRegistration.cs</remarks>
     public sealed partial class Ros2BridgeTransportProvider :
         MonoBehaviour,
         ITerunTransportProvider,

@@ -42,19 +42,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains("contribution.MessageEncoding", routeArgs);
             Assert.Contains("contribution.SchemaEncoding", routeArgs);
 
-            var providerRoot = ParseP3DCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
+            var providerRoot = ParseP3DCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.cs");
             var providerClass = Assert.Single(providerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Ros2BridgeTransportProvider");
             Assert.Contains(providerClass.BaseList.Types, t => t.Type.ToString() == "ITerunOrdinaryPayloadMapper");
             Assert.Contains(providerClass.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "TryMapOrdinary");
             Assert.Contains(providerClass.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "FoxgloveRos2MsgSchemaCatalog.TryGet");
 
-            var mappingRoot = ParseP3DCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Mapping.cs");
+            var mappingRoot = ParseP3DCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.Mapping.cs");
             var tryMapOrdinary = Assert.Single(mappingRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryMapOrdinary");
             Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString().StartsWith("MatchesLogicalType<", StringComparison.Ordinal));
             Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Ros2CdrPayloadValidator.Validate" && i.ArgumentList.Arguments[0].ToString() == "payload");
-            Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Ros2CdrSerializerRegistry.TryGetByClrType");
-            Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Ros2BridgeOrdinaryLogicalSchema.Matches");
-            Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "serializer.Serialize" && i.ArgumentList.Arguments[0].ToString() == "message");
+            Assert.Contains(tryMapOrdinary.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Ros2BridgeMessageCodec.TryEncodeProtobuf");
+            var codecRoot = ParseP3DCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeGeneratedMessageCodec.cs");
+            var tryEncodeProtobuf = Assert.Single(codecRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryEncodeProtobuf");
+            Assert.Contains(tryEncodeProtobuf.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Ros2CdrSerializerRegistry.TryGetByClrType");
+            Assert.Contains(tryEncodeProtobuf.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Ros2BridgeOrdinaryLogicalSchema.Matches");
+            Assert.Contains(tryEncodeProtobuf.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "serializer.Serialize" && i.ArgumentList.Arguments[0].ToString() == "message");
             Assert.Contains(
                 tryMapOrdinary.DescendantNodes().OfType<IsPatternExpressionSyntax>(),
                 p => p.Expression.ToString() == "request.Value"
@@ -117,7 +120,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void BridgeProviderIsolationAndInspectorContracts()
         {
-            var providerRoot = ParseP3DCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
+            var providerRoot = ParseP3DCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.cs");
             var providerClass = Assert.Single(providerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Ros2BridgeTransportProvider");
             foreach (var fieldName in new[] { "_host", "_port", "_queueCapacity" })
             {
@@ -327,7 +330,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void BridgeNeutralityManifestAndDocsContractsHold()
         {
             var providerRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.cs");
             Assert.NotEmpty(providerRoots);
             foreach (var root in providerRoots)
             {

@@ -137,7 +137,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             }
 
             // C# Bridge Provider QoS resolution and owned-frame enqueue (96D-1..4, 96F-1..6).
-            var providerSessionRoot = ParseContractCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Decomposed/Ros2BridgeTransportProvider/Session.cs");
+            var providerSessionRoot = ParseContractCSharp("Packages/ros2/dev.terun.ros2.bridge/Runtime/Ros2Bridge/Ros2BridgeTransportProvider/Ros2BridgeTransportProvider.Session.cs");
             Assert.Contains(providerSessionRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "ResolveQos");
             Assert.Contains(providerSessionRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "PreparePublisher");
             Assert.Contains(providerSessionRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "CreateOwned");

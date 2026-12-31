@@ -169,7 +169,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             }
 
             if (!Directory.Exists(sectionDir))
+            {
+                var facadeDir = Path.GetDirectoryName(fullPath) ?? string.Empty;
+                var stem = Path.GetFileNameWithoutExtension(fullPath);
+                foreach (var sibling in Directory.GetFiles(facadeDir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
+                    .OrderBy(file => file, StringComparer.OrdinalIgnoreCase))
+                {
+                    var siblingRel = Path.GetRelativePath(rootDir, sibling).Replace('\\', '/');
+                    trees.AddRange(ParseSourceAcrossProfiles(File.ReadAllText(sibling), siblingRel, extraProfiles));
+                }
                 return trees;
+            }
 
             var sectionFiles = Directory.GetFiles(sectionDir, "*.cs", SearchOption.TopDirectoryOnly);
             if (marker == null)
