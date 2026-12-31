@@ -177,20 +177,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Assets",
                 "Scripts",
                 "ManualAcceptance",
-                "Decomposed",
                 "TerunProfileAcceptance");
             var expectedSources = new[]
             {
-                "TerunProfileAcceptanceRoute.cs",
-                "TerunProfileAcceptanceText.cs",
-                "TerunProfileDegradedTargetRoute.Impl.cs",
                 "TerunProfileAcceptance.Context.cs",
                 "TerunProfileAcceptance.Lifecycle.cs",
-                "TerunProfileFoxgloveRoute.Impl.cs",
-                "TerunProfileMultiTargetRoute.Impl.cs",
-                "TerunProfileQosContractRoute.Impl.cs",
-                "TerunProfileStreamRoute.Impl.cs",
+                "TerunProfileAcceptance.cs",
+                "TerunProfileAcceptanceRoute.cs",
+                "TerunProfileAcceptanceText.cs",
                 "TerunProfileClientMarkerState.cs",
+                "TerunProfileDegradedTargetRoute.Impl.cs",
+                "TerunProfileDegradedTargetRoute.cs",
+                "TerunProfileFoxgloveRoute.Impl.cs",
+                "TerunProfileFoxgloveRoute.cs",
+                "TerunProfileMultiTargetRoute.Impl.cs",
+                "TerunProfileMultiTargetRoute.cs",
+                "TerunProfileQosContractRoute.Impl.cs",
+                "TerunProfileQosContractRoute.cs",
+                "TerunProfileStreamRoute.Impl.cs",
+                "TerunProfileStreamRoute.cs",
             };
             var actualSources = Directory.GetFiles(sectionDirectory, "*.cs", SearchOption.AllDirectories)
                 .Select(path => Path.GetRelativePath(sectionDirectory, path).Replace('\\', '/'))
@@ -219,7 +224,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(expectedOwnership.Count, sceneOwnership.Select(entry => entry.Guid).Distinct(StringComparer.Ordinal).Count());
             foreach (var (guid, expected) in expectedOwnership)
             {
-                var stubPath = Path.Combine(root, "Unity2Foxglove", "Assets", "Scripts", "ManualAcceptance", expected.Stub);
+                var stubPath = Path.Combine(sectionDirectory, expected.Stub);
                 var metaPath = stubPath + ".meta";
                 Assert.True(File.Exists(stubPath), "Phase184 root stub missing: " + expected.Stub);
                 Assert.True(File.Exists(metaPath), "Phase184 root stub meta missing: " + expected.Stub);
