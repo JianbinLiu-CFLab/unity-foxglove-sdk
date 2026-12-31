@@ -15,14 +15,14 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Phase186
+namespace Unity.FoxgloveSDK.UnitTests.Architecture
 {
 
 
-public sealed partial class RosFreeCoreProductionBoundaryTests
+public sealed partial class RosFreeCoreProductionTests
     {
         [Fact]
-        public void RepositoryScenesExceptProtectedPhase179HaveNoRemovedRosFields()
+        public void RepositoryScenesExceptProtectedAcceptanceHaveNoRemovedRosFields()
         {
             var legacyField = new Regex(
                 @"(?m)^\s+_(?:"

@@ -9,7 +9,7 @@ using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
  public sealed class McapReplayBehaviorTests
  {

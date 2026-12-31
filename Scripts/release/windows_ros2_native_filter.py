@@ -19,7 +19,7 @@ _NATIVE_TEST_GROUPS = (
     ".FoxgloveLogHubTimeSourceTests.",
     ".ImuInboundTests.",
     ".PointCloud2InboundTests.",
-    ".R2fuGuardHelperOptimizationTests.",
+    ".R2fuGuardHelperTests.",
     ".OpenH264SafePairPublisherTests.",
     ".OpenH264WindowsSafeFile",
 )
@@ -30,7 +30,7 @@ _NATIVE_TEST_METHODS = (
     "GeneratedBarePublisherObserverSideChannelCompilesWithoutCaptureSequenceState",
     "Unity.FoxgloveSDK.UnitTests.Terun.TerunInboundTests."
     "FullDuplexRemoteApplyBlocksScheduledHeartbeatUntilLocalMutationButExplicitTriggerBypassesIt",
-    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunMessagePackDuplexTests."
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunMessagePackDuplexTests."
     "RemoteMessagePackApplyDoesNotMirrorButLaterLocalMutationPublishesOnce",
     "Unity.FoxgloveSDK.UnitTests.Terun.TerunProviderDiagnosticTests.LogHubWarnOnceUsesStableFailureIdentity",
 )

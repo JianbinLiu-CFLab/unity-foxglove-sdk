@@ -18,7 +18,7 @@ using Unity.FoxgloveSDK.Schemas.MsgPack;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed class TerunMessagePackDuplexTests
     {

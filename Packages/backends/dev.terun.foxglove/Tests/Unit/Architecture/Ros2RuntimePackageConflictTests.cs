@@ -1,0 +1,137 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness;
+using Xunit;
+
+namespace Unity.FoxgloveSDK.UnitTests.Architecture
+{
+    [Trait("Domain", "Architecture")]
+    public sealed class Ros2RuntimePackageConflictTests
+    {
+        [Fact]
+        public void Ros2RuntimePackagesDeclareSiblingConflictMetadata()
+        {
+            AssertSiblingConflicts(
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/package.json",
+                "dev.terun.ros2.runtime.jazzy.win64",
+                "dev.terun.ros2.runtime.lyrical.win64");
+            AssertSiblingConflicts(
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/package.json",
+                "dev.terun.ros2.runtime.humble.win64",
+                "dev.terun.ros2.runtime.lyrical.win64");
+            AssertSiblingConflicts(
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/package.json",
+                "dev.terun.ros2.runtime.humble.win64",
+                "dev.terun.ros2.runtime.jazzy.win64");
+        }
+
+        [Fact]
+        public void RuntimeIdentityValidationDoesNotHardcodeSiblingConflictCount()
+        {
+            var root = CSharpSyntaxTree.ParseText(
+                TestSources.Text("Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs"),
+                CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_EDITOR")).GetRoot();
+
+            Assert.False(root.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                .Any(b => b.IsKind(SyntaxKind.NotEqualsExpression)
+                    && SyntaxFactory.AreEquivalent(b.Left, SyntaxFactory.ParseExpression("conflicts.Count"))
+                    && SyntaxFactory.AreEquivalent(b.Right, SyntaxFactory.ParseExpression("2"))));
+            Assert.True(root.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                .Any(b => b.IsKind(SyntaxKind.EqualsExpression)
+                    && SyntaxFactory.AreEquivalent(b.Left, SyntaxFactory.ParseExpression("conflicts.Count"))
+                    && SyntaxFactory.AreEquivalent(b.Right, SyntaxFactory.ParseExpression("0"))));
+            Assert.True(root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => c.Expression is MemberAccessExpressionSyntax m
+                    && m.Name.Identifier.ValueText == "Distinct"
+                    && c.ArgumentList.Arguments.Count == 1
+                    && SyntaxFactory.AreEquivalent(
+                        c.ArgumentList.Arguments[0].Expression,
+                        SyntaxFactory.ParseExpression("StringComparer.Ordinal"))));
+        }
+
+        private static void AssertSiblingConflicts(string relativePath, params string[] expected)
+        {
+            using var document = JsonDocument.Parse(TestSources.Text(relativePath));
+            Assert.True(
+                document.RootElement.TryGetProperty("terunConflicts", out var conflicts)
+                    && conflicts.ValueKind == JsonValueKind.Array,
+                "Missing terunConflicts array: " + relativePath);
+            var actual = conflicts.EnumerateArray().Select(item => item.GetString()).ToArray();
+            Assert.Equal(expected, actual);
+        }
+
+        [Fact]
+        public void Ros2RuntimeAssemblyNameIsSharedByDesign()
+        {
+            foreach (var path in new[]
+            {
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.HumbleWin64.asmdef",
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.JazzyWin64.asmdef",
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.LyricalWin64.asmdef"
+            })
+            {
+                using var doc = JsonDocument.Parse(TestSources.Text(path));
+                Assert.True(doc.RootElement.TryGetProperty("name", out var nameProp));
+                Assert.Equal("Unity2Foxglove.Ros2ForUnity.Runtime", nameProp.GetString());
+            }
+
+            foreach (var path in new[]
+            {
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/README.md",
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/README.md",
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/README.md"
+            })
+            {
+                var readme = TestSources.Text(path);
+                Assert.True(HasPhraseOrdinal(readme, "intentionally named `Unity2Foxglove.Ros2ForUnity.Runtime`"));
+                Assert.True(HasPhraseOrdinal(readme, "one-runtime policy and package conflict metadata"));
+            }
+        }
+
+        [Fact]
+        public void TerunGeneratedLinkXmlIsIgnoredAndDemoLinkCopyIsRemoved()
+        {
+            var gitignoreLines = TestSources.Text(".gitignore")
+                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+
+            Assert.True(gitignoreLines.Any(line => string.Equals(line.Trim(), "Unity2Foxglove/Assets/Terun_link.xml", StringComparison.Ordinal)));
+            Assert.False(File.Exists(Path.Combine(FindRepoRoot(), "Unity2Foxglove", "Assets", "link.xml")));
+        }
+
+        private static bool HasPhraseOrdinal(string haystack, string needle)
+        {
+            if (string.IsNullOrEmpty(needle) || haystack.Length < needle.Length)
+                return false;
+            for (var i = 0; i <= haystack.Length - needle.Length; i++)
+            {
+                if (string.Compare(haystack, i, needle, 0, needle.Length, StringComparison.Ordinal) == 0)
+                    return true;
+            }
+            return false;
+        }
+
+        private static string FindRepoRoot()
+        {
+            var dir = new DirectoryInfo(AppContext.BaseDirectory);
+            while (dir != null)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "Unity2Foxglove.sln"))
+                    || Directory.Exists(Path.Combine(dir.FullName, ".git"))
+                    || File.Exists(Path.Combine(dir.FullName, ".git")))
+                    return dir.FullName;
+
+                dir = dir.Parent;
+            }
+
+            throw new DirectoryNotFoundException("Could not locate repository root from " + AppContext.BaseDirectory);
+        }
+    }
+}

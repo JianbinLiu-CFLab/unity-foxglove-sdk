@@ -168,7 +168,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Editor
             }
 
             var guardHelperRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/R2fuGuardHelperTests.cs");
             foreach (var root in guardHelperRoots)
             {
                 var lits = root.DescendantNodes().OfType<LiteralExpressionSyntax>()

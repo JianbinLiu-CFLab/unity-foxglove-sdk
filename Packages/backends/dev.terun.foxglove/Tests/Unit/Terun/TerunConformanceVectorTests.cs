@@ -6,7 +6,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Xunit;
-using Unity.FoxgloveSDK.Tests.Unit.Terun;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using DescriptorEmitterTests = Unity.FoxgloveSDK.UnitTests.Terun.TerunDescriptorCarrierEmitterTests;
 
@@ -81,7 +80,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             terunContracts.InputHubDispatchAuthorizationContractHolds();
             inbound.InputHubRefreshesSessionPolicyBeforeFirstMessageDispatch();
             var providers = new TerunTransportProviderTests();
-            new Unity.FoxgloveSDK.Tests.TerunTransportCaptureTests()
+            new TerunTransportCaptureTests()
                 .CaptureFailsClosedForMissingUnavailableOrCapabilityMismatch();
             providers.ResolveRevalidatesProviderAfterReentrantMetadataMutation();
         }

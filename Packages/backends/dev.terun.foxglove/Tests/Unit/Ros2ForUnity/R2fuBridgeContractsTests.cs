@@ -312,7 +312,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     && unary.Operand is InvocationExpressionSyntax inv
                     && inv.Expression.ToString() == "FoxgloveRos2MsgSchemaCatalog.TryGet");
 
-            var guardHelper = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs");
+            var guardHelper = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/R2fuGuardHelperTests.cs");
             var guardLiterals = GatherStringLiterals(guardHelper);
             Assert.Contains("README.md", guardLiterals);
             Assert.Contains("Unity2Foxglove", guardLiterals);

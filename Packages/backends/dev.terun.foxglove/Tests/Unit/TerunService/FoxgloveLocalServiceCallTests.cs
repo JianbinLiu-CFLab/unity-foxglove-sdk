@@ -8,7 +8,7 @@ using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.TerunService
+namespace Unity.FoxgloveSDK.UnitTests.TerunService
 {
     public sealed class FoxgloveLocalServiceCallTests
     {

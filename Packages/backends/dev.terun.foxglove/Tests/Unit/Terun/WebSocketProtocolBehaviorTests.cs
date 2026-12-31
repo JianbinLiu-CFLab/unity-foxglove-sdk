@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed class WebSocketProtocolBehaviorTests
     {

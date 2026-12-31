@@ -15,11 +15,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Phase186
+namespace Unity.FoxgloveSDK.UnitTests.Architecture
 {
     [Trait("Phase", "186A")]
     [Trait("Domain", "Architecture")]
-    public sealed partial class RosFreeCoreProductionBoundaryTests
+    public sealed partial class RosFreeCoreProductionTests
     {
         private static readonly string[] ProductionRoots =
         {
@@ -132,7 +132,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
                 .HasInlineCodeToken("dev.terun.ros2.bridge"));
 
         [Fact]
-        public void Phase162SetupUsesR2fuProviderInsteadOfRemovedManagerField()
+        public void LocalZenohSetupUsesR2fuProviderInsteadOfRemovedManagerField()
         {
             var source = File.ReadAllText(
                 PathOf("Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs"));
@@ -152,7 +152,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
         }
 
         [Fact]
-        public void Phase162SetupRestoresProcessEnvironmentWhenConfigurationFails()
+        public void LocalZenohSetupRestoresProcessEnvironmentWhenConfigurationFails()
         {
             var source = File.ReadAllText(
                 PathOf("Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs"));
