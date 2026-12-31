@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         public void TerunManagerSearchResetsCooldownFromNamedInterval()
         {
             var path = Path.Combine(TestSources.RepoRoot, "Packages", "backends", "dev.terun.foxglove",
-                "Runtime", "Components", "Terun", "Decomposed", "FoxgloveLogHub", "LifecycleAndRegistration.cs");
+                "Runtime", "Components", "Terun", "FoxgloveLogHub", "FoxgloveLogHub.Lifecycle.cs");
             var root = CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetRoot();
             var resolve = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "ResolveManager");
