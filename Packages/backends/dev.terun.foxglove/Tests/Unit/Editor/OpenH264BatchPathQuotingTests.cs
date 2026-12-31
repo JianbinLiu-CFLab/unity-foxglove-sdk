@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Editor
             var path = Path.Combine(
                 repoRoot,
                 "Packages", "backends", "dev.terun.foxglove",
-                "Editor", "Publishers", "Decomposed", "OpenH264OfficialBinaryInstaller", "Helper.cs");
+                "Editor", "Publishers", "OpenH264OfficialBinaryInstaller.Helper.cs");
             var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(path));
             Assert.DoesNotContain(tree.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
             var method = tree.GetCompilationUnitRoot()

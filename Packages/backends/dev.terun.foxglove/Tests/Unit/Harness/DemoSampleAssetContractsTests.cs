@@ -124,11 +124,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                          && lit.IsKind(SyntaxKind.TrueLiteralExpression));
             }
 
-            var genModelRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                CoreRoot_S03 + "/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
-            Assert.Contains(genModelRoots, r => r.SyntaxTree.FilePath.EndsWith("GenerationMember.cs", StringComparison.Ordinal));
-            Assert.Contains(genModelRoots, r => r.SyntaxTree.FilePath.EndsWith("GenerationModel.cs", StringComparison.Ordinal));
-            Assert.Contains(genModelRoots, r => r.SyntaxTree.FilePath.EndsWith("GenerationType.cs", StringComparison.Ordinal));
+            var genModelRoots = new[]
+                {
+                    CoreRoot_S03 + "/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs",
+                    CoreRoot_S03 + "/Editor/Shared/TerunDescriptor/TerunNormalizedScheduleTuple.cs",
+                    CoreRoot_S03 + "/Editor/Shared/TerunDescriptor/TerunEncodingVariantAvailability.cs",
+                    CoreRoot_S03 + "/Editor/Shared/TerunDescriptor/TerunGenerationType.cs",
+                    CoreRoot_S03 + "/Editor/Shared/TerunDescriptor/TerunGenerationMember.cs",
+                }
+                .SelectMany(path => RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(path))
+                .ToArray();
+            Assert.Contains(genModelRoots, r => r.SyntaxTree.FilePath.EndsWith("TerunGenerationMember.cs", StringComparison.Ordinal));
+            Assert.Contains(genModelRoots, r => r.SyntaxTree.FilePath.EndsWith("TerunGenerationModel.cs", StringComparison.Ordinal));
+            Assert.Contains(genModelRoots, r => r.SyntaxTree.FilePath.EndsWith("TerunGenerationType.cs", StringComparison.Ordinal));
             R3CwmAssertTerunGenerationModelUsesNormalizedEmissionType(genModelRoots);
 
             var emitterRoots = R3CwmParseWithPartials(
