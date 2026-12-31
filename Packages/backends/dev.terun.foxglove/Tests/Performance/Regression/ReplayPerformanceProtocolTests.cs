@@ -8,33 +8,33 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.Performance.Tests
 {
-    public sealed class Phase188ReplayPerformanceProtocolTests
+    public sealed class ReplayPerformanceProtocolTests
     {
         [Fact]
         public void PercentilesUseDeterministicNearestRankOnUnsortedSamples()
         {
             var samples = new[] { 9d, 1d, 5d, 3d, 7d };
 
-            Assert.Equal(5d, Phase188ReplayPerformanceMetrics.Percentile(samples, 50));
-            Assert.Equal(9d, Phase188ReplayPerformanceMetrics.Percentile(samples, 95));
-            Assert.Equal(9d, Phase188ReplayPerformanceMetrics.Percentile(samples, 99));
+            Assert.Equal(5d, ReplayPerformanceMetrics.Percentile(samples, 50));
+            Assert.Equal(9d, ReplayPerformanceMetrics.Percentile(samples, 95));
+            Assert.Equal(9d, ReplayPerformanceMetrics.Percentile(samples, 99));
         }
 
         [Fact]
         public void PercentileRejectsInvalidInputs()
         {
             Assert.Throws<ArgumentException>(() =>
-                Phase188ReplayPerformanceMetrics.Percentile(Array.Empty<double>(), 50));
+                ReplayPerformanceMetrics.Percentile(Array.Empty<double>(), 50));
             Assert.Throws<ArgumentOutOfRangeException>(() =>
-                Phase188ReplayPerformanceMetrics.Percentile(new[] { 1d }, -1));
+                ReplayPerformanceMetrics.Percentile(new[] { 1d }, -1));
             Assert.Throws<ArgumentOutOfRangeException>(() =>
-                Phase188ReplayPerformanceMetrics.Percentile(new[] { 1d }, 101));
+                ReplayPerformanceMetrics.Percentile(new[] { 1d }, 101));
         }
 
         [Fact]
         public void ResultSchemaSerializesStructuralCountersAndStageTimings()
         {
-            var result = new Phase188ReplayPerformanceResult
+            var result = new ReplayPerformanceResult
             {
                 Scenario = "latest-at-middle",
                 ResultDigestSha256 = new string('A', 64),
@@ -72,7 +72,7 @@ namespace Unity.FoxgloveSDK.Performance.Tests
         [Fact]
         public void ValidationRejectsNonFiniteAndInconsistentResults()
         {
-            var result = new Phase188ReplayPerformanceResult
+            var result = new ReplayPerformanceResult
             {
                 Scenario = "latest-at",
                 FixtureHashSha256 = new string('A', 64),
@@ -93,13 +93,13 @@ namespace Unity.FoxgloveSDK.Performance.Tests
                 PayloadBytesCopied = 1
             };
 
-            Assert.Throws<ArgumentException>(() => Phase188ReplayPerformanceProtocol.Validate(result));
+            Assert.Throws<ArgumentException>(() => ReplayPerformanceProtocol.Validate(result));
             result.PayloadBytesCopied = 0;
             result.P99Milliseconds = double.NaN;
-            Assert.Throws<ArgumentException>(() => Phase188ReplayPerformanceProtocol.Validate(result));
+            Assert.Throws<ArgumentException>(() => ReplayPerformanceProtocol.Validate(result));
             result.P99Milliseconds = 3;
             result.ApplyMilliseconds = -1;
-            Assert.Throws<ArgumentException>(() => Phase188ReplayPerformanceProtocol.Validate(result));
+            Assert.Throws<ArgumentException>(() => ReplayPerformanceProtocol.Validate(result));
         }
     }
 }

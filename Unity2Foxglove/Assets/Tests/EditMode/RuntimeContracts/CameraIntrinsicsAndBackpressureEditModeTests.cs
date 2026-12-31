@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Assets/Tests/EditMode/Plan229Contracts
+// Module: Assets/Tests/EditMode/RuntimeContracts
 // Purpose: Unity EditMode behavioral tests for camera intrinsic fallback math and backpressure gate unsupported-stats handling.
 
 using System;
@@ -14,7 +14,7 @@ using Unity.FoxgloveSDK.Schemas.Camera;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
+namespace Unity2Foxglove.Tests.EditMode.RuntimeContracts
 {
     public sealed class CameraIntrinsicsAndBackpressureEditModeTests
     {

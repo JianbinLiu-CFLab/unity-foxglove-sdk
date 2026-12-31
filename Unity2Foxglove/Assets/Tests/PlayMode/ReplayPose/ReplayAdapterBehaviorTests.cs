@@ -10,8 +10,8 @@ using Object = UnityEngine.Object;
 
 namespace Unity2Foxglove.Tests.PlayMode
 {
-    [Category("Plan230ReplayAdapterBehavior")]
-    public sealed class Plan230ReplayAdapterBehaviorTests
+    [Category("ReplayAdapterBehavior")]
+    public sealed class ReplayAdapterBehaviorTests
     {
         private GameObject _root;
         private FoxgloveReplayObjectAdapter _adapter;
@@ -24,7 +24,7 @@ namespace Unity2Foxglove.Tests.PlayMode
         public void StartAdapter()
         {
             Application.logMessageReceived += CaptureLog;
-            _root = new GameObject("Plan230 replay adapter contract");
+            _root = new GameObject("Replay adapter contract");
             _adapter = _root.AddComponent<FoxgloveReplayObjectAdapter>();
             _receive = (Action<ReplayMessageContext>)typeof(FoxgloveReplayObjectAdapter)
                 .GetMethod("OnReplayMessage", BindingFlags.Instance | BindingFlags.NonPublic)

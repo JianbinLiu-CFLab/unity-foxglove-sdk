@@ -7,7 +7,7 @@ using System.Reflection;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
 
-namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
+namespace Unity2Foxglove.Tests.EditMode.RuntimeContracts
 {
     public sealed class PublisherPipelineOwnershipTests
     {

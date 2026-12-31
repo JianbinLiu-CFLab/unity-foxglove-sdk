@@ -9,7 +9,7 @@ namespace Unity.FoxgloveSDK.Performance
     /// Machine-readable Phase188 replay result. Structural counters are kept
     /// beside timings so a faster but vacuous benchmark cannot pass.
     /// </summary>
-    public sealed class Phase188ReplayPerformanceResult
+    public sealed class ReplayPerformanceResult
     {
         [JsonProperty("scenario")] public string Scenario { get; set; }
         [JsonProperty("implementation")] public string Implementation { get; set; }

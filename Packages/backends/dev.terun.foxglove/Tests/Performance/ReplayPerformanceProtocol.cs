@@ -6,9 +6,9 @@ using System;
 namespace Unity.FoxgloveSDK.Performance
 {
     /// <summary>Fail-closed validation for machine-readable Phase188 results.</summary>
-    public static class Phase188ReplayPerformanceProtocol
+    public static class ReplayPerformanceProtocol
     {
-        public static void Validate(Phase188ReplayPerformanceResult result)
+        public static void Validate(ReplayPerformanceResult result)
         {
             if (result == null)
                 throw new ArgumentNullException(nameof(result));

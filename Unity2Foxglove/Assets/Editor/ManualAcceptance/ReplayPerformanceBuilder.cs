@@ -15,7 +15,7 @@ using UnityEditor;
 namespace Unity2Foxglove
 {
     /// <summary>Batch-mode Editor probe for the Phase188 replay snapshot path.</summary>
-    public static class Phase188ReplayPerformanceBuilder
+    public static class ReplayPerformanceBuilder
     {
         public static void Run()
         {

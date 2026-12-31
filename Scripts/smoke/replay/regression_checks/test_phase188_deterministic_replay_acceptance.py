@@ -167,7 +167,7 @@ class Phase188DeterministicReplayAcceptanceTests(unittest.TestCase):
             Path("fixture.mcap"), Path("probe.json"), Path("Editor.log"), Path("Unity2Foxglove")
         )
         self.assertIn("-executeMethod", command)
-        self.assertIn("Unity2Foxglove.Phase188ReplayPerformanceBuilder.Run", command)
+        self.assertIn("Unity2Foxglove.ReplayPerformanceBuilder.Run", command)
         self.assertIn("-phase188Fixture", command)
 
     def test_acceptance_writes_failure_evidence_and_nonzero_status(self):
