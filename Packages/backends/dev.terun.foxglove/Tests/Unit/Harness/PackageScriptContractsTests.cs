@@ -75,7 +75,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 s => s.Condition is IdentifierNameSyntax id && id.Identifier.ValueText == "_executorsStarted");
             AssertRunInBackgroundLease(p110Batch);
 
-            var p125 = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase125Ros2CdrTypedDecodeAcceptance.cs", EditorSymbols);
+            var p125 = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2CdrTypedDecodeAcceptance.cs", EditorSymbols);
             Assert.Contains(p125.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "DateTime.UtcNow.ToString"
                     && inv.ArgumentList.Arguments.Count == 1

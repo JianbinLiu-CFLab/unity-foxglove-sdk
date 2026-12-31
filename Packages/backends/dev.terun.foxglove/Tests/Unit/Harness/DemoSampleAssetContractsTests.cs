@@ -262,7 +262,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(p110BatchRoots, "SetPrivateField");
 
             var p125ManualRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase125Ros2CdrTypedDecodeAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2CdrTypedDecodeAcceptance.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 p125ManualRoots,
                 "ToString",

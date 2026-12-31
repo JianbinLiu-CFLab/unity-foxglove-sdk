@@ -149,7 +149,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void CoreSmokeLoaderAndSourceCacheContractsHold()
         {
             var foundationPath = ResolveFile_S58("Scripts/smoke/test_core_smoke_scripts/foundation.py");
-            var testPath = ResolveFile_S58("Scripts/smoke/test_core_smoke_scripts/phase110_fetch_tests.py");
+            var testPath = ResolveFile_S58("Scripts/smoke/test_core_smoke_scripts/asset_fetch_tests.py");
             const string smokeCacheProbe = @"
 import ast, pathlib, sys
 foundation_tree = ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))

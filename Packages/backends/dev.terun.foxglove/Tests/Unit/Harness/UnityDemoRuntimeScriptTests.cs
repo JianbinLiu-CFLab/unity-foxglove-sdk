@@ -57,7 +57,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Single(
                     Regex.Matches(
                         scene,
-                        "m_EditorClassIdentifier: Assembly-CSharp::Terun115FManualProbe",
+                        "m_EditorClassIdentifier: Assembly-CSharp::TerunSchemaManualProbe",
                         RegexOptions.CultureInvariant).Cast<Match>());
             }
         }

@@ -49,7 +49,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             B4V1AssertPhase88FanoutBoundaries(fanoutRoots);
 
             var dracoEvidence = MarkdownContractDocument.LoadRepositoryFile(
-                "Scripts/smoke/mcap/phase88_draco_evidence_template.md");
+                "Scripts/smoke/mcap/draco_evidence_template.md");
             var dracoEvidenceLines = B4V1AllDocLines(dracoEvidence);
             foreach (var token in new[]
             {

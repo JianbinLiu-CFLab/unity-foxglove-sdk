@@ -19,7 +19,7 @@ if str(_PHASE192_PARENT) not in _phase192_sys.path:
 from . import protocol_surface as _phase192_section_0
 from . import connection_measurement as _phase192_section_1
 from . import payload_decoding as _phase192_section_2
-from . import report_and_cli as _phase192_section_3
+from . import cli as _phase192_section_3
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,

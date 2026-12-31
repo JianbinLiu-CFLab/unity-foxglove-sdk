@@ -56,7 +56,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManualProbeCounterAndContextContractsHold()
         {
-            var probe = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Terun115FManualProbe.cs");
+            var probe = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunSchemaManualProbe.cs");
             var frameField = VerifyMutableInstanceField(probe, "_frameCount", "long", SyntaxKind.PrivateKeyword);
             Assert.Null(frameField.Initializer);
             var update = probe.DescendantNodes().OfType<MethodDeclarationSyntax>()

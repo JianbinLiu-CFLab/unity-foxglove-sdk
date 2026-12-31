@@ -6,19 +6,19 @@ from pathlib import Path
 
 from .bridge_phase_tests import BridgePhaseTests
 from .foundation import *
-from .phase110_fetch_tests import Phase110FetchTests
-from .phase138_rviz_tests import Phase138RvizTests
-from .phase139_acceptance_tests import Phase139AcceptanceTests
+from .asset_fetch_tests import AssetFetchTests
+from .rviz_launcher_tests import RvizLauncherTests
+from .replay_acceptance_tests import ReplayAcceptanceTests
 from .tls_mcap_tests import TlsMcapProbeTests
 from .transport_core_tests import CoreTransportTests
 
 
 class CoreSmokeScriptTests(
     CoreTransportTests,
-    Phase139AcceptanceTests,
+    ReplayAcceptanceTests,
     TlsMcapProbeTests,
-    Phase110FetchTests,
-    Phase138RvizTests,
+    AssetFetchTests,
+    RvizLauncherTests,
     BridgePhaseTests,
     unittest.TestCase,
 ):

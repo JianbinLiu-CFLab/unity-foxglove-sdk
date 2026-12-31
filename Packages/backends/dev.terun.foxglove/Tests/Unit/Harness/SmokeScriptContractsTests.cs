@@ -59,7 +59,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             const string smokeAstProbe = @"
 import ast, pathlib, sys
 repo = pathlib.Path(sys.argv[1])
-tree = ast.parse((repo / 'Scripts/smoke/replay/phase139d_unity_cursor_bridge_acceptance.py').read_text(encoding='utf-8'))
+tree = ast.parse((repo / 'Scripts/smoke/replay/unity_cursor_bridge_acceptance.py').read_text(encoding='utf-8'))
 doc = ast.get_docstring(tree) or ''
 assert '/v1/data' in doc and 'not playhead-control evidence' in doc
 fns = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
@@ -72,7 +72,7 @@ payload_strs = [n.value for n in ast.walk(fns['build_cursor_payload']) if isinst
 assert 'sec' in payload_strs and 'nsec' in payload_strs
 print('OK')
 ";
-            P46ExtAssertPythonProbe(smokeAstProbe, "phase139d_unity_cursor_bridge_acceptance.py AST contract");
+            P46ExtAssertPythonProbe(smokeAstProbe, "unity_cursor_bridge_acceptance.py AST contract");
 
             var runtimeRoots = P46ExtParseWithPartials("Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs");
             Assert.Contains(runtimeRoots.SelectMany(r => r.DescendantNodes().OfType<FieldDeclarationSyntax>()),
@@ -791,7 +791,7 @@ print('OK')
 
         private const string ProbeTestPath_S09 = "Scripts/smoke/ros2/regression_checks/test_smoke_probe_and_msgpack_contracts.py";
 
-        private const string ProbeTestSha256_S09 = "1e88e0278997a2504dbe25016f52d9ed1fbedc922c302e8c5822768bda713a12";
+        private const string ProbeTestSha256_S09 = "31cc73a275a20219a4cfea44dc946c0dfacf5d34b21854e2b9915764a012478c";
 
         private static SyntaxNode ParseCSharp_S09(string relativePath, string[] preprocessorSymbols = null)
         {
@@ -806,7 +806,7 @@ print('OK')
 
         private const string ProbeTestModule = "Scripts.smoke.ros2.regression_checks.test_pointcloud_qos_and_publish_panel_contracts";
 
-        private const string ProbeTestSha256_S10 = "58e82618917b41cc3fc43c7503f6e1f0e9f5dff21f017f8cf257d2a92c2d8908";
+        private const string ProbeTestSha256_S10 = "930c4bb3468fe5120ccc91e0153c513a0d804ac0eaf1b511fddb834ef6422b4d";
 
         private static CompilationUnitSyntax ParseCSharp_S10(string relativePath)
         {
