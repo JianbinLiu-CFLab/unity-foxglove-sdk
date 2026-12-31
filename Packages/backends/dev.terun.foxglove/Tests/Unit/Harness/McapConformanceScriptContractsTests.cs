@@ -7,6 +7,11 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
+using System.Xml.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
@@ -63,6 +68,87 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 if (Directory.Exists(tempRepo))
                     Directory.Delete(tempRepo, recursive: true);
             }
+        }
+
+        [Fact]
+        public void McapConformanceConsoleAndWrapperContractsHold()
+        {
+            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
+            string Resolve(string rel) => Path.Combine(repoRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            CompilationUnitSyntax Parse(string rel) => CSharpSyntaxTree.ParseText(File.ReadAllText(Resolve(rel))).GetCompilationUnitRoot();
+            string ExtractString(ExpressionSyntax expr) => expr is LiteralExpressionSyntax lit && lit.IsKind(SyntaxKind.StringLiteralExpression) ? lit.Token.ValueText : null;
+            MethodDeclarationSyntax FindMethod(SyntaxNode root, string name) => root.DescendantNodes().OfType<MethodDeclarationSyntax>().First(m => m.Identifier.ValueText == name);
+            System.Collections.Generic.List<string> GatherStrings(SyntaxNode root) => root.DescendantTokens()
+                .Where(t => t.IsKind(SyntaxKind.StringLiteralToken) || t.IsKind(SyntaxKind.InterpolatedStringTextToken))
+                .Select(t => t.ValueText).ToList();
+
+            var csproj = XDocument.Load(Resolve("Packages/backends/dev.terun.foxglove/Tests/McapConformance/Unity2Foxglove.McapConformance.csproj"));
+            Assert.Equal("Microsoft.NET.Sdk", (string)csproj.Root.Attribute("Sdk"));
+            var packageRefs = csproj.Descendants()
+                .Where(e => e.Name.LocalName == "PackageReference")
+                .Select(e => (string)e.Attribute("Include"))
+                .ToList();
+            Assert.Contains("Newtonsoft.Json", packageRefs);
+            Assert.Contains("ZstdSharp.Port", packageRefs);
+
+            var program = Parse("Packages/backends/dev.terun.foxglove/Tests/McapConformance/Program.cs");
+            var switchLabels = program.DescendantNodes().OfType<CaseSwitchLabelSyntax>()
+                .Select(c => ExtractString(c.Value))
+                .Where(s => s != null)
+                .ToList();
+            foreach (var mode in new[] { "read-streamed", "read-indexed", "write" })
+                Assert.Contains(mode, switchLabels);
+
+            var json = Parse("Packages/backends/dev.terun.foxglove/Tests/McapConformance/McapConformanceJson.cs");
+            var jsonStrings = GatherStrings(json);
+            foreach (var key in new[] { "records", "schemas", "channels", "messages", "statistics" })
+                Assert.Contains(key, jsonStrings);
+            Assert.NotNull(FindMethod(json, "Field"));
+            Assert.NotNull(FindMethod(json, "ByteArray"));
+
+            var reader = Parse("Packages/backends/dev.terun.foxglove/Tests/McapConformance/McapConformanceReader.cs");
+            Assert.NotNull(FindMethod(reader, "ReadStreamed"));
+            Assert.NotNull(FindMethod(reader, "ReadIndexed"));
+            Assert.Contains(GatherStrings(reader), s => s == "SummaryOffset");
+            var readerIds = reader.DescendantTokens()
+                .Where(t => t.IsKind(SyntaxKind.IdentifierToken))
+                .Select(t => t.ValueText)
+                .ToHashSet(StringComparer.Ordinal);
+            foreach (var id in new[] { "OpcodeMessageIndex", "OpcodeSummaryOffset", "McapIndexedReader", "McapSequentialReadLimits" })
+                Assert.Contains(id, readerIds);
+
+            var writer = Parse("Packages/backends/dev.terun.foxglove/Tests/McapConformance/McapConformanceWriter.cs");
+            Assert.Contains(writer.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
+                m => m.ToString() == "options.UseChunking");
+            Assert.NotNull(FindMethod(writer, "Unsupported"));
+
+            var wrapperDir = Path.GetDirectoryName(Resolve("Scripts/mcap/conformance/run_phase121_conformance.py"));
+            var splitDir = Path.Combine(wrapperDir, "run_phase121_conformance");
+            var allWrapperLines = Directory.GetFiles(splitDir, "*.py")
+                .OrderBy(p => p, StringComparer.Ordinal)
+                .SelectMany(p => File.ReadAllLines(p))
+                .ToList();
+            foreach (var needle in new[]
+            {
+                "OFFICIAL_REPOSITORY_URL",
+                "def prepare_official_checkout(",
+                "def prepare_data_directory(",
+                "build/mcap-conformance",
+                "--report-path",
+                "phase121-conformance-report.json",
+                "externalToolingStatus",
+                "EXPECTED_OBSERVED_COMMIT",
+                "def write_skipped_report(",
+                "Scripts/mcap/conformance/csharp-runners",
+                "--depth",
+                "\"git\"",
+            })
+            {
+                Assert.Contains(allWrapperLines, l => l.IndexOf(needle, StringComparison.Ordinal) >= 0);
+            }
+            var commitLine = Assert.Single(allWrapperLines, l => l.TrimStart().StartsWith("EXPECTED_OBSERVED_COMMIT", StringComparison.Ordinal));
+            var commitMatch = System.Text.RegularExpressions.Regex.Match(commitLine, "\"([0-9a-f]{40})\"");
+            Assert.True(commitMatch.Success, $"EXPECTED_OBSERVED_COMMIT must pin a lowercase 40-hex commit: {commitLine}");
         }
 
         private static void AssertConformanceScriptContracts(string repoRoot)
