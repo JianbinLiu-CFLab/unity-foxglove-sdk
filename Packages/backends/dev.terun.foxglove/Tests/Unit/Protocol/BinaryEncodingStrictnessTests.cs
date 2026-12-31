@@ -18,7 +18,6 @@ using Unity.FoxgloveSDK.Transport;
 
 namespace Unity.FoxgloveSDK.UnitTests
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "Protocol")]
     public sealed class BinaryEncodingStrictnessTests
     {

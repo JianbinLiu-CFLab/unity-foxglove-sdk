@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "181-C")]
     [Trait("Domain", "CustomTypesupportCatalog")]
     public sealed class TerunRos2CustomTypesupportCatalogRegistryTests
     {

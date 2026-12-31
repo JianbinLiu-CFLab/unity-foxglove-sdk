@@ -16,7 +16,6 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
 
-    [Trait("Phase", "140-27")]
     [Trait("Domain", "Harness")]
     public sealed class UnityDemoRuntimeScriptTests
     {

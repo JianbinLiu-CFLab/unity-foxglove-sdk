@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
-    [Trait("Phase", "180")]
     [Trait("Domain", "CoordinateTransport")]
     public sealed class CoordinateTransportPolicyTests
     {

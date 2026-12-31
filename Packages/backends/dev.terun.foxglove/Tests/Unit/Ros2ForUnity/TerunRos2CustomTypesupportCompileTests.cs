@@ -10,7 +10,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "181-C")]
     [Trait("Domain", "CompileSurface")]
     public sealed class TerunRos2CustomTypesupportCompileTests
     {

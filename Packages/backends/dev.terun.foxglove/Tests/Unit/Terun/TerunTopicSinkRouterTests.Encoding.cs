@@ -13,7 +13,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed partial class TerunTopicSinkRouterTests
     {
         [Fact]
-        [Trait("Phase", "185-F")]
         public void RegisteredWireEncodingMismatchFailsClosedWithoutDelivery()
         {
             var router = new TerunTopicSinkRouter();
@@ -48,7 +47,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void FreshEquivalentLogicalContractUsesCanonicalRegisteredWireView()
         {
             var router = new TerunTopicSinkRouter();
@@ -86,7 +84,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void ThrowingDiagnosticGettersDoNotInterruptAdditiveFanout()
         {
             var router = new TerunTopicSinkRouter();

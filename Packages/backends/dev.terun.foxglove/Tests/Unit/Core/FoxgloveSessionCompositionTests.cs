@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Core
 {
-    [Trait("Phase", "140-35")]
     [Trait("Domain", "Harness")]
     public partial class FoxgloveSessionCompositionTests
     {

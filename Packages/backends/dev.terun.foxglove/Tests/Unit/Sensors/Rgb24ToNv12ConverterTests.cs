@@ -10,7 +10,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
-    [Trait("Phase", "140D")]
     [Trait("Domain", "Sensors")]
     public sealed class Rgb24ToNv12ConverterTests
     {

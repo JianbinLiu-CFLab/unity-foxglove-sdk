@@ -22,7 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// Roslyn AST contracts replacing raw source-text assertions in <c>Phase134_28Validation</c>,
     /// <c>Phase134_31Validation</c>, <c>Phase134_32Validation</c>, and <c>Phase134_33Validation</c>.
     /// </summary>
-    [Trait("Phase", "233-B1a")]
     [Trait("Domain", "Harness")]
     public sealed class ReleaseToolingProbeContractsTests
     {

@@ -17,7 +17,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.TerunService
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "TerunService")]
     public sealed class FoxgloveServiceHubRestartTests
     {

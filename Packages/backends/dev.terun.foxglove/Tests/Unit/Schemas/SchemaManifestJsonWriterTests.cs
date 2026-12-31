@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests
 {
-    [Trait("Phase", "173-050")]
     [Trait("Domain", "Harness")]
     public sealed class SchemaManifestJsonWriterTests
     {
@@ -38,7 +37,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void CurrentTerunDescriptorMajorVersionIsReportedAsSix()
         {
             var section = new Unity2FoxgloveTerunSummarySection(

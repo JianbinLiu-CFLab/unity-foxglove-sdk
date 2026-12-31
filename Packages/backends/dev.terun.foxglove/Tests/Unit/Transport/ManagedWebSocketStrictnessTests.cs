@@ -21,7 +21,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Transport
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "Transport")]
     public sealed partial class ManagedWebSocketStrictnessTests
     {

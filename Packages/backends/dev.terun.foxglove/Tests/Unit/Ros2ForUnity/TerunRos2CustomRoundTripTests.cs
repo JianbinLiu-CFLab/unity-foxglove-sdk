@@ -13,7 +13,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "181-D")]
     [Trait("Domain", "CustomNativeTransport")]
     public sealed class TerunRos2CustomRoundTripTests
     {

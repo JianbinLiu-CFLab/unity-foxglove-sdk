@@ -23,7 +23,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 public sealed partial class TerunTypeShapeTests
     {
         [Fact]
-        [Trait("Phase", "185-F")]
         public void HiddenInheritedMemberNamesFailClosedAcrossBothHosts()
         {
             const string source = @"

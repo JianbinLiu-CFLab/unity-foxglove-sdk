@@ -133,7 +133,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "187")]
         public void MultiWriterRejectsSingleWriterCandidateWithAccurateDiagnostic()
         {
             var bus = new TerunTopicBus();

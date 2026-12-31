@@ -15,7 +15,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    [Trait("Phase", "189A")]
     [Trait("Domain", "TypedMessagePack")]
     public sealed class SharedTypedMessagePackCoreTests
     {

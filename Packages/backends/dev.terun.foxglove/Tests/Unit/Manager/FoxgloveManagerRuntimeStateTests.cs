@@ -10,7 +10,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
-    [Trait("Phase", "170D")]
     [Trait("Domain", "Manager")]
     public sealed class FoxgloveManagerRuntimeStateTests
     {

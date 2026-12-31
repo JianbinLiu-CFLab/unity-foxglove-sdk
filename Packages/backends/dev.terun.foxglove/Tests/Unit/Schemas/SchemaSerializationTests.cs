@@ -25,7 +25,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests
 {
-    [Trait("Phase", "Module8")]
     [Trait("Domain", "Schemas")]
     public sealed partial class SchemaSerializationTests
     {

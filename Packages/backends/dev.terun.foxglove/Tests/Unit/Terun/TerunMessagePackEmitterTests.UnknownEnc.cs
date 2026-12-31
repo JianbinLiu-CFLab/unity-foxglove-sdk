@@ -29,7 +29,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 public sealed partial class TerunMessagePackEmitterTests
     {
         [Fact]
-        [Trait("Phase", "185-F")]
         public void UnknownExplicitEncodingFailsClosedDuringEmission()
         {
             var member = Member(

@@ -18,7 +18,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    [Trait("Phase", "185-A")]
     [Trait("Domain", "Terun")]
     public sealed partial class TerunTypeShapeTests
     {
@@ -158,7 +157,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [InlineData("global::System.DateTimeOffset")]
         [InlineData("System.Guid")]
         [InlineData("TimeSpan")]
-        [Trait("Phase", "185-F")]
         public void ManualUnsupportedScalarObjectShapesFailClosed(
             string typeName)
         {
@@ -225,7 +223,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 
         [Theory]
         [MemberData(nameof(InvalidManualCollectionShapes))]
-        [Trait("Phase", "185-F")]
         public void ManualInvalidCollectionShapesFailClosed(
             TerunTypeShape shape)
         {
@@ -251,7 +248,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void ManualShapeDepthUsesTheSameExactBoundaryAsBothBuilders()
         {
             var accepted = ManualObjectChain(TerunServiceDtoRules.MaxDepth);
@@ -288,7 +284,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void DuplicateTopLevelJsonNamesFailClosedForMessagePackTopics()
         {
             var shape = TerunTypeShape.Canonical("int32");
@@ -316,7 +311,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void OppositeDirectionsMayReuseATopLevelJsonName()
         {
             var shape = TerunTypeShape.Canonical("int32");
@@ -344,7 +338,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void DuplicateSubscribeJsonNamesFailClosedForMessagePackTopics()
         {
             var shape = TerunTypeShape.Canonical("int32");

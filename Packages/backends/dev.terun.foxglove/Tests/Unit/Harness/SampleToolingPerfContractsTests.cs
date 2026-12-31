@@ -13,7 +13,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
-    [Trait("Phase", "140-75")]
     [Trait("Domain", "Harness")]
     public sealed class DemoScaleParameterPerfTests
     {
@@ -95,7 +94,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
     }
 
-    [Trait("Phase", "140-76")]
     [Trait("Domain", "Harness")]
     public sealed class OpenH264ProbePerfTests
     {
@@ -109,7 +107,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
     }
 
-    [Trait("Phase", "140-78")]
     [Trait("Domain", "Harness")]
     public sealed class ReleaseToolPerfTests
     {
@@ -122,7 +119,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
     }
 
-    [Trait("Phase", "140-80")]
     [Trait("Domain", "Harness")]
     public sealed class Ros2SmokeBridgePerfTests
     {
@@ -150,7 +146,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
     }
 
-    [Trait("Phase", "140-81")]
     [Trait("Domain", "Harness")]
     public sealed class GeneratorNativeToolPerfTests
     {

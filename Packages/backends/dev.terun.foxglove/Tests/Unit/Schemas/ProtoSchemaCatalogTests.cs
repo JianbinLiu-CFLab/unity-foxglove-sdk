@@ -12,7 +12,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests
 {
-    [Trait("Phase", "150")]
     [Trait("Domain", "Schemas")]
     public sealed class ProtoSchemaCatalogTests
     {

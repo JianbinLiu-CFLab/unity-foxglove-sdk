@@ -11,7 +11,6 @@ using Xunit;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "Workstream-B")]
     [Trait("Domain", "Editor closure")]
     public sealed class R2fuInteractiveSelectionTests
     {

@@ -14,7 +14,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed class TerunMessagePackTransactionTests
     {
         [Fact]
-        [Trait("Phase", "185-C")]
         public void StreamReservationIsSingleFlightAndConsumesRateOnCancel()
         {
             long now = 100;
@@ -49,7 +48,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-C")]
         public void CommitAfterDisposeRejectsAndReleasesExactlyOnce()
         {
             var stream = new TerunStream<OwnedProbe>();
@@ -69,7 +67,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-C")]
         public void CommitAfterCancelRejectsAndReleasesExactlyOnce()
         {
             var stream = new TerunStream<OwnedProbe>();
@@ -88,7 +85,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Theory]
-        [Trait("Phase", "185-C")]
         [InlineData(TerunStreamOverflowPolicy.DropNewest)]
         [InlineData(TerunStreamOverflowPolicy.DropOldest)]
         public void ReservedCommitAppliesOverflowWithExactlyOnceOwnership(
@@ -145,7 +141,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-C")]
         public void RouterFreezesPayloadLimitAndUsesTransactionalIndexSpace()
         {
             const string topic = "/phase185/frozen";

@@ -16,7 +16,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    [Trait("Phase", "185-A")]
     [Trait("Domain", "Terun")]
     public sealed class TerunGenerationDescriptorCompatibilityTests
     {
@@ -249,7 +248,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void V5MissingNestedValueTypeIdentityFailsClosed()
         {
             var root = JObject.Parse(CurrentDescriptorJson());
@@ -263,7 +261,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void V5WrongNestedValueTypeIdentityTypeFailsClosed()
         {
             var root = JObject.Parse(CurrentDescriptorJson());
@@ -277,7 +274,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void V5InconsistentNestedValueTypeIdentityFailsClosed()
         {
             var root = JObject.Parse(CurrentDescriptorJson());

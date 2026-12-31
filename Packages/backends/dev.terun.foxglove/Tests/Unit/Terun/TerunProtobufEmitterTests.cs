@@ -327,7 +327,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void SameObjectShapeWithDifferentNestedMetadataGetsDistinctMatchingWritersAndReaders()
         {
             var shape = TerunTypeShape.Object(
@@ -386,7 +385,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void SameObjectTypeRequiredAndNullableFieldsShareOneProtobufMessageDefinition()
         {
             var nested = TerunTypeShape.Object(
@@ -451,7 +449,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void UnityObjectShapeKeepsCanonicalProtobufPublishCodec()
         {
             var member = new FoxgloveSourceEmitter.TopicMember(
@@ -483,7 +480,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void UnityObjectShapeKeepsCanonicalProtobufInputCodec()
         {
             var member = new FoxgloveSourceEmitter.TopicMember(

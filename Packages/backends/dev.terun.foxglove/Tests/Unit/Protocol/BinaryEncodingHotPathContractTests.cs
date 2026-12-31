@@ -20,7 +20,6 @@ namespace Unity.FoxgloveSDK.UnitTests
     /// bounds check followed by unchecked little-endian writes), wire-format header constants,
     /// full-frame write atomicity, and malformed decoder inputs.
     /// </summary>
-    [Trait("Phase", "164-13")]
     [Trait("Domain", "Protocol")]
     public sealed class BinaryEncodingHotPathContractTests
     {

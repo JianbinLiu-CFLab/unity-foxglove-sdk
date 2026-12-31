@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Architecture
 {
-    [Trait("Phase", "173-094")]
     [Trait("Domain", "Review")]
     public sealed class LyricalDepsManifestTests
     {

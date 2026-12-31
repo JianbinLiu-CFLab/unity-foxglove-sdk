@@ -116,7 +116,6 @@ namespace UnityEngine
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void ObjectShapesCarryValueTypeIdentityAcrossBothHosts()
         {
             const string source = @"
@@ -222,7 +221,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void TypeShapeIdentityIsInjectiveForDelimiterBearingNames()
         {
             var scalar = TerunTypeShape.Canonical("int32");

@@ -29,7 +29,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 public sealed partial class TerunMessagePackEmitterTests
     {
         [Fact]
-        [Trait("Phase", "185-F")]
         public void InheritedUnavailableMessagePackShapeDoesNotCrashEmission()
         {
             var member = new FoxgloveSourceEmitter.TopicMember(
@@ -88,7 +87,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void InheritedObserversBranchOnFrozenMessagePackEncoding()
         {
             const string topic = "/phase185f/inherited-observer";
@@ -212,7 +210,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void ExplicitMessagePackObserversUseSchemaLessStableWireContract()
         {
             const string topic = "/phase185f/explicit-observer";
@@ -281,7 +278,6 @@ namespace Demo
         [Theory]
         [InlineData("JSON")]
         [InlineData("Protobuf")]
-        [Trait("Phase", "185-F")]
         public void CompiledNonMessagePackSinkSideChannelUsesDeclaredWireView(
             string encodingName)
         {
@@ -345,7 +341,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void GeneratedNullableValuesAvoidBoxingAndStructObjectsShortCircuitNullChecks()
         {
             var nullable = Member(

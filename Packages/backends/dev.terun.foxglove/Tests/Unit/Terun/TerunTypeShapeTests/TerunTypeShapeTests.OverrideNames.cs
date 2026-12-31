@@ -22,7 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 public sealed partial class TerunTypeShapeTests
     {
         [Fact]
-        [Trait("Phase", "185-F")]
         public void MostDerivedOverrideJsonNameIsAuthoritativeAcrossBothHosts()
         {
             const string source = @"
@@ -65,7 +64,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void UnannotatedDerivedOverrideUsesItsOwnJsonNameAcrossBothHosts()
         {
             const string source = @"
@@ -107,7 +105,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void IgnoredDerivedOverrideSuppressesTheBaseSlotAcrossBothHosts()
         {
             const string source = @"
@@ -148,7 +145,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void IgnoredUnrelatedJsonNameDoesNotSuppressBaseAcrossBothHosts()
         {
             const string source = @"
@@ -192,7 +188,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void IgnoredHiddenClrNameStillFailsClosedAcrossBothHosts()
         {
             const string source = @"
@@ -236,7 +231,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void UnreadableUnrelatedJsonNameDoesNotSuppressBaseAcrossBothHosts()
         {
             const string source = @"
@@ -280,7 +274,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void PrivateUnrelatedJsonNameDoesNotConflictAcrossBothHosts()
         {
             const string source = @"
@@ -324,7 +317,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void PrivateHiddenClrNameFailsClosedAcrossBothHosts()
         {
             const string source = @"
@@ -343,7 +335,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void SetterOnlyHiddenClrNameFailsClosedAcrossBothHosts()
         {
             const string source = @"

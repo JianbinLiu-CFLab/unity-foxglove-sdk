@@ -17,7 +17,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Architecture
 {
-    [Trait("Phase", "186A")]
     [Trait("Domain", "Architecture")]
     public sealed partial class RosFreeCoreProductionTests
     {

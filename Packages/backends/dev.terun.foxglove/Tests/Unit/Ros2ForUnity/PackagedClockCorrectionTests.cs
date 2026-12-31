@@ -13,7 +13,6 @@ using Xunit;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "173-100")]
     public sealed class PackagedClockCorrectionTests
     {
         private delegate bool ReadRosTime(out int seconds, out uint nanoseconds);

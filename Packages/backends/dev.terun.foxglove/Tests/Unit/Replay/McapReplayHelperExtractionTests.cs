@@ -8,7 +8,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
-    [Trait("Phase", "170A")]
     [Trait("Domain", "Replay")]
     public sealed class McapReplayHelperExtractionTests
     {
@@ -131,7 +130,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
         }
 
         [Fact]
-        [Trait("Phase", "174-013")]
         public void ChunkRecordReaderSkipsNonMessageRecordAndAdvancesCursor()
         {
             var bytes = CreateRecord(opcode: 0x03, declaredLength: 3, 0xAA, 0xBB, 0xCC);
@@ -144,7 +142,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
         }
 
         [Fact]
-        [Trait("Phase", "174-013")]
         public void ChunkRecordReaderReturnsMessageHeaderAndPayloadWindowWithoutCopyingPayload()
         {
             var content = new List<byte>();
@@ -170,7 +167,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
         }
 
         [Theory]
-        [Trait("Phase", "174-013")]
         [InlineData("zero opcode", "MCAP opcode 0x00 is invalid inside chunk.")]
         [InlineData("oversized record", "MCAP chunk inner record length exceeds supported size.")]
         [InlineData("truncated record", "MCAP chunk inner record is truncated.")]

@@ -24,7 +24,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed partial class TerunProtobufContractTests
     {
         [Fact]
-        [Trait("Phase", "187")]
         public void SchemaInfoWriterRejectsCorruptedSubscriptionBindingCount()
         {
             var manifest = TerunManifestBuilder.Build(
@@ -224,7 +223,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void FullDuplexTopicSummariesResolvePublishAndSubscribeDirectionsIndependently()
         {
             var fields = new[]
@@ -303,7 +301,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-A")]
         public void TopicSummaryPreservesUnavailableInheritedMessagePackReasonWithoutFallback()
         {
             var fields = new[]

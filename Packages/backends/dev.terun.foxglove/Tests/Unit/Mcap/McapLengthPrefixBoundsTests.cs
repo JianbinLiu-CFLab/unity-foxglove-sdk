@@ -19,7 +19,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
     /// MCAP reader length-prefix bounds and writer-option normalization.
     /// Ported from Phase134_8Validation (checks 134-8A .. 134-8J).
     /// </summary>
-    [Trait("Phase", "134-8")]
     [Trait("Domain", "Mcap")]
     public class McapLengthPrefixBoundsTests
     {

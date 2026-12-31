@@ -18,7 +18,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "181-C")]
     [Trait("Domain", "CustomTypesupportSelection")]
     public sealed partial class R2fuTypesupportTransactionTests
     {

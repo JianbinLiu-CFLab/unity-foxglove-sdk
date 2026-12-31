@@ -273,7 +273,6 @@ namespace UnityEngine
         }
 
         [Fact]
-        [Trait("Phase", "186-H")]
         public void ShippedManualAggregateSchemasUseDistinctProtobufRegistrationKeys()
         {
             var phase154Source = TestSources.Text(
@@ -361,7 +360,6 @@ namespace UnityEngine
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-E01-001")]
         public void ProtobufDescriptorRejectsInvalidNormalizedIdentifiers()
         {
             var collision = new TerunProtobufContractInput(

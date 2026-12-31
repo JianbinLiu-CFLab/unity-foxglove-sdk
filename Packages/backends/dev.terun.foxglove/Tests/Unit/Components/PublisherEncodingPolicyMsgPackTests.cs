@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Components
 {
-    [Trait("Phase", "168")]
     [Trait("Domain", "Publishing")]
     public class PublisherEncodingPolicyMsgPackTests
     {

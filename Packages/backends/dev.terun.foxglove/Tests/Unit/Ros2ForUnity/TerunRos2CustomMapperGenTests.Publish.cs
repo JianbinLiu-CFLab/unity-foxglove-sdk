@@ -248,7 +248,6 @@ public sealed partial class TerunRos2CustomMapperGenTests
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-H02-023")]
         public void GeneratedCustomMapperAttemptsEveryCleanupAndPreservesFirstCleanupFailure()
         {
             var nestedShape = CreateCustomMember().Ros2CustomDtoShape.Members
@@ -334,7 +333,6 @@ public sealed partial class TerunRos2CustomMapperGenTests
         }
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public void GeneratedCustomStreamDefersUserConstructionAndSettersUntilConsumerDrain()
         {
             var shape = new TerunRos2CustomDtoShape(

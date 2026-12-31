@@ -12,7 +12,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "181-E")]
     [Trait("Domain", "InspectorPresentation")]
     public sealed class CustomTypesupportInspectorTests
     {

@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Core.Session
 {
-    [Trait("Phase", "170A")]
     [Trait("Domain", "Session")]
     public sealed class SessionHelperExtractionTests
     {

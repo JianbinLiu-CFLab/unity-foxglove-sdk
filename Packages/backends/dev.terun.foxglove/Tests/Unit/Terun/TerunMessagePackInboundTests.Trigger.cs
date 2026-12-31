@@ -22,7 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed partial class TerunMessagePackInboundTests
     {
         [Fact]
-        [Trait("Phase", "185-C")]
         public void MessagePackTriggerConditionDiscardsBlockedTransaction()
         {
             var compilation = CSharpCompilation.Create(
@@ -106,7 +105,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-C")]
         public void GeneratedStreamConsumerReservesCancelsAndCommitsAcrossAssemblyBoundary()
         {
             var compilation = CSharpCompilation.Create(
@@ -221,7 +219,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-C")]
         public void GeneratedConsumerMaterializesNestedTypedShape()
         {
             var compilation = CSharpCompilation.Create(
@@ -340,7 +337,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-C")]
         public void GeneratedDecoderAcceptsWireDepthThirtyThreeAndThirtyFourButRejectsThirtyFive()
         {
             var source = new StringBuilder(@"

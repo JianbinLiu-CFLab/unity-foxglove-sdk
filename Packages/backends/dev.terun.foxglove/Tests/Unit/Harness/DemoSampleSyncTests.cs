@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
-    [Trait("Phase", "173-088")]
     [Trait("Domain", "UnityReview")]
     public sealed class DemoSampleSyncTests
     {

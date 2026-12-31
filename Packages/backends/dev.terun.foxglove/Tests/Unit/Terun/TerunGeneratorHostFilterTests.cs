@@ -24,7 +24,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed class TerunGeneratorHostFilterTests
     {
         [Fact]
-        [Trait("Phase", "187-R4-C4")]
         public void RoslynGeneratorDoesNotInspectOrdinaryAttributedMembersAsTerunHosts()
         {
             var result = RunGenerator(@"
@@ -48,7 +47,6 @@ namespace Phase187R4C4
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C4")]
         public void RoslynGeneratorPreservesHostIdentityReasonForTerunAndTerunService()
         {
             const string terunSource = @"
@@ -96,7 +94,6 @@ namespace Phase187R4C4
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C4")]
         public void RoslynGeneratorRejectsUnsupportedTerunServiceHostTypeShapesWithReason()
         {
             var cases = new[]
@@ -147,7 +144,6 @@ namespace Phase187R4C4
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C4")]
         public void RoslynGeneratorTreatsCaseOnlyTerunAndTerunServiceHintsAsCollisions()
         {
             var terun = RunGenerator(@"
@@ -209,7 +205,6 @@ namespace Phase187R4C4
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C4")]
         public void RoslynGeneratorReportsBothOwnersAndHintInCollisionDiagnostics()
         {
             var result = RunGenerator(@"
@@ -246,7 +241,6 @@ namespace A
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C4")]
         public void ReflectionPreservesUserTypesNamedLikeCSharpAliases()
         {
             foreach (var alias in new[] { "int", "dynamic", "nint", "nuint", "string" })
@@ -300,7 +294,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-E01-002")]
         public void ReadonlyResponseFieldsStillValidateUnsupportedTypesInBothHosts()
         {
             var reflection = TerunServiceDtoReflectionValidator.Validate(

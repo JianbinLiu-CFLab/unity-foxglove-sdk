@@ -30,7 +30,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed partial class TerunInboundTests
     {
         [Fact]
-        [Trait("Phase", "184-E")]
         public void GeneratedWebSocketStreamFreezesRegisteredInstanceUntilOwnedClear()
         {
             var compilation = CSharpCompilation.Create(
@@ -103,7 +102,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public void StreamRegistrationUsesItsOwnAdmissionCeilingInsteadOfOrdinaryRouterLimit()
         {
             var input = new OwnedRecordingInput("/phase184/stream-rate");
@@ -120,7 +118,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public void MixedTopicKeepsOrdinaryRateLimitWhileStreamUsesItsOwnCeiling()
         {
             const string topic = "/phase184/mixed-rate";
@@ -142,7 +139,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "184-E")]
         public void NullOwnedInputFailsBeforeRouterRegistration()
         {
             var input = new OwnedRecordingInput("/phase184/null-stream", ready: false);

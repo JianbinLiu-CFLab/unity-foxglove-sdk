@@ -15,7 +15,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "179-C")]
     [Trait("Domain", "Ros2Ownership")]
     public sealed partial class TerunRos2OwnedLatestSlotTests
     {

@@ -23,7 +23,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
     /// full pipeline, recorder operations, dual-write to session, and close
     /// idempotency. Ported from Phase10Validation.
     /// </summary>
-    [Trait("Phase", "10")]
     [Trait("Domain", "Mcap")]
     public class McapRecordRoundtripTests
     {

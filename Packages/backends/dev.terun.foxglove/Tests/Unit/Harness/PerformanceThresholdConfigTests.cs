@@ -7,7 +7,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
-    [Trait("Phase", "173-102")]
     public sealed class PerformanceThresholdConfigTests
     {
         [Fact]

@@ -18,7 +18,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
     /// Verifies structural contracts for Workstream B interactive selection coordination,
     /// inspector diagnostics, reflection assembly scanning, and build-only link.xml guards.
     /// </summary>
-    [Trait("Phase", "Workstream-B")]
     [Trait("Domain", "Editor closure")]
     public sealed class R2fuSelectionEditorContractsTests
     {

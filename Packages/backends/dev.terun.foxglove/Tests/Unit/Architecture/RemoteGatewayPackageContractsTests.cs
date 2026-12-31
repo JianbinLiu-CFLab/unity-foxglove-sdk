@@ -21,7 +21,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
     /// Verifies structural contracts for RemoteGateway asmdef boundaries, native artifact
     /// manifest fields, build/acceptance scripts, and channel registry publish locking.
     /// </summary>
-    [Trait("Phase", "171")]
     [Trait("Domain", "Architecture")]
     public sealed class RemoteGatewayPackageContractsTests
     {

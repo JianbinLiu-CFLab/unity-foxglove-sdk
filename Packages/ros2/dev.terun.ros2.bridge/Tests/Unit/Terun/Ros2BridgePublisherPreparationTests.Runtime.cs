@@ -269,7 +269,6 @@ public sealed partial class Ros2BridgePublisherPreparationTests
         }
 
         [Fact]
-        [Trait("Phase", "186-A")]
         public void SharedV1AuthorityFixtureMatchesCurrentCSharpCodecs()
         {
             var fixture = JObject.Parse(File.ReadAllText(FindV1AuthorityFixture()));

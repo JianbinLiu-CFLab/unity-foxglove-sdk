@@ -16,7 +16,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    [Trait("Phase", "140-21")]
     [Trait("Domain", "Terun")]
     public sealed class TerunGenerationParityTests
     {

@@ -12,7 +12,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    [Trait("Phase", "185-A")]
     [Trait("Domain", "Terun")]
     public sealed class TerunMessagePackCompileSurfaceTests
     {
@@ -24,7 +23,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-C")]
         public void BothTestSurfacesCompileTheExactSdkMessagePackReaderFiles()
         {
             var limits = new FoxgloveMsgPackReadLimits(34, 64, 64, 64);

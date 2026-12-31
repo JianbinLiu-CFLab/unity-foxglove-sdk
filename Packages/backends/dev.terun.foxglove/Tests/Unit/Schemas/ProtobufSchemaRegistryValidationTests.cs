@@ -16,7 +16,6 @@ using Xunit;
 using System.Collections.Generic;
 namespace Unity.FoxgloveSDK.UnitTests
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "Schemas")]
     public sealed class ProtobufSchemaRegistryValidationTests
     {

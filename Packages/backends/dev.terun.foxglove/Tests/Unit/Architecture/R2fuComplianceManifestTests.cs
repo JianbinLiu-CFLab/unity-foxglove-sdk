@@ -14,7 +14,6 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Architecture
 {
 
-    [Trait("Phase", "140-24")]
     [Trait("Domain", "Harness")]
     public sealed class R2fuComplianceManifestTests
     {

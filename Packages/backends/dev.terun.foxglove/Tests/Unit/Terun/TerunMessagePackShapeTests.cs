@@ -17,7 +17,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    [Trait("Phase", "185-B")]
     [Trait("Domain", "Terun")]
     public sealed class TerunMessagePackShapeTests
     {

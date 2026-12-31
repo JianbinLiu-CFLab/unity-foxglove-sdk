@@ -20,7 +20,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "179-B")]
     [Trait("Domain", "OptionalCompilation")]
     public sealed partial class TerunRos2OptionalCompilationTests
     {

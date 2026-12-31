@@ -58,7 +58,7 @@ After cloning, run `python Scripts/setup/restore_third_party.py --restore` to re
   | Editor tools not covered above | `Editor` |
 
 - Non-test directories under SDK `Tests/Unit/`: `Fixtures` (compiled Unity stubs), `TestHelpers` (shared helpers), and `TestHelpers/Fixtures` (non-compiled source samples and golden files).
-- If a test still fits two directories, follow the directory of the production code under test. Do not add new files at the `Tests/Unit/` root or inside `Decomposed/` directories; `SdkRosBoundaryValidation` is legacy and merges into `Architecture`.
+- If a test still fits two directories, follow the directory of the production code under test. Do not add new files at the `Tests/Unit/` root or inside `Decomposed/` directories.
 - Bridge `Tests/Unit/` uses `Protocol`, `Schemas`, `Terun`, `Harness`, `Runtime` (clock, connection, queue, session), and `Architecture` (package boundaries and wiring). Do not add new files at the Bridge root.
 - **Naming and splitting rules**:
   - Name files after the subject under test (e.g., `<Subject>Tests.cs`); put scenarios in test method names.
@@ -66,7 +66,7 @@ After cloning, run `python Scripts/setup/restore_third_party.py --restore` to re
   - Avoid joining unrelated topics with `And` — split independent subjects into separate files; keep filenames generally under 50 characters.
   - Place partial files beside the primary file as `<ClassName>.<Responsibility>.cs`; if more than 4 partials exist, group them under a `<ClassName>/` directory alongside the primary file. Do not create `Decomposed/`, `Parts/`, or `Part1/` directories.
 - **Guards and mandatory tests**:
-  - `TestPlacementContractTests` (in `Tests/Unit/Harness/`, run in `linux-xunit`) enforces R1 (allowed top-level directories and ratchet-down legacy counts), R2 (case-sensitive batch-word ceiling), R3 (no forwarding from one test class to another test method), and R4 (every `.csproj` with an `xunit` `PackageReference` runs via `dotnet test` in `.github/workflows/dotnet-tests.yml`). `Harness/` currently does not accept a net increase in files; merge new guard or script tests into an existing thematically matching test class in `Harness/`.
+  - `TestPlacementContractTests` (in `Tests/Unit/Harness/`, run in `linux-xunit`) enforces R1 (allowed top-level domain directories; root files and legacy directories are disallowed), R2 (zero case-sensitive batch-word filenames), R3 (no forwarding from one test class to another test method), and R4 (every `.csproj` with an `xunit` `PackageReference` runs via `dotnet test` in `.github/workflows/dotnet-tests.yml`).
   - Never add new direct or helper-indirected source-text assertions; `NoSourceTextAssertionsContractTests` enforces a ratchet-down allowlist.
   - Register mandatory CI behavior tests in `Scripts/validation/required_behavior_runs.json`.
 - **What to run locally vs. in CI**:

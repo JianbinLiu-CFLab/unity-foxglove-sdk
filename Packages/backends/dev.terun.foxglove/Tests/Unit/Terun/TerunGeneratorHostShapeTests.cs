@@ -24,7 +24,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed class TerunGeneratorHostShapeTests
     {
         [Fact]
-        [Trait("Phase", "187-R2-E02-002")]
         public void RoslynGeneratorRejectsUnrepresentableTerunHostShapes()
         {
             const string source = @"
@@ -73,7 +72,6 @@ namespace Phase187E02
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-E02-002")]
         public void RoslynGeneratorRejectsCollidingTerunServiceHostHintsBeforeAddSource()
         {
             var result = RunGenerator(@"
@@ -102,7 +100,6 @@ namespace Service.A
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C4")]
         public void RoslynGeneratorAcceptsContextualKeywordHostIdentity()
         {
             const string source = @"
@@ -131,7 +128,6 @@ namespace Telemetry.on
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C4")]
         public void RoslynGeneratorEscapesContextualNamespaceInGeneratedDtoTypeReferences()
         {
             var result = RunGenerator(@"
@@ -165,7 +161,6 @@ namespace @record
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C4")]
         public void RoslynGeneratorEscapesContextualTypeNamesAcrossLanguageVersions()
         {
             foreach (var parseOptions in new[]
@@ -202,7 +197,6 @@ namespace Phase187R4C4
         }
 
         [Theory]
-        [Trait("Phase", "187-R4-C4")]
         [InlineData("int", "int")]
         [InlineData("N.int", "N.@int")]
         [InlineData("N . int", "N . @int")]
@@ -219,7 +213,6 @@ namespace Phase187R4C4
         }
 
         [Theory]
-        [Trait("Phase", "187-R4-C4")]
         [InlineData("dynamic", "dynamic")]
         [InlineData("N.dynamic", "N.dynamic")]
         [InlineData("System.Collections.Generic.List<dynamic>", "System.Collections.Generic.List<dynamic>")]
@@ -234,7 +227,6 @@ namespace Phase187R4C4
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C4")]
         public void ReflectionFormatterPreservesRuntimePrimitiveAliases()
         {
             Assert.Equal(
@@ -256,7 +248,6 @@ namespace Phase187R4C4
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C4")]
         public void RoslynGeneratorEscapesReservedNamespaceAndClassIdentifiers()
         {
             var result = RunGenerator(@"
@@ -287,7 +278,6 @@ namespace @namespace
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C4")]
         public void RoslynGeneratorRejectsEveryUnsupportedHostTypeShapeWithReason()
         {
             var cases = new[]

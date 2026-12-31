@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "213")]
     [Trait("Domain", "R2FU ownership")]
     public sealed class R2fuSensorLifecycleTests
     {

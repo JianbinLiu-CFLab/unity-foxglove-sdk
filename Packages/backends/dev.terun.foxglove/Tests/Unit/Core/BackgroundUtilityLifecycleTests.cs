@@ -14,7 +14,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Core
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "Utilities")]
     public sealed class BackgroundUtilityLifecycleTests
     {

@@ -19,7 +19,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed partial class TerunAggregationEmitterTests
     {
         [Fact]
-        [Trait("Phase", "185-B")]
         public void AggregateMessagePackEmitsOneDirectStableMapBuilderWithoutJsonFallback()
         {
             var type = new TerunGenerationType(
@@ -191,7 +190,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [InlineData(TerunGenerationDescriptorConstants.JsonEncoding)]
         [InlineData(TerunGenerationDescriptorConstants.ProtobufEncoding)]
         [InlineData(TerunGenerationDescriptorConstants.InheritEncoding)]
-        [Trait("Phase", "185-F")]
         public void NonMessagePackSinkSideChannelAlwaysExcludesTargetSinks(
             string encoding)
         {
@@ -348,7 +346,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void ContractFingerprintTracksCompleteShapeButNotDiscoveryOrder()
         {
             var baselineEnum = TerunTypeShape.Enum(

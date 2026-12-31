@@ -19,7 +19,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests
 {
-    [Trait("Phase", "148")]
     [Trait("Domain", "Routing")]
     public sealed class SinkChannelFilterTests
     {

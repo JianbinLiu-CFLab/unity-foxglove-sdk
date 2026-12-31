@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "179-D")]
     [Trait("Domain", "R2fuRuntimeCapabilities")]
     public sealed class R2fuRuntimeCapabilityNormalizationTests
     {

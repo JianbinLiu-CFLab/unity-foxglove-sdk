@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Core.Session
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "Session")]
     public sealed class SessionPlaybackHandlerTests
     {

@@ -11,7 +11,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Manager
 {
-    [Trait("Phase", "140I2")]
     [Trait("Domain", "Harness")]
     public sealed class FoxgloveManagerPartialStructureTests
     {

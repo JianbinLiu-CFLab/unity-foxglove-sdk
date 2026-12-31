@@ -14,7 +14,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
-    [Trait("Phase", "140-83")]
     [Trait("Domain", "Harness")]
     public sealed class R2fuGuardHelperTests
     {

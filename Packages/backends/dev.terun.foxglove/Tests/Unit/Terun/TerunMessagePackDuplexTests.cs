@@ -23,7 +23,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     public sealed class TerunMessagePackDuplexTests
     {
         [Fact]
-        [Trait("Phase", "185-D")]
         public void GeneratedMessagePackDuplexUsesExistingOriginSuppressionSurface()
         {
             var member = new FoxgloveSourceEmitter.TopicMember(
@@ -82,7 +81,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
         [Fact]
-        [Trait("Phase", "185-D")]
         public void RemoteMessagePackApplyDoesNotMirrorButLaterLocalMutationPublishesOnce()
         {
             var compilation = CSharpCompilation.Create(

@@ -19,7 +19,6 @@ using Xunit;
 
 namespace Unity2Foxglove.Ros2Bridge.UnitTests.Terun
 {
-    [Trait("Phase", "184-D")]
     [Trait("Domain", "Ros2Bridge")]
     [Collection(
         Unity2Foxglove.Ros2Bridge.UnitTests.Runtime

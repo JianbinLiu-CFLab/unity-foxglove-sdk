@@ -13,7 +13,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    [Trait("Phase", "140-68")]
     [Trait("Domain", "Terun")]
     public sealed class TerunSharedEmitterTests
     {
@@ -96,7 +95,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "187")]
         public void DescriptorWriterReportsTheCurrentVersionForMissingSchedules()
         {
             var model = CreateDescriptorModel("value");
@@ -177,7 +175,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C5")]
         public void TestSourceSlicesRejectMissingEndMarkers()
         {
             var error = Assert.ThrowsAny<Xunit.Sdk.XunitException>(

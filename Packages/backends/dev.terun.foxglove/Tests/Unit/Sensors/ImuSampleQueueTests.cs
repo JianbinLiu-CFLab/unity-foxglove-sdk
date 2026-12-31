@@ -13,7 +13,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
-    [Trait("Phase", "140I1")]
     [Trait("Domain", "Sensors")]
     public sealed class ImuSampleQueueTests
     {

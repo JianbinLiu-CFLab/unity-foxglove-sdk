@@ -66,7 +66,6 @@ public sealed partial class TerunRos2SubscriptionHostTests
         }
 
         [Fact]
-        [Trait("Phase", "184-F")]
         public void NullStreamRegistrationStillMarksTheEndpointSeenForStableDiagnostics()
         {
             var hub = new TerunRos2SubscriptionHub();

@@ -10,7 +10,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
-    [Trait("Phase", "173-089")]
     [Trait("Domain", "Review")]
     public sealed class McapDisposalFailureTests
     {

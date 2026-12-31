@@ -18,7 +18,6 @@ using Unity.FoxgloveSDK.UnitTests.Harness;
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
 
-    [Trait("Phase", "140-72")]
     [Trait("Domain", "Harness")]
     public sealed class R2fuNativeBridgeScanTests
     {

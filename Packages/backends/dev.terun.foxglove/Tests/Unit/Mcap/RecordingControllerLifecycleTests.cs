@@ -22,7 +22,6 @@ using Unity.FoxgloveSDK.Schemas;
 
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
-    [Trait("Phase", "187")]
     [Trait("Domain", "Mcap")]
     public sealed class RecordingControllerLifecycleTests
     {

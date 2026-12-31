@@ -14,7 +14,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
-    [Trait("Phase", "140E")]
     [Trait("Domain", "Sensors")]
     public sealed partial class PointCloudHotPathAllocationTests
     {

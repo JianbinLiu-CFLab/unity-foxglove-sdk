@@ -15,7 +15,6 @@ using Unity.FoxgloveSDK.UnitTests.Harness;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
-    [Trait("Phase", "173")]
     public sealed class PackagedRuntimeMetadataTests
     {
         [Fact]

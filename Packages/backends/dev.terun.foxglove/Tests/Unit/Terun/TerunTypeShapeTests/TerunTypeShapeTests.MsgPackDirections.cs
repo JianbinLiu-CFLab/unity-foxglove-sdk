@@ -157,7 +157,6 @@ namespace Demo
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        [Trait("Phase", "185-F")]
         public void MemoizedSubtreeCannotBypassAbsoluteDepthAcrossEitherHost(
             bool shallowFirst)
         {
@@ -191,7 +190,6 @@ namespace Demo
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
-        [Trait("Phase", "185-F")]
         public void MemoizedSubtreeAcceptsExactDepthBoundaryAcrossEitherHost(
             bool shallowFirst)
         {
@@ -219,7 +217,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void DuplicateNestedJsonNamesFailClosedAcrossBothHosts()
         {
             const string source = @"
@@ -259,7 +256,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void InheritedDistinctMembersWithOneJsonNameFailClosedAcrossBothHosts()
         {
             const string source = @"
@@ -303,7 +299,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void PropertyOverridesRemainOneLogicalJsonMemberAcrossBothHosts()
         {
             const string source = @"

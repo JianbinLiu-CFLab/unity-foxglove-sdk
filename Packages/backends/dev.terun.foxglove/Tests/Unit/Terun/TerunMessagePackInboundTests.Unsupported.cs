@@ -28,7 +28,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [InlineData("System.DateTimeOffset")]
         [InlineData("System.Guid")]
         [InlineData("System.TimeSpan")]
-        [Trait("Phase", "185-F")]
         public void ExplicitUnsupportedScalarShapesFailClosedForBothDirections(
             string typeName)
         {
@@ -70,7 +69,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void ExplicitUnsupportedCollectionReportsTerun616WithoutFallback()
         {
             var driver = RunGenerator(@"
@@ -119,7 +117,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void DuplicateNestedJsonNamesEmitNoMessagePackCodec()
         {
             var driver = RunGenerator(@"
@@ -174,7 +171,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-F")]
         public void NonGenericValueTupleEmitsNoMessagePackCodec()
         {
             var driver = RunGenerator(@"
@@ -222,7 +218,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-C")]
         public void GeneratedSourceDeclaresDistinctTransactionalSurface()
         {
             var member = new FoxgloveSourceEmitter.TopicMember(
@@ -266,7 +261,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-C")]
         public void InheritedLegacyCanonicalShapeKeepsExistingInputWithoutTransaction()
         {
             var member = new FoxgloveSourceEmitter.TopicMember(
@@ -306,7 +300,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "185-C")]
         public void MixedLegacyAndMessagePackTriggerInputsCompileWithDistinctIndexes()
         {
             var compilation = CSharpCompilation.Create(

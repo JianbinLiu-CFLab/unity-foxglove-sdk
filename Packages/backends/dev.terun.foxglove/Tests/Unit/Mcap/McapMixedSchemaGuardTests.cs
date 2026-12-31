@@ -17,7 +17,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
     /// encoding normalization (empty == json), and duplicate topic rejection.
     /// Ported from Phase24DValidation.
     /// </summary>
-    [Trait("Phase", "24D")]
     [Trait("Domain", "Mcap")]
     public class McapMixedSchemaGuardTests
     {

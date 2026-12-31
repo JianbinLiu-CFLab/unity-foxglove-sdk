@@ -18,7 +18,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
-    [Trait("Phase", "140-33")]
     [Trait("Domain", "Sensors")]
     public sealed partial class OpenH264EncoderSidecarTests
     {

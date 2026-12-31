@@ -9,7 +9,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
-    [Trait("Phase", "140-94")]
     [Trait("Domain", "Harness")]
     public sealed class SourceMethodExtractorTests
     {

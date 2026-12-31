@@ -309,19 +309,9 @@ namespace Unity.FoxgloveSDK.UnitTests.TestHelpers
                 var actual = observed.TryGetValue(entry.Key, out var count) ? count : 0;
                 if (actual > entry.Value)
                 {
-                    if (string.Equals(label, "SDK", StringComparison.Ordinal) && string.Equals(entry.Key, "Harness", StringComparison.Ordinal))
-                    {
-                        violations.Add(
-                            $"R1 SDK legacy bucket 'Harness' under {rootPrefix} increased: actual={actual}, ceiling={entry.Value}. "
-                            + "Harness currently does not accept a net increase in files; merge new guard or script tests into an existing thematically matching test class in Harness/. "
-                            + GuideHint);
-                    }
-                    else
-                    {
-                        violations.Add(
-                            $"R1 {label} legacy bucket '{entry.Key}' under {rootPrefix} increased: actual={actual}, ceiling={entry.Value}. "
-                            + $"Move new tests to a domain directory (for example, Mcap/, Sensors/, Core/). {GuideHint}");
-                    }
+                    violations.Add(
+                        $"R1 {label} legacy bucket '{entry.Key}' under {rootPrefix} increased: actual={actual}, ceiling={entry.Value}. "
+                        + $"Move new tests to a domain directory (for example, Mcap/, Sensors/, Core/). {GuideHint}");
                 }
                 else if (actual < entry.Value)
                 {

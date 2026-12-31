@@ -133,7 +133,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "184-G")]
         public void WebSocketValidationAllowsJsonDtoAndEnumShapesButRejectsUnknownScalars()
         {
             var objectShape = TerunTypeShape.Object(
@@ -231,7 +230,6 @@ namespace Demo
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-E02-001")]
         public void RoslynGeneratorDiscoversTerunAttributeAliases()
         {
             var result = RunGenerator(@"
@@ -260,7 +258,6 @@ namespace Phase187E02
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C5")]
         public void RoslynGeneratorIgnoresLookalikeTerunAttributes()
         {
             var result = RunGenerator(@"
@@ -297,7 +294,6 @@ namespace Phase187R4C5
         }
 
         [Fact]
-        [Trait("Phase", "187-R4-C5")]
         public void RoslynGeneratorDoesNotDiagnoseOrdinaryMultiDeclaratorAttributes()
         {
             var result = RunGenerator(@"
@@ -330,7 +326,6 @@ namespace Phase187R4C5
         }
 
         [Fact]
-        [Trait("Phase", "187-R2-E02-002")]
         public void RoslynGeneratorRejectsCollidingTerunHostHintsBeforeAddSource()
         {
             var result = RunGenerator(@"

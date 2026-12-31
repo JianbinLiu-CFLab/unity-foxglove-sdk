@@ -12,7 +12,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
-    [Trait("Phase", "180")]
     [Trait("Domain", "Mcap")]
     public sealed class McapDirectionalCoordinateMetadataTests
     {

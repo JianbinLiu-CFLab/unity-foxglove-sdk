@@ -25,7 +25,6 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Protocol
         public const string Name = "U2R2 protocol authority serial";
     }
 
-    [Trait("Phase", "186-B")]
     [Trait("Domain", "U2R2ProtocolAuthority")]
     [Collection(U2R2ProtocolAuthoritySerialCollection.Name)]
     public sealed partial class U2R2ProtocolAuthorityTests
