@@ -398,7 +398,7 @@ class _RunCiTestsPart3:
     def test_phase13_try_read_repo_text_fails_closed_on_missing_source(self) -> None:
         """Shared runtime validation source helper must fail closed on missing files."""
         source = read_runtime_validation_source(
-            ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Unit" / "TestHelpers" / "PhaseValidationSourceHelpers.cs"
+            ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Unit" / "TestHelpers" / "RepositorySourceReaders.cs"
         )
         self.assertIn("if (!File.Exists(path))", source)
         self.assertIn("throw new FileNotFoundException", source)
