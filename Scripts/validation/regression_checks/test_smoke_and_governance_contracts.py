@@ -141,10 +141,10 @@ class SmokeAndGovernanceContractsTests(unittest.TestCase):
             "launch_rviz",
         }
         smoke_scripts = (
-            "Scripts/smoke/ros2/phase128_rviz2_acceptance.py",
-            "Scripts/smoke/ros2/phase129_pointcloud2_acceptance.py",
-            "Scripts/smoke/ros2/phase130_markerarray_acceptance.py",
-            "Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py",
+            "Scripts/smoke/ros2/rviz2_tf_laserscan_acceptance.py",
+            "Scripts/smoke/ros2/pointcloud2_acceptance.py",
+            "Scripts/smoke/ros2/markerarray_acceptance.py",
+            "Scripts/smoke/ros2/standard_visualization_acceptance.py",
         )
         for rel_path in smoke_scripts:
             path = _REPO_ROOT / rel_path

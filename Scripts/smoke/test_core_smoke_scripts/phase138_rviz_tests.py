@@ -8,7 +8,7 @@ class Phase138RvizTests:
 
     def test_phase138l_rviz_config_patch_fails_when_required_topic_tokens_are_missing(self) -> None:
         """RViz2 topic patching should not silently leave the default /points topic."""
-        module = load_smoke_module("phase138l_rviz_under_test", "ros2/launch_phase138l_rviz2.py")
+        module = load_smoke_module("phase138l_rviz_under_test", "ros2/launch_rviz2_pointcloud2_native.py")
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -20,7 +20,7 @@ class Phase138RvizTests:
 
     def test_phase138u_rviz_pointcloud2_uses_sensor_data_qos(self) -> None:
         """Phase138U/162 RViz2 PointCloud2 displays should not queue stale high-bandwidth frames."""
-        module = load_smoke_module("phase138u_rviz_under_test", "ros2/launch_phase138u_lidar_deskew_rviz2.py")
+        module = load_smoke_module("phase138u_rviz_under_test", "ros2/launch_rviz2_lidar_deskew.py")
 
         with tempfile.TemporaryDirectory() as tmp:
             config = module.write_config(Path(tmp), "/unity/point_cloud2", "/unity/point_cloud2_deskewed", "map")
@@ -33,7 +33,7 @@ class Phase138RvizTests:
 
     def test_phase138m_republisher_closes_parent_log_handle_after_spawn(self) -> None:
         """The parent process should not retain the republisher log handle."""
-        module = load_smoke_module("phase138m_log_under_test", "ros2/launch_phase138m_rviz2.py")
+        module = load_smoke_module("phase138m_log_under_test", "ros2/launch_rviz2_camera_image.py")
 
         class FakeLog:
             """Writable log stub that records close calls."""
@@ -71,7 +71,7 @@ class Phase138RvizTests:
 
     def test_phase138m_cleanup_escapes_powershell_wildcards(self) -> None:
         """PowerShell cleanup should escape wildcard characters in paths before -like matching."""
-        module = load_smoke_module("phase138m_cleanup_under_test", "ros2/launch_phase138m_rviz2.py")
+        module = load_smoke_module("phase138m_cleanup_under_test", "ros2/launch_rviz2_camera_image.py")
         commands: list[str] = []
 
         def capture_run(args, **_kwargs):
@@ -88,16 +88,16 @@ class Phase138RvizTests:
 
     def test_phase138m_source_uses_named_split_package(self) -> None:
         """Phase138M keeps its runtime sections in one named package."""
-        package = Path(__file__).resolve().parent / "ros2" / "launch_phase138m_rviz2"
+        package = Path(__file__).resolve().parent / "ros2" / "launch_rviz2_camera_image"
         self.assertTrue(package.is_dir())
         self.assertTrue((package / "__main__.py").is_file())
 
     def test_phase138_inline_subscribers_use_monotonic_deadlines(self) -> None:
         """Inline ROS2 subscriber deadlines should use monotonic time."""
         for relative in (
-            "ros2/phase138s_imu_native_dds_acceptance.py",
-            "ros2/phase138t_camera_raw_image_dds_acceptance.py",
-            "ros2/phase138u_lidar_deskew_rviz2_acceptance.py",
+            "ros2/imu_native_dds_acceptance.py",
+            "ros2/camera_raw_image_dds_acceptance.py",
+            "ros2/lidar_deskew_rviz2_acceptance.py",
         ):
             with self.subTest(relative=relative):
                 source = read_source_with_split_sections(relative)
@@ -109,7 +109,7 @@ class Phase138RvizTests:
         """Motion evidence must compare PointCloud2 samples with the same stamp."""
         module = load_smoke_module(
             "phase138u_correlation_under_test",
-            "ros2/phase138u_lidar_deskew_rviz2_acceptance.py",
+            "ros2/lidar_deskew_rviz2_acceptance.py",
         )
         raw = {"topic": "/raw", "stamp": {"sec": 10, "nanosec": 20}}
         deskewed = {"topic": "/deskewed", "stamp": {"sec": 10, "nanosec": 21}}
@@ -124,7 +124,7 @@ class Phase138RvizTests:
         """The generated rclpy program must compile before a live ROS2 run."""
         module = load_smoke_module(
             "phase138u_subscriber_program_under_test",
-            "ros2/phase138u_lidar_deskew_rviz2_acceptance.py",
+            "ros2/lidar_deskew_rviz2_acceptance.py",
         )
         payload = {
             "raw": {"stamp": {"sec": 1, "nanosec": 2}},

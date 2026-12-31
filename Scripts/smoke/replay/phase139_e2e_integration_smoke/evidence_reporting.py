@@ -46,9 +46,9 @@ def ros2_native_summary(args: argparse.Namespace) -> dict[str, Any]:
     """Explain delegated ROS2 Native acceptance without launching ROS2 in self-test."""
 
     helper_commands = [
-        f"python Scripts/smoke/ros2/phase138s_imu_native_dds_acceptance.py --topic {args.imu_topic} --expected-frame-id os_imu",
-        f"python Scripts/smoke/ros2/phase138t_camera_raw_image_dds_acceptance.py --topic {args.raw_image_topic} --expected-frame-id os_camera --expected-width 640 --expected-height 480 --expected-encoding rgb8",
-        f"python Scripts/smoke/ros2/phase138u_lidar_deskew_rviz2_acceptance.py --raw-topic {args.pointcloud_topic} --deskewed-topic {args.deskewed_topic}",
+        f"python Scripts/smoke/ros2/imu_native_dds_acceptance.py --topic {args.imu_topic} --expected-frame-id os_imu",
+        f"python Scripts/smoke/ros2/camera_raw_image_dds_acceptance.py --topic {args.raw_image_topic} --expected-frame-id os_camera --expected-width 640 --expected-height 480 --expected-encoding rgb8",
+        f"python Scripts/smoke/ros2/lidar_deskew_rviz2_acceptance.py --raw-topic {args.pointcloud_topic} --deskewed-topic {args.deskewed_topic}",
     ]
     return {
         "checked": False,

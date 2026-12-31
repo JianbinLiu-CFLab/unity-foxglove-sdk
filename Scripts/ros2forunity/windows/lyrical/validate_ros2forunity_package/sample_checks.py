@@ -93,7 +93,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         results,
         "RViz2 sample README documents helper and compile symbol",
         "UNITY2FOXGLOVE_ROS2_FOR_UNITY" in rviz_readme
-        and "phase128_rviz2_acceptance.py" in scripts_readme
+        and "rviz2_tf_laserscan_acceptance.py" in scripts_readme
         and "/tf" in rviz_readme
         and "/scan" in rviz_readme,
         rel(RVIZ_SAMPLE / "README.md"),
@@ -140,7 +140,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         results,
         "PointCloud2 sample README documents helper, TF, and standard type",
         "UNITY2FOXGLOVE_ROS2_FOR_UNITY" in pointcloud_readme
-        and "phase129_pointcloud2_acceptance.py" in scripts_readme
+        and "pointcloud2_acceptance.py" in scripts_readme
         and "/tf" in pointcloud_readme
         and "/points" in pointcloud_readme
         and "sensor_msgs/msg/PointCloud2" in pointcloud_readme,
@@ -196,7 +196,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         results,
         "MarkerArray sample README documents helper, fixed frame, and standard type",
         "UNITY2FOXGLOVE_ROS2_FOR_UNITY" in markerarray_readme
-        and "phase130_markerarray_acceptance.py" in scripts_readme
+        and "markerarray_acceptance.py" in scripts_readme
         and "/tf" in markerarray_readme
         and "/markers" in markerarray_readme
         and "visualization_msgs/msg/MarkerArray" in markerarray_readme
@@ -209,7 +209,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         "UNITY2FOXGLOVE_ROS2_FOR_UNITY" in markerarray_smoke
         and "CreatePublisher<visualization_msgs.msg.MarkerArray>" in markerarray_smoke
         and "CreatePublisher<tf2_msgs.msg.TFMessage>" in markerarray_smoke
-        and "FrameMarkerOrigin = \"phase130_marker_origin\"" in markerarray_smoke
+        and "FrameMarkerOrigin = \"marker_origin\"" in markerarray_smoke
         and "CreatePublisher<sensor_msgs.msg" not in markerarray_smoke,
         rel(RVIZ_MARKERARRAY_SAMPLE / "Rviz2MarkerArraySample.cs"),
     )
@@ -297,7 +297,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         ]
         if path.exists()
     )
-    standard_helper = (ROOT / "Scripts" / "smoke" / "ros2" / "phase132_standard_messages_acceptance.py")
+    standard_helper = (ROOT / "Scripts" / "smoke" / "ros2" / "standard_messages_acceptance.py")
     standard_helper_text = (
         "\n".join(
             [standard_helper.read_text(encoding="utf-8", errors="replace")]
@@ -309,7 +309,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         if standard_helper.exists()
         else ""
     )
-    standard_launcher = (ROOT / "Scripts" / "smoke" / "ros2" / "launch_phase132_rviz2.py")
+    standard_launcher = (ROOT / "Scripts" / "smoke" / "ros2" / "launch_rviz2_standard_messages.py")
     standard_launcher_text = standard_launcher.read_text(encoding="utf-8", errors="replace") if standard_launcher.exists() else ""
     standard_rviz_config = (
         (STANDARD_MESSAGES_SAMPLE / "rviz2_standard_messages.rviz").read_text(encoding="utf-8", errors="replace")
@@ -337,7 +337,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         and all(
             token in scripts_readme
             for token in (
-                "phase132_standard_messages_acceptance.py",
+                "standard_messages_acceptance.py",
                 "launches RViz2 by default",
                 "--no-launch-rviz",
             )

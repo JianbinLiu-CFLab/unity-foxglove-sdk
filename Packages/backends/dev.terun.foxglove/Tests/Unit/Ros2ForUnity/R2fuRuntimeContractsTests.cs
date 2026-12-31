@@ -301,7 +301,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                           || a.Expression.ToString().IndexOf("Zstd decompressed size mismatch", StringComparison.Ordinal) >= 0));
 
             var p127Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs");
             R5PfeAssertNoTokenOrLiteral(p127Roots, "dev.terun.ros2.runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal);
 
             var p132CamRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(

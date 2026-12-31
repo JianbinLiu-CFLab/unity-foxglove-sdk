@@ -66,17 +66,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ManualSmokeStateAndCountersRemainLongRunningSafe()
         {
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/FoxgloveDebugOverlaySmoke.cs");
-            VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase106Ros2ForUnityAcceptance.cs");
+            VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityStandaloneAcceptance.cs");
         }
 
         [Fact]
         public void WorkstreamGHistoricalLedgerAndLifecycleGuardsRemainAuditable()
         {
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/FoxgloveDebugOverlaySmoke.cs");
-            VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase106Ros2ForUnityAcceptance.cs");
-            VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityStringSmoke.cs");
-            VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs");
-            VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");
+            VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityStandaloneAcceptance.cs");
+            VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2ForUnityBidirectionalStringSmoke.cs");
+            VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2StringSmokeBatchAcceptance.cs");
+            VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs");
             VerifyRunInBackgroundRestore("Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs");
             VerifyRunInBackgroundRestore("Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 PointCloud2 Acceptance/Rviz2PointCloud2Sample.cs");
             VerifyRunInBackgroundRestore("Packages/ros2/dev.terun.ros2.native/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArraySample.cs");

@@ -314,9 +314,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "def build():\n    return True\n");
             WriteRel("Scripts/ros2forunity/windows/jazzy/build_r2fu_jazzy_windows/evidence.py",
                 "def write_evidence():\n    return True\n");
-            WriteRel("Scripts/smoke/ros2/launch_phase128_rviz2.py", "def launch():\n    return 0\n");
-            WriteRel("Scripts/smoke/ros2/phase130_markerarray_acceptance.py", "def check():\n    return True\n");
-            WriteRel("Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py", "def check():\n    return True\n");
+            WriteRel("Scripts/smoke/ros2/launch_rviz2_tf_laserscan.py", "def launch():\n    return 0\n");
+            WriteRel("Scripts/smoke/ros2/markerarray_acceptance.py", "def check():\n    return True\n");
+            WriteRel("Scripts/smoke/ros2/standard_visualization_acceptance.py", "def check():\n    return True\n");
         }
 
         private static void R4SrcAssertPythonSmokeContractsFromRoot(string repoRoot)
@@ -473,11 +473,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "        elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div):\n"
                 + "            if isinstance(n.left, ast.Name) and n.left.id == 'repo_root' and isinstance(n.right, ast.Constant) and n.right.value == 'Developer':\n"
                 + "                sys.exit('FORBIDDEN_DEVELOPER_EVIDENCE_PATH')\n"
-                + "for f, t in load_pkg('Scripts/smoke/ros2/launch_phase128_rviz2.py'):\n"
+                + "for f, t in load_pkg('Scripts/smoke/ros2/launch_rviz2_tf_laserscan.py'):\n"
                 + "    for n in ast.walk(t):\n"
                 + "        if isinstance(n, ast.FunctionDef) and n.name == 'build_rviz_env': sys.exit('FORBIDDEN_BUILD_RVIZ_ENV')\n"
                 + "        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == 'subprocess' and n.attr == 'Popen': sys.exit('FORBIDDEN_SUBPROCESS_POPEN')\n"
-                + "for rel in ('Scripts/smoke/ros2/phase130_markerarray_acceptance.py', 'Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py'):\n"
+                + "for rel in ('Scripts/smoke/ros2/markerarray_acceptance.py', 'Scripts/smoke/ros2/standard_visualization_acceptance.py'):\n"
                 + "    for f, t in load_pkg(rel):\n"
                 + "        for n in ast.walk(t):\n"
                 + "            if isinstance(n, ast.Compare) and isinstance(n.left, ast.Constant) and n.left.value == 'action: 3' and any(isinstance(op, ast.In) for op in n.ops):\n"

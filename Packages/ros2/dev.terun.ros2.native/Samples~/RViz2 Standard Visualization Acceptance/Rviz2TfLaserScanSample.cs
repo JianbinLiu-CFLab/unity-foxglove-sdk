@@ -18,7 +18,7 @@ using ROS2;
 public sealed class Rviz2TfLaserScanSample : MonoBehaviour
 {
     private const string LogPrefix = "[Rviz2TfLaserScanSample]";
-    private const string NodeName = "unity2foxglove_phase128_rviz2";
+    private const string NodeName = "unity2foxglove_tf_laserscan";
     private const string TfTopic = "/tf";
     private const string ScanTopic = "/scan";
     private const string FrameMap = "map";

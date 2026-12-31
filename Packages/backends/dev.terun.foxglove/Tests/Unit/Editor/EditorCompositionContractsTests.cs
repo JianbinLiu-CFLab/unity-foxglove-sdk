@@ -216,14 +216,14 @@ assert 'SchemaToolingTests' in st_c
 _, _, conf_n, _ = defs_in([repo / 'Scripts/mcap/conformance/run_mcap_conformance.py'] + sorted((repo / 'Scripts/mcap/conformance/run_mcap_conformance').glob('*.py')) if (repo / 'Scripts/mcap/conformance/run_mcap_conformance').exists() else [repo / 'Scripts/mcap/conformance/run_mcap_conformance.py'])
 assert 'OFFICIAL_REPOSITORY_URL' in conf_n
 
-for stem in ('phase128_rviz2_acceptance', 'phase129_pointcloud2_acceptance', 'phase130_markerarray_acceptance'):
+for stem in ('rviz2_tf_laserscan_acceptance', 'pointcloud2_acceptance', 'markerarray_acceptance'):
     d = repo / 'Scripts/smoke/ros2' / stem
     paths = [repo / 'Scripts/smoke/ros2' / f'{stem}.py'] + (sorted(d.glob('*.py')) if d.exists() else [])
     _, _, names, strs = defs_in(paths)
     assert 'pixi' in names or any('pixi' in s for s in strs), f'Missing pixi in {stem}'
 
-d131 = repo / 'Scripts/smoke/ros2/phase131_standard_visualization_acceptance'
-p131 = [repo / 'Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py'] + (sorted(d131.glob('*.py')) if d131.exists() else [])
+d131 = repo / 'Scripts/smoke/ros2/standard_visualization_acceptance'
+p131 = [repo / 'Scripts/smoke/ros2/standard_visualization_acceptance.py'] + (sorted(d131.glob('*.py')) if d131.exists() else [])
 assert '_ros2_windows_env' in '\n'.join(p.read_text(encoding='utf-8') for p in p131)
 
 d_env = repo / 'Scripts/smoke/ros2/_ros2_windows_env'

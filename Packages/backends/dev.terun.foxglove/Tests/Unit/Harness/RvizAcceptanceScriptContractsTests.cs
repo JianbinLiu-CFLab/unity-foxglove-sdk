@@ -56,13 +56,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var scriptsReadme = MarkdownContractDocument.LoadRepositoryFile("Scripts/README.md");
             var scriptsReadmeLines = B2R2AllDocLines(scriptsReadme);
             Assert.True(scriptsReadme.HasCodeBlockLine(null, l =>
-                l.IndexOf("python Scripts\\smoke\\ros2\\phase128_rviz2_acceptance.py", StringComparison.Ordinal) >= 0));
+                l.IndexOf("python Scripts\\smoke\\ros2\\rviz2_tf_laserscan_acceptance.py", StringComparison.Ordinal) >= 0));
             Assert.True(scriptsReadme.HasCodeBlockLine(null, l =>
                 l.IndexOf("--ros2-root ros2-windows\\ros2_jazzy", StringComparison.Ordinal) >= 0));
             Assert.True(scriptsReadme.HasCodeBlockLine(null, l =>
                 l.IndexOf("--rviz-config", StringComparison.Ordinal) >= 0));
             Assert.True(scriptsReadme.HasCodeBlockLine(null, l =>
-                l.IndexOf("launch_phase128_rviz2.py", StringComparison.Ordinal) >= 0));
+                l.IndexOf("launch_rviz2_tf_laserscan.py", StringComparison.Ordinal) >= 0));
             B2R2AssertContainsLine(scriptsReadmeLines, "ros2-script.py", StringComparison.Ordinal);
 
             var p128Evidence = MarkdownContractDocument.LoadRepositoryFile(
@@ -117,7 +117,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B2R2AssertContainsLine(p131ReadmeLines, "external ROS2 For Unity", StringComparison.OrdinalIgnoreCase);
             foreach (var token in new[]
             {
-                "python Scripts\\smoke\\ros2\\phase131_standard_visualization_acceptance.py",
+                "python Scripts\\smoke\\ros2\\standard_visualization_acceptance.py",
                 "--ros2-root ros2-windows\\ros2_jazzy",
                 "--no-launch-rviz",
                 "timestamped RViz2 startup diagnostics",
@@ -347,8 +347,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             return body
                 + "root = pathlib.Path(sys.argv[1])\n"
-                + "p128 = ast.parse((root / 'Scripts/smoke/ros2/phase128_rviz2_acceptance.py').read_text(encoding='utf-8'), filename='phase128_rviz2_acceptance.py')\n"
-                + "p131 = ast.parse((root / 'Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py').read_text(encoding='utf-8'), filename='phase131_standard_visualization_acceptance.py')\n"
+                + "p128 = ast.parse((root / 'Scripts/smoke/ros2/rviz2_tf_laserscan_acceptance.py').read_text(encoding='utf-8'), filename='rviz2_tf_laserscan_acceptance.py')\n"
+                + "p131 = ast.parse((root / 'Scripts/smoke/ros2/standard_visualization_acceptance.py').read_text(encoding='utf-8'), filename='standard_visualization_acceptance.py')\n"
                 + "print(json.dumps({\n"
                 + "    'p128_no_run_rviz2': not has_run_rviz2_seq(p128),\n"
                 + "    'p128_no_forced_subnet': not has_forced_subnet_env(p128),\n"

@@ -264,7 +264,7 @@ class R2fuBuildAndSmokeScriptContractTests(unittest.TestCase):
 
     def test_rviz_launcher_and_acceptance_payload_guards(self) -> None:
         """RViz launcher reuses shared env helpers and acceptance helpers enforce ADD/MODIFY and float regexes."""
-        launcher = _parse(SMOKE_ROOT / "launch_phase128_rviz2.py")
+        launcher = _parse(SMOKE_ROOT / "launch_rviz2_tf_laserscan.py")
         self.assertEqual("ros2env", _imported_alias(launcher, "_ros2_windows_env"))
         launcher_main = _find_function(launcher, "main")
         self.assertTrue(
@@ -295,12 +295,12 @@ class R2fuBuildAndSmokeScriptContractTests(unittest.TestCase):
             )
         )
 
-        marker_tree = _parse(SMOKE_ROOT / "phase130_markerarray_acceptance.py")
+        marker_tree = _parse(SMOKE_ROOT / "markerarray_acceptance.py")
         echo_add = _find_function(marker_tree, "echo_markerarray_until_add")
         self.assertTrue(_contains_in_comparison(echo_add, "action: 0", "combined"))
         self.assertFalse(_contains_in_comparison(marker_tree, "action: 3", "output"))
 
-        viz_tree = _parse(SMOKE_ROOT / "phase131_standard_visualization_acceptance.py")
+        viz_tree = _parse(SMOKE_ROOT / "standard_visualization_acceptance.py")
         pos_re_expr = _top_level_assign_value(viz_tree, "POSITIVE_YAML_FLOAT_RE")
         self.assertIsInstance(pos_re_expr, ast.Constant)
         self.assertIn(r"0\.[0-9]*[1-9]", pos_re_expr.value)
@@ -320,7 +320,7 @@ class R2fuBuildAndSmokeScriptContractTests(unittest.TestCase):
         )
         self.assertFalse(_contains_in_comparison(viz_tree, "action: 3", "output"))
 
-        std_tree = _parse(SMOKE_ROOT / "phase132_standard_messages_acceptance" / "foundation.py")
+        std_tree = _parse(SMOKE_ROOT / "standard_messages_acceptance" / "foundation.py")
         yaml_num_expr = _top_level_assign_value(std_tree, "YAML_NUMBER_RE")
         self.assertIsInstance(yaml_num_expr, ast.Constant)
         self.assertIn("(?:[eE][+-]?[0-9]+)?", yaml_num_expr.value)
@@ -503,7 +503,7 @@ class R2fuBuildAndSmokeScriptContractTests(unittest.TestCase):
             )
         )
 
-        probe_rt = _parse(SMOKE_ROOT / "phase160_humble_lidar_deskew_acceptance" / "probe_runtime.py")
+        probe_rt = _parse(SMOKE_ROOT / "humble_lidar_deskew_acceptance" / "probe_runtime.py")
         write_probe = _find_function(probe_rt, "write_probe_script")
         wp_src = ast.unparse(write_probe)
         self.assertIn("text = probe_script_text()", wp_src)

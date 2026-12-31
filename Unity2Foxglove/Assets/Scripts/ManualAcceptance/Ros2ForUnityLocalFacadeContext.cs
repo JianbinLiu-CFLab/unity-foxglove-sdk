@@ -1,0 +1,540 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: ManualAcceptance
+// Purpose: Implements the Phase109 ROS2 For Unity backed facade for string smoke tests.
+
+using System;
+using System.Collections.Generic;
+using Unity2Foxglove.Ros2ForUnity;
+using UnityEngine;
+#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
+using ROS2;
+#endif
+
+public sealed class Ros2ForUnityLocalFacadeContext : IUnity2FoxgloveRos2Context
+{
+    private const string UnavailableMessage =
+        "Phase109 ROS2 For Unity manual adapter is unavailable. Import ROS2 For Unity and define UNITY2FOXGLOVE_ROS2_FOR_UNITY.";
+
+    private readonly GameObject _host;
+    private readonly List<LocalFacadeRos2Node> _nodes = new List<LocalFacadeRos2Node>();
+    private bool _disposed;
+    private string _statusMessage = UnavailableMessage;
+
+#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
+    private bool _ownsRos2UnityComponent;
+    private ROS2UnityComponent _ros2Unity;
+    private bool _initializationFailed;
+#endif
+
+    public Ros2ForUnityLocalFacadeContext(GameObject host)
+    {
+        _host = host;
+    }
+
+    public bool IsAvailable
+    {
+        get
+        {
+            if (_disposed)
+                return false;
+#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
+            return !_initializationFailed && _ros2Unity != null && _ros2Unity.Ok();
+#else
+            return false;
+#endif
+        }
+    }
+
+    public Unity2FoxgloveRos2Status Status
+    {
+        get
+        {
+            if (_disposed)
+                return Unity2FoxgloveRos2Status.Disposed;
+            return IsAvailable ? Unity2FoxgloveRos2Status.Ready : Unity2FoxgloveRos2Status.Unavailable;
+        }
+    }
+
+    public string StatusMessage => _statusMessage;
+
+    public bool TryEnsureReady()
+    {
+        if (_disposed)
+        {
+            _statusMessage = "Phase109 ROS2 For Unity context is disposed.";
+            return false;
+        }
+
+#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
+        if (_initializationFailed)
+            return false;
+
+        if (_host == null)
+        {
+            _statusMessage = "Phase109 ROS2 For Unity context has no Unity host GameObject.";
+            return false;
+        }
+
+        try
+        {
+            if (_ros2Unity == null)
+            {
+                _ros2Unity = _host.GetComponent<ROS2UnityComponent>();
+                if (_ros2Unity == null)
+                {
+                    _ros2Unity = _host.AddComponent<ROS2UnityComponent>();
+                    _ownsRos2UnityComponent = true;
+                }
+            }
+
+            if (!_ros2Unity.Ok())
+            {
+                _statusMessage = "Waiting for ROS2 For Unity to initialize.";
+                return false;
+            }
+
+            _statusMessage = "ROS2 For Unity is ready for Phase109 string smoke.";
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _initializationFailed = true;
+            _statusMessage = "ROS2 For Unity initialization failed: " + ex.Message;
+            return false;
+        }
+#else
+        _statusMessage = UnavailableMessage;
+        return false;
+#endif
+    }
+
+    public IUnity2FoxgloveRos2Node CreateNode(string nodeName)
+    {
+        if (_disposed)
+            return new UnavailableNode(NormalizeName(nodeName), "Phase109 ROS2 For Unity context is disposed.");
+
+#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
+        if (!TryEnsureReady() || _ros2Unity == null)
+            return new UnavailableNode(NormalizeName(nodeName), _statusMessage);
+
+        var normalizedName = NormalizeName(nodeName);
+        foreach (var existing in _nodes)
+        {
+            if (!existing.IsDisposed && existing.Name == normalizedName)
+                return existing;
+        }
+
+        try
+        {
+            var ros2Node = _ros2Unity.CreateNode(normalizedName);
+            var node = new LocalFacadeRos2Node(_ros2Unity, ros2Node, normalizedName);
+            _nodes.Add(node);
+            return node;
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = "ROS2 For Unity node creation failed: " + ex.Message;
+            return new UnavailableNode(normalizedName, _statusMessage);
+        }
+#else
+        return new UnavailableNode(NormalizeName(nodeName), UnavailableMessage);
+#endif
+    }
+
+    public void DrainPendingCallbacks()
+    {
+        for (var i = 0; i < _nodes.Count; i++)
+            _nodes[i].DrainPendingCallbacks();
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+            return;
+
+        for (var i = 0; i < _nodes.Count; i++)
+            _nodes[i].Dispose();
+
+        for (var i = 0; i < _nodes.Count; i++)
+        {
+            if (!_nodes[i].IsDisposed)
+            {
+                _statusMessage = "Phase109 ROS2 For Unity context cleanup is pending; retrying is allowed.";
+                return;
+            }
+        }
+
+        _nodes.Clear();
+#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
+        if (_ownsRos2UnityComponent && _ros2Unity != null)
+            UnityEngine.Object.Destroy(_ros2Unity);
+        _ros2Unity = null;
+        _ownsRos2UnityComponent = false;
+#endif
+        _disposed = true;
+        _statusMessage = "Phase109 ROS2 For Unity context is disposed.";
+    }
+
+    private static string NormalizeName(string value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "unity2foxglove_phase109" : value;
+    }
+
+    private static string NormalizeTopic(string value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "/unity2foxglove/phase109/unavailable" : value;
+    }
+
+    private sealed class UnavailableNode : IUnity2FoxgloveRos2Node
+    {
+        private readonly string _message;
+
+        public UnavailableNode(string name, string message)
+        {
+            Name = name;
+            _message = message;
+        }
+
+        public string Name { get; }
+
+        public IUnity2FoxgloveRos2Publisher<T> CreatePublisher<T>(string topic)
+        {
+            return new UnavailablePublisher<T>(NormalizeTopic(topic), _message);
+        }
+
+        public IUnity2FoxgloveRos2Subscription CreateSubscription<T>(string topic, Action<T> callback)
+        {
+            return new UnavailableSubscription(NormalizeTopic(topic));
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+
+    private sealed class UnavailablePublisher<T> : IUnity2FoxgloveRos2Publisher<T>
+    {
+        private readonly string _message;
+
+        public UnavailablePublisher(string topic, string message)
+        {
+            Topic = topic;
+            _message = message;
+        }
+
+        public string Topic { get; }
+
+        public bool TryPublish(T message, out string error)
+        {
+            error = _message;
+            return false;
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+
+    private sealed class UnavailableSubscription : IUnity2FoxgloveRos2Subscription
+    {
+        public UnavailableSubscription(string topic)
+        {
+            Topic = topic;
+        }
+
+        public string Topic { get; }
+
+        public void Dispose()
+        {
+        }
+    }
+
+#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
+    private sealed class LocalFacadeRos2Node : IUnity2FoxgloveRos2Node
+    {
+        private readonly ROS2UnityComponent _ros2Unity;
+        private readonly ROS2Node _ros2Node;
+        private readonly List<IDrainableLocalSubscription> _subscriptions =
+            new List<IDrainableLocalSubscription>();
+
+        public LocalFacadeRos2Node(ROS2UnityComponent ros2Unity, ROS2Node ros2Node, string name)
+        {
+            _ros2Unity = ros2Unity;
+            _ros2Node = ros2Node;
+            Name = name;
+        }
+
+        public string Name { get; }
+
+        public bool IsDisposed { get; private set; }
+
+        public IUnity2FoxgloveRos2Publisher<T> CreatePublisher<T>(string topic)
+        {
+            if (typeof(T) == typeof(std_msgs.msg.String))
+            {
+                try
+                {
+                    IPublisher<std_msgs.msg.String> publisher =
+                        _ros2Node.CreatePublisher<std_msgs.msg.String>(NormalizeTopic(topic));
+                    var wrapper = new StringPublisher(_ros2Node, NormalizeTopic(topic), publisher);
+                    return (IUnity2FoxgloveRos2Publisher<T>)(object)wrapper;
+                }
+                catch (Exception ex)
+                {
+                    return new UnavailablePublisher<T>(
+                        NormalizeTopic(topic),
+                        "Phase109 ROS2 For Unity publisher creation failed: " + ex.Message);
+                }
+            }
+
+            return new UnavailablePublisher<T>(
+                NormalizeTopic(topic),
+                "Unsupported local facade ROS2 message type. Only std_msgs/msg/String is implemented.");
+        }
+
+        public IUnity2FoxgloveRos2Subscription CreateSubscription<T>(string topic, Action<T> callback)
+        {
+            if (typeof(T) == typeof(std_msgs.msg.String))
+            {
+                try
+                {
+                    var typedCallback = (Action<std_msgs.msg.String>)(object)callback;
+                    var wrapper = new StringSubscription(_ros2Node, NormalizeTopic(topic), typedCallback);
+                    ISubscription<std_msgs.msg.String> subscription =
+                        _ros2Node.CreateSubscription<std_msgs.msg.String>(
+                            NormalizeTopic(topic),
+                            wrapper.Enqueue);
+                    wrapper.Attach(subscription);
+                    _subscriptions.Add(wrapper);
+                    return wrapper;
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning("[Ros2ForUnityLocalFacadeContext] subscription creation failed: " + ex.Message);
+                    return new UnavailableSubscription(NormalizeTopic(topic));
+                }
+            }
+
+            return new UnavailableSubscription(NormalizeTopic(topic));
+        }
+
+        public void DrainPendingCallbacks()
+        {
+            for (var i = 0; i < _subscriptions.Count; i++)
+                _subscriptions[i].Drain();
+        }
+
+        public void Dispose()
+        {
+            if (IsDisposed)
+                return;
+
+            for (var i = 0; i < _subscriptions.Count; i++)
+                _subscriptions[i].Dispose();
+
+            for (var i = 0; i < _subscriptions.Count; i++)
+            {
+                if (!_subscriptions[i].IsDisposed)
+                    return;
+            }
+
+            try
+            {
+                _ros2Unity.RemoveNode(_ros2Node);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[Ros2ForUnityLocalFacadeContext] node cleanup failed; retaining ownership for retry: " + ex.Message);
+                return;
+            }
+
+            _subscriptions.Clear();
+            IsDisposed = true;
+        }
+    }
+
+    private interface IDrainableLocalSubscription : IDisposable
+    {
+        bool IsDisposed { get; }
+
+        void Drain();
+    }
+
+    private sealed class StringPublisher : IUnity2FoxgloveRos2Publisher<std_msgs.msg.String>
+    {
+        private readonly ROS2Node _ros2Node;
+        private readonly IPublisher<std_msgs.msg.String> _publisher;
+        private bool _disposed;
+
+        public StringPublisher(
+            ROS2Node ros2Node,
+            string topic,
+            IPublisher<std_msgs.msg.String> publisher)
+        {
+            _ros2Node = ros2Node;
+            Topic = topic;
+            _publisher = publisher;
+        }
+
+        public string Topic { get; }
+
+        public bool TryPublish(std_msgs.msg.String message, out string error)
+        {
+            if (_disposed)
+            {
+                error = "Phase109 ROS2 For Unity publisher is disposed.";
+                return false;
+            }
+
+            try
+            {
+                _publisher.Publish(message);
+                error = string.Empty;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = "Phase109 ROS2 For Unity publish failed: " + ex.Message;
+                return false;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+
+            try
+            {
+                _ros2Node.RemovePublisher<std_msgs.msg.String>(_publisher);
+                _disposed = true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[Ros2ForUnityLocalFacadeContext] publisher cleanup failed; retaining ownership for retry: " + ex.Message);
+            }
+        }
+    }
+
+    private sealed class StringSubscription :
+        IUnity2FoxgloveRos2Subscription,
+        IDrainableLocalSubscription
+    {
+        private const int MaxPendingCallbacks = 32;
+
+        private readonly object _gate = new object();
+        private readonly Queue<std_msgs.msg.String> _pending = new Queue<std_msgs.msg.String>();
+        private readonly Action<std_msgs.msg.String> _callback;
+        private readonly ROS2Node _ros2Node;
+        private ISubscription<std_msgs.msg.String> _subscription;
+        private int _droppedCallbacks;
+        private bool _disposed;
+
+        public bool IsDisposed
+        {
+            get
+            {
+                lock (_gate)
+                    return _disposed;
+            }
+        }
+
+        public StringSubscription(
+            ROS2Node ros2Node,
+            string topic,
+            Action<std_msgs.msg.String> callback)
+        {
+            _ros2Node = ros2Node;
+            Topic = topic;
+            _callback = callback;
+        }
+
+        public string Topic { get; }
+
+        public int DroppedCallbacks
+        {
+            get
+            {
+                lock (_gate)
+                    return _droppedCallbacks;
+            }
+        }
+
+        public void Attach(ISubscription<std_msgs.msg.String> subscription)
+        {
+            _subscription = subscription;
+        }
+
+        public void Enqueue(std_msgs.msg.String message)
+        {
+            lock (_gate)
+            {
+                if (_disposed)
+                    return;
+
+                while (_pending.Count >= MaxPendingCallbacks)
+                {
+                    _pending.Dequeue();
+                    _droppedCallbacks++;
+                }
+
+                _pending.Enqueue(message);
+            }
+        }
+
+        public void Drain()
+        {
+            while (true)
+            {
+                std_msgs.msg.String message;
+                lock (_gate)
+                {
+                    if (_pending.Count == 0)
+                        return;
+                    message = _pending.Dequeue();
+                }
+
+                _callback?.Invoke(message);
+            }
+        }
+
+        public void Dispose()
+        {
+            ISubscription<std_msgs.msg.String> subscription;
+            lock (_gate)
+            {
+                if (_disposed)
+                    return;
+                subscription = _subscription;
+            }
+
+            try
+            {
+                if (subscription != null)
+                {
+                    _ros2Node.RemoveSubscription<std_msgs.msg.String>(subscription);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[Ros2ForUnityLocalFacadeContext] subscription cleanup failed; retaining ownership for retry: " + ex.Message);
+                return;
+            }
+
+            lock (_gate)
+            {
+                if (_disposed)
+                    return;
+                if (ReferenceEquals(_subscription, subscription))
+                {
+                    _subscription = null;
+                    _disposed = true;
+                    _pending.Clear();
+                }
+            }
+        }
+    }
+#endif
+}

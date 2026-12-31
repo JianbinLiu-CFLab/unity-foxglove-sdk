@@ -474,7 +474,7 @@ print('OK')
         [Fact]
         public void BatchSmokeReflectionCacheContracts()
         {
-            var p127 = ParseCSharp_S31("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs", EditorR2fuSymbols);
+            var p127 = ParseCSharp_S31("Unity2Foxglove/Assets/Scripts/ManualAcceptance/R2fuRealProjectSmoke.cs", EditorR2fuSymbols);
             var batchClass = p127.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .FirstOrDefault(c => c.Modifiers.Any(SyntaxKind.PrivateKeyword)
                     && c.Modifiers.Any(SyntaxKind.SealedKeyword)

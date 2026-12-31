@@ -18,7 +18,7 @@ using ROS2;
 public sealed class Ros2StandardMessagesSample : MonoBehaviour
 {
     private const string LogPrefix = "[Ros2StandardMessagesSample]";
-    private const string NodeName = "unity2foxglove_phase132_standard_messages";
+    private const string NodeName = "unity2foxglove_standard_messages";
     private const float DefaultPublishIntervalSeconds = 0.5f;
 
     [Header("Topics")]
