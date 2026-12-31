@@ -16,7 +16,7 @@ class RuntimeLayoutMetadataTests:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             generator = root / "Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package.py"
-            section_dir = generator.with_name("Decomposed") / generator.stem
+            section_dir = generator.with_suffix("")
             section_dir.mkdir(parents=True)
             generator.write_text(
                 "\n".join(

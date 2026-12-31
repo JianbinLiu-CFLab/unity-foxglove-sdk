@@ -329,7 +329,7 @@ def check_generator_alignment(results: list[CheckResult]) -> None:
     generator_path = ROOT / "Scripts" / "ros2forunity" / "windows" / "humble" / "build_r2fu_runtime_package.py"
     try:
         generator = generator_path.read_text(encoding="utf-8", errors="replace")
-        section_dir = generator_path.parent / "Decomposed" / generator_path.stem
+        section_dir = generator_path.with_suffix("")
         if section_dir.is_dir():
             manifest_path = section_dir / "sections.manifest"
             manifest = tuple(

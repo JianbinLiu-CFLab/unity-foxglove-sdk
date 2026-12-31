@@ -363,7 +363,7 @@ def check_generator_alignment(results: list[CheckResult]) -> None:
 
     add(results, "runtime package generator script readable", True, rel(generator_path))
     generator_sources = [generator_path]
-    section_dir = generator_path.with_name("Decomposed") / generator_path.stem
+    section_dir = generator_path.with_suffix("")
     try:
         section_names = load_section_names(section_dir)
     except (OSError, ValueError) as exc:
