@@ -259,7 +259,7 @@ class VersionBump(ReleaseDocumentUpdatesMixin):
         """Update maintained Unity sample references to the released version path."""
         paths = (
             self.root / SDK_PACKAGE / "Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
-            self.root / SDK_PACKAGE / "Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
+            self.root / SDK_PACKAGE / "Tests/Unit/Harness/DemoSampleAssetContractsTests.cs",
             self.root / SDK_PACKAGE / "Tests/Unit/Harness/DemoLegacyInputCompileTests.cs",
             self.root / "Scripts/samples/regression_checks/test_sample_sync_tooling/bridge_sample_tests.py",
         )

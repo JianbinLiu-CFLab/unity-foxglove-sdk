@@ -53,7 +53,7 @@ class VersionBumpContractTests(unittest.TestCase):
             "Packages/ros2/dev.terun.ros2.bridge/package.json",
             "Packages/ros2/dev.terun.ros2.native/package.json",
             "Packages/backends/dev.terun.foxglove/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
-            "Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
+            "Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/DemoSampleAssetContractsTests.cs",
             "Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/DemoLegacyInputCompileTests.cs",
             "Scripts/package/regression_checks/test_validate_phase186_package_matrix/cross_package_boundary_tests.py",
             "Scripts/package/regression_checks/test_validate_phase186_package_matrix/package_manifest_tests.py",
