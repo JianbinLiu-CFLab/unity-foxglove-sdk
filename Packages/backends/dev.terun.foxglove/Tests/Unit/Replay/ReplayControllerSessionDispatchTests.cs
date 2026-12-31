@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
 
                 using var transport = new BlockingTransport();
                 using var session = new FoxgloveSession("replay-session-switch", transport);
-                using var controller = new ReplayController(new ConsoleLogger());
+                using var controller = new ReplayController(new ConsoleLogger(), null, null);
                 var observed = new List<ReplayMessageContext>();
                 controller.OnReplayMessageContext += observed.Add;
                 controller.Enable(originalPath, SchemaIdentityMode.Off);
@@ -84,10 +84,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
             internal readonly ManualResetEventSlim ReleaseSend = new();
             internal int ReplayDataFrames { get; private set; }
             bool IFoxgloveTransport.IsRunning => true;
-            public event Action<uint> OnClientConnected;
-            public event Action<uint> OnClientDisconnected;
+            public event Action<uint> OnClientConnected { add { } remove { } }
+            public event Action<uint> OnClientDisconnected { add { } remove { } }
             public event Action<uint, string> OnTextReceived;
-            public event Action<uint, byte[]> OnBinaryReceived;
+            public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
             void IFoxgloveTransport.Start(string host, int port) { }
             void IFoxgloveTransport.Stop() { }
             void IFoxgloveTransport.BroadcastText(string json) { }

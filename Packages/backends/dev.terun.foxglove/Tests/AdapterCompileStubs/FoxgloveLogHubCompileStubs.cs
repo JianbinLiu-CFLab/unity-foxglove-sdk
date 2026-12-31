@@ -98,7 +98,9 @@ namespace UnityEngine
         public static string dataPath => "Project/Assets";
         public static RuntimePlatform platform => RuntimePlatform.WindowsEditor;
         public static bool isPlaying { get; set; }
+#pragma warning disable CS0067 // Compile stub events vary by compile surface.
         public static event Action quitting;
+#pragma warning restore CS0067
     }
 
     public enum RuntimePlatform
@@ -151,8 +153,10 @@ namespace UnityEngine.SceneManagement
     public static class SceneManager
     {
         public static int sceneCount { get; set; }
+#pragma warning disable CS0067 // Compile stub events vary by compile surface.
         public static event Action<Scene, LoadSceneMode> sceneLoaded;
         public static event Action<Scene, Scene> activeSceneChanged;
+#pragma warning restore CS0067
         public static Scene GetActiveScene() => default;
         public static Scene GetSceneAt(int index) => default;
     }
@@ -175,7 +179,9 @@ namespace Unity.FoxgloveSDK.Components
         public TerunEncoding ActiveTerunSubscriptionEncoding { get; set; } = TerunEncoding.Protobuf;
         public TerunSubscriptionSessionPolicy ActiveTerunSubscriptionSessionPolicy { get; set; }
         public event Action<TerunPublishSessionPolicy> TerunPublishSessionChanged;
+#pragma warning disable CS0067 // Compile stub events vary by compile surface.
         public event Action<TerunSubscriptionSessionPolicy> TerunSubscriptionSessionChanged;
+#pragma warning restore CS0067
 
         public TerunTransportRegistrationResult RegisterTerunTransportProvider(
             ITerunTransportProvider provider)

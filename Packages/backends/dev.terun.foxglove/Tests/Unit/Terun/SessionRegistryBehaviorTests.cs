@@ -384,7 +384,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             public event Action<uint> OnClientConnected;
             public event Action<uint> OnClientDisconnected;
             public event Action<uint, string> OnTextReceived;
-            public event Action<uint, byte[]> OnBinaryReceived;
+            public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
             public void Connect(uint id) => OnClientConnected?.Invoke(id);
             public void Disconnect(uint id) => OnClientDisconnected?.Invoke(id);
             public void Text(uint id, string text) => OnTextReceived?.Invoke(id, text);

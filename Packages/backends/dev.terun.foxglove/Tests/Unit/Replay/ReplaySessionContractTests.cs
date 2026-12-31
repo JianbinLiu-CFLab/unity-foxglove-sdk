@@ -337,10 +337,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                     public int BinaryMessageCount { get; private set; }
                     public List<ulong> BinaryMessageTimestamps { get; } = new List<ulong>();
                     public bool IsRunning => true;
-                    public event Action<uint> OnClientConnected;
-                    public event Action<uint> OnClientDisconnected;
+                    public event Action<uint> OnClientConnected { add { } remove { } }
+                    public event Action<uint> OnClientDisconnected { add { } remove { } }
                     public event Action<uint, string> OnTextReceived;
-                    public event Action<uint, byte[]> OnBinaryReceived;
+                    public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
 
                     public void DeliverClientText(uint clientId, string text) => OnTextReceived?.Invoke(clientId, text);
                     public void Start(string host, int port) { }
@@ -358,10 +358,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                     public void BroadcastBinary(byte[] data) { }
                     public void Dispose()
                     {
-                        OnClientConnected = null;
-                        OnClientDisconnected = null;
                         OnTextReceived = null;
-                        OnBinaryReceived = null;
                     }
                 }
     }

@@ -102,7 +102,9 @@ public sealed partial class OpenH264EncoderSidecarTests
 
         private readonly struct ObservedFrameSource : ICameraVideoFrameBytesSource
         {
+#pragma warning disable CS0414 // Intentional padding fields to keep ObservedFrameSource large.
             private readonly long _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p;
+#pragma warning restore CS0414
             private readonly bool _fail;
             internal readonly CopyObservation Observation;
             public int Length { get; }

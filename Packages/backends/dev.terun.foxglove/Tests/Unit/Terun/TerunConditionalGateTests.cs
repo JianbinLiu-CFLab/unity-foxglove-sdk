@@ -245,10 +245,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             public bool IsRunning => true;
             public readonly List<string> BroadcastTexts = new List<string>();
             public readonly List<byte[]> SentBinaries = new List<byte[]>();
-            public event Action<uint> OnClientConnected;
-            public event Action<uint> OnClientDisconnected;
+            public event Action<uint> OnClientConnected { add { } remove { } }
+            public event Action<uint> OnClientDisconnected { add { } remove { } }
             public event Action<uint, string> OnTextReceived;
-            public event Action<uint, byte[]> OnBinaryReceived;
+            public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
             public void Start(string host, int port) { }
             public void Stop() { }
             public void Dispose() { }

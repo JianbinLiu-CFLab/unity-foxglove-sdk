@@ -182,10 +182,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
                     public bool ClearCalled { get; private set; }
                     public bool IsRunning => false;
                     public IReadOnlyCollection<string> AllowedOrigins => Array.Empty<string>();
-                    public event Action<uint> OnClientConnected;
-                    public event Action<uint> OnClientDisconnected;
-                    public event Action<uint, string> OnTextReceived;
-                    public event Action<uint, byte[]> OnBinaryReceived;
+                    public event Action<uint> OnClientConnected { add { } remove { } }
+                    public event Action<uint> OnClientDisconnected { add { } remove { } }
+                    public event Action<uint, string> OnTextReceived { add { } remove { } }
+                    public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
 
                     public void Start(string host, int port) { }
                     public void Stop() { }

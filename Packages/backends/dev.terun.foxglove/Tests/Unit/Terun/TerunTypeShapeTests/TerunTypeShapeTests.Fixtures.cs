@@ -19,7 +19,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
 
-
+#pragma warning disable CS0649 // Type-shape reflection fixture fields are never assigned directly.
 public sealed partial class TerunTypeShapeTests
     {
         private static TerunGenerationMember ShapedMember(

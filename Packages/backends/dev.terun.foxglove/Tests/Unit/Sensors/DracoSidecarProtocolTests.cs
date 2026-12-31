@@ -78,6 +78,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void DracoSidecarLengthReaderDecodesLittleEndianHeaders()
         {
+#pragma warning disable CS0618 // Intentionally tests the obsolete spike-only DracoPointCloudEncoderSidecar.
             var readMethod = typeof(DracoPointCloudEncoderSidecar).GetMethod(
                 "ReadLittleEndianLength",
                 BindingFlags.NonPublic | BindingFlags.Static);
@@ -86,6 +87,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var maxField = typeof(DracoPointCloudEncoderSidecar).GetField(
                 "MaxPayloadBytes",
                 BindingFlags.NonPublic | BindingFlags.Static);
+#pragma warning restore CS0618
             Assert.NotNull(maxField);
             var maxPayloadBytes = (int)maxField.GetRawConstantValue();
             Assert.Equal(64 * 1024 * 1024, maxPayloadBytes);
@@ -117,7 +119,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 Assert.False(success);
             }
 
+#pragma warning disable CS0618 // Intentionally tests the obsolete spike-only DracoPointCloudEncoderSidecar.
             using var sidecar = new DracoPointCloudEncoderSidecar();
+#pragma warning restore CS0618
             Assert.False(sidecar.TryEncode(null, 500, out var outPayload));
             Assert.Null(outPayload);
             Assert.False(string.IsNullOrWhiteSpace(sidecar.LastError));

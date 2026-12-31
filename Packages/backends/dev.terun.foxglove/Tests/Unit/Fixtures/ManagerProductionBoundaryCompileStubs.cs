@@ -248,9 +248,13 @@ namespace Unity.FoxgloveSDK.Components
         private FoxgloveTransportMode _transportMode = FoxgloveTransportMode.WebSocket;
         private bool _foxgloveOutputEnabled = true;
         private string _certificatePfxPath = string.Empty;
+#pragma warning disable CS0649 // Compile stub field usage varies by compile surface.
         private bool _rootCaDistributorEnabled;
+#pragma warning restore CS0649
         private int _rootCaDistributorPort = 8766;
+#pragma warning disable CS0414 // Compile stub field usage varies by compile surface.
         private bool _startServerAfterTransportCapture;
+#pragma warning restore CS0414
         private readonly WarningDebounceState _warningDebounceState = new WarningDebounceState();
         private readonly FoxgloveSharedSensorClock _sharedSensorClock = new FoxgloveSharedSensorClock();
         private readonly Dictionary<(string topic, string schemaName, string encoding, string schemaEncoding), uint> _channelCache
@@ -569,9 +573,11 @@ namespace Unity.FoxgloveSDK.Components
             new SystemClock(),
             new DefaultSchemaRegistry());
 
+#pragma warning disable CS0067 // Compile stub events vary by compile surface.
         internal event Action<string, byte[]> OnReplayMessage;
         internal event Action<ReplayMessageContext> OnReplayMessageContext;
         internal event Action<ReplayBatchContext> OnReplayBatchCompleted;
+#pragma warning restore CS0067
         internal ISchemaRegistry Schemas => _runtime.Schemas;
         internal FoxgloveSession Session => _runtime.Session;
         internal FoxgloveSession CleanupSession => _runtime.CleanupSession;
@@ -640,9 +646,11 @@ namespace Unity.FoxgloveSDK.Components
     {
         public bool IsRunning { get; private set; }
         public event Action<uint> OnClientConnected;
+#pragma warning disable CS0067 // Compile stub events vary by compile surface.
         public event Action<uint> OnClientDisconnected;
         public event Action<uint, string> OnTextReceived;
         public event Action<uint, byte[]> OnBinaryReceived;
+#pragma warning restore CS0067
         public void Start(string host, int port) => IsRunning = true;
         public void Stop() => IsRunning = false;
         public void BroadcastText(string json) { }

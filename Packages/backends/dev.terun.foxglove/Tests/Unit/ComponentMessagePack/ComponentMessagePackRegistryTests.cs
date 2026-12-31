@@ -7,8 +7,10 @@ namespace Unity.FoxgloveSDK.UnitTests.ComponentMessagePack
 {
     public sealed class ComponentMessagePackRegistryTests
     {
+#pragma warning disable CS0649 // Reflection test fixture fields are never assigned directly.
         private sealed class Alpha { public int Value; }
         private sealed class Beta { public int Value; }
+#pragma warning restore CS0649
 
         [Fact]
         public void RegisterGeneratedIsIdempotentAndSnapshotIsDeterministic()

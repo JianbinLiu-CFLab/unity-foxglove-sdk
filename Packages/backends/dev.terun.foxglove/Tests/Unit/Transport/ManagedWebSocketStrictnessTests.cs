@@ -206,7 +206,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
                 "_serverCertificate",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(field);
-            using var certificate = new X509Certificate2();
+            using var rsa = RSA.Create(2048);
+            var request = new CertificateRequest(
+                "CN=localhost",
+                rsa,
+                HashAlgorithmName.SHA256,
+                RSASignaturePadding.Pkcs1);
+            using var certificate = request.CreateSelfSigned(
+                DateTimeOffset.UtcNow.AddMinutes(-5),
+                DateTimeOffset.UtcNow.AddHours(1));
             field.SetValue(backend, certificate);
 
             var hook = typeof(ManagedWssBackend).GetMethod(

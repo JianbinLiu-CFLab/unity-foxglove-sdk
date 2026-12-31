@@ -295,9 +295,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
             public int StartCalls { get; private set; }
 
             public event Action<uint> OnClientConnected;
-            public event Action<uint> OnClientDisconnected;
-            public event Action<uint, string> OnTextReceived;
-            public event Action<uint, byte[]> OnBinaryReceived;
+            public event Action<uint> OnClientDisconnected { add { } remove { } }
+            public event Action<uint, string> OnTextReceived { add { } remove { } }
+            public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
 
             public void Start(string host, int port)
             {

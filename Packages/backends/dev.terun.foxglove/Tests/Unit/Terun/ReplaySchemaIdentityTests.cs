@@ -61,18 +61,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 try
                 {
                     var legacyLogger = new CaptureLogger();
+#pragma warning disable CS0618 // Intentionally tests the legacy ReplayController constructor and Enable overload.
                     using (var legacy = new ReplayController(legacyLogger))
                     {
                         legacy.Enable(mismatchPath, new PlaybackClock(new FixedClock(0)), recordingEnabled: false);
+#pragma warning restore CS0618
                         Assert.False(legacy.IsEnabled);
                         Assert.True(legacy.LastEnableBlockedBySchemaMismatch);
                         Assert.Contains("Replay blocked.", legacy.LastEnableFailureMessage, StringComparison.Ordinal);
                     }
 
                     var offLogger = new CaptureLogger();
-                    using (var off = new ReplayController(offLogger))
+                    using (var off = new ReplayController(offLogger, null, null))
                     {
-                        off.Enable(mismatchPath, new PlaybackClock(new FixedClock(0)), recordingEnabled: false, identityMode: SchemaIdentityMode.Off);
+                        off.Enable(mismatchPath, SchemaIdentityMode.Off);
                         Assert.True(off.IsEnabled);
                         Assert.False(off.LastEnableHadSchemaMismatch);
                         Assert.Empty(offLogger.Warnings);
@@ -80,9 +82,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                     }
 
                     var warnLogger = new CaptureLogger();
-                    using (var warn = new ReplayController(warnLogger))
+                    using (var warn = new ReplayController(warnLogger, null, null))
                     {
-                        warn.Enable(mismatchPath, new PlaybackClock(new FixedClock(0)), recordingEnabled: false, identityMode: SchemaIdentityMode.Warn);
+                        warn.Enable(mismatchPath, SchemaIdentityMode.Warn);
                         Assert.True(warn.IsEnabled);
                         Assert.True(warn.LastEnableHadSchemaMismatch);
                         Assert.False(warn.LastEnableBlockedBySchemaMismatch);
@@ -92,18 +94,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                     }
 
                     var strictLogger = new CaptureLogger();
-                    using (var strict = new ReplayController(strictLogger))
+                    using (var strict = new ReplayController(strictLogger, null, null))
                     {
-                        strict.Enable(mismatchPath, new PlaybackClock(new FixedClock(0)), recordingEnabled: false, identityMode: SchemaIdentityMode.Strict);
+                        strict.Enable(mismatchPath, SchemaIdentityMode.Strict);
                         Assert.False(strict.IsEnabled);
                         Assert.True(strict.LastEnableBlockedBySchemaMismatch);
                         Assert.Contains(strictLogger.Errors, e => e.Contains("Replay blocked.", StringComparison.Ordinal));
                     }
 
                     var matchLogger = new CaptureLogger();
-                    using (var match = new ReplayController(matchLogger))
+                    using (var match = new ReplayController(matchLogger, null, null))
                     {
-                        match.Enable(matchingPath, new PlaybackClock(new FixedClock(0)), recordingEnabled: false, identityMode: SchemaIdentityMode.Warn);
+                        match.Enable(matchingPath, SchemaIdentityMode.Warn);
                         Assert.True(match.IsEnabled);
                         Assert.False(match.LastEnableHadSchemaMismatch);
                     }

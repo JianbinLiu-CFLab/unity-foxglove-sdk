@@ -106,10 +106,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             public bool WasStarted { get; private set; }
             public int HandlerBalance => _handlerBalance;
             public bool IsRunning { get; private set; }
-            private event Action<uint> ClientConnected;
-            private event Action<uint> ClientDisconnected;
-            private event Action<uint, string> TextReceived;
-            private event Action<uint, byte[]> BinaryReceived;
+            private event Action<uint> ClientConnected { add { } remove { } }
+            private event Action<uint> ClientDisconnected { add { } remove { } }
+            private event Action<uint, string> TextReceived { add { } remove { } }
+            private event Action<uint, byte[]> BinaryReceived { add { } remove { } }
 
             public event Action<uint> OnClientConnected
             {

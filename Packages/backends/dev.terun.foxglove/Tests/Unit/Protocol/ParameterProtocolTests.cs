@@ -326,7 +326,7 @@ namespace Unity.FoxgloveSDK.UnitTests
                 {
                     public bool IsRunning => true;
                     public event Action<uint> OnClientConnected;
-                    public event Action<uint> OnClientDisconnected;
+                    public event Action<uint> OnClientDisconnected { add { } remove { } }
                     public event Action<uint, string> OnTextReceived;
                     public event Action<uint, byte[]> OnBinaryReceived;
                     private readonly Dictionary<uint, List<string>> _sentTexts = new();
@@ -388,9 +388,9 @@ namespace Unity.FoxgloveSDK.UnitTests
 
                     public bool IsRunning => true;
                     public event Action<uint> OnClientConnected;
-                    public event Action<uint> OnClientDisconnected;
+                    public event Action<uint> OnClientDisconnected { add { } remove { } }
                     public event Action<uint, string> OnTextReceived;
-                    public event Action<uint, byte[]> OnBinaryReceived;
+                    public event Action<uint, byte[]> OnBinaryReceived { add { } remove { } }
                     public readonly ManualResetEventSlim ServerInfoEntered = new(false);
                     public readonly ManualResetEventSlim ReleaseServerInfo = new(false);
                     public int ThrowSendTextCount { get; set; }
