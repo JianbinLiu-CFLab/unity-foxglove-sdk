@@ -19,7 +19,7 @@ using UnityEditor;
 #endif
 
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase 125 ROS2 CDR Typed Decode Acceptance")]
-public sealed class Phase125Ros2CdrTypedDecodeAcceptance : MonoBehaviour
+public sealed class Ros2CdrTypedDecodeAcceptance : MonoBehaviour
 {
     private const string LogPrefix = "[Phase125Ros2CdrTypedDecode]";
 
@@ -316,14 +316,14 @@ public sealed class Phase125Ros2CdrTypedDecodeAcceptance : MonoBehaviour
 }
 
 #if UNITY_EDITOR
-[CustomEditor(typeof(Phase125Ros2CdrTypedDecodeAcceptance))]
-internal sealed class Phase125Ros2CdrTypedDecodeAcceptanceEditor : Editor
+[CustomEditor(typeof(Ros2CdrTypedDecodeAcceptance))]
+internal sealed class Ros2CdrTypedDecodeAcceptanceEditor : Editor
 {
     public override void OnInspectorGUI()
     {
         DrawDefaultInspector();
 
-        var runner = (Phase125Ros2CdrTypedDecodeAcceptance)target;
+        var runner = (Ros2CdrTypedDecodeAcceptance)target;
         if (GUILayout.Button("Run ROS2 CDR Typed Decode Acceptance"))
             runner.Run();
     }

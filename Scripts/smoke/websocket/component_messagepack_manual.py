@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-SCENE = ROOT / "Unity2Foxglove" / "Assets" / "Scenes" / "ManualAcceptance" / "Phase189ComponentMessagePackAcceptance.unity"
+SCENE = ROOT / "Unity2Foxglove" / "Assets" / "Scenes" / "ManualAcceptance" / "ComponentMessagePackAcceptance.unity"
 RUN_ROOT = ROOT / "build" / "phase189" / "manual"
 RUN_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 
@@ -47,7 +47,7 @@ def deterministic_component_report(run_id: str, head: str) -> dict:
     emitting an unconditional PASS, and the report is checked below before the
     coordinator reaches stage five.
     """
-    probe_path = Path(__file__).with_name("phase189_component_messagepack_probe.py")
+    probe_path = Path(__file__).with_name("component_messagepack_probe.py")
     spec = importlib.util.spec_from_file_location("phase189_component_probe", probe_path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"component probe cannot be loaded: {probe_path}")
@@ -62,10 +62,10 @@ def write_batch_report(run_id: str, head: str, run_dir: Path) -> Path:
     report = deterministic_component_report(run_id, head)
     final = report.get("finalMessagePack", {})
     expected_topics = {
-        "/phase189/component/scalar",
-        "/phase189/component/nested",
-        "/phase189/component/jpeg",
-        "/phase189/component/pointcloud",
+        "/terun/component/scalar",
+        "/terun/component/nested",
+        "/terun/component/jpeg",
+        "/terun/component/pointcloud",
     }
     topics = final.get("topics", {})
     if report.get("verdict") != "PASS" or final.get("runId") != run_id:
@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
 
     emit(1, f"preflight run={args.run_id} head={head}")
     emit(2, "maintained Unity scene verified")
-    print("UNITY ACTION 1: Open Phase189ComponentMessagePackAcceptance and Enter Play once")
+    print("UNITY ACTION 1: Open ComponentMessagePackAcceptance and Enter Play once")
     if not args.non_interactive:
         print("PHASE189_MANUAL_STATUS detail waiting for Unity operator")
         return 0

@@ -12,17 +12,17 @@ using Unity.FoxgloveSDK.Components;
 namespace Unity2Foxglove.ManualAcceptance
 {
     /// <summary>Visible five-stage acceptance controller for Phase189 Component MessagePack.</summary>
-    public sealed class Phase189ComponentMessagePackAcceptance : MonoBehaviour
+    public sealed class ComponentMessagePackAcceptance : MonoBehaviour
     {
-        public const string ScalarTopic = "/phase189/component/scalar";
-        public const string NestedTopic = "/phase189/component/nested";
-        public const string JpegTopic = "/phase189/component/jpeg";
-        public const string PointCloudTopic = "/phase189/component/pointcloud";
+        public const string ScalarTopic = "/terun/component/scalar";
+        public const string NestedTopic = "/terun/component/nested";
+        public const string JpegTopic = "/terun/component/jpeg";
+        public const string PointCloudTopic = "/terun/component/pointcloud";
 
         [SerializeField] private FoxgloveManager _manager;
         [SerializeField] private FoxglovePublisherBase[] _publishers = Array.Empty<FoxglovePublisherBase>();
-        [SerializeField] private Phase189ScalarPublisher _scalar;
-        [SerializeField] private Phase189NestedPublisher _nested;
+        [SerializeField] private ComponentMsgPackScalarPublisher _scalar;
+        [SerializeField] private ComponentMsgPackNestedPublisher _nested;
         [SerializeField] private string _runId = "phase189-manual";
         [SerializeField] private string _featureHead;
         [SerializeField] private string _recordingPath;
@@ -48,7 +48,7 @@ namespace Unity2Foxglove.ManualAcceptance
             _publishers = publishers ?? Array.Empty<FoxglovePublisherBase>();
         }
 
-        public void ConfigureComponentFixtures(Phase189ScalarPublisher scalar, Phase189NestedPublisher nested)
+        public void ConfigureComponentFixtures(ComponentMsgPackScalarPublisher scalar, ComponentMsgPackNestedPublisher nested)
         {
             _scalar = scalar;
             _nested = nested;

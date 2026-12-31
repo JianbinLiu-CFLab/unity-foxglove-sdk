@@ -19,7 +19,7 @@ class TlsMcapProbeTests:
 
     def test_phase139_e2e_supports_insecure_wss_context(self) -> None:
         """The e2e helper should support local self-signed WSS smoke tests."""
-        module = load_smoke_module("phase139_e2e_under_test", "replay/phase139_e2e_integration_smoke.py")
+        module = load_smoke_module("phase139_e2e_under_test", "replay/e2e_integration_smoke.py")
         args = module.build_parser().parse_args(["--url", "wss://127.0.0.1:8765", "--insecure"])
 
         context = module.build_ssl_context(args.url, args.insecure)
@@ -61,10 +61,10 @@ class TlsMcapProbeTests:
         """Every smoke probe must reject disabled TLS validation for remote endpoints."""
         probes = (
             ("pointcloud_qos_tls_boundary", "websocket/pointcloud_qos_probe.py"),
-            ("phase168_tls_boundary", "websocket/phase168_msgpack_live_probe.py"),
-            ("phase175_tls_boundary", "websocket/phase175_protobuf_inbound_publish.py"),
+            ("phase168_tls_boundary", "websocket/msgpack_live_probe.py"),
+            ("phase175_tls_boundary", "websocket/protobuf_inbound_publish.py"),
             ("compressed_pointcloud_tls_boundary", "websocket/compressed_pointcloud_draco_probe.py"),
-            ("phase139_e2e_tls_boundary", "replay/phase139_e2e_integration_smoke.py"),
+            ("phase139_e2e_tls_boundary", "replay/e2e_integration_smoke.py"),
         )
         for name, relative in probes:
             with self.subTest(relative=relative):
@@ -114,7 +114,7 @@ class TlsMcapProbeTests:
 
     def test_phase139_e2e_skips_malformed_advertised_channels(self) -> None:
         """Malformed advertise channels should not crash the smoke helper."""
-        module = load_smoke_module("phase139_e2e_malformed_ad_under_test", "replay/phase139_e2e_integration_smoke.py")
+        module = load_smoke_module("phase139_e2e_malformed_ad_under_test", "replay/e2e_integration_smoke.py")
 
         channels = asyncio.run(module.collect_advertisements(AdvertisesMalformedAndValidChannel(), {"/tf"}, 0.5, 0.05))
 

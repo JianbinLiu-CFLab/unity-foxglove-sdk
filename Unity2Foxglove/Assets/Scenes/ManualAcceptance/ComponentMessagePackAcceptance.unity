@@ -198,7 +198,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.FoxgloveSDK.Proto::Unity.FoxgloveSDK.Components.FoxglovePointCloudPublisher
   _manager: {fileID: 522119112}
-  _topic: /phase189/component/pointcloud
+  _topic: /terun/component/pointcloud
   _publishRateSource: 0
   _publishRateHz: 10
   _publishOnEnable: 1
@@ -272,9 +272,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4b0d6ea6f63d43b5a3c1f2b1c4d8e7f0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.Phase189NestedPublisher
+  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.ComponentMsgPackNestedPublisher
   _manager: {fileID: 522119112}
-  _topic: /phase189/component/nested
+  _topic: /terun/component/nested
   _publishRateSource: 0
   _publishRateHz: 10
   _publishOnEnable: 1
@@ -325,7 +325,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.FoxgloveSDK::Unity.FoxgloveSDK.Components.FoxgloveSystemInfoPublisher
   _manager: {fileID: 522119112}
-  _topic: /phase189/component/system
+  _topic: /terun/component/system
   _publishRateSource: 1
   _publishRateHz: 0.2
   _publishOnEnable: 1
@@ -455,7 +455,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1c189a4f2cfe4c6d8a8d5c442189a001, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.Phase189ComponentMessagePackAcceptance
+  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.ComponentMessagePackAcceptance
   _manager: {fileID: 522119112}
   _publishers:
   - {fileID: 2007530952}
@@ -519,7 +519,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.FoxgloveSDK.Proto::Unity.FoxgloveSDK.Components.FoxgloveTransformPublisher
   _manager: {fileID: 522119112}
-  _topic: /phase189/component/transform
+  _topic: /terun/component/transform
   _publishRateSource: 0
   _publishRateHz: 10
   _publishOnEnable: 1
@@ -572,9 +572,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9e2b2f9db2d943e4a91a5e6f31f8f8a1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.Phase189ScalarPublisher
+  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.ComponentMsgPackScalarPublisher
   _manager: {fileID: 522119112}
-  _topic: /phase189/component/scalar
+  _topic: /terun/component/scalar
   _publishRateSource: 0
   _publishRateHz: 10
   _publishOnEnable: 1
@@ -626,7 +626,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.FoxgloveSDK.Proto::Unity.FoxgloveSDK.Components.FoxgloveCameraPublisher
   _manager: {fileID: 522119112}
-  _topic: /phase189/component/jpeg
+  _topic: /terun/component/jpeg
   _publishRateSource: 0
   _publishRateHz: 10
   _publishOnEnable: 1

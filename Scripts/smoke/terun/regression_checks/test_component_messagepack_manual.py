@@ -9,11 +9,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-MANUAL = ROOT / "Scripts" / "smoke" / "websocket" / "phase189_component_messagepack_manual.py"
-SCENE = ROOT / "Unity2Foxglove" / "Assets" / "Scenes" / "ManualAcceptance" / "Phase189ComponentMessagePackAcceptance.unity"
-CONTROLLER = ROOT / "Unity2Foxglove" / "Assets" / "Scripts" / "ManualAcceptance" / "Phase189ComponentMessagePackAcceptance.cs"
-BUILDER = ROOT / "Unity2Foxglove" / "Assets" / "Editor" / "ManualAcceptance" / "Phase189ComponentMessagePackAcceptanceBuilder.cs"
-BATCH = ROOT / "Unity2Foxglove" / "Assets" / "Editor" / "ManualAcceptance" / "Phase189ComponentMessagePackBatchProbe.cs"
+MANUAL = ROOT / "Scripts" / "smoke" / "websocket" / "component_messagepack_manual.py"
+SCENE = ROOT / "Unity2Foxglove" / "Assets" / "Scenes" / "ManualAcceptance" / "ComponentMessagePackAcceptance.unity"
+CONTROLLER = ROOT / "Unity2Foxglove" / "Assets" / "Scripts" / "ManualAcceptance" / "ComponentMessagePackAcceptance.cs"
+BUILDER = ROOT / "Unity2Foxglove" / "Assets" / "Editor" / "ManualAcceptance" / "ComponentMessagePackAcceptanceBuilder.cs"
+BATCH = ROOT / "Unity2Foxglove" / "Assets" / "Editor" / "ManualAcceptance" / "ComponentMessagePackBatchProbe.cs"
 VALIDATION = ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Unit" / "Terun" / "TerunMessagePackAcceptanceTests.cs"
 
 class Phase189ManualAcceptanceTests(unittest.TestCase):
@@ -28,7 +28,7 @@ class Phase189ManualAcceptanceTests(unittest.TestCase):
         """Require the four component topics and the five-stage controller markers."""
         scene = SCENE.read_text(encoding="utf-8")
         source = CONTROLLER.read_text(encoding="utf-8")
-        for topic in ("/phase189/component/scalar", "/phase189/component/nested", "/phase189/component/jpeg", "/phase189/component/pointcloud"):
+        for topic in ("/terun/component/scalar", "/terun/component/nested", "/terun/component/jpeg", "/terun/component/pointcloud"):
             self.assertIn(topic, scene + source)
         for marker in ("Stage pending topic + JSON", "Restart Manager", "Restore MessagePack", "Record live probe evidence", "Record MCAP inspector evidence", "PHASE189_COMPONENT_MESSAGEPACK_PROBE_PASS"):
             self.assertIn(marker, source)
@@ -71,10 +71,10 @@ class Phase189ManualAcceptanceTests(unittest.TestCase):
         self.assertEqual(final.get("runId"), run_id)
         self.assertEqual(final.get("recordingClosed"), True)
         self.assertEqual(set(final.get("topics", {})), {
-            "/phase189/component/scalar",
-            "/phase189/component/nested",
-            "/phase189/component/jpeg",
-            "/phase189/component/pointcloud",
+            "/terun/component/scalar",
+            "/terun/component/nested",
+            "/terun/component/jpeg",
+            "/terun/component/pointcloud",
         })
         self.assertEqual(report.get("recordingClose", {}).get("path"), final.get("recordingPath"))
 

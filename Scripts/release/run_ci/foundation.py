@@ -228,11 +228,11 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.validation.source_decomposition.regression_checks.test_source_layout",
     "Scripts.validation.source_decomposition.regression_checks.test_u2r2_protocol_limits",
     "Scripts.performance.regression_checks.test_replay_benchmark",
-    "Scripts.smoke.replay.regression_checks.test_phase188_deterministic_replay_acceptance",
+    "Scripts.smoke.replay.regression_checks.test_deterministic_replay_acceptance",
 )
 PHASE181_TYPESUPPORT_VALIDATOR = "Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py"
 PHASE188_REPLAY_TOOLING_REGRESSION = (
-    "Scripts.smoke.replay.regression_checks.test_phase188_deterministic_replay_acceptance"
+    "Scripts.smoke.replay.regression_checks.test_deterministic_replay_acceptance"
 )
 DEFAULT_COMMAND_TIMEOUT_SECONDS = 600
 DEFAULT_JOB_TIMEOUT_SECONDS = 1800

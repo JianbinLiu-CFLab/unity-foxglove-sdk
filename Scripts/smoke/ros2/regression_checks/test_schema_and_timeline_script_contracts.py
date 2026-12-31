@@ -310,7 +310,7 @@ class SchemaAndTimelineScriptContractTests(unittest.TestCase):
 
     def test_dataloader_cursor_smoke_contract(self) -> None:
         """Verify Remote Data Loader curve-only smoke script contract and optional cursor boundary."""
-        tree = _parse_module("Scripts/smoke/replay/phase139c_dataloader_cursor_acceptance.py")
+        tree = _parse_module("Scripts/smoke/replay/dataloader_cursor_acceptance.py")
         strings = _string_constants(tree)
         for token in (
             "--mode",

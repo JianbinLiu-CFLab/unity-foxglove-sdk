@@ -204,7 +204,7 @@ python Scripts/schema/generate_ros2_msg_schema_catalog.py
 Entry script:
 
 ```text
-Scripts/smoke/mcap/phase34_attachment_mcap.py
+Scripts/smoke/mcap/attachment_mcap.py
 ```
 
 Purpose:
@@ -215,8 +215,8 @@ Purpose:
 Basic usage:
 
 ```bash
-python Scripts/smoke/mcap/phase34_attachment_mcap.py
-python Scripts/smoke/mcap/phase34_attachment_mcap.py --output build/test_mcap/phase34_attachment_smoke.mcap
+python Scripts/smoke/mcap/attachment_mcap.py
+python Scripts/smoke/mcap/attachment_mcap.py --output build/test_mcap/phase34_attachment_smoke.mcap
 ```
 
 ## Smoke: Phase 40 Slow Camera Client
@@ -224,7 +224,7 @@ python Scripts/smoke/mcap/phase34_attachment_mcap.py --output build/test_mcap/ph
 Entry script:
 
 ```text
-Scripts/smoke/websocket/phase40_slow_camera_client.py
+Scripts/smoke/websocket/slow_camera_client.py
 ```
 
 Purpose:
@@ -236,9 +236,9 @@ Purpose:
 Basic usage:
 
 ```bash
-python Scripts/smoke/websocket/phase40_slow_camera_client.py
-python Scripts/smoke/websocket/phase40_slow_camera_client.py --advertise-timeout-seconds 15 --hold-seconds 120
-python Scripts/smoke/websocket/phase40_slow_camera_client.py --no-fallback
+python Scripts/smoke/websocket/slow_camera_client.py
+python Scripts/smoke/websocket/slow_camera_client.py --advertise-timeout-seconds 15 --hold-seconds 120
+python Scripts/smoke/websocket/slow_camera_client.py --no-fallback
 ```
 
 Defaults:
@@ -252,7 +252,7 @@ Defaults:
 Entry script:
 
 ```text
-Scripts/smoke/websocket/phase144_fragmented_ws_probe.py
+Scripts/smoke/websocket/fragmented_ws_probe.py
 ```
 
 Purpose:
@@ -266,10 +266,10 @@ Purpose:
 Basic usage while Unity Play Mode is running:
 
 ```bash
-python Scripts/smoke/websocket/phase144_fragmented_ws_probe.py
-python Scripts/smoke/websocket/phase144_fragmented_ws_probe.py --mode positive
-python Scripts/smoke/websocket/phase144_fragmented_ws_probe.py --mode negative
-python Scripts/smoke/websocket/phase144_fragmented_ws_probe.py --url ws://127.0.0.1:8765
+python Scripts/smoke/websocket/fragmented_ws_probe.py
+python Scripts/smoke/websocket/fragmented_ws_probe.py --mode positive
+python Scripts/smoke/websocket/fragmented_ws_probe.py --mode negative
+python Scripts/smoke/websocket/fragmented_ws_probe.py --url ws://127.0.0.1:8765
 ```
 
 ## Smoke: TF WebSocket Client
@@ -346,7 +346,7 @@ A passing run saves the payload to `build/smoke/fetched_demo.cs` by default. Use
 Entry script:
 
 ```text
-Scripts/smoke/mcap/phase44_all_schemas_mcap.py
+Scripts/smoke/mcap/all_schemas_mcap.py
 ```
 
 Purpose:
@@ -357,8 +357,8 @@ Purpose:
 Basic usage:
 
 ```bash
-python Scripts/smoke/mcap/phase44_all_schemas_mcap.py
-python Scripts/smoke/mcap/phase44_all_schemas_mcap.py --output build/test_mcap/phase44_all_schemas_smoke.mcap
+python Scripts/smoke/mcap/all_schemas_mcap.py
+python Scripts/smoke/mcap/all_schemas_mcap.py --output build/test_mcap/phase44_all_schemas_smoke.mcap
 ```
 
 ## Smoke: Phase 68 Indexed Reader
@@ -366,7 +366,7 @@ python Scripts/smoke/mcap/phase44_all_schemas_mcap.py --output build/test_mcap/p
 Entry script:
 
 ```text
-Scripts/smoke/mcap/phase68_indexed_reader_smoke.py
+Scripts/smoke/mcap/indexed_reader_smoke.py
 ```
 
 Purpose:
@@ -378,10 +378,10 @@ Purpose:
 Basic usage:
 
 ```bash
-python Scripts/smoke/mcap/phase68_indexed_reader_smoke.py
-python Scripts/smoke/mcap/phase68_indexed_reader_smoke.py Unity2Foxglove/Recordings/manual_recording.mcap
-python Scripts/smoke/mcap/phase68_indexed_reader_smoke.py --mcap "Unity2Foxglove/Recordings/*.mcap"
-python Scripts/smoke/mcap/phase68_indexed_reader_smoke.py --topic /tf --topic /scene
+python Scripts/smoke/mcap/indexed_reader_smoke.py
+python Scripts/smoke/mcap/indexed_reader_smoke.py Unity2Foxglove/Recordings/manual_recording.mcap
+python Scripts/smoke/mcap/indexed_reader_smoke.py --mcap "Unity2Foxglove/Recordings/*.mcap"
+python Scripts/smoke/mcap/indexed_reader_smoke.py --topic /tf --topic /scene
 ```
 
 Defaults:
@@ -400,7 +400,7 @@ python Scripts/mcap/conformance/run_mcap_conformance.py --release-blocking
 
 ## Component MessagePack Acceptance
 
-The [Component MessagePack scene](../Unity2Foxglove/Assets/Scenes/ManualAcceptance/Phase189ComponentMessagePackAcceptance.unity) exercises scalar, nested, JPEG, and point-cloud publishers. Run the [manual acceptance helper](smoke/websocket/phase189_component_messagepack_manual.py) for the scene and its [WebSocket probe](smoke/websocket/phase189_component_messagepack_probe.py).
+The [Component MessagePack scene](../Unity2Foxglove/Assets/Scenes/ManualAcceptance/ComponentMessagePackAcceptance.unity) exercises scalar, nested, JPEG, and point-cloud publishers. Run the [manual acceptance helper](smoke/websocket/component_messagepack_manual.py) for the scene and its [WebSocket probe](smoke/websocket/component_messagepack_probe.py).
 
 ## Custom Terun ROS2 Interface Acceptance
 

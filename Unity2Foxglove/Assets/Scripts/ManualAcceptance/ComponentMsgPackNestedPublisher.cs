@@ -6,7 +6,7 @@ using Unity.FoxgloveSDK.Components;
 namespace Unity2Foxglove.ManualAcceptance
 {
     /// <summary>Typed nested publisher used by the Phase189 maintained scene.</summary>
-    public sealed class Phase189NestedPublisher : FoxglovePublisher<Phase189NestedMessage>
+    public sealed class ComponentMsgPackNestedPublisher : FoxglovePublisher<ComponentMsgPackNestedMessage>
     {
         public string AcceptanceTopic => Topic;
         public PublisherEncodingOverride AcceptanceEncoding => EncodingOverride;
@@ -17,11 +17,11 @@ namespace Unity2Foxglove.ManualAcceptance
             _encodingOverride = encoding;
         }
 
-        protected override Phase189NestedMessage CreateMessage()
-            => new Phase189NestedMessage
+        protected override ComponentMsgPackNestedMessage CreateMessage()
+            => new ComponentMsgPackNestedMessage
             {
                 Sequence = 189,
-                Nested = new Phase189NestedValue { Enabled = true, Label = "phase189-nested" }
+                Nested = new ComponentMsgPackNestedValue { Enabled = true, Label = "phase189-nested" }
             };
     }
 }

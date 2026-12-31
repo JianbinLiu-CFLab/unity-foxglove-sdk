@@ -34,7 +34,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase155 and 156")]
 [TerunMessage("/phase155/vehicle", SchemaName = "ManualAcceptance.Phase155and156VehicleTelemetry", Hz = 2f)]
-public sealed partial class Phase155and156ManualAcceptance : MonoBehaviour
+public sealed partial class MultiSinkRos2FallbackAcceptance : MonoBehaviour
 {
     private const string VehicleTopic = "/phase155/vehicle";
     private const string StatusTopic = "/phase155/status";

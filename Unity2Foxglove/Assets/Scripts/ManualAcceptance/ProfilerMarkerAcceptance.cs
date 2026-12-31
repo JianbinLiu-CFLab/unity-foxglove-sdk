@@ -33,7 +33,7 @@ using UnityEditor;
 /// </remarks>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase151 Profiler")]
-public sealed class Phase151ManualAcceptance : MonoBehaviour
+public sealed class ProfilerMarkerAcceptance : MonoBehaviour
 {
     private static readonly ProfilerMarker AcceptancePublishMarker = new ProfilerMarker("Phase151.Acceptance.PublishSamples");
 
@@ -167,8 +167,8 @@ public sealed class Phase151ManualAcceptance : MonoBehaviour
 }
 
 #if UNITY_EDITOR
-[CustomEditor(typeof(Phase151ManualAcceptance))]
-internal sealed class Phase151ManualAcceptanceEditor : Editor
+[CustomEditor(typeof(ProfilerMarkerAcceptance))]
+internal sealed class ProfilerMarkerAcceptanceEditor : Editor
 {
     public override void OnInspectorGUI()
     {

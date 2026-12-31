@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Purpose: Verify Phase175 Terun Protobuf inbound publication over the Foxglove WebSocket protocol.
-# Usage: python Scripts/smoke/websocket/phase175_protobuf_inbound_publish.py --port 8765 --value 10
-# Inputs: Unity Play Mode with Phase175ProtobufManualAcceptance enabled.
+# Usage: python Scripts/smoke/websocket/protobuf_inbound_publish.py --port 8765 --value 10
+# Inputs: Unity Play Mode with TerunProtobufManualAcceptance enabled.
 # Outputs: Protobuf channel metadata, echoed field-1 float value, and a PASS/FAIL verdict.
 
 """Protocol-level live smoke test for Phase175 Protobuf Terun inbound dispatch."""
@@ -275,7 +275,7 @@ async def wait_for_echo(
             return received_value
 
     raise TimeoutError(
-        f"No outbound Protobuf echo for {expected_value:g}. Confirm Phase175ProtobufManualAcceptance is enabled in Unity Play Mode.")
+        f"No outbound Protobuf echo for {expected_value:g}. Confirm TerunProtobufManualAcceptance is enabled in Unity Play Mode.")
 
 
 async def run(args: argparse.Namespace) -> int:

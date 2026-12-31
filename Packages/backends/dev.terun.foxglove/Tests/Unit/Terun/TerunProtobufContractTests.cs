@@ -276,19 +276,19 @@ namespace UnityEngine
         public void ShippedManualAggregateSchemasUseDistinctProtobufRegistrationKeys()
         {
             var phase154Source = TestSources.Text(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase153and154ManualAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TopicBusAggregateAcceptance.cs");
             var phase155Source = TestSources.Text(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase155and156ManualAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/MultiSinkRos2FallbackAcceptance.cs");
 
             var phase154Schema = ExtractAggregateSchemaName(phase154Source);
             var phase155Schema = ExtractAggregateSchemaName(phase155Source);
             var phase154WireName = TerunProtobufContractBuilder.ResolveMessageFullName(
                 phase154Schema,
-                "Phase153and154ManualAcceptance",
+                "TopicBusAggregateAcceptance",
                 "/phase154/vehicle");
             var phase155WireName = TerunProtobufContractBuilder.ResolveMessageFullName(
                 phase155Schema,
-                "Phase155and156ManualAcceptance",
+                "MultiSinkRos2FallbackAcceptance",
                 "/phase155/vehicle");
 
             Assert.NotEqual(phase154WireName, phase155WireName);

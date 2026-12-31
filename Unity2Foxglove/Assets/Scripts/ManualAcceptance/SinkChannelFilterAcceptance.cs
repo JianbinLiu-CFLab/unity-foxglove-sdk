@@ -31,7 +31,7 @@ using Unity.FoxgloveSDK.Components;
 /// </remarks>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase148 Sink Filter")]
-public sealed class Phase148ManualAcceptance : MonoBehaviour
+public sealed class SinkChannelFilterAcceptance : MonoBehaviour
 {
     [Header("Manager")]
     [Tooltip("Optional manager under test. When empty, the component finds the first FoxgloveManager in the active scene.")]

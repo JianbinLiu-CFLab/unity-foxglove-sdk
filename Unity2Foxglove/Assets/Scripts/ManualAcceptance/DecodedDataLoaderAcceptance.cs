@@ -16,7 +16,7 @@ using UnityEditor;
 #endif
 
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase 124 Decoded DataLoader Acceptance")]
-public sealed class Phase124DecodedDataLoaderAcceptance : MonoBehaviour
+public sealed class DecodedDataLoaderAcceptance : MonoBehaviour
 {
     private const string LogPrefix = "[Phase124DecodedDataLoader]";
 
@@ -314,14 +314,14 @@ public sealed class Phase124DecodedDataLoaderAcceptance : MonoBehaviour
 }
 
 #if UNITY_EDITOR
-[CustomEditor(typeof(Phase124DecodedDataLoaderAcceptance))]
-internal sealed class Phase124DecodedDataLoaderAcceptanceEditor : Editor
+[CustomEditor(typeof(DecodedDataLoaderAcceptance))]
+internal sealed class DecodedDataLoaderAcceptanceEditor : Editor
 {
     public override void OnInspectorGUI()
     {
         DrawDefaultInspector();
 
-        var runner = (Phase124DecodedDataLoaderAcceptance)target;
+        var runner = (DecodedDataLoaderAcceptance)target;
         if (GUILayout.Button("Run Decoded DataLoader Acceptance"))
             runner.Run();
     }

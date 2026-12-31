@@ -28,8 +28,8 @@ from pathlib import Path
 def load_phase139b_helper():
     """Load the sibling Phase139B helper without depending on ambient sys.path."""
 
-    helper_path = Path(__file__).resolve().with_name("phase139b_remote_data_loader_acceptance.py")
-    spec = importlib.util.spec_from_file_location("phase139b_remote_data_loader_acceptance_for_phase139c", helper_path)
+    helper_path = Path(__file__).resolve().with_name("remote_data_loader_acceptance.py")
+    spec = importlib.util.spec_from_file_location("remote_data_loader_acceptance_for_phase139c", helper_path)
     if spec is None or spec.loader is None:
         raise ImportError(f"Could not load Phase139B helper from {helper_path}")
     module = importlib.util.module_from_spec(spec)

@@ -3,12 +3,12 @@ from __future__ import annotations
 from .foundation import *
 
 
-class Phase110FetchTests:
+class AssetFetchTests:
     """Exercise Phase34/110 environment and bounded asset-fetch behavior"""
 
     def test_phase34_fixture_constants_are_checked_without_assert(self) -> None:
         """Optimized Python should still enforce load-bearing fixture constants."""
-        module = load_smoke_module("phase34_under_test", "mcap/phase34_attachment_mcap.py")
+        module = load_smoke_module("phase34_under_test", "mcap/attachment_mcap.py")
 
         with mock.patch.object(module, "CHANNEL_ID", 2):
             with self.assertRaises(ValueError):
@@ -44,7 +44,7 @@ class Phase110FetchTests:
 
     def test_phase139d_loopback_reports_url_errors_without_traceback(self) -> None:
         """Unity cursor endpoint connection failures should return structured errors."""
-        module = load_smoke_module("phase139d_url_error_under_test", "replay/phase139d_unity_cursor_bridge_acceptance.py")
+        module = load_smoke_module("phase139d_url_error_under_test", "replay/unity_cursor_bridge_acceptance.py")
 
         with mock.patch.object(module.urllib.request, "urlopen", side_effect=urllib.error.URLError("refused")):
             post = module.post_cursor("http://127.0.0.1:1/v1/replay-cursor", "", {}, 0.01)
@@ -57,7 +57,7 @@ class Phase110FetchTests:
 
     def test_phase139d_main_writes_structured_failure_json(self) -> None:
         """Phase139D CLI failures should still write parseable evidence JSON."""
-        module = load_smoke_module("phase139d_failure_json_under_test", "replay/phase139d_unity_cursor_bridge_acceptance.py")
+        module = load_smoke_module("phase139d_failure_json_under_test", "replay/unity_cursor_bridge_acceptance.py")
 
         with tempfile.TemporaryDirectory() as tmp:
             json_out = Path(tmp) / "phase139d.json"
@@ -181,4 +181,4 @@ class Phase110FetchTests:
         self.assertEqual(module.EXIT_FAILURE, result)
 
 
-__all__ = ["Phase110FetchTests"]
+__all__ = ["AssetFetchTests"]

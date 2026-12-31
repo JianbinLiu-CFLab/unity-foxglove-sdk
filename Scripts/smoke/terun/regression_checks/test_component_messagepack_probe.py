@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-MODULE = ROOT / "Scripts" / "smoke" / "websocket" / "phase189_component_messagepack_probe.py"
+MODULE = ROOT / "Scripts" / "smoke" / "websocket" / "component_messagepack_probe.py"
 PROBE = MODULE
 
 spec = importlib.util.spec_from_file_location("phase189_probe", MODULE)
@@ -29,7 +29,7 @@ class Phase189ProbeTests(unittest.TestCase):
         self.assertEqual(report["finalMessagePack"]["generation"], "7")
         self.assertTrue(report["recordingClose"]["closed"])
         self.assertEqual(report["playExit"]["marker"], "EDIT_MODE")
-        self.assertIn("data", report["finalMessagePack"]["topics"]["/phase189/component/jpeg"]["binaryMember"])
+        self.assertIn("data", report["finalMessagePack"]["topics"]["/terun/component/jpeg"]["binaryMember"])
 
     """Exercise protocol vectors and sensor publication failure controls."""
 

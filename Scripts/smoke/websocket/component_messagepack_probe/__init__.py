@@ -6,15 +6,15 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase189_component_messagepack_probe.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "component_messagepack_probe.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:
     _phase192_sys.path.insert(0, str(_PHASE192_PARENT))
 
 from . import foundation as _phase192_section_0
-from . import wait_for_evidence_and_require_no_output as _phase192_section_1
-from . import parse_args_and_component_fixture_report as _phase192_section_2
+from . import evidence_assertions as _phase192_section_1
+from . import cli as _phase192_section_2
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,

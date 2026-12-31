@@ -92,8 +92,8 @@ _WORKFLOW_RUNNER_MODULES: dict[str, tuple[str, ...]] = {
         "Scripts.package.regression_checks.test_validate_source_generator_dll_facade",
         "Scripts.schema.regression_checks.test_cdr_capacity_hint_contracts",
         "Scripts.smoke.terun.regression_checks.test_atomic_publication",
-        "Scripts.smoke.terun.regression_checks.test_phase189_component_messagepack_manual",
-        "Scripts.smoke.terun.regression_checks.test_phase189_component_messagepack_probe",
+        "Scripts.smoke.terun.regression_checks.test_component_messagepack_manual",
+        "Scripts.smoke.terun.regression_checks.test_component_messagepack_probe",
         "Scripts.smoke.ros2.regression_checks.test_custom_ros2_interop_script_contracts",
         "Scripts.smoke.ros2.regression_checks.test_gateway_and_governance_script_contracts",
         "Scripts.smoke.ros2.regression_checks.test_external_adapter_cleanup",
@@ -153,7 +153,7 @@ _WORKFLOW_RUNNER_MODULES: dict[str, tuple[str, ...]] = {
         "Scripts.validation.source_decomposition.regression_checks.test_source_layout",
         "Scripts.validation.source_decomposition.regression_checks.test_u2r2_protocol_limits",
         "Scripts.performance.regression_checks.test_replay_benchmark",
-        "Scripts.smoke.replay.regression_checks.test_phase188_deterministic_replay_acceptance",
+        "Scripts.smoke.replay.regression_checks.test_deterministic_replay_acceptance",
     ),
 }
 

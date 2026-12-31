@@ -143,7 +143,7 @@ def build_editor_command(unity: Path, fixture: Path, output: Path, log: Path, pr
         str(unity), "-batchmode", "-nographics", "-quit",
         "-projectPath", str(project),
         "-executeMethod", "Unity2Foxglove.ReplayPerformanceBuilder.Run",
-        "-phase188Fixture", str(fixture), "-phase188Output", str(output),
+        "-replayFixture", str(fixture), "-replayOutput", str(output),
         "-logFile", str(log),
     ]
 
@@ -232,8 +232,8 @@ def run_il2cpp(unity: Path, output_dir: Path, project: Path, fixture: Path, time
         raise RuntimeError(f"IL2CPP build exited {completed.returncode}; see {log}")
     if not player.exists():
         raise RuntimeError(f"IL2CPP player missing: {player}")
-    run_command = [str(player), "-batchmode", "-nographics", "-phase188PlayerAcceptance",
-                   "-phase188Fixture", str(fixture)]
+    run_command = [str(player), "-batchmode", "-nographics", "-replayPlayerAcceptance",
+                   "-replayFixture", str(fixture)]
     runtime_dir = output_dir / "player-runs" / uuid.uuid4().hex
     runtime_dir.mkdir(parents=True, exist_ok=False)
     player_log = runtime_dir / "Player.log"

@@ -10,23 +10,23 @@ using Unity.FoxgloveSDK.Protocol;
 namespace Unity2Foxglove.ManualAcceptance
 {
     [FoxgloveSchema("phase189.component.Scalar")]
-    public sealed class Phase189ScalarMessage
+    public sealed class ComponentMsgPackScalarMessage
     {
         public int Value;
         public string Label;
     }
 
-    public sealed class Phase189NestedValue
+    public sealed class ComponentMsgPackNestedValue
     {
         public bool Enabled;
         public string Label;
     }
 
     [FoxgloveSchema("phase189.component.Nested")]
-    public sealed class Phase189NestedMessage
+    public sealed class ComponentMsgPackNestedMessage
     {
         public int Sequence;
-        public Phase189NestedValue Nested;
+        public ComponentMsgPackNestedValue Nested;
     }
 
 }

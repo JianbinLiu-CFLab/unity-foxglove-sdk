@@ -511,7 +511,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
                 + "        if payload.get('op') != 'subscribe' or len(subs) != 1 or subs[0].get('channelId') != expected_id or subs[0].get('id') != 77:\n"
                 + "            sys.exit('RUN_SUBSCRIBE_PAYLOAD_MISMATCH:' + str(payload))\n"
                 + "asyncio.run(_verify_tf_behavior())\n"
-                + "mcap_mods = load_pkg('Scripts/smoke/mcap/phase34_attachment_mcap.py')\n"
+                + "mcap_mods = load_pkg('Scripts/smoke/mcap/attachment_mcap.py')\n"
                 + "if len(mcap_mods) < 2: sys.exit('MISSING_MCAP_PKG_SECTIONS:' + str(len(mcap_mods)))\n"
                 + "for f, t in mcap_mods:\n"
                 + "    hit = find_forbidden_ident(t, {'MESSAGE_RECORD_OFFSET_IN_CHUNK', 'NONZERO_CRC_SENTINEL', 'SUMMARY_OFFSET_ENTRY_COUNT'})\n"
@@ -699,7 +699,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
 
         private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_and_timeline_script_contracts";
 
-        private const string ScriptTestSha256 = "54abe80c70dbfd86959247ed61884ecec9ea4547c5b23688fa291b80afd6390b";
+        private const string ScriptTestSha256 = "b0f961940903734e1d41524e2a3156cf817eafa6233e76313f10a6f921d4beb9";
 
         private static void VerifyScriptContractPin()
         {

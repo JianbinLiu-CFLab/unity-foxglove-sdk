@@ -6,7 +6,7 @@ using Unity.FoxgloveSDK.Components;
 namespace Unity2Foxglove.ManualAcceptance
 {
     /// <summary>Typed scalar publisher used by the Phase189 maintained scene.</summary>
-    public sealed class Phase189ScalarPublisher : FoxglovePublisher<Phase189ScalarMessage>
+    public sealed class ComponentMsgPackScalarPublisher : FoxglovePublisher<ComponentMsgPackScalarMessage>
     {
         public string AcceptanceTopic => Topic;
         public PublisherEncodingOverride AcceptanceEncoding => EncodingOverride;
@@ -17,7 +17,7 @@ namespace Unity2Foxglove.ManualAcceptance
             _encodingOverride = encoding;
         }
 
-        protected override Phase189ScalarMessage CreateMessage()
-            => new Phase189ScalarMessage { Value = 189, Label = "phase189-scalar" };
+        protected override ComponentMsgPackScalarMessage CreateMessage()
+            => new ComponentMsgPackScalarMessage { Value = 189, Label = "phase189-scalar" };
     }
 }

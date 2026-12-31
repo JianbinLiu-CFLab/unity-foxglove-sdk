@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from Scripts.smoke.replay import phase188_deterministic_replay_acceptance as acceptance
+from Scripts.smoke.replay import deterministic_replay_acceptance as acceptance
 
 
 class Phase188DeterministicReplayAcceptanceTests(unittest.TestCase):
@@ -168,7 +168,7 @@ class Phase188DeterministicReplayAcceptanceTests(unittest.TestCase):
         )
         self.assertIn("-executeMethod", command)
         self.assertIn("Unity2Foxglove.ReplayPerformanceBuilder.Run", command)
-        self.assertIn("-phase188Fixture", command)
+        self.assertIn("-replayFixture", command)
 
     def test_acceptance_writes_failure_evidence_and_nonzero_status(self):
         """Persist structured failure evidence when an acceptance run raises."""

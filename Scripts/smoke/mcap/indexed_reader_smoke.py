@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Purpose: Verify Phase 68 McapIndexedReader against a recorded MCAP file.
-# Usage: python Scripts/smoke/mcap/phase68_indexed_reader_smoke.py [Unity2Foxglove/Recordings/file.mcap]
+# Usage: python Scripts/smoke/mcap/indexed_reader_smoke.py [Unity2Foxglove/Recordings/file.mcap]
 # Inputs: Optional MCAP path/glob; defaults to latest Unity2Foxglove/Recordings/*.mcap.
 # Outputs: Runs the runtime validation project and prints indexed-reader smoke results.
 

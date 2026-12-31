@@ -30,7 +30,7 @@ using UnityEngine;
 /// </remarks>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase157 Terun Inbound and Service Smoke")]
-public sealed partial class Phase157ManualAcceptance : MonoBehaviour
+public sealed partial class TerunServiceInboundAcceptance : MonoBehaviour
 {
     private const string ApplyCommandService = "/phase157/apply-command";
 

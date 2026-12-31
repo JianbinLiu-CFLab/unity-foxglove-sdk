@@ -131,7 +131,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoInvocation(serializeMethods, "EnsureLittleEndianRuntime");
 
             var manualProfilerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase151ManualAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/ProfilerMarkerAcceptance.cs");
             RoslynNegativeContractAssert.AssertNoObjectCreation(
                 manualProfilerRoots,
                 "ProfilerMarker",

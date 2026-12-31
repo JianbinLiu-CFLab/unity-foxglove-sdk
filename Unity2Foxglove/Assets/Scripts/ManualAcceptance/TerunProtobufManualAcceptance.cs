@@ -18,7 +18,7 @@ using UnityEngine;
 /// </remarks>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase175 Terun Protobuf Inbound Smoke")]
-public partial class Phase175ProtobufManualAcceptance : MonoBehaviour
+public partial class TerunProtobufManualAcceptance : MonoBehaviour
 {
     private const string TargetValueTopic = "/phase175/protobuf/target-value";
 

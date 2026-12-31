@@ -6,20 +6,20 @@ import sys as _phase192_sys
 import types as _phase192_types
 
 if __package__:
-    from .phase189_component_messagepack_probe import *
-    _phase192_package_module = _phase192_sys.modules.get(__package__ + "." + "phase189_component_messagepack_probe")
+    from .component_messagepack_probe import *
+    _phase192_package_module = _phase192_sys.modules.get(__package__ + "." + "component_messagepack_probe")
 else:
     from pathlib import Path as _Phase192Path
     _phase192_parent = _Phase192Path(__file__).resolve().parent
     if str(_phase192_parent) not in _phase192_sys.path:
         _phase192_sys.path.insert(0, str(_phase192_parent))
-    _phase192_self = _phase192_sys.modules.get(__name__) if __name__ == "phase189_component_messagepack_probe" else None
-    if _phase192_self is not None: _phase192_sys.modules.pop("phase189_component_messagepack_probe", None)
+    _phase192_self = _phase192_sys.modules.get(__name__) if __name__ == "component_messagepack_probe" else None
+    if _phase192_self is not None: _phase192_sys.modules.pop("component_messagepack_probe", None)
     try:
-        from phase189_component_messagepack_probe import *
-        _phase192_package_module = _phase192_sys.modules.get("phase189_component_messagepack_probe")
+        from component_messagepack_probe import *
+        _phase192_package_module = _phase192_sys.modules.get("component_messagepack_probe")
     finally:
-        if _phase192_self is not None: _phase192_sys.modules["phase189_component_messagepack_probe"] = _phase192_self
+        if _phase192_self is not None: _phase192_sys.modules["component_messagepack_probe"] = _phase192_self
 
 class _Phase192FacadeModule(_phase192_types.ModuleType):
     """Mirror facade attribute updates into the decomposed implementation module."""

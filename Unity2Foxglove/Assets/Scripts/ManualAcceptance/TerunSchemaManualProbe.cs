@@ -32,7 +32,7 @@ using UnityEngine;
 /// </remarks>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase115F Terun Contract Smoke")]
-public partial class Terun115FManualProbe : MonoBehaviour
+public partial class TerunSchemaManualProbe : MonoBehaviour
 {
     [Serializable]
     public sealed class NestedPayload

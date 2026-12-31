@@ -14,7 +14,7 @@ using UnityEngine.Scripting;
 /// runs the identical check.
 /// </summary>
 [Preserve]
-public static class Phase190TerunPlayerAcceptance
+public static class TerunPlayerAcceptance
 {
     private const string EnableArgument = "-phase190TerunPlayerAcceptance";
     private const int ConditionalHealthTopic = 0;
@@ -40,7 +40,7 @@ public static class Phase190TerunPlayerAcceptance
         if (Array.IndexOf(Environment.GetCommandLineArgs(), EnableArgument) < 0)
             return;
 
-        var host = new GameObject("Phase190TerunPlayerAcceptance");
+        var host = new GameObject("TerunPlayerAcceptance");
         try
         {
             var log = host.AddComponent<TestLog>();

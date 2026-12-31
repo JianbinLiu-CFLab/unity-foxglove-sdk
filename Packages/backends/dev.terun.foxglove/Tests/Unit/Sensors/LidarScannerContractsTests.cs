@@ -180,9 +180,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                     .DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 oc => oc.Type.ToString() == "PointCloudFrame");
 
-            var manualAcc = P48CamParseSingle("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase155and156ManualAcceptance.cs");
+            var manualAcc = P48CamParseSingle("Unity2Foxglove/Assets/Scripts/ManualAcceptance/MultiSinkRos2FallbackAcceptance.cs");
             var manualAccCls = manualAcc.DescendantNodes().OfType<ClassDeclarationSyntax>()
-                .Single(c => c.Identifier.ValueText == "Phase155and156ManualAcceptance");
+                .Single(c => c.Identifier.ValueText == "MultiSinkRos2FallbackAcceptance");
             Assert.Contains(manualAccCls.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "StatusMessageUpdateIntervalSeconds"
                      && v.Initializer?.Value.ToString() == "0.5f");

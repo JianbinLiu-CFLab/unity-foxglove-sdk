@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Purpose: Independent binary Protobuf control for the Terun Publish panel acceptance.
-# Usage: python Scripts/smoke/websocket/phase176_terun_publish_panel_probe.py --port 8765 --value 10
+# Usage: python Scripts/smoke/websocket/terun_publish_panel_probe.py --port 8765 --value 10
 
 """Run the Phase175 binary Protobuf control used to validate Terun Publish.
 
@@ -14,7 +14,7 @@ implementation instead of maintaining a second protocol encoder.
 
 from __future__ import annotations
 
-from phase175_protobuf_inbound_publish import main as phase175_main
+from protobuf_inbound_publish import main as phase175_main
 
 
 def main() -> int:

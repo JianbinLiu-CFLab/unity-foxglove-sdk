@@ -18,9 +18,9 @@ using Unity2Foxglove.ManualAcceptance;
 namespace Unity2Foxglove
 {
     /// <summary>Builds and validates the maintained Phase189 acceptance scene.</summary>
-    public static class Phase189ComponentMessagePackAcceptanceBuilder
+    public static class ComponentMessagePackAcceptanceBuilder
     {
-        public const string AcceptanceSceneAssetPath = "Assets/Scenes/ManualAcceptance/Phase189ComponentMessagePackAcceptance.unity";
+        public const string AcceptanceSceneAssetPath = "Assets/Scenes/ManualAcceptance/ComponentMessagePackAcceptance.unity";
 
         [MenuItem("Foxglove/Manual Acceptance/Phase189/Create or Refresh Component MessagePack Scene")]
         public static void CreateOrRefreshAcceptanceScene() => BuildAndValidate();
@@ -40,34 +40,34 @@ namespace Unity2Foxglove
             var host = new GameObject("Phase189 Component MessagePack Acceptance");
             SceneManager.MoveGameObjectToScene(host, scene);
             var manager = host.AddComponent<FoxgloveManager>();
-            var acceptance = host.AddComponent<Phase189ComponentMessagePackAcceptance>();
+            var acceptance = host.AddComponent<ComponentMessagePackAcceptance>();
             ConfigureManager(manager);
 
-            var scalarObject = CreateFixture(scene, "Component Scalar Publisher", Phase189ComponentMessagePackAcceptance.ScalarTopic);
-            var scalar = scalarObject.AddComponent<Phase189ScalarPublisher>();
-            ConfigurePublisher(scalar, manager, Phase189ComponentMessagePackAcceptance.ScalarTopic, PublisherEncodingOverride.MsgPack);
-            var nestedObject = CreateFixture(scene, "Component Nested Publisher", Phase189ComponentMessagePackAcceptance.NestedTopic);
-            var nested = nestedObject.AddComponent<Phase189NestedPublisher>();
-            ConfigurePublisher(nested, manager, Phase189ComponentMessagePackAcceptance.NestedTopic, PublisherEncodingOverride.MsgPack);
-            var transformObject = CreateFixture(scene, "Transform Publisher", "/phase189/component/transform");
+            var scalarObject = CreateFixture(scene, "Component Scalar Publisher", ComponentMessagePackAcceptance.ScalarTopic);
+            var scalar = scalarObject.AddComponent<ComponentMsgPackScalarPublisher>();
+            ConfigurePublisher(scalar, manager, ComponentMessagePackAcceptance.ScalarTopic, PublisherEncodingOverride.MsgPack);
+            var nestedObject = CreateFixture(scene, "Component Nested Publisher", ComponentMessagePackAcceptance.NestedTopic);
+            var nested = nestedObject.AddComponent<ComponentMsgPackNestedPublisher>();
+            ConfigurePublisher(nested, manager, ComponentMessagePackAcceptance.NestedTopic, PublisherEncodingOverride.MsgPack);
+            var transformObject = CreateFixture(scene, "Transform Publisher", "/terun/component/transform");
             var transform = transformObject.AddComponent<FoxgloveTransformPublisher>();
-            ConfigurePublisher(transform, manager, "/phase189/component/transform", PublisherEncodingOverride.MsgPack);
+            ConfigurePublisher(transform, manager, "/terun/component/transform", PublisherEncodingOverride.MsgPack);
 
-            var systemObject = CreateFixture(scene, "SystemInfo Publisher", "/phase189/component/system");
+            var systemObject = CreateFixture(scene, "SystemInfo Publisher", "/terun/component/system");
             var system = systemObject.AddComponent<FoxgloveSystemInfoPublisher>();
-            ConfigurePublisher(system, manager, "/phase189/component/system", PublisherEncodingOverride.Json);
+            ConfigurePublisher(system, manager, "/terun/component/system", PublisherEncodingOverride.Json);
 
-            var cameraObject = CreateFixture(scene, "JPEG Camera Publisher", Phase189ComponentMessagePackAcceptance.JpegTopic);
+            var cameraObject = CreateFixture(scene, "JPEG Camera Publisher", ComponentMessagePackAcceptance.JpegTopic);
             var camera = cameraObject.AddComponent<Camera>();
             cameraObject.AddComponent<FoxgloveCameraPublisher>();
             var cameraPublisher = cameraObject.GetComponent<FoxgloveCameraPublisher>();
-            ConfigurePublisher(cameraPublisher, manager, Phase189ComponentMessagePackAcceptance.JpegTopic, PublisherEncodingOverride.MsgPack);
+            ConfigurePublisher(cameraPublisher, manager, ComponentMessagePackAcceptance.JpegTopic, PublisherEncodingOverride.MsgPack);
 
-            var pointObject = CreateFixture(scene, "Raw PointCloud Publisher", Phase189ComponentMessagePackAcceptance.PointCloudTopic);
+            var pointObject = CreateFixture(scene, "Raw PointCloud Publisher", ComponentMessagePackAcceptance.PointCloudTopic);
             var pointCloud = pointObject.AddComponent<FoxglovePointCloudPublisher>();
-            ConfigurePublisher(pointCloud, manager, Phase189ComponentMessagePackAcceptance.PointCloudTopic, PublisherEncodingOverride.MsgPack);
+            ConfigurePublisher(pointCloud, manager, ComponentMessagePackAcceptance.PointCloudTopic, PublisherEncodingOverride.MsgPack);
 
-            var testLogObject = CreateFixture(scene, "Component Scalar and Nested Fixture", "/phase189/component/scalar");
+            var testLogObject = CreateFixture(scene, "Component Scalar and Nested Fixture", "/terun/component/scalar");
             var testLog = testLogObject.AddComponent<TestLog>();
             acceptance.ConfigureSceneReferences(manager, new FoxglovePublisherBase[] { scalar, nested, transform, system, cameraPublisher, pointCloud });
             acceptance.ConfigureComponentFixtures(scalar, nested);
@@ -94,7 +94,7 @@ namespace Unity2Foxglove
             try
             {
                 RequireExactlyOne<FoxgloveManager>(scene);
-                RequireExactlyOne<Phase189ComponentMessagePackAcceptance>(scene);
+                RequireExactlyOne<ComponentMessagePackAcceptance>(scene);
                 if (scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<FoxgloveCameraPublisher>(true)).Count() != 1)
                     throw new InvalidDataException("Phase189 scene must contain one JPEG camera publisher.");
                 if (scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<FoxglovePointCloudPublisher>(true)).Count() != 1)

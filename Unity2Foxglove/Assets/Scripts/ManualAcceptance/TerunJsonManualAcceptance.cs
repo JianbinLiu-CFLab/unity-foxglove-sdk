@@ -18,7 +18,7 @@ using UnityEngine;
 /// </remarks>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase175 Terun JSON Legacy Smoke")]
-public sealed partial class Phase175JsonManualAcceptance : MonoBehaviour
+public sealed partial class TerunJsonManualAcceptance : MonoBehaviour
 {
     private const string LegacyJsonTopic = "/phase175/json/legacy-state";
 

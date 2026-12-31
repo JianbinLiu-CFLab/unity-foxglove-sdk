@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Purpose: Generate the Phase 44 all-schema protobuf MCAP smoke fixture.
-# Usage: python Scripts/smoke/mcap/phase44_all_schemas_mcap.py --output build/test_mcap/phase44_all_schemas_smoke.mcap
+# Usage: python Scripts/smoke/mcap/all_schemas_mcap.py --output build/test_mcap/phase44_all_schemas_smoke.mcap
 # Inputs: Optional --output MCAP path; invokes the runtime validation project.
 # Outputs: Writes a Phase 44 all-schema MCAP smoke fixture.
 

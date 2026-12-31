@@ -9,8 +9,8 @@ class CoreTransportTests:
     def test_slow_camera_client_rejects_oversized_frames_before_payload_read(self) -> None:
         """The manual client must reject unrealistic frames before buffering payload bytes."""
         module = load_smoke_module(
-            "phase40_slow_camera_client_under_test",
-            "websocket/phase40_slow_camera_client.py",
+            "slow_camera_client_under_test",
+            "websocket/slow_camera_client.py",
         )
         maximum_payload_bytes = 16 * 1024 * 1024
         declared_payload_bytes = maximum_payload_bytes + 1
@@ -63,7 +63,7 @@ class CoreTransportTests:
 
     def test_phase175_protobuf_publish_helper_advertises_and_frames_binary_float(self) -> None:
         """Phase175 helper must declare a Protobuf client channel and field-1 float payload."""
-        relative = "websocket/phase175_protobuf_inbound_publish.py"
+        relative = "websocket/protobuf_inbound_publish.py"
         self.assertTrue((SMOKE / relative).is_file(), "Phase175 Protobuf publish helper is missing.")
         module = load_smoke_module("phase175_protobuf_publish_under_test", relative)
 
@@ -83,7 +83,7 @@ class CoreTransportTests:
 
     def test_phase168_msgpack_probe_enforces_shared_decode_limits(self) -> None:
         """The live probe should match runtime depth and aggregate-container bounds."""
-        module = load_smoke_module("phase168_msgpack_limits_under_test", "websocket/phase168_msgpack_live_probe.py")
+        module = load_smoke_module("phase168_msgpack_limits_under_test", "websocket/msgpack_live_probe.py")
 
         depth_34 = (b"\x91" * 34) + b"\xc0"
         depth_35 = (b"\x91" * 35) + b"\xc0"

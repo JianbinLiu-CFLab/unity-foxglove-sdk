@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .wait_for_evidence_and_require_no_output import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase189_component_messagepack_probe.py"
+from .evidence_assertions import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "component_messagepack_probe.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 def parse_args() -> argparse.Namespace:
@@ -64,10 +64,10 @@ def parse_args() -> argparse.Namespace:
 def _component_fixture_report(run_id: str, head: str, generation: str) -> dict[str, Any]:
     """Build deterministic identity/encoding/binary evidence for the batch seam."""
     topics = {
-        "/phase189/component/scalar": {"effectiveEncoding": "msgpack", "logicalSchema": "phase189.component.Scalar", "shapeIdentity": "scalar.v1", "wireSchema": "schemaless", "payloadHex": "82a556616c7565cda189a54c4c6162656cb0"},
-        "/phase189/component/nested": {"effectiveEncoding": "msgpack", "logicalSchema": "phase189.component.Nested", "shapeIdentity": "nested.v1", "wireSchema": "schemaless", "payloadHex": "82a853657175656e6365cda189a64e6573746564"},
-        "/phase189/component/jpeg": {"effectiveEncoding": "msgpack", "logicalSchema": "foxglove.CompressedImage", "shapeIdentity": "jpeg.v1", "wireSchema": "schemaless", "binaryMember": "data", "payloadHex": "81a464617461c403ffd8ff"},
-        "/phase189/component/pointcloud": {"effectiveEncoding": "msgpack", "logicalSchema": "foxglove.PointCloud", "shapeIdentity": "pointcloud.v1", "wireSchema": "schemaless", "binaryMember": "data", "payloadHex": "81a464617461c40401020304"},
+        "/terun/component/scalar": {"effectiveEncoding": "msgpack", "logicalSchema": "phase189.component.Scalar", "shapeIdentity": "scalar.v1", "wireSchema": "schemaless", "payloadHex": "82a556616c7565cda189a54c4c6162656cb0"},
+        "/terun/component/nested": {"effectiveEncoding": "msgpack", "logicalSchema": "phase189.component.Nested", "shapeIdentity": "nested.v1", "wireSchema": "schemaless", "payloadHex": "82a853657175656e6365cda189a64e6573746564"},
+        "/terun/component/jpeg": {"effectiveEncoding": "msgpack", "logicalSchema": "foxglove.CompressedImage", "shapeIdentity": "jpeg.v1", "wireSchema": "schemaless", "binaryMember": "data", "payloadHex": "81a464617461c403ffd8ff"},
+        "/terun/component/pointcloud": {"effectiveEncoding": "msgpack", "logicalSchema": "foxglove.PointCloud", "shapeIdentity": "pointcloud.v1", "wireSchema": "schemaless", "binaryMember": "data", "payloadHex": "81a464617461c40401020304"},
     }
     path = f"build/phase189/manual/{run_id}/final.mcap"
     final = {"runId": run_id, "head": head, "generation": generation, "topics": topics, "recordingPath": path, "recordingOpen": True, "recordingClosed": True, "playExit": "EDIT_MODE"}

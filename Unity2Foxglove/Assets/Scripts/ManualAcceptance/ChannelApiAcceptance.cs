@@ -32,7 +32,7 @@ using Unity.FoxgloveSDK.Components;
 /// </remarks>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase150 SDK Channel API")]
-public sealed class Phase150ManualAcceptance : MonoBehaviour
+public sealed class ChannelApiAcceptance : MonoBehaviour
 {
     [Header("Manager")]
     [Tooltip("Optional manager under test. When empty, the component finds the first FoxgloveManager in the active scene.")]

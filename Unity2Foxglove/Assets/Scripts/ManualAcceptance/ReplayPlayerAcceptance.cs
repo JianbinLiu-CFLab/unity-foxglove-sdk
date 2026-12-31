@@ -9,10 +9,10 @@ using Unity.FoxgloveSDK.IO;
 
 /// <summary>Opt-in runtime smoke for the Phase188 IL2CPP player build.</summary>
 [Preserve]
-public static class Phase188ReplayPlayerAcceptance
+public static class ReplayPlayerAcceptance
 {
-    private const string FixtureArgument = "-phase188Fixture";
-    private const string EnableArgument = "-phase188PlayerAcceptance";
+    private const string FixtureArgument = "-replayFixture";
+    private const string EnableArgument = "-replayPlayerAcceptance";
 
     [Preserve]
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -26,7 +26,7 @@ public static class Phase188ReplayPlayerAcceptance
         {
             var fixture = ValueAfter(args, FixtureArgument);
             if (string.IsNullOrWhiteSpace(fixture))
-                throw new InvalidOperationException("-phase188Fixture is required");
+                throw new InvalidOperationException("-replayFixture is required");
 
             using var engine = new McapReplayEngine();
             engine.Load(fixture);

@@ -3,7 +3,7 @@ from __future__ import annotations
 from .foundation import *
 
 
-class Phase138RvizTests:
+class RvizLauncherTests:
     """Exercise Phase138L/M/U RViz and subscriber contracts"""
 
     def test_phase138l_rviz_config_patch_fails_when_required_topic_tokens_are_missing(self) -> None:
@@ -154,4 +154,4 @@ class Phase138RvizTests:
         self.assertEqual(payload, result)
 
 
-__all__ = ["Phase138RvizTests"]
+__all__ = ["RvizLauncherTests"]

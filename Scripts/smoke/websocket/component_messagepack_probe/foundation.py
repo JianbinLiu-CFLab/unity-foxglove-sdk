@@ -7,7 +7,7 @@
 
 """Verify the controlled Full Demo typed MessagePack full-duplex contract."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase189_component_messagepack_probe.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "component_messagepack_probe.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 try:
@@ -30,8 +30,8 @@ from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 FOXGLOVE_SUBPROTOCOL = "foxglove.sdk.v1"
 CATALOG_SERVICE = "/foxglove/component-publish-contracts"
-PROBE_TOPIC = "/phase189/messagepack/full-duplex"
-APPLY_EVIDENCE_TOPIC = "/phase189/messagepack/apply-evidence"
+PROBE_TOPIC = "/terun/messagepack/full-duplex"
+APPLY_EVIDENCE_TOPIC = "/terun/messagepack/apply-evidence"
 EXPECTED_ENCODING = "msgpack"
 REMOTE_SEQUENCE_A = 185_001
 REMOTE_VALUE_A = 41

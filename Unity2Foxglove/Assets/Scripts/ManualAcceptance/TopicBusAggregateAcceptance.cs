@@ -30,7 +30,7 @@ using UnityEditor;
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase153 and 154")]
 [TerunMessage("/phase154/vehicle", SchemaName = "ManualAcceptance.Phase153and154VehicleTelemetry", Hz = 2f)]
-public sealed partial class Phase153and154ManualAcceptance : MonoBehaviour
+public sealed partial class TopicBusAggregateAcceptance : MonoBehaviour
 {
     private const string VehicleTopic = "/phase154/vehicle";
 
@@ -168,8 +168,8 @@ public sealed partial class Phase153and154ManualAcceptance : MonoBehaviour
 }
 
 #if UNITY_EDITOR
-[CustomEditor(typeof(Phase153and154ManualAcceptance))]
-internal sealed class Phase153and154ManualAcceptanceEditor : Editor
+[CustomEditor(typeof(TopicBusAggregateAcceptance))]
+internal sealed class TopicBusAggregateAcceptanceEditor : Editor
 {
     public override void OnInspectorGUI()
     {

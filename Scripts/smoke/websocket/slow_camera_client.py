@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Purpose: Hold a slow Foxglove camera subscription open for backpressure validation.
-# Usage: python Scripts/smoke/websocket/phase40_slow_camera_client.py --hold-seconds 120
+# Usage: python Scripts/smoke/websocket/slow_camera_client.py --hold-seconds 120
 # Inputs: --host, --port, advertise timeout, fallback range, hold time, and --no-fallback.
 # Outputs: Opens a slow subscription client for camera backpressure smoke testing.
 

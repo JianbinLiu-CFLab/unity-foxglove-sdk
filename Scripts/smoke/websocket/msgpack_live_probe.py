@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Purpose: Verify Phase168 live MsgPack bytes over the Foxglove WebSocket protocol.
-# Usage: python Scripts/smoke/websocket/phase168_msgpack_live_probe.py --port 8765
+# Usage: python Scripts/smoke/websocket/msgpack_live_probe.py --port 8765
 # Inputs: Unity Play Mode with SchemalessMsgPackSmoke explicitly allowing unsupported live publish.
 # Outputs: Channel metadata, decoded MsgPack payload fields, and a PASS/FAIL verdict.
 
@@ -15,22 +15,22 @@ import sys as _phase192_sys
 import types as _phase192_types
 
 if __package__:
-    from .phase168_msgpack_live_probe import *
-    _phase192_package_module = _phase192_sys.modules.get(__package__ + ".phase168_msgpack_live_probe")
+    from .msgpack_live_probe import *
+    _phase192_package_module = _phase192_sys.modules.get(__package__ + ".msgpack_live_probe")
 else:
     from pathlib import Path as _Phase192Path
     _phase192_parent = _Phase192Path(__file__).resolve().parent
     if str(_phase192_parent) not in _phase192_sys.path:
         _phase192_sys.path.insert(0, str(_phase192_parent))
-    _phase192_self = _phase192_sys.modules.get(__name__) if __name__ == "phase168_msgpack_live_probe" else None
+    _phase192_self = _phase192_sys.modules.get(__name__) if __name__ == "msgpack_live_probe" else None
     if _phase192_self is not None:
-        _phase192_sys.modules.pop("phase168_msgpack_live_probe", None)
+        _phase192_sys.modules.pop("msgpack_live_probe", None)
     try:
-        from phase168_msgpack_live_probe import *
-        _phase192_package_module = _phase192_sys.modules.get("phase168_msgpack_live_probe")
+        from msgpack_live_probe import *
+        _phase192_package_module = _phase192_sys.modules.get("msgpack_live_probe")
     finally:
         if _phase192_self is not None:
-            _phase192_sys.modules["phase168_msgpack_live_probe"] = _phase192_self
+            _phase192_sys.modules["msgpack_live_probe"] = _phase192_self
 
 class _Phase192FacadeModule(_phase192_types.ModuleType):
     """Mirror facade attribute updates into the decomposed implementation package."""
