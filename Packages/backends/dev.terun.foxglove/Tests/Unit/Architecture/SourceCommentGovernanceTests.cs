@@ -123,9 +123,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var xmlTargets = new (string path, string memberName, string[] terms)[]
             {
                 ("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "TerunGenerationModel", new[] { "semantic", "emission", "descriptor" }),
-                ("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "RawObservedTypeName", new[] { "provenance", "debug" }),
-                ("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "EmissionTypeName", new[] { "generated C#" }),
-                ("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "CanonicalType", new[] { "schema", "identity" }),
+                ("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationMember.cs", "RawObservedTypeName", new[] { "provenance", "debug" }),
+                ("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationMember.cs", "EmissionTypeName", new[] { "generated C#" }),
+                ("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationMember.cs", "CanonicalType", new[] { "schema", "identity" }),
                 ("Packages/backends/dev.terun.foxglove/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs", "Unity2FoxgloveSchemaEvidenceSettings", new[] { "Project Settings", "Manager" }),
                 ("Packages/backends/dev.terun.foxglove/Runtime/Core/Recording/SchemaEvidenceSidecarWriter.cs", "StageSidecar", new[] { "staged", "recording startup" }),
                 ("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs", "TerunSchemaMcapMetadata", new[] { "Terun", "contract", "not", "topic inventory" }),

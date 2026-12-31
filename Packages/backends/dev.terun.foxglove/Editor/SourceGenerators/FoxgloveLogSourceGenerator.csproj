@@ -12,24 +12,18 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="src\**\*.cs" Exclude="src\Decomposed\FoxgloveLogSourceGenerator\**\*.cs" />
-    <Compile Include="src\Decomposed\FoxgloveLogSourceGenerator\CandidateDiscovery.cs" />
-    <Compile Include="src\Decomposed\FoxgloveLogSourceGenerator\MemberExtraction.cs" />
-    <Compile Include="src\Decomposed\FoxgloveLogSourceGenerator\GenerationAndDiagnostics.cs" />
-    <Compile Include="src\Decomposed\FoxgloveLogSourceGenerator\Services.cs" />
-    <Compile Include="src\Decomposed\FoxgloveLogSourceGenerator\Utilities.cs" />
+    <Compile Include="src\**\*.cs" />
     <Compile Include="..\Shared\FoxgloveSourceEmitter\**\*.cs" LinkBase="Shared\FoxgloveSourceEmitter" />
     <Compile Include="..\Shared\TypedMessagePack\**\*.cs" LinkBase="Shared\TypedMessagePack" />
     <Compile Include="..\Shared\TerunServiceSourceEmitter\**\*.cs" LinkBase="Shared\TerunServiceSourceEmitter" />
     <Compile Include="..\Shared\TerunServiceSchema\**\*.cs" LinkBase="Shared\TerunServiceSchema" />
     <Compile Include="..\Shared\TerunServiceDtoValidation\**\*.cs" LinkBase="Shared\TerunServiceDtoValidation" />
-    <Compile Include="..\Shared\TerunDescriptor\Decomposed\TerunGenerationModel\EncodingVariantAvailability.cs" LinkBase="Shared/TerunDescriptor" />
-    <Compile Include="..\Shared\TerunDescriptor\Decomposed\TerunGenerationModel\GenerationMember.cs" LinkBase="Shared/TerunDescriptor" />
-    <Compile Include="..\Shared\TerunDescriptor\Decomposed\TerunGenerationModel\GenerationModel.cs" LinkBase="Shared/TerunDescriptor" />
-    <Compile Include="..\Shared\TerunDescriptor\Decomposed\TerunGenerationModel\GenerationType.cs" LinkBase="Shared/TerunDescriptor" />
-    <Compile Include="..\Shared\TerunDescriptor\Decomposed\TerunGenerationModel\NormalizedScheduleTuple.cs" LinkBase="Shared/TerunDescriptor" />
-    <Compile Include="..\Shared\TerunDescriptor\Decomposed\TerunGenerationModelValidator\ValidationRules.cs" LinkBase="Shared/TerunDescriptor" />
-    <Compile Include="..\Shared\TerunDescriptor\Decomposed\TerunGenerationModelValidator\ValidationTopology.cs" LinkBase="Shared/TerunDescriptor" />
+    <Compile Include="..\Shared\TerunDescriptor\TerunEncodingVariantAvailability.cs" LinkBase="Shared/TerunDescriptor" />
+    <Compile Include="..\Shared\TerunDescriptor\TerunGenerationMember.cs" LinkBase="Shared/TerunDescriptor" />
+    <Compile Include="..\Shared\TerunDescriptor\TerunGenerationType.cs" LinkBase="Shared/TerunDescriptor" />
+    <Compile Include="..\Shared\TerunDescriptor\TerunNormalizedScheduleTuple.cs" LinkBase="Shared/TerunDescriptor" />
+    <Compile Include="..\Shared\TerunDescriptor\TerunGenerationModelValidator.Rules.cs" LinkBase="Shared/TerunDescriptor" />
+    <Compile Include="..\Shared\TerunDescriptor\TerunGenerationModelValidator.Topology.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunCanonicalTypeNormalizer.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunEmissionTypeNameFormatter.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunGeneratedMemberIdentity.cs" LinkBase="Shared/TerunDescriptor" />

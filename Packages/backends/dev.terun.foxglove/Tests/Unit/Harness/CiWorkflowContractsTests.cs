@@ -43,8 +43,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var r2fuValidatorRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 R2fuRoot + "/Editor/SourceGenerators/src/Shared/TerunGenerationModelValidator.cs");
-            Assert.Contains(r2fuValidatorRoots, r => r.SyntaxTree.FilePath.EndsWith("ValidationRules.cs", StringComparison.Ordinal));
-            Assert.Contains(r2fuValidatorRoots, r => r.SyntaxTree.FilePath.EndsWith("ValidationTopology.cs", StringComparison.Ordinal));
+            Assert.Contains(r2fuValidatorRoots, r => r.SyntaxTree.FilePath.EndsWith("TerunGenerationModelValidator.Rules.cs", StringComparison.Ordinal));
+            Assert.Contains(r2fuValidatorRoots, r => r.SyntaxTree.FilePath.EndsWith("TerunGenerationModelValidator.Topology.cs", StringComparison.Ordinal));
             R2CrdAssertNoRetiredR2fuValidatorDiagnostics(r2fuValidatorRoots);
 
             var coreEmitterRoots = R2CrdParseWithPartials(

@@ -405,7 +405,7 @@ namespace Unity.FoxgloveSDK.Performance
                 },
                 count => measuredIngressBytes = PublishJsonWriterShape(session, channelIds, count / topics),
                 thresholds);
-            result.helperProvenance = "TerunJsonStringBuilderShape;source=Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Json.cs:163-180;scope=option-A'-building-block";
+            result.helperProvenance = "TerunJsonStringBuilderShape;source=Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.Json.cs:163-180;scope=option-A'-building-block";
             result.notes = "benchmarkPath=session.Publish pre-serialized payload;generated-member-read=not-run;manager-helper=not-run;"
                 + $"clients={clients};topics={topics};measuredIngressBytes={measuredIngressBytes}";
             result.clientCount = clients;

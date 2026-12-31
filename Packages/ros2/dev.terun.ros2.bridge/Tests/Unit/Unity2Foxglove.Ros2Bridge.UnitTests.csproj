@@ -24,14 +24,14 @@
 
   <ItemGroup>
     <Compile Include="**/*.cs" Exclude="bin/**/*.cs;obj/**/*.cs" />
-    <Compile Include="../../Editor/Terun/Ros2CustomCdrEmitter.cs"
-             Link="Editor/Terun/Ros2CustomCdrEmitter.cs" />
-    <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs" />
-    <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs" />
-    <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs" />
-    <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs" />
-    <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs" />
-    <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DataModels.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DataModels.cs" />
+    <Compile Include="../../Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.cs"
+             Link="Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.cs" />
+    <Compile Include="../../Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Dispatch.cs" Link="Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Dispatch.cs" />
+    <Compile Include="../../Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.CdrReaders.cs" Link="Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.CdrReaders.cs" />
+    <Compile Include="../../Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.CdrWriters.cs" Link="Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.CdrWriters.cs" />
+    <Compile Include="../../Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Shapes.cs" Link="Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Shapes.cs" />
+    <Compile Include="../../Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Naming.cs" Link="Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Naming.cs" />
+    <Compile Include="../../Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.DataModels.cs" Link="Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.DataModels.cs" />
     <Compile Include="../../../../backends/dev.terun.foxglove/Tests/Unit/Harness/TerunAnalyzerTestComposition.cs"
              Link="Harness/TerunAnalyzerTestComposition.cs" />
     <Compile Include="../../../../backends/dev.terun.foxglove/Tests/Unit/Harness/Contracts/*.cs"

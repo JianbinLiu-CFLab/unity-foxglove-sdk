@@ -536,6 +536,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
                     files.Add(Path.GetRelativePath(repoRoot, child).Replace('\\', '/'));
                 }
             }
+            else
+            {
+                var dir = Path.GetDirectoryName(fullPath);
+                var stem = Path.GetFileNameWithoutExtension(fullPath);
+                foreach (var sibling in Directory.GetFiles(dir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
+                             .OrderBy(p => p, StringComparer.Ordinal))
+                {
+                    files.Add(Path.GetRelativePath(repoRoot, sibling).Replace('\\', '/'));
+                }
+            }
 
             foreach (var file in files)
                 roots.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(file));
@@ -574,6 +584,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
                              .OrderBy(p => p, StringComparer.Ordinal))
                 {
                     files.Add(Path.GetRelativePath(repoRoot, child).Replace('\\', '/'));
+                }
+            }
+            else
+            {
+                var dir = Path.GetDirectoryName(fullPath);
+                var stem = Path.GetFileNameWithoutExtension(fullPath);
+                foreach (var sibling in Directory.GetFiles(dir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
+                             .OrderBy(p => p, StringComparer.Ordinal))
+                {
+                    files.Add(Path.GetRelativePath(repoRoot, sibling).Replace('\\', '/'));
                 }
             }
 

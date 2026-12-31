@@ -397,7 +397,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void RegistryEvidenceAndSourceGeneratorDecompositionContractsHold()
         {
             var generatorMainRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator/FoxgloveLogSourceGenerator.cs");
             var forbiddenClasses = new[] { "ServiceMethodData", "MemberData", "Diags" };
             var forbiddenMethods = new[] { "DescriptorCarrierSource", "ValidateServiceDtoType", "BuildServiceSchema" };
             foreach (var root in generatorMainRoots)

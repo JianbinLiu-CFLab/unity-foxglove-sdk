@@ -41,13 +41,13 @@ namespace Unity.FoxgloveSDK.Tests
         };
         private static readonly string[] Ros2CustomCdrEmitterSourceFileNames =
         {
-            "Ros2CustomCdrEmitter.cs",
-            "Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs",
-            "Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs",
-            "Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs",
-            "Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs",
-            "Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs",
-            "Decomposed/TerunBridgeSourceEmitter/DataModels.cs",
+            "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.cs",
+            "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Dispatch.cs",
+            "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.CdrReaders.cs",
+            "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.CdrWriters.cs",
+            "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Shapes.cs",
+            "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Naming.cs",
+            "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.DataModels.cs",
         };
 
         public static string ReadRegisteredCSharpSource(
@@ -86,6 +86,15 @@ namespace Unity.FoxgloveSDK.Tests
             }
 
             return string.Join(Environment.NewLine, allPaths.Select(File.ReadAllText));
+        }
+
+        public static string ReadExplicitCSharpSources(params string[] relativePaths)
+        {
+            if (relativePaths == null || relativePaths.Length == 0)
+                throw new ArgumentException("At least one path is required.", nameof(relativePaths));
+            return string.Join(
+                Environment.NewLine,
+                relativePaths.Select(RepositorySourceReaders.RepoPath).Select(File.ReadAllText));
         }
         public static string ReadTerunRos2SubscriptionBindingSources()
         {
@@ -528,7 +537,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             var fragmentDirectory = Path.Combine(
                 emitterRoot,
-                "Decomposed",
                 "TerunBridgeSourceEmitter");
             var expectedFragments = new HashSet<string>(
                 paths.Skip(1)
@@ -540,7 +548,8 @@ namespace Unity.FoxgloveSDK.Tests
                         fragmentDirectory,
                         "*.cs",
                         SearchOption.AllDirectories)
-                        .Select(path => Path.GetRelativePath(fragmentDirectory, path).Replace('\\', '/')),
+                        .Select(path => Path.GetRelativePath(fragmentDirectory, path).Replace('\\', '/'))
+                        .Where(name => !string.Equals(name, "TerunBridgeSourceEmitter.cs", StringComparison.Ordinal)),
                     StringComparer.Ordinal)
                 : new HashSet<string>(StringComparer.Ordinal);
             if (!expectedFragments.SetEquals(actualFragments))

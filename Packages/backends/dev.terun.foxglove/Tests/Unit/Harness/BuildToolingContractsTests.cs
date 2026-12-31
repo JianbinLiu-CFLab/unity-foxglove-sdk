@@ -90,8 +90,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Empty(badTimestampDeferral);
             }
 
-            var modelRoots = B2BrParseWithPartials(
-                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
+            var modelRoots = new[]
+                {
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunNormalizedScheduleTuple.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunEncodingVariantAvailability.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationType.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationMember.cs",
+                }
+                .SelectMany(path => RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(path))
+                .ToArray();
             var canonicalSelectors = modelRoots
                 .SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Where(m => string.Equals(m.Identifier.ValueText, "SelectCanonicalSourceType", StringComparison.Ordinal))

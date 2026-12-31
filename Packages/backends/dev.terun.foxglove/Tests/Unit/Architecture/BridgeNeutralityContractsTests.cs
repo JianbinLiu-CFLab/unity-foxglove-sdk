@@ -221,11 +221,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             }
 
             var bridgeEmitterFiles = CollectCSharpFiles(
-                "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/Ros2CustomCdrEmitter.cs",
-                "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.cs",
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Dispatch.cs");
             var bridgeDir = Path.Combine(
                 FindRepoRootDirectory(),
-                "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter".Replace('/', Path.DirectorySeparatorChar));
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/TerunBridgeSourceEmitter".Replace('/', Path.DirectorySeparatorChar));
             foreach (var extra in Directory.EnumerateFiles(bridgeDir, "*.cs", SearchOption.AllDirectories)
                          .OrderBy(p => p, StringComparer.Ordinal))
             {

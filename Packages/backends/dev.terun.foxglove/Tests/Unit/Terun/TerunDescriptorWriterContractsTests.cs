@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.True(errorCheck.SpanStart < throwError.SpanStart);
 
             var rulesRoot = Parse(
-                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.Rules.cs");
             foreach (var expectedMessage in new[]
             {
                 "Terun topic is required.",

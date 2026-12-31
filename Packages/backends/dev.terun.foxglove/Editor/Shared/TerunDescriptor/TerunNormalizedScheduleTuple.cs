@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModel
-// Purpose: Provider-neutral semantic model section consumed by Terun source emission.
+// Module: Editor/Shared/TerunDescriptor
+// Purpose: Provider-neutral semantic model consumed by Terun source emission.
 
 using System;
 using System.Collections.Generic;

@@ -81,7 +81,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "0"
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "12");
 
-            var validatorTree = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationRules.cs");
+            var validatorTree = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/Shared/TerunGenerationModelValidator.Rules.cs");
             Assert.Contains("InvalidDirectionalTransportId", CollectIdentifiers(validatorTree));
             Assert.Contains("CanEncodingReachWebSocket", CollectIdentifiers(validatorTree));
             Assert.Contains("Terun Encoding applies only to the foxglove.websocket Provider.", CollectStringLiterals(validatorTree));

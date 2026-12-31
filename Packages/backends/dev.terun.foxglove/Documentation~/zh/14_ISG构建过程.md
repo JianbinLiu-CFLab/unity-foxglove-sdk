@@ -134,7 +134,7 @@ Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs
 路径：
 
 ```text
-Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs
+Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator/FoxgloveLogSourceGenerator.cs
 ```
 
 用途：

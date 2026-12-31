@@ -151,7 +151,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             }
 
             var bridgeRoots = B2BrParseWithPartials(
-                "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/Ros2CustomCdrEmitter.cs");
+                "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(bridgeRoots, "System.Reflection");
             B2BrAssertNoQualifiedOrLiteralContaining(bridgeRoots, "System.Reflection", StringComparison.Ordinal);
         }

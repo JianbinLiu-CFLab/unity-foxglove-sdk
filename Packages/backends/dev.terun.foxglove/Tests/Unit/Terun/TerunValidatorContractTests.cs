@@ -23,8 +23,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             var validatorRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
-            Assert.Contains(validatorRoots, r => r.SyntaxTree.FilePath.EndsWith("ValidationRules.cs", StringComparison.Ordinal));
-            Assert.Contains(validatorRoots, r => r.SyntaxTree.FilePath.EndsWith("ValidationTopology.cs", StringComparison.Ordinal));
+            Assert.Contains(validatorRoots, r => r.SyntaxTree.FilePath.EndsWith("TerunGenerationModelValidator.Rules.cs", StringComparison.Ordinal));
+            Assert.Contains(validatorRoots, r => r.SyntaxTree.FilePath.EndsWith("TerunGenerationModelValidator.Topology.cs", StringComparison.Ordinal));
             AssertTerunValidatorContracts(validatorRoots);
 
             var isNativeContainer = validatorRoots
@@ -34,9 +34,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             foreach (var method in isNativeContainer)
                 Assert.Empty(method.DescendantNodes().OfType<ImplicitArrayCreationExpressionSyntax>());
 
-            var modelRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
-            Assert.Contains(modelRoots, r => r.SyntaxTree.FilePath.EndsWith("GenerationMember.cs", StringComparison.Ordinal));
+            var modelRoots = new[]
+                {
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunNormalizedScheduleTuple.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunEncodingVariantAvailability.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationType.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationMember.cs",
+                }
+                .SelectMany(path => RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(path))
+                .ToArray();
+            Assert.Contains(modelRoots, r => r.SyntaxTree.FilePath.EndsWith("TerunGenerationMember.cs", StringComparison.Ordinal));
             AssertTerunModelConstructorContracts(modelRoots);
 
             var selectCanonical = modelRoots

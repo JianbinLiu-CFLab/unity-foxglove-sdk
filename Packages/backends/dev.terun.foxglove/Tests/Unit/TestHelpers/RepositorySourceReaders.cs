@@ -114,7 +114,7 @@ namespace Unity.FoxgloveSDK.Tests
                 return SplitSourceReaders.ReadRos2BridgeRuntimeSources();
             if (string.Equals(
                     normalized,
-                    "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/Ros2CustomCdrEmitter.cs",
+                    "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun/TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.cs",
                     StringComparison.Ordinal))
                 return SplitSourceReaders.ReadRos2CustomCdrEmitterSources();
             if (string.Equals(
@@ -132,6 +132,76 @@ namespace Unity.FoxgloveSDK.Tests
                     "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs",
                     StringComparison.Ordinal))
                 return SplitSourceReaders.ReadRos2ForUnityRuntimeSelectionSources();
+            if (string.Equals(
+                    normalized,
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs",
+                    StringComparison.Ordinal))
+                return SplitSourceReaders.ReadRegisteredCSharpSource(
+                    normalized,
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.Core.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.Readers.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.Shapes.cs");
+            if (string.Equals(
+                    normalized,
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs",
+                    StringComparison.Ordinal))
+                return SplitSourceReaders.ReadRegisteredCSharpSource(
+                    normalized,
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.Dispatch.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.Json.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.JsonValues.cs");
+            if (string.Equals(
+                    normalized,
+                    "Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs",
+                    StringComparison.Ordinal))
+                return SplitSourceReaders.ReadRegisteredCSharpSource(
+                    normalized,
+                    "Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryInstaller.Download.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Publishers/OpenH264OfficialBinaryInstaller.Helper.cs");
+            if (string.Equals(
+                    normalized,
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs",
+                    StringComparison.Ordinal)
+                || string.Equals(
+                    normalized,
+                    "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared/TerunGenerationModelValidator.cs",
+                    StringComparison.Ordinal)
+                || string.Equals(
+                    normalized,
+                    "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/TerunGenerationModelValidator.cs",
+                    StringComparison.Ordinal))
+            {
+                var dir = normalized.Substring(0, normalized.LastIndexOf('/'));
+                return SplitSourceReaders.ReadRegisteredCSharpSource(
+                    normalized,
+                    dir + "/TerunGenerationModelValidator.Rules.cs",
+                    dir + "/TerunGenerationModelValidator.Topology.cs");
+            }
+            if (string.Equals(
+                    normalized,
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs",
+                    StringComparison.Ordinal))
+                return SplitSourceReaders.ReadExplicitCSharpSources(
+                    normalized,
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunNormalizedScheduleTuple.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunEncodingVariantAvailability.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationType.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationMember.cs");
+            if (string.Equals(
+                    normalized,
+                    "Packages/ros2/dev.terun.ros2.native/Editor/SourceGenerators/src/Shared/TerunGenerationModel.cs",
+                    StringComparison.Ordinal)
+                || string.Equals(
+                    normalized,
+                    "Packages/ros2/dev.terun.ros2.bridge/Editor/SourceGenerators/src/Shared/TerunGenerationModel.cs",
+                    StringComparison.Ordinal))
+            {
+                var dir = normalized.Substring(0, normalized.LastIndexOf('/'));
+                return SplitSourceReaders.ReadExplicitCSharpSources(
+                    normalized,
+                    dir + "/TerunGenerationType.cs",
+                    dir + "/TerunGenerationMember.cs");
+            }
             if (string.Equals(
                     normalized,
                     "Packages/backends/dev.terun.foxglove/Editor/Publishers/FoxgloveCameraPublisherEditor.cs",

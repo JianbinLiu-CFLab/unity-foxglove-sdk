@@ -15,7 +15,6 @@ namespace Unity2Foxglove.Ros2Bridge.Editor
 {
     internal static partial class TerunBridgeSourceEmitter
     {
-        /// <remarks>Phase192 source sections: DispatchEmission.cs, CdrReaders.cs, CdrWriters.cs, ShapeProjection.cs, NamingAndValidation.cs, DataModels.cs</remarks>
         private const string RosPackageName =
             "terun_interfaces_v1";
         private const string BridgeProviderId =

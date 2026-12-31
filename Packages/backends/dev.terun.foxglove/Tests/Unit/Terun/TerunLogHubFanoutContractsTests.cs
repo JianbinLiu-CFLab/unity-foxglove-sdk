@@ -56,7 +56,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 
             // PublishDispatchEmitter gates generated bus payload construction behind !bus.HasSubscribers(...).
             var dispatchRoot = ParseTerunContractCSharp(
-                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Dispatch.cs");
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.Dispatch.cs");
             var emitMethod = Assert.Single(
                 dispatchRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "EmitPublishToBus");

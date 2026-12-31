@@ -123,16 +123,18 @@ print('OK')
                 const string facadePath = "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs";
                 var facade = TestSources.Text(facadePath);
                 var source = RepositorySourceReaders.ReadRequiredRepoText(facadePath);
-                var facadeSections = ExtractDeclaredPhase192Sections(facade);
-                var composedSections = ExtractDeclaredPhase192Sections(source);
-                var expectedSections = new HashSet<string>(StringComparer.Ordinal)
+                var expectedSections = new[]
                 {
                     "MessagePackInputDispatchEmitter.Core.cs",
                     "MessagePackInputDispatchEmitter.Readers.cs",
                     "MessagePackInputDispatchEmitter.Shapes.cs",
                 };
-                Assert.True(expectedSections.IsSubsetOf(facadeSections), "Missing declared section in facade.");
-                Assert.True(expectedSections.IsSubsetOf(composedSections), "Missing declared section in composed source.");
+                var emitterDir = Path.Combine(
+                    RepositorySourceReaders.FindRequiredRepoRoot(),
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter".Replace('/', Path.DirectorySeparatorChar));
+                foreach (var section in expectedSections)
+                    Assert.True(File.Exists(Path.Combine(emitterDir, section)), "Missing section: " + section);
+                Assert.Equal(facade, source);
 
                 var sourceLits = CSharpSyntaxTree.ParseText(source).GetRoot()
                     .DescendantTokens()
@@ -765,23 +767,22 @@ print('OK')
             {
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun",
-                    "Ros2CustomCdrEmitter.cs",
-                    "Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs",
-                    "Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs",
-                    "Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs",
-                    "Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs",
-                    "Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs",
-                    "Decomposed/TerunBridgeSourceEmitter/DataModels.cs");
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.cs",
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Dispatch.cs",
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.CdrReaders.cs",
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.CdrWriters.cs",
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Shapes.cs",
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Naming.cs",
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.DataModels.cs");
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
                     "ros2", "dev.terun.ros2.bridge",
                     "Editor",
                     "Terun",
-                    "Decomposed",
                     "TerunBridgeSourceEmitter");
                 var nestedDirectory = Path.Combine(fragmentDirectory, "Nested");
-                var duplicate = Path.Combine(nestedDirectory, "DispatchEmission.cs");
+                var duplicate = Path.Combine(nestedDirectory, "TerunBridgeSourceEmitter.Dispatch.cs");
                 try
                 {
                     Directory.CreateDirectory(nestedDirectory);
@@ -799,13 +800,13 @@ print('OK')
             {
                 var root = CreateSourceFixture(
                     "Packages/ros2/dev.terun.ros2.bridge/Editor/Terun",
-                    "Ros2CustomCdrEmitter.cs",
-                    "Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs",
-                    "Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs",
-                    "Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs",
-                    "Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs",
-                    "Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs",
-                    "Decomposed/TerunBridgeSourceEmitter/DataModels.cs");
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.cs",
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Dispatch.cs",
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.CdrReaders.cs",
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.CdrWriters.cs",
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Shapes.cs",
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.Naming.cs",
+                    "TerunBridgeSourceEmitter/TerunBridgeSourceEmitter.DataModels.cs");
                 var paths = new[]
                 {
                     Path.Combine(
@@ -814,16 +815,16 @@ print('OK')
                         "ros2", "dev.terun.ros2.bridge",
                         "Editor",
                         "Terun",
-                        "Ros2CustomCdrEmitter.cs"),
+                        "TerunBridgeSourceEmitter",
+                        "TerunBridgeSourceEmitter.cs"),
                     Path.Combine(
                         root,
                         "Packages",
                         "ros2", "dev.terun.ros2.bridge",
                         "Editor",
                         "Terun",
-                        "Decomposed",
                         "TerunBridgeSourceEmitter",
-                        "DispatchEmission.cs"),
+                        "TerunBridgeSourceEmitter.Dispatch.cs"),
                 };
                 try
                 {
