@@ -14,6 +14,7 @@ import contextlib
 import ctypes
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -36,6 +37,8 @@ ROS2_PARENT = Path("C:/")
 # The window creates the file that this variable names to stop a run.
 STOP_FILE = "U2F_BAG_GUI_STOP_FILE"
 PLAYBACK = os.name == "nt"
+UBUNTU_GUI_LIBS_COMMAND = "sudo apt install libgtk-3-0t64 libsdl2-2.0-0 libnotify4"
+STARTUP_ERROR_LOG_NAME = "startup-error.log"
 
 
 def dataset_root() -> Path:
@@ -301,14 +304,88 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def format_gui_import_error(
+    error: BaseException,
+    *,
+    frozen: bool | None = None,
+    platform: str | None = None,
+) -> str:
+    """Format a GUI import failure for source or packaged execution."""
+    is_frozen = FROZEN if frozen is None else frozen
+    target_platform = sys.platform if platform is None else platform
+    if not is_frozen:
+        return f"{error}; run: python -m pip install -r Tools/ros2_datasets/requirements-gui.txt"
+    if target_platform.startswith("linux"):
+        return f"{error}\nInstall the required system libraries on Ubuntu 24.04:\n{UBUNTU_GUI_LIBS_COMMAND}"
+    return str(error)
+
+
+def write_startup_error_log(message: str) -> Path | None:
+    """Write a packaged GUI startup error to a per-user state log."""
+    state_home = os.environ.get("XDG_STATE_HOME")
+    base = Path(state_home) if state_home else Path.home() / ".local" / "state"
+    log_path = base / "ros-bag-converter" / STARTUP_ERROR_LOG_NAME
+    try:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        if log_path.is_symlink():
+            return None
+        log_path.write_text(message + "\n", encoding="utf-8")
+    except OSError:
+        return None
+    return log_path
+
+
+def notify_startup_error(message: str, *, title: str = "ROS Bag Converter") -> None:
+    """Show a best-effort desktop dialog or notification on Linux when a display is present."""
+    if not sys.platform.startswith("linux"):
+        return
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        return
+    candidates = (
+        ("zenity", ["--error", "--no-markup", "--title", title, "--text", message]),
+        ("kdialog", ["--title", title, "--error", message]),
+        ("notify-send", ["--urgency=critical", title, message]),
+    )
+    env = os.environ.copy()
+    original = env.get("LD_LIBRARY_PATH_ORIG")
+    if original is not None:
+        env["LD_LIBRARY_PATH"] = original
+    else:
+        env.pop("LD_LIBRARY_PATH", None)
+    for executable, args in candidates:
+        resolved = shutil.which(executable)
+        if not resolved:
+            continue
+        try:
+            result = subprocess.run(
+                [resolved, *args],
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+                timeout=30,
+            )
+        except subprocess.TimeoutExpired:
+            return
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if result.returncode == 0:
+            return
+
+
 def show_window() -> int:
     try:
         import _gooey_window
     except ImportError as error:
-        print(
-            f"{error}; run: python -m pip install -r Tools/ros2_datasets/requirements-gui.txt",
-            file=sys.stderr,
-        )
+        message = format_gui_import_error(error)
+        if FROZEN:
+            if log_path := write_startup_error_log(message):
+                message = f"{message}\nStartup error log: {log_path}"
+            print(message, file=sys.stderr)
+            notify_startup_error(message)
+        else:
+            print(message, file=sys.stderr)
         return 1
     for folder in ("rosbag1", "mcap"):
         # A file dialog opens somewhere else if its folder does not exist.
