@@ -1,4 +1,5 @@
 from .foundation import *
+from .foundation import commit_unity_scope_paths, run_unity_gate_step, unity_scope_fixture_files
 
 class _UnityScopeGateTests:
     """Path-aware Unity CI scope matching regression checks."""

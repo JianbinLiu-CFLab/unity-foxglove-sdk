@@ -1,4 +1,5 @@
 from .foundation import *
+from .foundation import run_unity_gate_step
 
 class _UnityRunnerGateTests:
     """Self-hosted Unity runner gate and workflow bootstrap regression checks."""
