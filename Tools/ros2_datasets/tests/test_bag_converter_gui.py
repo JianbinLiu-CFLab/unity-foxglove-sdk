@@ -88,6 +88,132 @@ class StartTests(WindowTestCase):
                 folders = sorted(path.name for path in (root or self.repo / "datasets").iterdir())
                 self.assertEqual(folders, ["mcap", "rosbag1"])
 
+    def test_source_gui_import_error_keeps_pip_hint_and_skips_desktop_notify(self):
+        error = ImportError("No module named 'wx'")
+        stderr = io.StringIO()
+        with (
+            mock.patch.object(gui, "FROZEN", False),
+            mock.patch.dict(sys.modules, {"_gooey_window": None}),
+            mock.patch("builtins.__import__", side_effect=self._fail_gooey_import(error)),
+            mock.patch.object(gui, "notify_startup_error", create=True) as notify,
+            mock.patch.object(gui, "write_startup_error_log", create=True) as write_log,
+            contextlib.redirect_stderr(stderr),
+        ):
+            self.assertEqual(self.run_page(), 1)
+        self.assertIn("No module named 'wx'", stderr.getvalue())
+        self.assertIn("pip install -r Tools/ros2_datasets/requirements-gui.txt", stderr.getvalue())
+        notify.assert_not_called()
+        write_log.assert_not_called()
+
+    def test_frozen_linux_gui_import_error_shows_apt_hint_writes_log_and_notifies(self):
+        error = ImportError("libSDL2-2.0.so.0: cannot open shared object file: No such file or directory")
+        stderr = io.StringIO()
+        state_home = self.repo / "xdg-state"
+        with (
+            mock.patch.object(gui, "FROZEN", True),
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(state_home), "DISPLAY": ":0"}),
+            mock.patch("builtins.__import__", side_effect=self._fail_gooey_import(error)),
+            mock.patch("shutil.which", side_effect=lambda name: f"/usr/bin/{name}" if name == "zenity" else None),
+            mock.patch("subprocess.run", return_value=mock.Mock(returncode=0)) as run,
+            contextlib.redirect_stderr(stderr),
+        ):
+            self.assertEqual(self.run_page(), 1)
+        text = stderr.getvalue()
+        self.assertIn("libSDL2-2.0.so.0", text)
+        self.assertIn("sudo apt install libgtk-3-0t64 libsdl2-2.0-0 libnotify4", text)
+        self.assertNotIn("pip install -r", text)
+        log_path = state_home / "ros-bag-converter" / "startup-error.log"
+        self.assertTrue(log_path.is_file())
+        log_text = log_path.read_text(encoding="utf-8")
+        self.assertIn("libSDL2-2.0.so.0", log_text)
+        self.assertIn("sudo apt install libgtk-3-0t64 libsdl2-2.0-0 libnotify4", log_text)
+        self.assertIn(str(log_path), text)
+        run.assert_called_once()
+        cmd = run.call_args.args[0]
+        self.assertEqual(cmd[0], "/usr/bin/zenity")
+        self.assertIn(str(log_path), " ".join(cmd))
+
+    def test_frozen_linux_notify_falls_back_when_dialog_tool_fails(self):
+        error = ImportError("libSDL2-2.0.so.0: cannot open shared object file")
+        state_home = self.repo / "xdg-state"
+        called = []
+
+        def fake_run(cmd, **_kwargs):
+            called.append(cmd[0])
+            return mock.Mock(returncode=1 if cmd[0].endswith("zenity") else 0)
+
+        with (
+            mock.patch.object(gui, "FROZEN", True),
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(state_home), "WAYLAND_DISPLAY": "wayland-0"}),
+            mock.patch("builtins.__import__", side_effect=self._fail_gooey_import(error)),
+            mock.patch("shutil.which", side_effect=lambda name: f"/usr/bin/{name}" if name in ("zenity", "notify-send") else None),
+            mock.patch("subprocess.run", side_effect=fake_run),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            self.assertEqual(self.run_page(), 1)
+        self.assertEqual(called, ["/usr/bin/zenity", "/usr/bin/notify-send"])
+
+    def test_frozen_linux_notify_skips_dialog_without_display_or_on_timeout(self):
+        error = ImportError("libSDL2-2.0.so.0: cannot open shared object file")
+        state_home = self.repo / "xdg-state"
+        with (
+            mock.patch.object(gui, "FROZEN", True),
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(state_home)}, clear=False),
+            mock.patch("builtins.__import__", side_effect=self._fail_gooey_import(error)),
+            mock.patch("shutil.which", return_value="/usr/bin/zenity"),
+            mock.patch("subprocess.run") as run,
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            os.environ.pop("DISPLAY", None)
+            os.environ.pop("WAYLAND_DISPLAY", None)
+            self.assertEqual(self.run_page(), 1)
+        run.assert_not_called()
+
+        with (
+            mock.patch.object(gui, "FROZEN", True),
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(state_home), "DISPLAY": ":0"}),
+            mock.patch("builtins.__import__", side_effect=self._fail_gooey_import(error)),
+            mock.patch("shutil.which", return_value="/usr/bin/zenity"),
+            mock.patch("subprocess.run", side_effect=gui.subprocess.TimeoutExpired("zenity", 30)) as run_timeout,
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            self.assertEqual(self.run_page(), 1)
+        run_timeout.assert_called_once()
+
+    def test_frozen_non_linux_gui_import_error_omits_pip_and_apt_hints(self):
+        error = ImportError("DLL load failed while importing _core")
+        stderr = io.StringIO()
+        state_home = self.repo / "xdg-state"
+        with (
+            mock.patch.object(gui, "FROZEN", True),
+            mock.patch.object(sys, "platform", "win32"),
+            mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(state_home)}),
+            mock.patch("builtins.__import__", side_effect=self._fail_gooey_import(error)),
+            mock.patch("subprocess.run") as run,
+            contextlib.redirect_stderr(stderr),
+        ):
+            self.assertEqual(self.run_page(), 1)
+        text = stderr.getvalue()
+        self.assertIn("DLL load failed while importing _core", text)
+        self.assertNotIn("pip install -r", text)
+        self.assertNotIn("apt install", text)
+        run.assert_not_called()
+
+    @staticmethod
+    def _fail_gooey_import(error: ImportError):
+        real_import = __import__
+
+        def importer(name, *args, **kwargs):
+            if name == "_gooey_window":
+                raise error
+            return real_import(name, *args, **kwargs)
+
+        return importer
+
 
 class ConvertPageTests(WindowTestCase):
     def test_a_bag_is_converted_with_the_defaults_of_the_form(self):
