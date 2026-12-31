@@ -35,7 +35,6 @@ namespace Unity.FoxgloveSDK.Core
     /// the Phase192 lifecycle, channel, publishing, service, time, and
     /// transport sections.
     /// </summary>
-    /// <remarks>Phase192 source sections: FoxgloveSession.Lifecycle.cs, FoxgloveSession.Channels.cs, FoxgloveSession.SchemaChannels.cs, FoxgloveSession.Publishing.cs, FoxgloveSession.ServiceRegistration.cs, FoxgloveSession.TimeAndEncoding.cs, FoxgloveSession.TransportEvents.cs</remarks>
     public partial class FoxgloveSession : IDisposable
     {
         private readonly IFoxgloveTransport _transport;

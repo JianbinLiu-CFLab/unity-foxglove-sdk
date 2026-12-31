@@ -161,48 +161,6 @@ namespace Unity.FoxgloveSDK.Components
                 Debug.LogException(fault.Exception);
         }
 
-        private void OnDisable()
-        {
-            if (_instance != this)
-                return;
-            _instance = null;
-            lock (PendingGate)
-            {
-                foreach (var source in _sources.Keys)
-                {
-                    if (!_deferredRemoves.Contains(source) && PendingSet.Add(source))
-                        Pending.Add(source);
-                }
-                foreach (var source in _deferredAdds)
-                {
-                    if (PendingSet.Add(source))
-                        Pending.Add(source);
-                }
-            }
-            _deferredAdds.Clear();
-            _deferredTriggers.Clear();
-            foreach (var source in new List<IFoxgloveLogSource>(_sources.Keys))
-            {
-                if (_iterating && _sources.TryGetValue(source, out var state))
-                    ReleaseSourceContracts(state);
-                QueueRemove(source);
-            }
-            _scanTimer = 0f;
-        }
-
-        private void OnDestroy()
-        {
-            foreach (var source in
-                     new List<IFoxgloveLogSource>(
-                         _sources.Keys))
-            {
-                RemoveSourceNow(source);
-            }
-
-            if (_instance == this)
-                _instance = null;
-        }
-
         private sealed class SourceState
         {
             internal SourceState(

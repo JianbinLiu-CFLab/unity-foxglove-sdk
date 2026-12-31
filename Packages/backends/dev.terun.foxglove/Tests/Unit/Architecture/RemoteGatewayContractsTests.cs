@@ -64,7 +64,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             foreach (var corePath in new[]
             {
                 "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs",
-                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.cs",
                 "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.cs",
             })
             {
@@ -491,6 +491,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     var rel = Path.GetRelativePath(rootDir, sibling).Replace('\\', '/');
                     if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
                         files.Add(rel);
+                }
+
+                var parentDir = string.Equals(Path.GetFileName(dir), stem, StringComparison.Ordinal)
+                    ? Path.GetDirectoryName(dir)
+                    : null;
+                if (!string.IsNullOrEmpty(parentDir))
+                {
+                    foreach (var sibling in Directory.GetFiles(parentDir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
+                        .OrderBy(p => p, StringComparer.Ordinal))
+                    {
+                        var rel = Path.GetRelativePath(rootDir, sibling).Replace('\\', '/');
+                        if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
+                            files.Add(rel);
+                    }
                 }
 
                 var decomposedDir = Path.Combine(dir, "Decomposed", stem);

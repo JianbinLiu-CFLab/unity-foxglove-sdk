@@ -255,18 +255,17 @@ public sealed partial class OpenH264EncoderSidecarTests
             if (!relativePath.EndsWith("OpenH264EncoderSidecar.cs", StringComparison.Ordinal))
                 return source;
 
-            var sections = Path.Combine(
-                Path.GetDirectoryName(path),
-                "Decomposed",
-                "OpenH264EncoderSidecar");
-            if (!Directory.Exists(sections))
+            var sections = Directory.GetFiles(
+                    Path.GetDirectoryName(path),
+                    "OpenH264EncoderSidecar.*.cs")
+                .OrderBy(file => file, StringComparer.Ordinal)
+                .ToArray();
+            if (sections.Length == 0)
                 return source;
 
             return source + Environment.NewLine + string.Join(
                 Environment.NewLine,
-                Directory.GetFiles(sections, "*.cs")
-                    .OrderBy(file => file, StringComparer.Ordinal)
-                    .Select(File.ReadAllText));
+                sections.Select(File.ReadAllText));
         }
 
         private static string FindRepoRoot()

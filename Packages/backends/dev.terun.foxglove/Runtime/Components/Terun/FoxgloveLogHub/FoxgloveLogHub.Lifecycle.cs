@@ -39,79 +39,6 @@ namespace Unity.FoxgloveSDK.Components
             EnsureInstance();
         }
 
-        public static void RegisterSource(
-            IFoxgloveLogSource source)
-        {
-            if (source == null)
-                return;
-            var instance = _instance;
-            if (instance != null)
-            {
-                instance.QueueAdd(source);
-                return;
-            }
-
-            lock (PendingGate)
-            {
-                if (PendingSet.Add(source))
-                    Pending.Add(source);
-            }
-        }
-
-        public static void UnregisterSource(
-            IFoxgloveLogSource source)
-        {
-            if (source == null)
-                return;
-            lock (PendingGate)
-            {
-                if (PendingSet.Remove(source))
-                    Pending.Remove(source);
-            }
-
-            _instance?.QueueRemove(source);
-        }
-
-        public static bool Trigger(
-            IFoxgloveLogSource source,
-            int topicIndex)
-        {
-            if (source == null)
-                return false;
-            var instance = EnsureInstance();
-            if (instance._iterating)
-            {
-                instance.QueueAdd(source);
-                instance._deferredTriggers.Add(
-                    new DeferredTrigger(source, topicIndex));
-                return false;
-            }
-
-            instance.ApplyDeferred();
-            if (!instance._sources.ContainsKey(source))
-                instance.AddSourceNow(source);
-            return instance.TryPublish(
-                source,
-                topicIndex,
-                explicitTrigger: true);
-        }
-
-        public static bool TryGetTopicBus(
-            out TerunTopicBus bus)
-        {
-            var instance = EnsureInstance();
-            bus = instance != null ? instance.TopicBus : null;
-            return bus != null;
-        }
-
-        public static bool TryGetTopicSinkRouter(
-            out TerunTopicSinkRouter router)
-        {
-            var instance = EnsureInstance();
-            router = instance != null ? instance.TopicSinkRouter : null;
-            return router != null;
-        }
-
         private static FoxgloveLogHub EnsureInstance()
         {
             if (_instance != null)
@@ -231,6 +158,49 @@ namespace Unity.FoxgloveSDK.Components
                 ManagerSearchIntervalSeconds;
             _manager =
                 FindFirstObjectByType<FoxgloveManager>();
+        }
+
+
+        private void OnDisable()
+        {
+            if (_instance != this)
+                return;
+            _instance = null;
+            lock (PendingGate)
+            {
+                foreach (var source in _sources.Keys)
+                {
+                    if (!_deferredRemoves.Contains(source) && PendingSet.Add(source))
+                        Pending.Add(source);
+                }
+                foreach (var source in _deferredAdds)
+                {
+                    if (PendingSet.Add(source))
+                        Pending.Add(source);
+                }
+            }
+            _deferredAdds.Clear();
+            _deferredTriggers.Clear();
+            foreach (var source in new List<IFoxgloveLogSource>(_sources.Keys))
+            {
+                if (_iterating && _sources.TryGetValue(source, out var state))
+                    ReleaseSourceContracts(state);
+                QueueRemove(source);
+            }
+            _scanTimer = 0f;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var source in
+                     new List<IFoxgloveLogSource>(
+                         _sources.Keys))
+            {
+                RemoveSourceNow(source);
+            }
+
+            if (_instance == this)
+                _instance = null;
         }
 
     }

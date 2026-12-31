@@ -23,6 +23,49 @@ namespace Unity.FoxgloveSDK.IO
     public partial class McapRecorder
     {
         /// <summary>
+        /// Write a server-side message by Foxglove channel ID to the current chunk.
+        /// </summary>
+        public void WriteMessage(uint fId, ulong logNs, byte[] payload)
+            => WriteMessage(fId, logNs, payload, string.Empty, string.Empty, string.Empty);
+
+        internal void WriteMessage(
+            uint fId,
+            ulong logNs,
+            byte[] payload,
+            string encoding,
+            string logicalSchema,
+            string shapeIdentity)
+        {
+            lock (_lock)
+            {
+                if (_recordingFailed || _closed || !_serverChannelWriteStates.TryGetValue(fId, out var map)) return;
+                var previousCount = map.MsgCount;
+                WriteMessageToChannelWriteState(map, logNs, payload);
+                if (map.MsgCount > previousCount)
+                    RecordComponentContract(map.Topic, encoding, logicalSchema, shapeIdentity);
+            }
+        }
+
+        /// <summary>
+        /// Writes a server message while preserving the source MCAP sequence
+        /// and publish timestamp. Used by lossless range re-emission paths;
+        /// ordinary live recording continues to derive both values locally.
+        /// </summary>
+        internal void WriteMessagePreservingMcapMetadata(
+            uint fId,
+            uint sequence,
+            ulong logNs,
+            ulong publishNs,
+            byte[] payload)
+        {
+            lock (_lock)
+            {
+                if (_recordingFailed || _closed || !_serverChannelWriteStates.TryGetValue(fId, out var map)) return;
+                WriteMessageToChannelWriteState(map, sequence, logNs, publishNs, payload, advanceSequence: false);
+            }
+        }
+
+        /// <summary>
         /// Write a client-published message to the current chunk, lazily creating
         /// the channel record on first use.
         /// </summary>

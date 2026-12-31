@@ -25,7 +25,6 @@ namespace Unity.FoxgloveSDK.IO
     /// Manages chunk lifecycle, schema/channel deduplication, metadata
     /// indexes, and final summary/statistics output on close.
     /// </summary>
-    /// <remarks>Phase192 source sections: ChannelAdmission.cs, MessageWriting.cs, MetadataAndAttachments.cs, CloseAndRecovery.cs, ChunkLifecycle.cs</remarks>
     public partial class McapRecorder : IDisposable
     {
         private readonly McapWriter _writer;

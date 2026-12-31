@@ -23,11 +23,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         public void FoxgloveSessionReplayAndMcapEngineContractsHold()
         {
             var sessionTrees = ParseMany(
-                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.cs",
                 "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.Parameters.cs",
-                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Lifecycle.cs",
-                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Channels.cs",
-                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Publishing.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.Lifecycle.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.Channels.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.Publishing.cs");
 
             var allFields = sessionTrees.SelectMany(t => t.DescendantNodes().OfType<FieldDeclarationSyntax>()).ToList();
             foreach (var fieldName in new[]
@@ -221,7 +221,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
                          && string.Equals(a.Right.ToString(), "nowTicks", StringComparison.Ordinal));
             }
 
-            var sessionRoots = ParseWithPartialsAcrossProfiles(CoreRoot + "/Runtime/Core/Session/FoxgloveSession.cs");
+            var sessionRoots = ParseWithPartialsAcrossProfiles(CoreRoot + "/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(sessionRoots, "BroadcastSessionSnapshot");
 
             var envelopeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
@@ -274,6 +274,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
                     var rel = Path.GetRelativePath(repoRoot, sibling).Replace('\\', '/');
                     if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
                         files.Add(rel);
+                }
+
+                var parentDir = string.Equals(Path.GetFileName(dir), stem, StringComparison.Ordinal)
+                    ? Path.GetDirectoryName(dir)
+                    : null;
+                if (!string.IsNullOrEmpty(parentDir))
+                {
+                    foreach (var sibling in Directory.GetFiles(parentDir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
+                                 .OrderBy(p => p, StringComparer.Ordinal))
+                    {
+                        var rel = Path.GetRelativePath(repoRoot, sibling).Replace('\\', '/');
+                        if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
+                            files.Add(rel);
+                    }
                 }
 
                 var decomposedDir = Path.Combine(dir, "Decomposed", stem);

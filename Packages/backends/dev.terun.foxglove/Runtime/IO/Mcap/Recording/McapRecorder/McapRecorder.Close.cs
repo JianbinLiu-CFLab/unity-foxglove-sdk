@@ -173,40 +173,6 @@ namespace Unity.FoxgloveSDK.IO
             return summary;
         }
 
-        private void WriteRecoverableTrailerAfterDroppedChunk()
-        {
-            _writer.WriteDataEnd(0);
-            McapSummarySerializer.WriteSummaryAndFooter(
-                _writer,
-                BuildFinalSummary(includeStatistics: false),
-                _options.UseSummaryOffsets,
-                _options.EnableCrcs);
-            _writer.WriteMagic();
-            _writer.Flush();
-        }
-
-        private bool TryRecoverAfterFailedChunkFlush(long flushStartPosition, Exception flushError)
-        {
-            if (!_writer.CanSeek)
-                return false;
-
-            try
-            {
-                _writer.TruncateToPosition(flushStartPosition);
-
-                _log.LogWarning(
-                    $"MCAP recorder dropped an incomplete chunk; writing a recoverable indexed trailer without final statistics: {flushError.Message}");
-                WriteRecoverableTrailerAfterDroppedChunk();
-                return true;
-            }
-            catch (Exception recoveryError)
-            {
-                _log.LogWarning(
-                    $"MCAP recorder could not recover after a failed final chunk flush; file may be incomplete: {recoveryError.Message}");
-                return false;
-            }
-        }
-
         /// <summary>
         /// Dispose the recorder and underlying writer and buffer streams.
         /// </summary>

@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void OpenH264SidecarAndProbeTimestampContractsHold()
         {
             var sidecarWorker = UsvParse(
-                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/WorkerLifecycle.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.WorkerLifecycle.cs");
             var writer = UsvSingleMethod(sidecarWorker, "RunStdinWriter");
             Assert.True(writer.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .Any(ma => ma.ToString() == "OpenH264AllocationPolicy.ProtocolHeaderBytes"));

@@ -178,7 +178,7 @@ print('OK')
             }
 
             var sessionPubRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Publishing.cs");
+                CoreRoot + "/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.Publishing.cs");
             var copySubs = sessionPubRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "CopySubscribersForPublish"))
                 .ToArray();

@@ -22,20 +22,6 @@ using Unity.FoxgloveSDK.Schemas;
 
 namespace Unity.FoxgloveSDK.Core
 {
-    /// <summary>
-    /// Core session that handles Foxglove WebSocket protocol logic:
-    /// channel lifecycle, subscription routing, binary message encoding,
-    /// client text/binary dispatch, time broadcast, connection graph,
-    /// and serverInfo on connect.
-    ///
-    /// Split across source files for readability:
-    /// FoxgloveSession.Connection.cs (subscribe/unsubscribe,
-    /// ConnectionGraph, ClientPublish, PlaybackControl, Assets),
-    /// FoxgloveSession.Parameters.cs, FoxgloveSession.Services.cs, and
-    /// the Phase192 lifecycle, channel, publishing, service, time, and
-    /// transport sections.
-    /// </summary>
-    /// <remarks>Phase192 source sections: FoxgloveSession.Lifecycle.cs, FoxgloveSession.Channels.cs, FoxgloveSession.SchemaChannels.cs, FoxgloveSession.Publishing.cs, FoxgloveSession.ServiceRegistration.cs, FoxgloveSession.TimeAndEncoding.cs, FoxgloveSession.TransportEvents.cs</remarks>
     public partial class FoxgloveSession : IDisposable
     {
         // ── Status API ──

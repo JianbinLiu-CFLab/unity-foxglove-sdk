@@ -108,8 +108,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.Contains(ContractFieldNames(demoRoot), f => f == "_cachedCube");
             Assert.Contains(demoRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "FindCube");
 
-            var hubRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub.cs");
-            var hubRegRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
+            var hubRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.cs");
+            var hubRegRoot = ParseContractCSharp("Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.Registration.cs");
             Assert.Contains(ContractFieldNames(hubRoot), f => f == "ScanIntervalSeconds");
             Assert.Contains(hubRegRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "RegisterSource");
         }
@@ -151,7 +151,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
                 wsOpts.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "EstablishedIdleTimeoutMs" && p.Type.ToString() == "int");
             var wsAdmission = P41RpcParse(
-                "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/Decomposed/ManagedWsBackend/ManagedWsBackend.AdmissionAndHandshake.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/ManagedWsBackend/ManagedWsBackend.Handshake.cs");
             Assert.Contains(
                 wsAdmission.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "ManagedWebSocketOptions.NormalizeEstablishedIdleTimeoutMs"
@@ -202,7 +202,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.Equal("0.01f", position2Info.ArgumentList.Arguments[3].Expression.ToString());
 
             var sessionRoot = P41RpcParse(
-                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.cs");
             foreach (var fieldRef in new[] { "ref _runtime", "ref _recorder" })
             {
                 Assert.Contains(
@@ -218,7 +218,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             }
 
             var logHubLifecycle = P41RpcParse(
-                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.Lifecycle.cs");
             var resetStatic = P41RpcSingleMethod(logHubLifecycle, "ResetStaticState");
             Assert.Contains(
                 resetStatic.AttributeLists.SelectMany(al => al.Attributes),

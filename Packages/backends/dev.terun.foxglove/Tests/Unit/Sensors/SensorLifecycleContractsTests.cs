@@ -242,7 +242,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             }
 
             var wsBackendRoots = R5LtcParseWithPartials(
-                CoreRoot_S16 + "/Runtime/Transport/WebSocket/ManagedWsBackend.cs");
+                CoreRoot_S16 + "/Runtime/Transport/WebSocket/ManagedWsBackend/ManagedWsBackend.cs");
             foreach (var root in wsBackendRoots)
             {
                 Assert.DoesNotContain(
@@ -252,7 +252,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             }
 
             var logHubRoots = R5LtcParseWithPartials(
-                CoreRoot_S16 + "/Runtime/Components/Terun/FoxgloveLogHub.cs");
+                CoreRoot_S16 + "/Runtime/Components/Terun/FoxgloveLogHub/FoxgloveLogHub.cs");
             var triggerMethods = logHubRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "Trigger"))
                 .ToArray();
@@ -339,7 +339,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 n => n is MemberAccessExpressionSyntax ma
                      && string.Equals(ma.Expression.ToString(), "_clients", StringComparison.Ordinal));
 
-            var sessionRoots = R5LtcParseWithPartials(CoreRoot_S16 + "/Runtime/Core/Session/FoxgloveSession.cs");
+            var sessionRoots = R5LtcParseWithPartials(CoreRoot_S16 + "/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 sessionRoots,
                 "GetSubscribersForChannel",
@@ -603,6 +603,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                         files.Add(rel);
                 }
 
+                var parentDir = string.Equals(Path.GetFileName(dir), stem, StringComparison.Ordinal)
+                    ? Path.GetDirectoryName(dir)
+                    : null;
+                if (!string.IsNullOrEmpty(parentDir))
+                {
+                    foreach (var sibling in Directory.GetFiles(parentDir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
+                                 .OrderBy(p => p, StringComparer.Ordinal))
+                    {
+                        var rel = Path.GetRelativePath(repoRoot, sibling).Replace('\\', '/');
+                        if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
+                            files.Add(rel);
+                    }
+                }
+
                 var decomposedDir = Path.Combine(dir, "Decomposed", stem);
                 if (Directory.Exists(decomposedDir))
                 {
@@ -642,6 +656,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                     var rel = Path.GetRelativePath(rootDir, sibling).Replace('\\', '/');
                     if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
                         files.Add(rel);
+                }
+
+                var parentDir = string.Equals(Path.GetFileName(dir), stem, StringComparison.Ordinal)
+                    ? Path.GetDirectoryName(dir)
+                    : null;
+                if (!string.IsNullOrEmpty(parentDir))
+                {
+                    foreach (var sibling in Directory.GetFiles(parentDir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
+                        .OrderBy(p => p, StringComparer.Ordinal))
+                    {
+                        var rel = Path.GetRelativePath(rootDir, sibling).Replace('\\', '/');
+                        if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
+                            files.Add(rel);
+                    }
                 }
 
                 var decomposedDir = Path.Combine(dir, "Decomposed", stem);

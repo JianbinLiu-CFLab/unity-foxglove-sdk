@@ -59,7 +59,6 @@ namespace Foxglove.Schemas.Video
     /// Encodes I420 frames through an external OpenH264 helper process and
     /// exposes completed H.264 Annex B access units.
     /// </summary>
-    /// <remarks>Phase192 source sections: WorkerLifecycle.cs, ProtocolAndOutput.cs</remarks>
     public sealed partial class OpenH264EncoderSidecar : ICameraVideoEncoderSidecar, ITimestampedCameraVideoEncoderSidecar, ICameraVideoRgbFrameSourceSidecar
     {
         private const int MaxAccessUnitBytes = 16 * 1024 * 1024;

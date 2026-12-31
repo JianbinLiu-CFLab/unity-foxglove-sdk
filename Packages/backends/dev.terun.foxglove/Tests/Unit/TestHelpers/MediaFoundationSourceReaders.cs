@@ -24,8 +24,10 @@ namespace Unity.FoxgloveSDK.Tests
             "FoxgloveRuntime.cs",
             "FoxgloveRuntime.Lifecycle.cs",
             "FoxgloveRuntime.Publishing.cs",
-            "FoxgloveRuntime.RecordingAndReplay.cs",
-            "FoxgloveRuntime.RuntimeAndSchema.cs",
+            "FoxgloveRuntime.Recording.cs",
+            "FoxgloveRuntime.Replay.cs",
+            "FoxgloveRuntime.Teardown.cs",
+            "GuardedSchemaRegistry.cs",
             "FoxgloveRuntime.ReplaySuppression.cs",
             "FoxgloveRuntime.SchemaRegistration.cs",
         };

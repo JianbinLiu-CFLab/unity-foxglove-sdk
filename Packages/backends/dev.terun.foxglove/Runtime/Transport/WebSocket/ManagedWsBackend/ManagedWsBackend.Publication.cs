@@ -1,18 +1,11 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
-//
-// Module: Runtime/Transport/WebSocket
-// Purpose: Pure C# WebSocket server backend using TcpListener and manual
-// RFC 6455 framing. No http.sys dependency - works on all platforms
-// without admin rights.
 
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Text;
@@ -22,11 +15,6 @@ using Unity.FoxgloveSDK.Core;
 
 namespace Unity.FoxgloveSDK.Transport
 {
-    /// <summary>
-    /// Pure C# WebSocket server backend using TcpListener + manual WebSocket protocol.
-    /// No http.sys dependency; works on all platforms without admin rights.
-    /// </summary>
-    /// <remarks>Phase192 source sections: ManagedWsBackend.LifecycleAndMessaging.cs, ManagedWsBackend.AdmissionAndHandshake.cs, ManagedWsBackend.PublicationAndShutdown.cs, ManagedWsBackend.ReceiveAndDisconnect.cs</remarks>
     public partial class ManagedWsBackend : IFoxgloveTransport, IPrioritizedFoxgloveTransport, IReplayResettableFoxgloveTransport, IClientDataQueueResettableFoxgloveTransport, IFoxgloveTransportStatsProvider, IOriginGuardedFoxgloveTransport, IFoxgloveTransportCapacityProvider, IDisposable
     {
         /// <summary>

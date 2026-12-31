@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
                 iTransport.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "BroadcastDataBinary");
             var wsBackend = ParseCSharp(
-                "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/Decomposed/ManagedWsBackend/ManagedWsBackend.LifecycleAndMessaging.cs");
+                "Packages/backends/dev.terun.foxglove/Runtime/Transport/WebSocket/ManagedWsBackend/ManagedWsBackend.Messaging.cs");
             var bcastControl = SingleMethod(wsBackend, "BroadcastBinary");
             Assert.Contains(
                 bcastControl.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),

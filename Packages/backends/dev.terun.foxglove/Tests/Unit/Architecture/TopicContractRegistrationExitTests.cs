@@ -42,7 +42,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 "Packages/backends/dev.terun.foxglove/Runtime/Components/Manager/FoxgloveManager.Publishing.MessagePack.cs",
                 "Packages/backends/dev.terun.foxglove/Runtime/Core/Replay/ReplayController.cs",
                 "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Publishing.cs",
-                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.TransportEvents.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Session/FoxgloveSession/FoxgloveSession.TransportEvents.cs",
                 "Packages/ros2/dev.terun.ros2.bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeMcapCodecs.cs",
                 "Packages/backends/dev.terun.foxglove.gateway.win64/Runtime/RemoteGatewayMirrorSink.cs"
             };

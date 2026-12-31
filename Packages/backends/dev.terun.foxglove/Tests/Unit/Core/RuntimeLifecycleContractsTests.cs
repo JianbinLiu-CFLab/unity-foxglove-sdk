@@ -217,8 +217,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
                 "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.cs",
                 "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Lifecycle.cs",
                 "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Publishing.cs",
-                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.RecordingAndReplay.cs",
-                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.RuntimeAndSchema.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Recording.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Replay.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.Teardown.cs",
+                "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/GuardedSchemaRegistry.cs",
                 "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.ReplaySuppression.cs",
                 "Packages/backends/dev.terun.foxglove/Runtime/Core/Runtime/FoxgloveRuntime.SchemaRegistration.cs",
             };
@@ -289,9 +291,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         {
             "FoxgloveRuntime.Lifecycle.cs",
             "FoxgloveRuntime.Publishing.cs",
-            "FoxgloveRuntime.RecordingAndReplay.cs",
+            "FoxgloveRuntime.Recording.cs",
+            "FoxgloveRuntime.Replay.cs",
             "FoxgloveRuntime.ReplaySuppression.cs",
-            "FoxgloveRuntime.RuntimeAndSchema.cs",
+            "FoxgloveRuntime.Teardown.cs",
+            "GuardedSchemaRegistry.cs",
             "FoxgloveRuntime.SchemaRegistration.cs",
         };
 
