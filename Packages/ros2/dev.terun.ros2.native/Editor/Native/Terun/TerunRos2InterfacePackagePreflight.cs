@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Terun
-// Purpose: ROS-free source-package preflight for the Phase181 static interface package.
+// Purpose: ROS-free source-package preflight for the static custom interface package.
 
 using System;
 using System.Collections.Generic;

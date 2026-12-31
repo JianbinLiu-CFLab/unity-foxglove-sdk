@@ -13,7 +13,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 {
     /// <summary>
     /// Immutable metadata for one generated custom DTO native-output endpoint.
-    /// This is intentionally distinct from the Phase179 packaged-message input
+    /// This is intentionally distinct from the packaged-message input
     /// contract: custom P&amp;S endpoints have a generated envelope and a locked
     /// static interface add-on identity.
     /// </summary>

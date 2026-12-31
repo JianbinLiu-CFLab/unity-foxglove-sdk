@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Native/Terun
-// Purpose: Demand-created shared R2FU node host for Phase181 custom DTO endpoints.
+// Purpose: Demand-created shared R2FU node host for custom DTO endpoints.
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
 using System;
@@ -315,8 +315,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     }
 
     /// <summary>
-    /// Hidden demand-created Unity owner for generated Phase181 custom
-    /// interfaces. Packaged Phase179 subscriptions deliberately retain their
+    /// Hidden demand-created Unity owner for generated custom
+    /// interfaces. Packaged-message subscriptions deliberately retain their
     /// original host and node so this host cannot alter existing lifecycle
     /// behavior.
     /// </summary>

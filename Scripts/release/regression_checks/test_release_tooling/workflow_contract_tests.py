@@ -101,8 +101,8 @@ class _WorkflowContractTests:
         self.assertLess(step, command)
         inventory = (ROOT / "Scripts/release/regression_inventory.py").read_text(encoding="utf-8")
         package_runner = (ROOT / "Scripts/release/run_ci/foundation.py").read_text(encoding="utf-8")
-        self.assertIn("Scripts.smoke.ros2.regression_checks.test_i10_native_cleanup", inventory)
-        self.assertNotIn("Scripts.smoke.ros2.regression_checks.test_i10_native_cleanup", package_runner)
+        self.assertIn("Scripts.smoke.ros2.regression_checks.test_external_adapter_cleanup", inventory)
+        self.assertNotIn("Scripts.smoke.ros2.regression_checks.test_external_adapter_cleanup", package_runner)
 
     def test_dotnet_workflow_runs_workstream_f_runtime_closure_validations(self) -> None:
         """The retired --phase121 step is removed after migration to xUnit conformance contracts."""

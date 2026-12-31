@@ -185,7 +185,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
         }
 
         /// <summary>
-        /// Verifies cursor-bridge TypeScript render loop purity, Workstream B/F closure boundaries,
+        /// Verifies cursor-bridge TypeScript render loop purity, runtime/selection closure boundaries,
         /// and Manager client event epoch dispatch boundaries.
         /// </summary>
         [Fact]

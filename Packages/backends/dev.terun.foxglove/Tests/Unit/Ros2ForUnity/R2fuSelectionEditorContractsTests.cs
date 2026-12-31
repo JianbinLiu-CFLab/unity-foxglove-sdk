@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Harness
-// Purpose: Roslyn AST contracts for Workstream B Editor selection transactions, inspector diagnostics, scanner fail-closed rules, and build preprocess guards.
+// Purpose: Roslyn AST contracts for interactive Editor selection transactions, inspector diagnostics, scanner fail-closed rules, and build preprocess guards.
 
 using System;
 using System.IO;
@@ -15,7 +15,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
     /// <summary>
-    /// Verifies structural contracts for Workstream B interactive selection coordination,
+    /// Verifies structural contracts for interactive selection coordination,
     /// inspector diagnostics, reflection assembly scanning, and build-only link.xml guards.
     /// </summary>
     [Trait("Domain", "Editor closure")]

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Terun
-// Purpose: Transactional source-package writer for the Phase181 static ROS2 interface package.
+// Purpose: Transactional source-package writer for the static custom ROS2 interface package.
 
 using System;
 using System.Collections.Generic;
@@ -109,7 +109,7 @@ namespace Unity.FoxgloveSDK.Editor
             var scratchRoot = Path.Combine(
                 Path.GetFullPath(repoRoot),
                 "build",
-                "phase181",
+                "terun-ros2-interface",
                 "interface-generation",
                 Guid.NewGuid().ToString("N"));
             try
@@ -314,7 +314,7 @@ namespace Unity.FoxgloveSDK.Editor
         private static void WriteBytesAtomically(string path, byte[] bytes)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            var tempPath = path + ".phase181-" + Guid.NewGuid().ToString("N") + ".tmp";
+            var tempPath = path + ".terun-interface-" + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
                 File.WriteAllBytes(tempPath, bytes ?? Array.Empty<byte>());

@@ -172,8 +172,6 @@
     "Scripts/smoke/ros2/phase181_jazzy_fastrtps_acceptance.py",
     "Scripts/smoke/ros2/phase181_lyrical_fastrtps_acceptance.py",
     "Scripts/smoke/ros2/phase181_lyrical_zenoh_acceptance.py",
-    "Scripts/smoke/ros2/regression_checks/test_i10_phase106_cleanup.py",
-    "Scripts/smoke/ros2/regression_checks/test_i10_phase109_cleanup.py",
     "Scripts/smoke/ros2/regression_checks/test_launch_phase138l_rviz2.py",
     "Scripts/smoke/ros2/regression_checks/test_phase138u_followup.py",
     "Scripts/smoke/ros2/regression_checks/test_phase162_lyrical_zenoh_player_smoke.py",

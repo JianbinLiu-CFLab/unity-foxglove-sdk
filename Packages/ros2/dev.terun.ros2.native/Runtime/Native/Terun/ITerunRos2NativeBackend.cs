@@ -289,7 +289,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     }
 
     /// <summary>
-    /// Typed R2FU publisher seam for Phase181 custom ROS2 interfaces. Endpoint
+    /// Typed R2FU publisher seam for custom ROS2 interfaces. Endpoint
     /// creation is closed-generic; no byte serialization or runtime type lookup
     /// is permitted on this path.
     /// </summary>

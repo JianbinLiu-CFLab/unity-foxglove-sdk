@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Shared/FoxgloveSourceEmitter
-// Purpose: Emits ROS-free XCDR1 writers for Phase181 custom Terun DTO envelopes.
+// Purpose: Emits ROS-free XCDR1 serializers for custom Terun DTO envelopes.
 
 using System;
 using System.Collections.Generic;

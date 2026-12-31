@@ -35,7 +35,7 @@ namespace Unity2Foxglove.Ros2Bridge
     }
 
     /// <summary>
-    /// Optional bidirectional capability required for the Phase184 per-publisher
+    /// Optional bidirectional capability required for per-publisher
     /// preparation handshake. A legacy send-only sink does not imply readiness.
     /// </summary>
     public interface IRos2BridgePublisherPreparationTransport
@@ -57,7 +57,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
     /// <summary>
     /// Internal synchronous request/response seam for the publish-only U2R2
-    /// v2 session. Phase186E owns the later duplex reader lane.
+    /// v2 session. Duplex inbound reading is handled separately.
     /// </summary>
     internal interface IRos2BridgeV2SessionTransport
     {

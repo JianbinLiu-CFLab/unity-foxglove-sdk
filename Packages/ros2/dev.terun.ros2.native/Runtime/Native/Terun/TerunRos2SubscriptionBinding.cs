@@ -123,7 +123,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         /// <summary>
         /// Contract-metadata overload for runtime diagnostics. The older
-        /// identifier-only constructor remains for generated Phase179-B callers
+        /// identifier-only constructor remains for generated packaged-message callers
         /// and tests that do not have a full generated contract object.
         /// </summary>
         public TerunRos2SubscriptionBindingSnapshot(

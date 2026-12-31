@@ -1,6 +1,6 @@
 import unittest
 
-from Scripts.ros2forunity.interfaces.regression_checks.test_h04_native_registration_phase_contract import packaged_context_lifecycle
+from Scripts.ros2forunity.interfaces.regression_checks.test_native_registration_phase_contract import packaged_context_lifecycle
 
 
 class H04PostInitCleanupTests(unittest.TestCase):

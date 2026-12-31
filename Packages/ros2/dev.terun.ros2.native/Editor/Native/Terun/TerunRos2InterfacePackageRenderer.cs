@@ -68,8 +68,8 @@ namespace Unity.FoxgloveSDK.Editor
     }
 
     /// <summary>
-    /// Rendering accepts only the Phase181 custom DTO family. Existing packaged
-    /// ROS2 messages remain Phase179 runtime artifacts and never appear here.
+    /// Rendering accepts only the custom DTO family. Existing packaged
+    /// ROS2 messages remain runtime artifacts and never appear here.
     /// </summary>
     public static class TerunRos2InterfacePackageRenderer
     {

@@ -3,7 +3,7 @@
 #
 # Module: Scripts/smoke
 # Purpose: Regression coverage for retryable RViz and PointCloud2 cleanup.
-# Usage: python -m unittest Scripts.smoke.ros2.regression_checks.test_i10_remaining_cleanup
+# Usage: python -m unittest Scripts.smoke.ros2.regression_checks.test_rviz_sample_cleanup
 # Inputs: Phase128-138 ROS2 For Unity sample sources.
 # Outputs: unittest pass/fail status.
 
