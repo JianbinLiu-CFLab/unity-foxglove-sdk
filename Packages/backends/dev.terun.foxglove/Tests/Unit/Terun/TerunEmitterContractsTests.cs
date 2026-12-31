@@ -54,8 +54,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
                     && string.Equals(ma.Expression.ToString(), "AssetDatabase", StringComparison.Ordinal));
 
-            var metadataRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs");
+            var metadataRoots = new[]
+                {
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunReplaySchemaGuardResult.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSchemaMcapMetadataRecord.cs",
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Terun/TerunSdkWireSchemaMcapMetadata.cs",
+                }
+                .SelectMany(p => RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(p))
+                .ToArray();
             var metadataForbidden = new[]
             {
                 "McapRecorder", "McapReplayEngine", "ReplayController", "RecordingController", "generatedAtUtc",

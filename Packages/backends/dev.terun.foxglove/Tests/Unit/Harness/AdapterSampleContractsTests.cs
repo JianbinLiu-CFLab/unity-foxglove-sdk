@@ -420,8 +420,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(sampleReadme.Links, l => Regex.IsMatch(l.Target, @"InputSystem_Actions\.inputactions", RegexOptions.CultureInvariant));
             Assert.False(sampleReadme.HasCodeBlockLine(null, l => Regex.IsMatch(l, @"InputSystem_Actions\.inputactions", RegexOptions.CultureInvariant)));
 
-            var certGenRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
+            var certGenRoots = new[]
+                {
+                    "Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Certificates/FoxgloveLocalDevCertificateOptions.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Certificates/BuiltInLocalDevCertificateBackend.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Certificates/MonoSecurityLocalDevCertificateBackend.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Certificates/OpenSslLocalDevCertificateBackend.cs",
+                    "Packages/backends/dev.terun.foxglove/Editor/Certificates/OpenSslResolver.cs",
+                }
+                .SelectMany(p => RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(p))
+                .ToArray();
             Assert.NotEmpty(certGenRoots);
             RoslynNegativeContractAssert.AssertNoInvocation(
                 certGenRoots,
