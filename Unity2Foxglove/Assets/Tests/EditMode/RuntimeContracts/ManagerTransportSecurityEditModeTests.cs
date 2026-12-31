@@ -14,7 +14,6 @@ using System.Net.Sockets;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
-using Google.Protobuf.WellKnownTypes;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
@@ -268,7 +267,7 @@ namespace Unity2Foxglove.Tests.EditMode.RuntimeContracts
             Assert.That(decoder, Is.Not.Null);
             var sample = new Foxglove.Log
             {
-                Timestamp = Timestamp.FromDateTimeOffset(DateTimeOffset.FromUnixTimeSeconds(1700000000)),
+                Timestamp = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(DateTimeOffset.FromUnixTimeSeconds(1700000000)),
                 Level = Foxglove.Log.Types.Level.Info,
                 Message = "editmode-decoder"
             };
