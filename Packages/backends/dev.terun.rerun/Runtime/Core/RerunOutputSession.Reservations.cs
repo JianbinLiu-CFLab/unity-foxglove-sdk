@@ -71,7 +71,7 @@ namespace Unity.RerunSDK.Core
                 _inViewer -= inViewer;
                 _session._reservedRows -= inFile;
                 _session._reservedBytes -= inFile * _rowBytes;
-                if (inViewer > 0) _session._live.Release(inViewer, _rowBytes);
+                if (inViewer > 0) _session._live?.Release(inViewer, _rowBytes);
             }
         }
 

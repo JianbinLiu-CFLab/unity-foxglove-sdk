@@ -4,6 +4,8 @@
 // Module: Runtime/Core
 // Purpose: Represents a Unity-space rigid pose without depending on UnityEngine types.
 
+#nullable enable
+
 using System;
 
 namespace Unity.RerunSDK.Core
@@ -79,7 +81,7 @@ namespace Unity.RerunSDK.Core
             => Px == other.Px && Py == other.Py && Pz == other.Pz
                 && Rx == other.Rx && Ry == other.Ry && Rz == other.Rz && Rw == other.Rw;
 
-        public override bool Equals(object obj) => obj is RerunPose3D other && Equals(other);
+        public override bool Equals(object? obj) => obj is RerunPose3D other && Equals(other);
 
         public override int GetHashCode()
         {

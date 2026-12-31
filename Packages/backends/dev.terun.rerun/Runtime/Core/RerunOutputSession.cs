@@ -4,6 +4,8 @@
 // Module: Runtime/Core
 // Purpose: Provides a headless, bounded file and live Rerun output facade.
 
+#nullable enable
+
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -26,10 +28,10 @@ namespace Unity.RerunSDK.Core
         private readonly ManualResetEventSlim _signal = new(false);
         private readonly ManagedRerunEncoder _encoder;
         private readonly string _recordingId;
-        private Task _worker;
-        private RerunRuntime _runtime;
-        private IRerunBackend _backend;
-        private FileStream _fileStream;
+        private Task? _worker;
+        private RerunRuntime? _runtime;
+        private IRerunBackend? _backend;
+        private FileStream? _fileStream;
         private bool _accepting;
         private readonly object _stopGate = new object();
         private bool _stopRequested;
@@ -53,7 +55,7 @@ namespace Unity.RerunSDK.Core
         {
         }
 
-        private readonly RerunGrpcClient _live;
+        private readonly RerunGrpcClient? _live;
         private readonly string _liveError = string.Empty;
         private long _liveUnavailable;
         private volatile string _filePath;
@@ -63,8 +65,8 @@ namespace Unity.RerunSDK.Core
 
         internal RerunOutputSession(
             RerunOutputSessionOptions options,
-            Func<FileStream, IRerunBackend> backendFactory,
-            RerunGrpcClient liveClient = null)
+            Func<FileStream, IRerunBackend>? backendFactory,
+            RerunGrpcClient? liveClient = null)
         {
             _options = options?.Snapshot() ?? throw new ArgumentNullException(nameof(options));
             _options.Validate();
@@ -139,7 +141,7 @@ namespace Unity.RerunSDK.Core
         private bool LiveRunning => _live != null && _live.GetStatsSnapshot().IsRunning;
 
         private bool OpenFile(
-            Func<FileStream, IRerunBackend> backendFactory, IEnumerable<EncodedRerunMessage> opening)
+            Func<FileStream, IRerunBackend>? backendFactory, IEnumerable<EncodedRerunMessage> opening)
         {
             try
             {
@@ -331,7 +333,7 @@ namespace Unity.RerunSDK.Core
 
         /// <param name="room">Room that was kept for this row. The limits apply all the same.</param>
         private RerunOutputs Enqueue(
-            Func<EncodedRerunMessage> encode, long estimate, RerunOutputs to, ReservedRows room = null)
+            Func<EncodedRerunMessage> encode, long estimate, RerunOutputs to, ReservedRows? room = null)
             => Enqueue(encode, estimate, to, out _, room);
 
         /// <param name="room">Room that was kept for this row. The limits apply all the same.</param>
@@ -340,7 +342,7 @@ namespace Unity.RerunSDK.Core
             long estimate,
             RerunOutputs to,
             out long commitOrder,
-            ReservedRows room = null)
+            ReservedRows? room = null)
         {
             commitOrder = 0;
             var file = true;
@@ -381,7 +383,7 @@ namespace Unity.RerunSDK.Core
                     return accepted;
                 }
 
-                var disk = new EncodedRerunMessage(message.RrdKind, message.RrdPayload, Array.Empty<byte>(),
+                var disk = new EncodedRerunMessage(message.RrdKind, message.RrdPayload ?? Array.Empty<byte>(), Array.Empty<byte>(),
                     message.IsStoreInfo, message.IsStatic, message.ManifestChunkInfo, message.Row);
                 _queue.Enqueue(new QueuedMessage(disk, bytes));
                 _queueBytes += bytes;
@@ -441,9 +443,9 @@ namespace Unity.RerunSDK.Core
             if (Interlocked.Exchange(ref _resourcesFinalized, 1) != 0)
                 return;
 
-            RerunRuntime runtime;
-            IRerunBackend backend;
-            FileStream fileStream;
+            RerunRuntime? runtime;
+            IRerunBackend? backend;
+            FileStream? fileStream;
             lock (_queueGate)
             {
                 if (!HasLive) _accepting = false;

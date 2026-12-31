@@ -4,6 +4,8 @@
 // Module: Runtime/Core
 // Purpose: Defines options for the headless Rerun output facade.
 
+#nullable enable
+
 using System;
 using System.Threading;
 using Unity.RerunSDK.Transport.Grpc;
@@ -14,8 +16,8 @@ namespace Unity.RerunSDK.Core
     {
         public RerunOutputMode OutputMode { get; set; } = RerunOutputMode.FileOnly;
         public string GrpcEndpoint { get; set; } = "rerun+http://127.0.0.1:9876/proxy";
-        public string AuthToken { get; set; }
-        public string ExpectedServerCertSha256 { get; set; }
+        public string? AuthToken { get; set; }
+        public string? ExpectedServerCertSha256 { get; set; }
         public bool AllowInsecureRemoteEndpoint { get; set; }
         public bool Reconnect { get; set; } = true;
         public int ConnectTimeoutMilliseconds { get; set; } = 3000;
@@ -38,7 +40,7 @@ namespace Unity.RerunSDK.Core
         internal int RowDelayMilliseconds { get; set; } = 200;
 
         /// <summary>Starts or finds a Viewer on a background thread and returns its endpoint.</summary>
-        internal Func<CancellationToken, RerunGrpcEndpoint> PrepareLiveEndpoint { get; set; }
+        internal Func<CancellationToken, RerunGrpcEndpoint>? PrepareLiveEndpoint { get; set; }
 
         internal RerunOutputSessionOptions Snapshot() => (RerunOutputSessionOptions)MemberwiseClone();
 

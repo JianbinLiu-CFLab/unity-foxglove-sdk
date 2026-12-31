@@ -4,6 +4,8 @@
 // Module: Runtime/Core
 // Purpose: Collects small rows for a short time, so that the file stores them as one chunk.
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -36,7 +38,7 @@ namespace Unity.RerunSDK.Core
                 _open.Add(key, group);
                 _oldestFirst.Enqueue(group);
             }
-            group.Rows.Add(row);
+            group.Rows!.Add(row);
             group.Bytes += row.Bytes;
             if (group.Bytes >= MaximumGroupBytes) Write(group);
         }
@@ -73,7 +75,7 @@ namespace Unity.RerunSDK.Core
         {
             _open.Remove(group.Key);
             // The group stays in the queue for a while, but its rows can be large.
-            var rows = group.Rows;
+            if (group.Rows is not { } rows) return;
             group.Rows = null;
             _write(rows);
         }
@@ -100,7 +102,7 @@ namespace Unity.RerunSDK.Core
 
             internal string Key { get; }
             internal long Since { get; }
-            internal List<RerunRow> Rows { get; set; } = new();
+            internal List<RerunRow>? Rows { get; set; } = new();
             internal long Bytes { get; set; }
             internal bool IsWritten => Rows == null;
         }

@@ -70,6 +70,7 @@ public sealed class RerunClearAndStaticTests
 
         Assert.True(message.IsStatic);
         Assert.True(arrow.IsStatic);
+        Assert.NotNull(message.ManifestChunkInfo);
         Assert.True(message.ManifestChunkInfo.IsStatic);
         Assert.DoesNotContain(row.Schema.FieldsList, field => field.Name == "frame");
     }

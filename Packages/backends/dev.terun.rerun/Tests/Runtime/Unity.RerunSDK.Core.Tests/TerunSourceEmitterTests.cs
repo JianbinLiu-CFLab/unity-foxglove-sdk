@@ -31,14 +31,14 @@ public class TerunSourceEmitterTests
     [InlineData(typeof(string[]), null)]
     [InlineData(typeof(DayOfWeek), null)]
     public void TypeDecidesTheKind(Type type, TerunSourceEmitter.LogKind? kind)
-        => Assert.Equal(kind, TerunSourceEmitter.KindOf(type.FullName));
+        => Assert.Equal(kind, TerunSourceEmitter.KindOf(type.FullName!));
 
     /// The Player build knows the names without the @ of the script.
     [Fact]
     public void NamesFromReflectionCanBeKeywords()
     {
         var entries = new[] { TerunSourceEmitter.MemberKind.Field, TerunSourceEmitter.MemberKind.Property }.Select(kind =>
-            new TerunSourceEmitter.LogEntry(TerunSourceEmitter.LogKind.Scalar, kind, "event", "System.Int32", "a", 1, null)).ToArray();
+            new TerunSourceEmitter.LogEntry(TerunSourceEmitter.LogKind.Scalar, kind, "event", "System.Int32", "a", 1, null!)).ToArray();
 
         var generated = CSharpSyntaxTree.ParseText(TerunSourceEmitter.EmitClass("new.object", "class", entries));
 

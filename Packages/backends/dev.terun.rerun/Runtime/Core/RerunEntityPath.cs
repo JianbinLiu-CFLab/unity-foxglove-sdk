@@ -4,6 +4,8 @@
 // Module: Runtime/Core
 // Purpose: Defines core Rerun runtime concepts shared by encoding, transport, and Unity layers.
 
+#nullable enable
+
 using System;
 using System.Globalization;
 using System.Text;
@@ -209,7 +211,7 @@ namespace Unity.RerunSDK.Core
         /// <summary>
         /// Handles the Equals workflow for this component.
         /// </summary>
-        public override bool Equals(object obj) => obj is RerunEntityPath other && Equals(other);
+        public override bool Equals(object? obj) => obj is RerunEntityPath other && Equals(other);
         /// <summary>
         /// Returns the current runtime value or snapshot.
         /// </summary>
