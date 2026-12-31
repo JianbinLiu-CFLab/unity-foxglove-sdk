@@ -290,7 +290,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
-                + "Phase181TerunCustomRos2InterfaceAcceptance.cs");
+                + "TerunCustomRos2InterfaceAcceptance.cs");
             var root = CSharpSyntaxTree.ParseText(
                 source,
                 CSharpParseOptions.Default.WithPreprocessorSymbols(

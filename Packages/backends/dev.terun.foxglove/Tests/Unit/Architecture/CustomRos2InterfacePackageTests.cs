@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         private const string InteropScriptTestPath =
             "Scripts/smoke/ros2/regression_checks/test_custom_ros2_interop_script_contracts.py";
         private const string ExpectedInteropScriptTestSha256 =
-            "1267417723a7b38b41f9a304790d2553f4f3da22435078ebc19c22a8b8aeef44";
+            "bcd55a36dba3abb805421e7258dd6799b7a21f49fb92282590ceafd9b1abf092";
 
         private static readonly string[] R2fuEditorSymbols =
         {
@@ -422,7 +422,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Contains("SampleCustomState", impTypes);
             Assert.Contains("SampleNestedState", impTypes);
 
-            var accPath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase181TerunCustomRos2InterfaceAcceptance.cs";
+            var accPath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/TerunCustomRos2InterfaceAcceptance.cs";
             var accEditor = ParseTree(accPath, CustomEditorSymbols);
             var accPlayer = ParseTree(accPath, CustomPlayerSymbols);
             var accNoCustom = ParseTree(accPath, new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN" });
@@ -483,7 +483,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     && p.ExpressionBody != null
                     && p.ExpressionBody.Expression.ToString() == "_inputPort");
 
-            var builderTree = ParseTree("Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase181CustomRos2InterfacePlayerBuilder.cs", CustomEditorSymbols);
+            var builderTree = ParseTree("Unity2Foxglove/Assets/Editor/ManualAcceptance/CustomRos2InterfacePlayerBuilder.cs", CustomEditorSymbols);
             var builderIds = CollectIdentifiers(builderTree);
             builderIds.UnionWith(CollectMethodNames(builderTree));
             foreach (var id in new[]
@@ -510,12 +510,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "NewSceneSetup.EmptyScene"
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "sceneMode");
             var builderStrings = CollectStringLiterals(builderTree);
-            Assert.Contains("--phase181-custom-ros2-player-auto-quit", builderStrings);
+            Assert.Contains("--custom-ros2-player-auto-quit", builderStrings);
             Assert.Contains("TERUN_INTERFACE_DIGEST", builderStrings);
 
-            var batchProbe = ParseTree("Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase181BatchModeCustomRos2InteropProbe.cs", CustomEditorSymbols);
+            var batchProbe = ParseTree("Unity2Foxglove/Assets/Editor/ManualAcceptance/BatchModeCustomRos2InteropProbe.cs", CustomEditorSymbols);
             var probeIds = CollectIdentifiers(batchProbe);
-            Assert.Contains("Phase181BatchModeCustomRos2InteropProbe", CollectTypeNames(batchProbe));
+            Assert.Contains("BatchModeCustomRos2InteropProbe", CollectTypeNames(batchProbe));
             Assert.Contains("MaximumPlayEntryRetries", probeIds);
             Assert.Contains("ExitPlaymode", probeIds);
             Assert.Contains("Exit", probeIds);

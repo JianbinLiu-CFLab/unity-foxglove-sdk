@@ -30,7 +30,7 @@ from Scripts.smoke.terun import phase186_bridge_acceptance_protocol as protocol
 from Scripts.smoke.terun import phase186_bridge_build as bridge_build
 from Scripts.smoke.terun import phase186_bridge_live_peer as live_peer
 from Scripts.smoke.ros2 import phase179_zenoh_topology
-from Scripts.smoke.ros2 import phase181_custom_ros2_peer as phase181_peer
+from Scripts.smoke.ros2 import custom_ros2_peer as phase181_peer
 
 
 WORKER_ROLES = frozenset(live_peer.ROLES)

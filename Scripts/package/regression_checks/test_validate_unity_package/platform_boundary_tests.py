@@ -91,7 +91,7 @@ class PackagePlatformBoundaryTests:
 
         negative_guards = {
             "Phase179TerunRos2NativeSubscribeAcceptance.cs": "#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))",
-            "Phase181TerunCustomRos2InterfaceAcceptance.cs": "#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && TERUN_CUSTOM_ROS2_INTERFACES && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))",
+            "TerunCustomRos2InterfaceAcceptance.cs": "#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && TERUN_CUSTOM_ROS2_INTERFACES && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))",
         }
         for name, guard in negative_guards.items():
             matches = [path for path in tracked_assets if path.name == name]
@@ -111,7 +111,7 @@ class PackagePlatformBoundaryTests:
         self.assertTrue(phase162.startswith("#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && UNITY_EDITOR_WIN"))
         self.assertTrue(phase162.rstrip().endswith("#endif"))
 
-        phase181 = (assets / "Scripts" / "ManualAcceptance" / "Phase181TerunCustomRos2InterfaceAcceptance.cs").read_text(encoding="utf-8")
+        phase181 = (assets / "Scripts" / "ManualAcceptance" / "TerunCustomRos2InterfaceAcceptance.cs").read_text(encoding="utf-8")
         phase181_sample = next((assets / "Samples").rglob("TerunCustomRos2InterfaceSample.cs")).read_text(encoding="utf-8")
         phase184 = (assets / "Scripts" / "ManualAcceptance" / "Phase184TerunProfileAcceptance.cs").read_text(encoding="utf-8")
         phase184_builder = (assets / "Editor" / "ManualAcceptance" / "Phase184TerunProfileAcceptanceBuilder.cs").read_text(encoding="utf-8")

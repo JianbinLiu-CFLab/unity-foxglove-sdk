@@ -269,7 +269,7 @@ def _phase181_peer_module():
     """Handle the phase181 peer module step."""
 
     try:
-        import phase181_custom_ros2_peer as peer
+        import custom_ros2_peer as peer
     except ImportError as exc:
         raise AcceptanceFailure("FAIL_PEER", "Phase181 peer helpers are unavailable.") from exc
     return peer

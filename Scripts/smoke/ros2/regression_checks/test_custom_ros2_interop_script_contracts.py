@@ -79,7 +79,7 @@ class CustomRos2InteropScriptContractTests(unittest.TestCase):
 
     def test_peer_protocol_persists_summary_without_shell_execution(self) -> None:
         """Verify peer protocol summary persistence and absence of shell execution."""
-        path = SMOKE_ROOT / "phase181_custom_ros2_peer_protocol.py"
+        path = SMOKE_ROOT / "custom_ros2_peer_protocol.py"
         tree = _parse(path)
         self.assertFalse(_has_shell_true(tree))
         self.assertFalse(_calls_os_system(tree))
@@ -89,8 +89,8 @@ class CustomRos2InteropScriptContractTests(unittest.TestCase):
 
     def test_windows_peer_helper_enforces_strict_protocol_and_no_shell(self) -> None:
         """Verify Windows peer helper strict protocol markers and no-shell rules."""
-        peer_dir = SMOKE_ROOT / "phase181_custom_ros2_peer"
-        paths = [SMOKE_ROOT / "phase181_custom_ros2_peer.py", *sorted(peer_dir.glob("*.py"))]
+        peer_dir = SMOKE_ROOT / "custom_ros2_peer"
+        paths = [SMOKE_ROOT / "custom_ros2_peer.py", *sorted(peer_dir.glob("*.py"))]
         trees = [_parse(path) for path in paths]
         for path, tree in zip(paths, trees):
             self.assertFalse(_has_shell_true(tree), str(path))
@@ -115,7 +115,7 @@ class CustomRos2InteropScriptContractTests(unittest.TestCase):
 
     def test_linux_peer_keeps_explicit_source_ownership_and_no_shell(self) -> None:
         """Verify Linux peer source ownership checks and no-shell rules."""
-        path = SMOKE_ROOT / "phase181_custom_ros2_linux_peer.py"
+        path = SMOKE_ROOT / "custom_ros2_linux_peer.py"
         tree = _parse(path)
         self.assertFalse(_has_shell_true(tree))
         self.assertFalse(_calls_os_system(tree))
@@ -128,7 +128,7 @@ class CustomRos2InteropScriptContractTests(unittest.TestCase):
 
     def test_matrix_profiles_keep_bounded_timeout_markers_and_no_shell(self) -> None:
         """Verify matrix profiles bounded timeout, pass markers, and no-shell rules."""
-        path = SMOKE_ROOT / "phase181_custom_ros2_matrix_profiles.py"
+        path = SMOKE_ROOT / "custom_ros2_matrix_profiles.py"
         tree = _parse(path)
         self.assertFalse(_has_shell_true(tree))
         self.assertFalse(_calls_os_system(tree))

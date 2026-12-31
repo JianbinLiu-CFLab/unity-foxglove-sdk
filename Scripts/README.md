@@ -408,10 +408,10 @@ For Windows-local Editor bring-up of locked custom Terun ROS2 interfaces, run th
 
 | Distro / RMW | Command |
 | --- | --- |
-| Humble / Fast DDS (`rmw_fastrtps_cpp`) | `python Scripts/smoke/ros2/phase181_humble_fastrtps_acceptance.py` |
-| Jazzy / Fast DDS (`rmw_fastrtps_cpp`) | `python Scripts/smoke/ros2/phase181_jazzy_fastrtps_acceptance.py` |
-| Lyrical / Fast DDS (`rmw_fastrtps_cpp`) | `python Scripts/smoke/ros2/phase181_lyrical_fastrtps_acceptance.py` |
-| Lyrical / Zenoh (`rmw_zenoh_cpp`) | `python Scripts/smoke/ros2/phase181_lyrical_zenoh_acceptance.py` |
+| Humble / Fast DDS (`rmw_fastrtps_cpp`) | `python Scripts/smoke/ros2/custom_message_humble_fastrtps_acceptance.py` |
+| Jazzy / Fast DDS (`rmw_fastrtps_cpp`) | `python Scripts/smoke/ros2/custom_message_jazzy_fastrtps_acceptance.py` |
+| Lyrical / Fast DDS (`rmw_fastrtps_cpp`) | `python Scripts/smoke/ros2/custom_message_lyrical_fastrtps_acceptance.py` |
+| Lyrical / Zenoh (`rmw_zenoh_cpp`) | `python Scripts/smoke/ros2/custom_message_lyrical_zenoh_acceptance.py` |
 
 See [Scripts/smoke/ros2/README.md](smoke/ros2/README.md) for prerequisite environment notes.
 
