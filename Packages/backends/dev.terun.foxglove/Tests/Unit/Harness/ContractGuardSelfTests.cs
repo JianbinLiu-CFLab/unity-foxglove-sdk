@@ -329,6 +329,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "    if not p.is_file(): sys.exit('MISSING_PY_FILE:' + rel)\n"
                 + "    files = [p]\n"
                 + "    pkg = p.parent / p.stem\n"
+                + "    dec = p.parent / 'Decomposed' / p.stem\n"
                 + "    if pkg.is_dir() and (pkg / 'sections.manifest').is_file() and not (pkg / '__init__.py').is_file():\n"
                 + "        dec = pkg\n"
                 + "    elif pkg.is_dir():\n"
