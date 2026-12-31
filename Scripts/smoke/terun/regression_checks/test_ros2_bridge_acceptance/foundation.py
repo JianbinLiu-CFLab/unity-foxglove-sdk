@@ -4,7 +4,7 @@
 
 """Regression tests for the Phase186-H Bridge acceptance coordinator."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase186_bridge_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_ros2_bridge_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import json
@@ -19,9 +19,9 @@ import tempfile
 import types
 import unittest
 from unittest import mock
-from Scripts.smoke.terun import phase186_bridge_acceptance as acceptance
-from Scripts.smoke.terun import phase186_bridge_acceptance_protocol as protocol
-from Scripts.smoke.terun import phase186_bridge_project as bridge_project
+from Scripts.smoke.terun import ros2_bridge_acceptance as acceptance
+from Scripts.smoke.terun import ros2_bridge_acceptance_protocol as protocol
+from Scripts.smoke.terun import ros2_bridge_project as bridge_project
 HEAD = "a" * 40
 def _phase192_repository_root() -> pathlib.Path:
     """Locate the checkout even when the compatibility package rewrites __file__."""
@@ -56,7 +56,7 @@ class _Phase186BridgeAcceptanceTests_support:
         """Verify that direct script bootstrap can import deferred live runner."""
         repository = _phase192_repository_root()
         script_directory = repository / 'Scripts' / 'smoke' / 'terun'
-        probe = '\nimport importlib\nimport pathlib\nimport sys\n\nscript_directory = pathlib.Path(sys.argv[1]).resolve()\nsys.path.insert(0, str(script_directory))\nimportlib.import_module("phase186_bridge_acceptance")\nimportlib.import_module("Scripts.smoke.terun.phase186_bridge_live")\n'
+        probe = '\nimport importlib\nimport pathlib\nimport sys\n\nscript_directory = pathlib.Path(sys.argv[1]).resolve()\nsys.path.insert(0, str(script_directory))\nimportlib.import_module("ros2_bridge_acceptance")\nimportlib.import_module("Scripts.smoke.terun.ros2_bridge_live")\n'
         with tempfile.TemporaryDirectory() as temp:
             completed = subprocess.run([sys.executable, '-I', '-c', probe, str(script_directory)], cwd=temp, capture_output=True, text=True, check=False)
         self.assertEqual(0, completed.returncode, completed.stderr)
@@ -342,8 +342,8 @@ class _Phase186BridgeAcceptanceTests_support:
                         acceptance.validate_package_manifests(repo)
     def test_owned_bridge_only_project_contains_no_r2fu_or_typesupport_package(self) -> None:
         """Verify that owned bridge only project contains no r2fu or typesupport package."""
-        self.assertIn('Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase186ManualInteractionState.cs', bridge_project._ASSET_PATHS)
-        self.assertIn('Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase186ManualInteractionState.cs.meta', bridge_project._ASSET_PATHS)
+        self.assertIn('Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeManualInteractionState.cs', bridge_project._ASSET_PATHS)
+        self.assertIn('Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeManualInteractionState.cs.meta', bridge_project._ASSET_PATHS)
         with tempfile.TemporaryDirectory() as temp:
             repository = pathlib.Path(temp).resolve()
             base = repository / 'Unity2Foxglove'

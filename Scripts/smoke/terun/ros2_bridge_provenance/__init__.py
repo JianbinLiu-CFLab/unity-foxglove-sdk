@@ -6,18 +6,18 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase186_provenance.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "ros2_bridge_provenance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:
     _phase192_sys.path.insert(0, str(_PHASE192_PARENT))
 
 from . import foundation as _phase192_section_0
-from . import reject_json_constant_and_strict_json_loads as _phase192_section_1
-from . import validate_ledger_payload_and_read_json as _phase192_section_2
-from . import discover_protocol_sources_and_phase186b_introduced_sources as _phase192_section_3
-from . import validate_repository_provenance_and_git_tree_paths as _phase192_section_4
-from . import validate_pre_move_inventory_and_default_paths as _phase192_section_5
+from . import strict_json as _phase192_section_1
+from . import ledger_validation as _phase192_section_2
+from . import source_discovery as _phase192_section_3
+from . import repo_validation as _phase192_section_4
+from . import cli as _phase192_section_5
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,

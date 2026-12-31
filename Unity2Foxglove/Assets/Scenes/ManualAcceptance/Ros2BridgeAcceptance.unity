@@ -149,7 +149,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 23ca8d2ccaa74174a95f7d94bf1a3ba6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.Phase186Ros2BridgeAcceptance
+  m_EditorClassIdentifier: Assembly-CSharp::Unity2Foxglove.ManualAcceptance.Ros2BridgeAcceptance
   _manager: {fileID: 942802795}
   _provider: {fileID: 942802794}
   _runId: 

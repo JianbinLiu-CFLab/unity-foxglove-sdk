@@ -4,7 +4,7 @@
 
 """Fail-closed Phase186 reference provenance and SDK ROS inventory validation."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase186_provenance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "ros2_bridge_provenance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import argparse
@@ -72,14 +72,14 @@ _PROTOCOL_DOC_LEDGER_LINKS = {
 }
 _REQUIRED_RECORDED_AUTHORITIES = (
     _FIXTURE_RELATIVE,
-    "Scripts/smoke/terun/phase186_provenance.py",
-    "Scripts/smoke/terun/regression_checks/test_phase186_provenance.py",
+    "Scripts/smoke/terun/ros2_bridge_provenance.py",
+    "Scripts/smoke/terun/regression_checks/test_ros2_bridge_provenance.py",
     _INVENTORY_RELATIVE,
     *_PROTOCOL_DOCS,
 )
 __DECOMPOSED_AUTHORITY_ROOTS = (
-    "Scripts/smoke/terun/phase186_provenance",
-    "Scripts/smoke/terun/regression_checks/test_phase186_provenance",
+    "Scripts/smoke/terun/ros2_bridge_provenance",
+    "Scripts/smoke/terun/regression_checks/test_ros2_bridge_provenance",
 )
 _REQUIRED_UNRECORDED_AUTHORITIES = (_LEDGER_RELATIVE,)
 

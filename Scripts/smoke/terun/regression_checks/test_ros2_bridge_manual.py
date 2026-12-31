@@ -15,8 +15,8 @@ import unittest
 from unittest import mock
 
 
-from Scripts.smoke.terun import phase186_bridge_manual as manual
-from Scripts.smoke.terun import phase186_bridge_manual_status as status
+from Scripts.smoke.terun import ros2_bridge_manual as manual
+from Scripts.smoke.terun import ros2_bridge_manual_status as status
 
 
 class FakeClock:
@@ -95,7 +95,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(sys.argv[1]).resolve()))
-importlib.import_module("phase186_bridge_manual")
+importlib.import_module("ros2_bridge_manual")
 """
         with tempfile.TemporaryDirectory() as temporary:
             completed = subprocess.run(

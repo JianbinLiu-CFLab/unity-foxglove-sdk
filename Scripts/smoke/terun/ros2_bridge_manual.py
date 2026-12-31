@@ -20,11 +20,11 @@ if str(SCRIPT_DIRECTORY) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIRECTORY))
 
 try:
-    from Scripts.smoke.terun import phase186_bridge_acceptance as acceptance
-    from Scripts.smoke.terun import phase186_bridge_manual_status as status
+    from Scripts.smoke.terun import ros2_bridge_acceptance as acceptance
+    from Scripts.smoke.terun import ros2_bridge_manual_status as status
 except ImportError:  # Direct script execution from outside the repository root.
-    import phase186_bridge_acceptance as acceptance
-    import phase186_bridge_manual_status as status
+    import ros2_bridge_acceptance as acceptance
+    import ros2_bridge_manual_status as status
 
 
 EXIT_USAGE = 2

@@ -17,7 +17,7 @@ SCRIPT_DIR = pathlib.Path(__file__).resolve().parents[1]
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-import phase186_bridge_build as build
+import ros2_bridge_build as build
 
 
 class Phase186BridgeBuildTests(unittest.TestCase):
@@ -72,7 +72,7 @@ import sys
 
 script_directory = pathlib.Path(sys.argv[1]).resolve()
 sys.path.insert(0, str(script_directory))
-importlib.import_module("phase186_bridge_build")
+importlib.import_module("ros2_bridge_build")
 """
         with tempfile.TemporaryDirectory() as temp:
             completed = build.subprocess.run(

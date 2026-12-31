@@ -411,7 +411,7 @@ class RegressionInventoryTests(unittest.TestCase):
 
             modules = regression_inventory.discover_ci_modules(root)
             self.assertIn(
-                "Scripts.smoke.terun.regression_checks.test_phase186_bridge_live",
+                "Scripts.smoke.terun.regression_checks.test_ros2_bridge_live",
                 modules,
             )
             self.assertNotIn(

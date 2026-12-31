@@ -22,10 +22,10 @@ using Debug = UnityEngine.Debug;
 
 namespace Unity2Foxglove
 {
-    public static partial class Phase186BatchModeRos2BridgeProbe
+    public static partial class BatchModeRos2BridgeProbe
     {
         private static void BeginManualPreparation(
-            Phase186RunConfiguration configuration)
+            Ros2BridgeRunConfiguration configuration)
         {
             SessionState.SetBool(Key("manual-prepare-pending"), true);
             SessionState.SetString(Key("manual-prepare-run"), configuration.RunId);
@@ -51,7 +51,7 @@ namespace Unity2Foxglove
             if (state != PlayModeStateChange.EnteredEditMode)
                 return;
             var pointer = Path.Combine(ProjectRoot(), ManualPointerRelativePath);
-            if (!Phase186RunConfiguration.TryReadManualPointerIdentity(
+            if (!Ros2BridgeRunConfiguration.TryReadManualPointerIdentity(
                     pointer,
                     out var runId,
                     out var caseId,
@@ -105,7 +105,7 @@ namespace Unity2Foxglove
             {
                 var pointer = Path.Combine(ProjectRoot(), ManualPointerRelativePath);
                 var configuration =
-                    Phase186RunConfiguration.LoadManualPointer(pointer);
+                    Ros2BridgeRunConfiguration.LoadManualPointer(pointer);
                 ValidateManualPreparationIdentity(configuration);
                 var manifestRefresh =
                     TerunCodeGenerator.GenerateManifestFilesOnlyWithResult();
@@ -145,7 +145,7 @@ namespace Unity2Foxglove
                     QueueManualPreparation();
                     return;
                 }
-                Phase186Ros2BridgeAcceptanceBuilder.ConfigureOpenSceneForRun(
+                Ros2BridgeAcceptanceBuilder.ConfigureOpenSceneForRun(
                     configuration);
                 CompleteManualPreparation(configuration, manifestRefresh);
             }
@@ -158,7 +158,7 @@ namespace Unity2Foxglove
         }
 
         private static void CompleteManualPreparation(
-            Phase186RunConfiguration configuration,
+            Ros2BridgeRunConfiguration configuration,
             TerunCodeGenerator.TerunManifestRefreshResult manifestRefresh)
         {
             ClearManualPreparation();
@@ -173,7 +173,7 @@ namespace Unity2Foxglove
         }
 
         private static void ValidateManualPreparationIdentity(
-            Phase186RunConfiguration configuration)
+            Ros2BridgeRunConfiguration configuration)
         {
             if (!configuration.Manual
                 || !string.Equals(
@@ -230,7 +230,7 @@ namespace Unity2Foxglove
                  || string.IsNullOrWhiteSpace(caseId)
                  || string.IsNullOrWhiteSpace(tokenHash)
                  || string.IsNullOrWhiteSpace(head))
-                && Phase186RunConfiguration.TryReadManualPointerIdentity(
+                && Ros2BridgeRunConfiguration.TryReadManualPointerIdentity(
                     pointer,
                     out var pointerRunId,
                     out var pointerCaseId,

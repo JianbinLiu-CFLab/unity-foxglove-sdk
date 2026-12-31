@@ -1,7 +1,7 @@
 'Compatibility facade for the Phase192 decomposed source package.'
 from __future__ import annotations
-from .validate_repository_provenance_and_git_tree_paths import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase186_provenance.py"
+from .repo_validation import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "ros2_bridge_provenance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 def validate_pre_move_inventory(

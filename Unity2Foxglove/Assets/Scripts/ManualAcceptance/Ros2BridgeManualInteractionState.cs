@@ -6,7 +6,7 @@ using System.Globalization;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    internal enum Phase186ManualStep
+    internal enum Ros2BridgeManualStep
     {
         WaitingForProviderOrExternalA,
         ReadyToPublishLocalB,
@@ -15,10 +15,10 @@ namespace Unity2Foxglove.ManualAcceptance
         CompletedKeepPlayRunning,
     }
 
-    internal readonly struct Phase186ManualInteraction
+    internal readonly struct Ros2BridgeManualInteraction
     {
-        internal Phase186ManualInteraction(
-            Phase186ManualStep step,
+        internal Ros2BridgeManualInteraction(
+            Ros2BridgeManualStep step,
             bool canRequestLocalB,
             bool canRequestComplete)
         {
@@ -27,12 +27,12 @@ namespace Unity2Foxglove.ManualAcceptance
             CanRequestComplete = canRequestComplete;
         }
 
-        internal Phase186ManualStep Step { get; }
+        internal Ros2BridgeManualStep Step { get; }
         internal bool CanRequestLocalB { get; }
         internal bool CanRequestComplete { get; }
     }
 
-    internal sealed class Phase186FanoutFailureObservation
+    internal sealed class Ros2BridgeFanoutFailureObservation
     {
         internal bool ReadyBeforeInjection { get; private set; }
         internal bool FailureObservedAfterInjection { get; private set; }
@@ -59,7 +59,7 @@ namespace Unity2Foxglove.ManualAcceptance
         }
     }
 
-    internal sealed class Phase186ManualInteractionState
+    internal sealed class Ros2BridgeManualInteractionState
     {
         internal bool ExternalAObserved { get; private set; }
         internal bool LocalBRequested { get; private set; }
@@ -115,7 +115,7 @@ namespace Unity2Foxglove.ManualAcceptance
             }
         }
 
-        internal Phase186ManualInteraction Evaluate(
+        internal Ros2BridgeManualInteraction Evaluate(
             bool manual,
             bool contextValid,
             bool terminal,
@@ -125,8 +125,8 @@ namespace Unity2Foxglove.ManualAcceptance
         {
             if (terminal || CompleteRequested)
             {
-                return new Phase186ManualInteraction(
-                    Phase186ManualStep.CompletedKeepPlayRunning,
+                return new Ros2BridgeManualInteraction(
+                    Ros2BridgeManualStep.CompletedKeepPlayRunning,
                     canRequestLocalB: false,
                     canRequestComplete: false);
             }
@@ -139,29 +139,29 @@ namespace Unity2Foxglove.ManualAcceptance
                                  && !LocalBRequested;
             if (readyForLocalB)
             {
-                return new Phase186ManualInteraction(
-                    Phase186ManualStep.ReadyToPublishLocalB,
+                return new Ros2BridgeManualInteraction(
+                    Ros2BridgeManualStep.ReadyToPublishLocalB,
                     canRequestLocalB: true,
                     canRequestComplete: false);
             }
 
             if (manual && contextValid && LocalBRequested && canComplete)
             {
-                return new Phase186ManualInteraction(
-                    Phase186ManualStep.ReadyToComplete,
+                return new Ros2BridgeManualInteraction(
+                    Ros2BridgeManualStep.ReadyToComplete,
                     canRequestLocalB: false,
                     canRequestComplete: true);
             }
 
-            return new Phase186ManualInteraction(
+            return new Ros2BridgeManualInteraction(
                 manual && contextValid && LocalBRequested
-                    ? Phase186ManualStep.WaitingForAutomatedBAndPeerEvidence
-                    : Phase186ManualStep.WaitingForProviderOrExternalA,
+                    ? Ros2BridgeManualStep.WaitingForAutomatedBAndPeerEvidence
+                    : Ros2BridgeManualStep.WaitingForProviderOrExternalA,
                 canRequestLocalB: false,
                 canRequestComplete: false);
         }
 
-        internal bool TryRequestLocalB(Phase186ManualInteraction interaction)
+        internal bool TryRequestLocalB(Ros2BridgeManualInteraction interaction)
         {
             if (!interaction.CanRequestLocalB || LocalBRequested)
                 return false;
@@ -169,7 +169,7 @@ namespace Unity2Foxglove.ManualAcceptance
             return true;
         }
 
-        internal bool TryRequestComplete(Phase186ManualInteraction interaction)
+        internal bool TryRequestComplete(Ros2BridgeManualInteraction interaction)
         {
             if (!interaction.CanRequestComplete || CompleteRequested)
                 return false;

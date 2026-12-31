@@ -11,10 +11,10 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
         [Fact]
         public void ManualStepsAdvanceOnlyThroughExternalAThenBThenPeerEvidence()
         {
-            var state = new Phase186ManualInteractionState();
+            var state = new Ros2BridgeManualInteractionState();
 
             Assert.Equal(
-                Phase186ManualStep.WaitingForProviderOrExternalA,
+                Ros2BridgeManualStep.WaitingForProviderOrExternalA,
                 Evaluate(state).Step);
 
             state.ObserveGeneratedTick(
@@ -23,19 +23,19 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
                 appliedAfterTick: 1,
                 hasObservedExternalInput: true);
             var publish = Evaluate(state);
-            Assert.Equal(Phase186ManualStep.ReadyToPublishLocalB, publish.Step);
+            Assert.Equal(Ros2BridgeManualStep.ReadyToPublishLocalB, publish.Step);
             Assert.True(state.TryRequestLocalB(publish));
 
             Assert.Equal(
-                Phase186ManualStep.WaitingForAutomatedBAndPeerEvidence,
+                Ros2BridgeManualStep.WaitingForAutomatedBAndPeerEvidence,
                 Evaluate(state).Step);
 
             var complete = Evaluate(state, canComplete: true);
-            Assert.Equal(Phase186ManualStep.ReadyToComplete, complete.Step);
+            Assert.Equal(Ros2BridgeManualStep.ReadyToComplete, complete.Step);
             Assert.True(state.TryRequestComplete(complete));
 
             Assert.Equal(
-                Phase186ManualStep.CompletedKeepPlayRunning,
+                Ros2BridgeManualStep.CompletedKeepPlayRunning,
                 Evaluate(state, canComplete: true).Step);
         }
 
@@ -54,7 +54,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
             bool subscribeReady,
             bool observeExternalA)
         {
-            var state = new Phase186ManualInteractionState();
+            var state = new Ros2BridgeManualInteractionState();
             state.ObserveGeneratedTick(
                 manual: manual,
                 appliedBeforeTick: 0,
@@ -77,7 +77,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
         [Fact]
         public void LocalBRequestIsUnchangedByEarlyAndDuplicateActions()
         {
-            var state = new Phase186ManualInteractionState();
+            var state = new Ros2BridgeManualInteractionState();
 
             Assert.False(state.TryRequestLocalB(Evaluate(state)));
             Assert.False(state.LocalBRequested);
@@ -98,7 +98,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
         [Fact]
         public void CompleteUsesPostBEvidenceAndIsOneShot()
         {
-            var state = new Phase186ManualInteractionState();
+            var state = new Ros2BridgeManualInteractionState();
             state.ObserveGeneratedTick(
                 manual: true,
                 appliedBeforeTick: 0,
@@ -120,7 +120,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
         [Fact]
         public void ExternalAOnlyLatchesAfterAnObservedAppliedManualTickAndResets()
         {
-            var state = new Phase186ManualInteractionState();
+            var state = new Ros2BridgeManualInteractionState();
 
             state.ObserveGeneratedTick(
                 manual: true,
@@ -182,7 +182,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
         {
             Assert.Equal(
                 expected,
-                Phase186ManualInteractionState.IsExpectedExternalInput(
+                Ros2BridgeManualInteractionState.IsExpectedExternalInput(
                     message,
                     "0123456789abcdef0123456789abcdef"));
         }
@@ -190,7 +190,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
         [Fact]
         public void FanoutFailureEvidenceRejectsProviderThatWasNeverReady()
         {
-            var observation = new Phase186FanoutFailureObservation();
+            var observation = new Ros2BridgeFanoutFailureObservation();
 
             observation.Observe(
                 failureInjected: false,
@@ -206,7 +206,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
         [Fact]
         public void FanoutFailureEvidenceRequiresReadyThenPostInjectionFailure()
         {
-            var observation = new Phase186FanoutFailureObservation();
+            var observation = new Ros2BridgeFanoutFailureObservation();
 
             observation.Observe(
                 failureInjected: false,
@@ -227,8 +227,8 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
             Assert.False(observation.FailureObservedAfterInjection);
         }
 
-        private static Phase186ManualInteraction Evaluate(
-            Phase186ManualInteractionState state,
+        private static Ros2BridgeManualInteraction Evaluate(
+            Ros2BridgeManualInteractionState state,
             bool canComplete = false)
             => state.Evaluate(
                 manual: true,

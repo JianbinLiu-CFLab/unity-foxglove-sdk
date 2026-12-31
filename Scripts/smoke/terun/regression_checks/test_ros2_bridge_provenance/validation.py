@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .class_phase186_provenance_tests_fixtures import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase186_provenance.py"
+from .fixtures import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_ros2_bridge_provenance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 class _Phase186ProvenanceTests_validation:
@@ -16,7 +16,7 @@ class _Phase186ProvenanceTests_validation:
             repository.mkdir()
             revision = initialize_reference_checkout(reference)
             validator = (
-                repository / "Scripts/smoke/terun/phase186_provenance.py"
+                repository / "Scripts/smoke/terun/ros2_bridge_provenance.py"
             )
             validator.parent.mkdir(parents=True)
             validator.write_text("# original validator\n", encoding="utf-8")
@@ -25,7 +25,7 @@ class _Phase186ProvenanceTests_validation:
             authority = (
                 repository
                 / "Scripts/smoke/terun/regression_checks/"
-                "test_phase186_provenance.py"
+                "test_ros2_bridge_provenance.py"
             )
             authority.parent.mkdir(parents=True)
             try:
@@ -41,7 +41,7 @@ class _Phase186ProvenanceTests_validation:
                         "implementations": [
                             {
                                 "path": (
-                                    "Scripts/smoke/terun/phase186_provenance.py"
+                                    "Scripts/smoke/terun/ros2_bridge_provenance.py"
                                 ),
                                 "sha256": hashlib.sha256(
                                     validator.read_bytes()
@@ -52,7 +52,7 @@ class _Phase186ProvenanceTests_validation:
                             {
                                 "path": (
                                     "Scripts/smoke/terun/regression_checks/"
-                                    "test_phase186_provenance.py"
+                                    "test_ros2_bridge_provenance.py"
                                 ),
                                 "sha256": hashlib.sha256(
                                     target.read_bytes()

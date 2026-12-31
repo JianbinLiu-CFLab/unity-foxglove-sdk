@@ -11,10 +11,10 @@ import tempfile
 import unittest
 from unittest import mock
 
-from Scripts.smoke.terun import phase186_bridge_acceptance as acceptance
-from Scripts.smoke.terun import phase186_bridge_acceptance_protocol as protocol
-from Scripts.smoke.terun import phase186_bridge_certification as certification
-from Scripts.smoke.terun import phase186_bridge_project as bridge_project
+from Scripts.smoke.terun import ros2_bridge_acceptance as acceptance
+from Scripts.smoke.terun import ros2_bridge_acceptance_protocol as protocol
+from Scripts.smoke.terun import ros2_bridge_certification as certification
+from Scripts.smoke.terun import ros2_bridge_project as bridge_project
 
 
 HEAD = "a" * 40

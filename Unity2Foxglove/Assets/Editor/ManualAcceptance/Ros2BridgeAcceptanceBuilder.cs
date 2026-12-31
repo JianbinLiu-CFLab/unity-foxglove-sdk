@@ -17,10 +17,10 @@ using Unity2Foxglove.Ros2Bridge;
 
 namespace Unity2Foxglove
 {
-    public static class Phase186Ros2BridgeAcceptanceBuilder
+    public static class Ros2BridgeAcceptanceBuilder
     {
         public const string AcceptanceSceneAssetPath =
-            "Assets/Scenes/ManualAcceptance/Phase186Ros2BridgeAcceptance.unity";
+            "Assets/Scenes/ManualAcceptance/Ros2BridgeAcceptance.unity";
 
         [MenuItem(
             "Foxglove/Manual Acceptance/Phase186/Create or Refresh ROS2 Bridge Scene")]
@@ -58,7 +58,7 @@ namespace Unity2Foxglove
 
             var manager = host.AddComponent<FoxgloveManager>();
             var provider = host.AddComponent<Ros2BridgeTransportProvider>();
-            var acceptance = host.AddComponent<Phase186Ros2BridgeAcceptance>();
+            var acceptance = host.AddComponent<Ros2BridgeAcceptance>();
             ConfigureManager(manager, null, 8765);
             ConfigureProvider(provider, 8767);
             acceptance.ConfigureSceneReferences(manager, provider);
@@ -112,7 +112,7 @@ namespace Unity2Foxglove
             {
                 var manager = RequireExactlyOne<FoxgloveManager>(scene);
                 var provider = RequireExactlyOne<Ros2BridgeTransportProvider>(scene);
-                var acceptance = RequireExactlyOne<Phase186Ros2BridgeAcceptance>(scene);
+                var acceptance = RequireExactlyOne<Ros2BridgeAcceptance>(scene);
                 if (!ReferenceEquals(manager.gameObject, provider.gameObject)
                     || !ReferenceEquals(manager.gameObject, acceptance.gameObject))
                 {
@@ -130,7 +130,7 @@ namespace Unity2Foxglove
         }
 
         internal static void ConfigureOpenSceneForRun(
-            Phase186RunConfiguration config)
+            Ros2BridgeRunConfiguration config)
         {
             if (config == null)
                 throw new ArgumentNullException(nameof(config));
@@ -141,7 +141,7 @@ namespace Unity2Foxglove
 
             var manager = RequireExactlyOne<FoxgloveManager>(scene);
             var provider = RequireExactlyOne<Ros2BridgeTransportProvider>(scene);
-            var acceptance = RequireExactlyOne<Phase186Ros2BridgeAcceptance>(scene);
+            var acceptance = RequireExactlyOne<Ros2BridgeAcceptance>(scene);
             EnsureFanoutProvider(manager, config.CaseId);
             ConfigureManager(manager, config.CaseId, config.FoxglovePort);
             ConfigureProvider(provider, config.BridgePort);

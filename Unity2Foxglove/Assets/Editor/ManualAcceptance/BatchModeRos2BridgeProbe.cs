@@ -22,7 +22,7 @@ using Debug = UnityEngine.Debug;
 
 namespace Unity2Foxglove
 {
-    public static partial class Phase186BatchModeRos2BridgeProbe
+    public static partial class BatchModeRos2BridgeProbe
     {
         private const string RunConfigArgument = "-phase186RunConfig";
         private const double TimeoutSeconds = 900d;
@@ -31,13 +31,13 @@ namespace Unity2Foxglove
             "Library/Phase186Acceptance/current-run.json";
         private const int ManualPreparationMaxSchemaRefreshes = 3;
         private static readonly string SessionPrefix =
-            "Unity2Foxglove.Phase186BatchModeRos2BridgeProbe."
+            "Unity2Foxglove.BatchModeRos2BridgeProbe."
             + Process.GetCurrentProcess().Id.ToString(CultureInfo.InvariantCulture)
             + ".";
 
         private static bool _handlersAttached;
         private static bool _manualPreparationQueued;
-        private static Phase186RunConfiguration _configuration;
+        private static Ros2BridgeRunConfiguration _configuration;
 
         [InitializeOnLoadMethod]
         private static void Register()
@@ -99,7 +99,7 @@ namespace Unity2Foxglove
                     "Phase186 manual pointer validation requires Batch mode.");
             var pointer = Path.Combine(ProjectRoot(), ManualPointerRelativePath);
             var configuration =
-                Phase186RunConfiguration.LoadManualPointer(pointer);
+                Ros2BridgeRunConfiguration.LoadManualPointer(pointer);
             if (!configuration.Manual)
                 throw new InvalidDataException(
                     "The current run pointer does not name a manual case.");
@@ -124,13 +124,13 @@ namespace Unity2Foxglove
             try
             {
                 var configuration =
-                    Phase186RunConfiguration.LoadManualPointer(pointer);
+                    Ros2BridgeRunConfiguration.LoadManualPointer(pointer);
                 if (!configuration.Manual)
                     throw new InvalidDataException(
                         "The current run pointer does not name a manual case.");
                 BeginManualPreparation(configuration);
                 EditorSceneManager.OpenScene(
-                    Phase186Ros2BridgeAcceptanceBuilder.AcceptanceSceneAssetPath,
+                    Ros2BridgeAcceptanceBuilder.AcceptanceSceneAssetPath,
                     OpenSceneMode.Single);
                 Debug.Log(
                     "PHASE186_MANUAL_SCENE_PREPARING run=" + configuration.RunId

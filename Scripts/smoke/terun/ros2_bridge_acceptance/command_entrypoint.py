@@ -1,6 +1,6 @@
 from __future__ import annotations
 from .owned_project_cleanup import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase186_bridge_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "ros2_bridge_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 def main(
@@ -77,7 +77,7 @@ def main(
                 flush=True,
             )
             return EXIT_PASS
-        from Scripts.smoke.terun import phase186_bridge_live as live
+        from Scripts.smoke.terun import ros2_bridge_live as live
 
         interruption_stage = "runtime/build, live startup, or manual wait"
         config = _read_json_object(run_root / "run-config.json", "run config")

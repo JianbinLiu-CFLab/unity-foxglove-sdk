@@ -1,6 +1,6 @@
 from __future__ import annotations
 from .foundation import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase186_provenance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_ros2_bridge_provenance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 class _Phase186ProvenanceTests_support:
@@ -27,7 +27,7 @@ class _Phase186ProvenanceTests_support:
         module = load_module()
         ledger = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
         records = {record["path"]: record for record in ledger["implementations"]}
-        from Scripts.smoke.terun.phase186_provenance import foundation as _provenance_foundation
+        from Scripts.smoke.terun.ros2_bridge_provenance import foundation as _provenance_foundation
         expected = getattr(_provenance_foundation, "__decomposed_authority_paths")(ROOT)
         self.assertTrue(expected)
         self.assertEqual([], [path for path in expected if path not in records])

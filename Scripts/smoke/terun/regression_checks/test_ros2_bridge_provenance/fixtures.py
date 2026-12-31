@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .class_phase186_provenance_tests_support import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase186_provenance.py"
+from .support import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_ros2_bridge_provenance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 class _Phase186ProvenanceTests_fixtures:
@@ -16,7 +16,7 @@ class _Phase186ProvenanceTests_fixtures:
             revision = initialize_reference_checkout(reference)
 
             validator = (
-                repository / "Scripts/smoke/terun/phase186_provenance.py"
+                repository / "Scripts/smoke/terun/ros2_bridge_provenance.py"
             )
             validator.parent.mkdir(parents=True)
             validator.write_text("# original validator\n", encoding="utf-8")
@@ -38,7 +38,7 @@ class _Phase186ProvenanceTests_fixtures:
                         "implementations": [
                             {
                                 "path": (
-                                    "Scripts/smoke/terun/phase186_provenance.py"
+                                    "Scripts/smoke/terun/ros2_bridge_provenance.py"
                                 ),
                                 "sha256": hashlib.sha256(
                                     validator.read_bytes()
@@ -76,7 +76,7 @@ class _Phase186ProvenanceTests_fixtures:
             revision = initialize_reference_checkout(reference)
 
             validator = (
-                repository / "Scripts/smoke/terun/phase186_provenance.py"
+                repository / "Scripts/smoke/terun/ros2_bridge_provenance.py"
             )
             validator.parent.mkdir(parents=True)
             validator.write_text("# original validator\n", encoding="utf-8")
@@ -99,7 +99,7 @@ class _Phase186ProvenanceTests_fixtures:
                         "implementations": [
                             {
                                 "path": (
-                                    "Scripts/smoke/terun/phase186_provenance.py"
+                                    "Scripts/smoke/terun/ros2_bridge_provenance.py"
                                 ),
                                 "sha256": hashlib.sha256(
                                     validator.read_bytes()
@@ -164,7 +164,7 @@ class _Phase186ProvenanceTests_fixtures:
             revision = initialize_reference_checkout(reference)
 
             validator = (
-                repository / "Scripts/smoke/terun/phase186_provenance.py"
+                repository / "Scripts/smoke/terun/ros2_bridge_provenance.py"
             )
             validator.parent.mkdir(parents=True)
             validator.write_text("# original validator\n", encoding="utf-8")
@@ -192,7 +192,7 @@ class _Phase186ProvenanceTests_fixtures:
                         "implementations": [
                             {
                                 "path": (
-                                    "Scripts/smoke/terun/phase186_provenance.py"
+                                    "Scripts/smoke/terun/ros2_bridge_provenance.py"
                                 ),
                                 "sha256": hashlib.sha256(
                                     validator.read_bytes()
@@ -231,7 +231,7 @@ class _Phase186ProvenanceTests_fixtures:
             revision = initialize_reference_checkout(reference)
 
             validator = (
-                repository / "Scripts/smoke/terun/phase186_provenance.py"
+                repository / "Scripts/smoke/terun/ros2_bridge_provenance.py"
             )
             validator.parent.mkdir(parents=True)
             validator.write_text("# original validator\n", encoding="utf-8")
@@ -254,7 +254,7 @@ class _Phase186ProvenanceTests_fixtures:
                         "implementations": [
                             {
                                 "path": (
-                                    "Scripts/smoke/terun/phase186_provenance.py"
+                                    "Scripts/smoke/terun/ros2_bridge_provenance.py"
                                 ),
                                 "sha256": hashlib.sha256(
                                     validator.read_bytes()
@@ -293,7 +293,7 @@ class _Phase186ProvenanceTests_fixtures:
             revision = initialize_reference_checkout(reference)
 
             validator = (
-                repository / "Scripts/smoke/terun/phase186_provenance.py"
+                repository / "Scripts/smoke/terun/ros2_bridge_provenance.py"
             )
             validator.parent.mkdir(parents=True)
             validator.write_text("# original validator\n", encoding="utf-8")
@@ -319,7 +319,7 @@ class _Phase186ProvenanceTests_fixtures:
                         "implementations": [
                             {
                                 "path": (
-                                    "Scripts/smoke/terun/phase186_provenance.py"
+                                    "Scripts/smoke/terun/ros2_bridge_provenance.py"
                                 ),
                                 "sha256": hashlib.sha256(
                                     validator.read_bytes()
@@ -407,8 +407,8 @@ class _Phase186ProvenanceTests_fixtures:
         """A source map binds split files to one reachable baseline blob."""
 
         module = load_module()
-        from Scripts.smoke.terun.phase186_provenance import (
-            validate_repository_provenance_and_git_tree_paths as source_module,
+        from Scripts.smoke.terun.ros2_bridge_provenance import (
+            repo_validation as source_module,
         )
         with tempfile.TemporaryDirectory() as temporary:
             repository = pathlib.Path(temporary)
@@ -472,8 +472,8 @@ class _Phase186ProvenanceTests_fixtures:
         """An empty baseline cannot authorize a positive moved range."""
 
         module = load_module()
-        from Scripts.smoke.terun.phase186_provenance import (
-            validate_repository_provenance_and_git_tree_paths as source_module,
+        from Scripts.smoke.terun.ros2_bridge_provenance import (
+            repo_validation as source_module,
         )
         with tempfile.TemporaryDirectory() as temporary:
             repository = pathlib.Path(temporary)
@@ -557,8 +557,8 @@ class _Phase186ProvenanceTests_fixtures:
         """A correctly hashed part outside the discovered set is rejected."""
 
         module = load_module()
-        from Scripts.smoke.terun.phase186_provenance import (
-            validate_repository_provenance_and_git_tree_paths as source_module,
+        from Scripts.smoke.terun.ros2_bridge_provenance import (
+            repo_validation as source_module,
         )
         with tempfile.TemporaryDirectory() as temporary:
             repository = pathlib.Path(temporary)
@@ -652,8 +652,8 @@ class _Phase186ProvenanceTests_fixtures:
     def test_unknown_protocol_decomposed_source_is_rejected_by_tree_scan(self) -> None:
         """Tracked protocol decomposition files require a reviewed static identity."""
 
-        from Scripts.smoke.terun.phase186_provenance import (
-            validate_repository_provenance_and_git_tree_paths as source_module,
+        from Scripts.smoke.terun.ros2_bridge_provenance import (
+            repo_validation as source_module,
         )
         with tempfile.TemporaryDirectory() as temporary:
             repository = pathlib.Path(temporary)
@@ -684,8 +684,8 @@ class _Phase186ProvenanceTests_fixtures:
     ) -> None:
         """Quoted Unicode paths must still be rejected by the tree scan."""
 
-        from Scripts.smoke.terun.phase186_provenance import (
-            validate_repository_provenance_and_git_tree_paths as source_module,
+        from Scripts.smoke.terun.ros2_bridge_provenance import (
+            repo_validation as source_module,
         )
 
         with tempfile.TemporaryDirectory() as temporary:
@@ -716,11 +716,11 @@ class _Phase186ProvenanceTests_fixtures:
     def test_special_protocol_paths_are_preserved_by_nul_path_scan(self) -> None:
         """NUL-delimited Git paths preserve spaces, newlines, and edge whitespace."""
 
-        from Scripts.smoke.terun.phase186_provenance import (
-            reject_json_constant_and_strict_json_loads as source_module,
+        from Scripts.smoke.terun.ros2_bridge_provenance import (
+            strict_json as source_module,
         )
-        from Scripts.smoke.terun.phase186_provenance import (
-            validate_repository_provenance_and_git_tree_paths as tree_module,
+        from Scripts.smoke.terun.ros2_bridge_provenance import (
+            repo_validation as tree_module,
         )
 
         with tempfile.TemporaryDirectory() as temporary:
@@ -764,8 +764,8 @@ class _Phase186ProvenanceTests_fixtures:
 
         from subprocess import CompletedProcess
 
-        from Scripts.smoke.terun.phase186_provenance import (
-            reject_json_constant_and_strict_json_loads as source_module,
+        from Scripts.smoke.terun.ros2_bridge_provenance import (
+            strict_json as source_module,
         )
 
         result = CompletedProcess(
@@ -786,8 +786,8 @@ class _Phase186ProvenanceTests_fixtures:
 
         from subprocess import CompletedProcess
 
-        from Scripts.smoke.terun.phase186_provenance import (
-            reject_json_constant_and_strict_json_loads as source_module,
+        from Scripts.smoke.terun.ros2_bridge_provenance import (
+            strict_json as source_module,
         )
 
         result = CompletedProcess(
@@ -805,8 +805,8 @@ class _Phase186ProvenanceTests_fixtures:
 
         from subprocess import CompletedProcess
 
-        from Scripts.smoke.terun.phase186_provenance import (
-            reject_json_constant_and_strict_json_loads as source_module,
+        from Scripts.smoke.terun.ros2_bridge_provenance import (
+            strict_json as source_module,
         )
 
         result = CompletedProcess(
@@ -822,8 +822,8 @@ class _Phase186ProvenanceTests_fixtures:
     def test_provenance_validator_contains_non_utf8_line_failure(self) -> None:
         """The outer provenance validator converts subprocess failures to diagnostics."""
 
-        from Scripts.smoke.terun.phase186_provenance import (
-            validate_repository_provenance_and_git_tree_paths as tree_module,
+        from Scripts.smoke.terun.ros2_bridge_provenance import (
+            repo_validation as tree_module,
         )
 
         with mock.patch.object(

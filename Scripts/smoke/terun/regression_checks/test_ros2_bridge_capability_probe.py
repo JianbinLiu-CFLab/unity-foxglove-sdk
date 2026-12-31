@@ -16,16 +16,16 @@ SCRIPT_DIR = pathlib.Path(__file__).resolve().parents[1]
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-PROBE_SOURCE_PATH = SCRIPT_DIR / "phase186_bridge_capability_probe.py"
+PROBE_SOURCE_PATH = SCRIPT_DIR / "ros2_bridge_capability_probe.py"
 
 def read_probe_source() -> str:
     """Read the facade and exported capability-probe package sections."""
 
     return read_split_source(PROBE_SOURCE_PATH)
 
-import phase186_bridge_build as build
-import phase186_bridge_acceptance_protocol as acceptance_protocol
-import phase186_bridge_capability_probe as probe
+import ros2_bridge_build as build
+import ros2_bridge_acceptance_protocol as acceptance_protocol
+import ros2_bridge_capability_probe as probe
 
 
 def passing_row(row_id: str) -> dict[str, object]:

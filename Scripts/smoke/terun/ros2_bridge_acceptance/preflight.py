@@ -11,7 +11,7 @@ promoted into a live PASS.
 """
 
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase186_bridge_acceptance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "ros2_bridge_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 
@@ -41,11 +41,11 @@ if str(SCRIPT_DIRECTORY) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIRECTORY))
 
 try:
-    from Scripts.smoke.terun import phase186_bridge_acceptance_protocol as protocol
-    from Scripts.smoke.terun import phase186_bridge_project as bridge_project
+    from Scripts.smoke.terun import ros2_bridge_acceptance_protocol as protocol
+    from Scripts.smoke.terun import ros2_bridge_project as bridge_project
 except ImportError:  # Direct script execution from outside the repository root.
-    import phase186_bridge_acceptance_protocol as protocol
-    import phase186_bridge_project as bridge_project
+    import ros2_bridge_acceptance_protocol as protocol
+    import ros2_bridge_project as bridge_project
 
 
 EXIT_PASS = 0

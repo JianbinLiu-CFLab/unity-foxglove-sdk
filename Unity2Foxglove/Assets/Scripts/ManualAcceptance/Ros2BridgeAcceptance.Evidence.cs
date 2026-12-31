@@ -16,7 +16,7 @@ using Unity2Foxglove.Ros2Bridge;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    public sealed partial class Phase186Ros2BridgeAcceptance
+    public sealed partial class Ros2BridgeAcceptance
     {
         private bool HasCaseSpecificEvidence()
         {
@@ -151,7 +151,7 @@ namespace Unity2Foxglove.ManualAcceptance
                             StringComparison.Ordinal));
         }
 
-        private Phase186ManualInteraction EvaluateManualInteraction()
+        private Ros2BridgeManualInteraction EvaluateManualInteraction()
             => _manualInteraction.Evaluate(
                 _manual,
                 _contextValid,

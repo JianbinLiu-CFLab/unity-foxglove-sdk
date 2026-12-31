@@ -6,15 +6,15 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase186_bridge_acceptance.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "ros2_bridge_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:
     _phase192_sys.path.insert(0, str(_PHASE192_PARENT))
 
-from . import configuration_and_preflight as _phase192_section_0
-from . import unity_contract_and_binding as _phase192_section_1
-from . import evidence_and_run_state as _phase192_section_2
+from . import preflight as _phase192_section_0
+from . import unity_binding as _phase192_section_1
+from . import run_state as _phase192_section_2
 from . import owned_project_cleanup as _phase192_section_3
 from . import command_entrypoint as _phase192_section_4
 

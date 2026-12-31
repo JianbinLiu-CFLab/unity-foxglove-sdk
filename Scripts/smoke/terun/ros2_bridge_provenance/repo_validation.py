@@ -1,5 +1,5 @@
 from __future__ import annotations
-from .discover_protocol_sources_and_phase186b_introduced_sources import *
+from .source_discovery import *
 from .foundation import __decomposed_authority_paths
 
 __ALLOWED_DECOMPOSED_SOURCE_PART_PATHS = frozenset(
@@ -37,7 +37,7 @@ __KNOWN_DECOMPOSED_PROTOCOL_SOURCE_PATHS = __ALLOWED_DECOMPOSED_SOURCE_PART_PATH
         "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolV2Tests/U2R2ProtocolV2Tests.Responses.cs",
     }
 )
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase186_provenance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "ros2_bridge_provenance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 

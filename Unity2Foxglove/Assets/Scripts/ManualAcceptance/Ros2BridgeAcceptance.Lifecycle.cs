@@ -16,7 +16,7 @@ using Unity2Foxglove.Ros2Bridge;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    public sealed partial class Phase186Ros2BridgeAcceptance
+    public sealed partial class Ros2BridgeAcceptance
     {
         private void OnEnable()
         {
@@ -152,10 +152,10 @@ namespace Unity2Foxglove.ManualAcceptance
         }
 
         private bool HasObservedExternalInput()
-            => Phase186ManualInteractionState.IsExpectedExternalInput(
+            => Ros2BridgeManualInteractionState.IsExpectedExternalInput(
                    _generatedEvidence.LastStandardMessage,
                    _tokenHash)
-               || Phase186ManualInteractionState.IsExpectedExternalInput(
+               || Ros2BridgeManualInteractionState.IsExpectedExternalInput(
                    _generatedEvidence.LastCustomMessage,
                    _tokenHash);
 

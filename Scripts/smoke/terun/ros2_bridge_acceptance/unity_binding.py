@@ -1,6 +1,6 @@
 from __future__ import annotations
-from .configuration_and_preflight import *
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase186_bridge_acceptance.py"
+from .preflight import *
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "ros2_bridge_acceptance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 
@@ -242,7 +242,7 @@ namespace Unity2Foxglove.ManualAcceptance
 {{
     using Terun.Samples;
 
-    public sealed partial class Phase186Ros2BridgeAcceptance
+    public sealed partial class Ros2BridgeAcceptance
     {{
         public const string Phase186GeneratedRunId = "{config['runId']}";
         public const string Phase186GeneratedCaseId = "{case_id}";
@@ -303,7 +303,7 @@ namespace Unity2Foxglove.ManualAcceptance
                               global::System.Globalization.CultureInfo.InvariantCulture)
                           + ":" + label,
                 Name = "Phase186Acceptance",
-                File = nameof(Phase186Ros2BridgeAcceptance),
+                File = nameof(Ros2BridgeAcceptance),
                 Line = 186,
             }};
 

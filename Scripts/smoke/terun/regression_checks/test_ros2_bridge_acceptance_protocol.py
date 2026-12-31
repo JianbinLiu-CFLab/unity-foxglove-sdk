@@ -10,7 +10,7 @@ import pathlib
 import tempfile
 import unittest
 
-from Scripts.smoke.terun import phase186_bridge_acceptance_protocol as protocol
+from Scripts.smoke.terun import ros2_bridge_acceptance_protocol as protocol
 
 
 HEAD = "a" * 40

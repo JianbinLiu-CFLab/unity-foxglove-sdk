@@ -23,7 +23,7 @@ using Debug = UnityEngine.Debug;
 
 namespace Unity2Foxglove
 {
-    internal sealed class Phase186RunConfiguration
+    internal sealed class Ros2BridgeRunConfiguration
     {
         private static readonly HashSet<string> ExpectedKeys =
             new HashSet<string>(StringComparer.Ordinal)
@@ -36,7 +36,7 @@ namespace Unity2Foxglove
                 "requiredActors", "unityLog", "externalGate", "exerciseGate", "createdAt",
             };
 
-        private Phase186RunConfiguration()
+        private Ros2BridgeRunConfiguration()
         {
         }
 
@@ -58,7 +58,7 @@ namespace Unity2Foxglove
                 StringComparison.Ordinal)
             || CaseId.StartsWith("manual-", StringComparison.Ordinal);
 
-        internal static Phase186RunConfiguration LoadManualPointer(string path)
+        internal static Ros2BridgeRunConfiguration LoadManualPointer(string path)
         {
             var fullPath = Path.GetFullPath(path ?? string.Empty);
             var currentProject = Normalize(
@@ -153,7 +153,7 @@ namespace Unity2Foxglove
             }
         }
 
-        internal static Phase186RunConfiguration Load(string path)
+        internal static Ros2BridgeRunConfiguration Load(string path)
         {
             var fullPath = Path.GetFullPath(path ?? string.Empty);
             var json = ParseObject(File.ReadAllText(fullPath, Encoding.UTF8));
@@ -176,7 +176,7 @@ namespace Unity2Foxglove
             {
                 throw new InvalidDataException("Phase186 run config createdAt is stale or malformed.");
             }
-            var configuration = new Phase186RunConfiguration
+            var configuration = new Ros2BridgeRunConfiguration
             {
                 RunId = RequireString(json, "runId"),
                 CaseId = RequireString(json, "caseId"),
@@ -225,7 +225,7 @@ namespace Unity2Foxglove
             if (!string.Equals(
                     RequireString(json, "interfaceDigest"),
                     Unity2Foxglove.ManualAcceptance
-                        .Phase186Ros2BridgeAcceptance.InterfaceDigest,
+                        .Ros2BridgeAcceptance.InterfaceDigest,
                     StringComparison.Ordinal)
                 || !string.Equals(
                     RequireString(json, "interfaceType"),

@@ -22,8 +22,8 @@ import time
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from Scripts.smoke.terun import phase186_bridge_acceptance as acceptance
-from Scripts.smoke.terun import phase186_bridge_acceptance_protocol as protocol
+from Scripts.smoke.terun import ros2_bridge_acceptance as acceptance
+from Scripts.smoke.terun import ros2_bridge_acceptance_protocol as protocol
 
 
 SCHEMA_VERSION = 1
@@ -282,7 +282,7 @@ def _acceptance_command(
     command = [
         sys.executable,
         "-m",
-        "Scripts.smoke.terun.phase186_bridge_acceptance",
+        "Scripts.smoke.terun.ros2_bridge_acceptance",
         "--case",
         invocation.case_id,
         "--runtime-row",

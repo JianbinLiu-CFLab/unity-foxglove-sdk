@@ -5,7 +5,7 @@
 """Owned Windows process orchestration for Phase186-H live acceptance."""
 
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase186_bridge_live.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "ros2_bridge_live.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 
@@ -26,16 +26,16 @@ from typing import Any, BinaryIO
 import psutil
 
 from Scripts.smoke.terun import phase184_profile_acceptance as process_support
-from Scripts.smoke.terun import phase186_bridge_acceptance_protocol as protocol
-from Scripts.smoke.terun import phase186_bridge_build as bridge_build
-from Scripts.smoke.terun import phase186_bridge_live_peer as live_peer
+from Scripts.smoke.terun import ros2_bridge_acceptance_protocol as protocol
+from Scripts.smoke.terun import ros2_bridge_build as bridge_build
+from Scripts.smoke.terun import ros2_bridge_live_peer as live_peer
 from Scripts.smoke.ros2 import zenoh_topology
 from Scripts.smoke.ros2 import custom_ros2_peer as phase181_peer
 
 
 WORKER_ROLES = frozenset(live_peer.ROLES)
 UNITY_EXECUTE_METHOD = (
-    "Unity2Foxglove.Phase186BatchModeRos2BridgeProbe.Run"
+    "Unity2Foxglove.BatchModeRos2BridgeProbe.Run"
 )
 MANUAL_POINTER = pathlib.Path(
     "Unity2Foxglove/Library/Phase186Acceptance/current-run.json"

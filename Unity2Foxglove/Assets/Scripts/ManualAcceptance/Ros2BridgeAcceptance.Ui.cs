@@ -16,7 +16,7 @@ using Unity2Foxglove.Ros2Bridge;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    public sealed partial class Phase186Ros2BridgeAcceptance
+    public sealed partial class Ros2BridgeAcceptance
     {
         private bool TryValidateContext(out string reason)
         {
@@ -119,17 +119,17 @@ namespace Unity2Foxglove.ManualAcceptance
             GUI.enabled = true;
         }
 
-        private static string ManualStepText(Phase186ManualStep step)
+        private static string ManualStepText(Ros2BridgeManualStep step)
         {
             switch (step)
             {
-                case Phase186ManualStep.ReadyToPublishLocalB:
+                case Ros2BridgeManualStep.ReadyToPublishLocalB:
                     return "Ready to publish local B.";
-                case Phase186ManualStep.WaitingForAutomatedBAndPeerEvidence:
+                case Ros2BridgeManualStep.WaitingForAutomatedBAndPeerEvidence:
                     return "Waiting for automated B and peer evidence.";
-                case Phase186ManualStep.ReadyToComplete:
+                case Ros2BridgeManualStep.ReadyToComplete:
                     return "Ready to complete.";
-                case Phase186ManualStep.CompletedKeepPlayRunning:
+                case Ros2BridgeManualStep.CompletedKeepPlayRunning:
                     return "Complete accepted; exiting Play Mode.";
                 default:
                     return "Waiting for Provider Publish/Subscribe readiness and external A.";

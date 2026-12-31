@@ -10,7 +10,7 @@ evidence.  No actor can write the Unity completion gate or the terminal PASS.
 """
 
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase186_bridge_live_peer.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "ros2_bridge_live_peer.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 
@@ -34,9 +34,9 @@ if str(SCRIPT_DIRECTORY) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIRECTORY))
 
 try:
-    from Scripts.smoke.terun import phase186_bridge_acceptance_protocol as protocol
+    from Scripts.smoke.terun import ros2_bridge_acceptance_protocol as protocol
 except ImportError:  # Direct execution through a ROS-owned Python runtime.
-    import phase186_bridge_acceptance_protocol as protocol
+    import ros2_bridge_acceptance_protocol as protocol
 
 
 ROLES = (
@@ -379,7 +379,7 @@ def _standard_message(standard_type, node, config: Mapping[str, Any], sequence: 
         + f":{sequence}:external-a"
     )
     value.name = "Phase186ExternalPeer"
-    value.file = "phase186_bridge_live_peer.py"
+    value.file = "ros2_bridge_live_peer.py"
     value.line = 186
     return value
 

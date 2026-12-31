@@ -4,7 +4,7 @@
 
 """Regression checks for the Phase186 provenance and pre-move inventory gate."""
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_phase186_provenance.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "test_ros2_bridge_provenance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 import importlib.util
@@ -18,7 +18,7 @@ import unittest
 from Scripts.validation.source_decomposition.source_layout import load_fresh_module as __load_fresh_module
 from unittest import mock
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-MODULE_PATH = ROOT / "Scripts/smoke/terun/phase186_provenance.py"
+MODULE_PATH = ROOT / "Scripts/smoke/terun/ros2_bridge_provenance.py"
 LEDGER_PATH = (
     ROOT
     / "Tools"
@@ -57,7 +57,7 @@ V1_TOP_LEVEL_KEYS = [
 def load_module():
     """Load the provenance gate from its repository path."""
 
-    return __load_fresh_module("phase186_provenance", MODULE_PATH)
+    return __load_fresh_module("ros2_bridge_provenance", MODULE_PATH)
 def sha256_text(value: str) -> str:
     """Return the exact UTF-8 SHA-256 used by synthetic ledger records."""
 

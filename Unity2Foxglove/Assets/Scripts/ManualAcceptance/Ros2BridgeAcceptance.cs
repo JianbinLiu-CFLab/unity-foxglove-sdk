@@ -24,8 +24,8 @@ namespace Unity2Foxglove.ManualAcceptance
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(10000)]
     [AddComponentMenu("Foxglove/Manual Acceptance/Phase186 ROS2 Bridge")]
-    /// <remarks>Phase192 source sections: LifecycleAndProgress.cs, EvidenceAndGates.cs, ValidationAndUi.cs</remarks>
-    public sealed partial class Phase186Ros2BridgeAcceptance : MonoBehaviour
+    /// <remarks>Phase192 source sections: Ros2BridgeAcceptance.Lifecycle.cs, Ros2BridgeAcceptance.Evidence.cs, Ros2BridgeAcceptance.Ui.cs</remarks>
+    public sealed partial class Ros2BridgeAcceptance : MonoBehaviour
     {
         public const string InterfaceDigest =
             "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16";
@@ -126,11 +126,11 @@ namespace Unity2Foxglove.ManualAcceptance
         private bool _fanoutFailureInjected;
         private long _fanoutSentFramesBeforeFailure;
         private string _progressFingerprint = string.Empty;
-        private readonly Phase186ManualInteractionState _manualInteraction =
-            new Phase186ManualInteractionState();
-        private readonly Phase186FanoutFailureObservation
+        private readonly Ros2BridgeManualInteractionState _manualInteraction =
+            new Ros2BridgeManualInteractionState();
+        private readonly Ros2BridgeFanoutFailureObservation
             _fanoutFailureObservation =
-                new Phase186FanoutFailureObservation();
+                new Ros2BridgeFanoutFailureObservation();
 
         public string RunId => _runId;
         public string CaseId => _caseId;

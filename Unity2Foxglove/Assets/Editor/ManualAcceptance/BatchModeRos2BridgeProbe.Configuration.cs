@@ -22,15 +22,15 @@ using Debug = UnityEngine.Debug;
 
 namespace Unity2Foxglove
 {
-    public static partial class Phase186BatchModeRos2BridgeProbe
+    public static partial class BatchModeRos2BridgeProbe
     {
-        private static Phase186RunConfiguration LoadFromCommandLine()
+        private static Ros2BridgeRunConfiguration LoadFromCommandLine()
         {
             var path = ReadArgumentValue(RunConfigArgument);
             if (string.IsNullOrWhiteSpace(path))
                 throw new InvalidDataException(
                     "Phase186 Batch probe requires -phase186RunConfig.");
-            return Phase186RunConfiguration.Load(path);
+            return Ros2BridgeRunConfiguration.Load(path);
         }
 
         private static bool HasArgument(string name)

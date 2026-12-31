@@ -15,7 +15,7 @@ this exact mechanism before Phase186 may claim portable loop suppression.
 """
 
 from __future__ import annotations
-_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase186_bridge_capability_probe.py"
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "ros2_bridge_capability_probe.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 
@@ -38,8 +38,8 @@ SCRIPT_DIRECTORY = pathlib.Path(__file__).resolve().parent
 if str(SCRIPT_DIRECTORY) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIRECTORY))
 
-import phase186_bridge_build as build
-import phase186_bridge_acceptance_protocol as acceptance_protocol
+import ros2_bridge_build as build
+import ros2_bridge_acceptance_protocol as acceptance_protocol
 
 
 SELECTED_MECHANISM = "publisher_gid_take_serialized"

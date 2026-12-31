@@ -22,7 +22,7 @@ using Debug = UnityEngine.Debug;
 
 namespace Unity2Foxglove
 {
-    public static partial class Phase186BatchModeRos2BridgeProbe
+    public static partial class BatchModeRos2BridgeProbe
     {
         private static void AttachHandlers()
         {
@@ -63,9 +63,9 @@ namespace Unity2Foxglove
             {
                 _configuration ??= LoadFromCommandLine();
                 EditorSceneManager.OpenScene(
-                    Phase186Ros2BridgeAcceptanceBuilder.AcceptanceSceneAssetPath,
+                    Ros2BridgeAcceptanceBuilder.AcceptanceSceneAssetPath,
                     OpenSceneMode.Single);
-                Phase186Ros2BridgeAcceptanceBuilder.ConfigureOpenSceneForRun(
+                Ros2BridgeAcceptanceBuilder.ConfigureOpenSceneForRun(
                     _configuration);
                 Debug.Log(
                     "PHASE186_ACCEPTANCE_SCENE_READY run=" + _configuration.RunId

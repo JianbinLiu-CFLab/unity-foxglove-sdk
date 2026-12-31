@@ -6,17 +6,17 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "phase186_bridge_live.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "ros2_bridge_live.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:
     _phase192_sys.path.insert(0, str(_PHASE192_PARENT))
 
-from . import runtime_models_and_setup as _phase192_section_0
-from . import readiness_and_markers as _phase192_section_1
-from . import sidecar_and_evidence as _phase192_section_2
+from . import runtime_setup as _phase192_section_0
+from . import readiness as _phase192_section_1
+from . import evidence_gates as _phase192_section_2
 from . import live_execution as _phase192_section_3
-from . import observation_and_cleanup as _phase192_section_4
+from . import observations as _phase192_section_4
 
 _PHASE192_SECTION_MODULES = (
     _phase192_section_0,

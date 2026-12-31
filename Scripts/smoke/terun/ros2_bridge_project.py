@@ -18,9 +18,9 @@ import time
 from collections.abc import Mapping
 
 try:
-    from Scripts.smoke.terun import phase186_bridge_acceptance_protocol as protocol
+    from Scripts.smoke.terun import ros2_bridge_acceptance_protocol as protocol
 except ImportError:  # Imported by the direct acceptance entry point.
-    import phase186_bridge_acceptance_protocol as protocol
+    import ros2_bridge_acceptance_protocol as protocol
 
 
 OWNERSHIP_MARKER = ".phase186-owned-project.json"
@@ -29,34 +29,31 @@ MAX_WINDOWS_UNITY_LMDB_PATH = 240
 _UNITY_LMDB_RELATIVE_PATH = pathlib.Path("Library") / "Search" / ("x" * 80)
 
 _ASSET_PATHS = (
-    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase186ManualInteractionState.cs",
-    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase186ManualInteractionState.cs.meta",
-    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase186Ros2BridgeAcceptance.cs",
-    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase186Ros2BridgeAcceptance.cs.meta",
+    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeManualInteractionState.cs",
+    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeManualInteractionState.cs.meta",
+    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeAcceptance.cs",
+    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeAcceptance.cs.meta",
     "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Decomposed.meta",
-    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Decomposed/Phase186Ros2BridgeAcceptance.meta",
-    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Decomposed/Phase186Ros2BridgeAcceptance/LifecycleAndProgress.cs",
-    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Decomposed/Phase186Ros2BridgeAcceptance/LifecycleAndProgress.cs.meta",
-    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Decomposed/Phase186Ros2BridgeAcceptance/EvidenceAndGates.cs",
-    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Decomposed/Phase186Ros2BridgeAcceptance/EvidenceAndGates.cs.meta",
-    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Decomposed/Phase186Ros2BridgeAcceptance/ValidationAndUi.cs",
-    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Decomposed/Phase186Ros2BridgeAcceptance/ValidationAndUi.cs.meta",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase186BatchModeRos2BridgeProbe.cs",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase186BatchModeRos2BridgeProbe.cs.meta",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Decomposed.meta",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Decomposed/Phase186BatchModeRos2BridgeProbe.meta",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Decomposed/Phase186BatchModeRos2BridgeProbe/Phase186BatchModeRos2BridgeProbe.BatchExecution.cs",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Decomposed/Phase186BatchModeRos2BridgeProbe/Phase186BatchModeRos2BridgeProbe.BatchExecution.cs.meta",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Decomposed/Phase186BatchModeRos2BridgeProbe/Phase186BatchModeRos2BridgeProbe.Configuration.cs",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Decomposed/Phase186BatchModeRos2BridgeProbe/Phase186BatchModeRos2BridgeProbe.Configuration.cs.meta",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Decomposed/Phase186BatchModeRos2BridgeProbe/Phase186BatchModeRos2BridgeProbe.ManualPreparation.cs",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Decomposed/Phase186BatchModeRos2BridgeProbe/Phase186BatchModeRos2BridgeProbe.ManualPreparation.cs.meta",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Decomposed/Phase186BatchModeRos2BridgeProbe/Phase186RunConfiguration.cs",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Decomposed/Phase186BatchModeRos2BridgeProbe/Phase186RunConfiguration.cs.meta",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase186Ros2BridgeAcceptanceBuilder.cs",
-    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase186Ros2BridgeAcceptanceBuilder.cs.meta",
-    "Unity2Foxglove/Assets/Scenes/ManualAcceptance/Phase186Ros2BridgeAcceptance.unity",
-    "Unity2Foxglove/Assets/Scenes/ManualAcceptance/Phase186Ros2BridgeAcceptance.unity.meta",
+    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeAcceptance.Lifecycle.cs",
+    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeAcceptance.Lifecycle.cs.meta",
+    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeAcceptance.Evidence.cs",
+    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeAcceptance.Evidence.cs.meta",
+    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeAcceptance.Ui.cs",
+    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Ros2BridgeAcceptance.Ui.cs.meta",
+    "Unity2Foxglove/Assets/Editor/ManualAcceptance/BatchModeRos2BridgeProbe.cs",
+    "Unity2Foxglove/Assets/Editor/ManualAcceptance/BatchModeRos2BridgeProbe.cs.meta",
+    "Unity2Foxglove/Assets/Editor/ManualAcceptance/BatchModeRos2BridgeProbe.BatchExecution.cs",
+    "Unity2Foxglove/Assets/Editor/ManualAcceptance/BatchModeRos2BridgeProbe.BatchExecution.cs.meta",
+    "Unity2Foxglove/Assets/Editor/ManualAcceptance/BatchModeRos2BridgeProbe.Configuration.cs",
+    "Unity2Foxglove/Assets/Editor/ManualAcceptance/BatchModeRos2BridgeProbe.Configuration.cs.meta",
+    "Unity2Foxglove/Assets/Editor/ManualAcceptance/BatchModeRos2BridgeProbe.ManualPreparation.cs",
+    "Unity2Foxglove/Assets/Editor/ManualAcceptance/BatchModeRos2BridgeProbe.ManualPreparation.cs.meta",
+    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Ros2BridgeRunConfiguration.cs",
+    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Ros2BridgeRunConfiguration.cs.meta",
+    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Ros2BridgeAcceptanceBuilder.cs",
+    "Unity2Foxglove/Assets/Editor/ManualAcceptance/Ros2BridgeAcceptanceBuilder.cs.meta",
+    "Unity2Foxglove/Assets/Scenes/ManualAcceptance/Ros2BridgeAcceptance.unity",
+    "Unity2Foxglove/Assets/Scenes/ManualAcceptance/Ros2BridgeAcceptance.unity.meta",
 )
 
 _PHASE181_DTO_SOURCE = """// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
