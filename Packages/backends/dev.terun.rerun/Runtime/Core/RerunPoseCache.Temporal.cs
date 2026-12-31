@@ -4,6 +4,8 @@
 // Module: Runtime/Core
 // Purpose: Tracks sequence-ordered temporal poses, pending rollbacks, and clear tombstones for RerunPoseCache.
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 
@@ -31,7 +33,7 @@ namespace Unity.RerunSDK.Core
 
         private sealed class PoseEntry
         {
-            internal PoseEntry(RerunPose3D pose, PoseSequence sequence, bool isPending, PoseEntry previous)
+            internal PoseEntry(RerunPose3D pose, PoseSequence sequence, bool isPending, PoseEntry? previous)
             {
                 Pose = pose;
                 Sequence = sequence;
@@ -42,7 +44,7 @@ namespace Unity.RerunSDK.Core
             internal RerunPose3D Pose { get; }
             internal PoseSequence Sequence { get; }
             internal bool IsPending { get; set; }
-            internal PoseEntry Previous { get; set; }
+            internal PoseEntry? Previous { get; set; }
         }
 
         /// <summary>
@@ -137,7 +139,7 @@ namespace Unity.RerunSDK.Core
             internal void CompletePending(string path, PoseSequence seq, bool accepted)
             {
                 if (!_entries.TryGetValue(path, out var head)) return;
-                PoseEntry prev = null;
+                PoseEntry? prev = null;
                 for (var cur = head; cur != null; prev = cur, cur = cur.Previous)
                 {
                     if (!cur.IsPending || cur.Sequence.CompareTo(seq) != 0) continue;
@@ -163,7 +165,7 @@ namespace Unity.RerunSDK.Core
             {
                 _clears.Add(cleared, recursive, order);
 
-                List<string> toRemove = null;
+                List<string>? toRemove = null;
                 foreach (var kv in _entries)
                 {
                     var path = kv.Key;
@@ -211,7 +213,7 @@ namespace Unity.RerunSDK.Core
             {
                 _clears.Add(cleared, recursive, order);
 
-                List<string> toRemove = null;
+                List<string>? toRemove = null;
                 foreach (var kv in _latest)
                 {
                     var path = kv.Key;

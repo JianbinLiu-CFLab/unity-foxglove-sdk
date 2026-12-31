@@ -121,7 +121,7 @@ namespace Unity.RerunSDK.Core
 
         private void WriteChunk(EncodedRerunMessage chunk)
         {
-            _backend.Write(chunk);
+            (_backend ?? throw new InvalidOperationException("Rerun output backend is not initialized.")).Write(chunk);
             lock (_queueGate)
             {
                 Interlocked.Add(ref _written, _rowsInWrite);

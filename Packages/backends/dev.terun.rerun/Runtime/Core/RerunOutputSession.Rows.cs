@@ -4,6 +4,8 @@
 // Module: Runtime/Core
 // Purpose: Checks rows and hands them to the output queue.
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using Unity.RerunSDK.Encoding;
@@ -74,7 +76,7 @@ namespace Unity.RerunSDK.Core
             string entityPath,
             float tx, float ty, float tz,
             float qx, float qy, float qz, float qw,
-            RerunTimelineSnapshot snapshot, string parentFrame)
+            RerunTimelineSnapshot snapshot, string? parentFrame)
             => WritePose(entityPath, tx, ty, tz, qx, qy, qz, qw, snapshot, parentFrame) != RerunOutputs.None;
 
         /// <summary>Writes a pose and returns the outputs that took it.</summary>
@@ -82,8 +84,8 @@ namespace Unity.RerunSDK.Core
             string entityPath,
             float tx, float ty, float tz,
             float qx, float qy, float qz, float qw,
-            RerunTimelineSnapshot snapshot, string parentFrame = null,
-            RerunOutputs to = RerunOutputs.All, ReservedRows room = null)
+            RerunTimelineSnapshot snapshot, string? parentFrame = null,
+            RerunOutputs to = RerunOutputs.All, ReservedRows? room = null)
             => WritePose(entityPath, tx, ty, tz, qx, qy, qz, qw, snapshot, out _, parentFrame, to, room);
 
         /// <summary>Writes a pose and returns the outputs that took it along with its queue commit order.</summary>
@@ -93,8 +95,8 @@ namespace Unity.RerunSDK.Core
             float qx, float qy, float qz, float qw,
             RerunTimelineSnapshot snapshot,
             out long commitOrder,
-            string parentFrame = null,
-            RerunOutputs to = RerunOutputs.All, ReservedRows room = null)
+            string? parentFrame = null,
+            RerunOutputs to = RerunOutputs.All, ReservedRows? room = null)
         {
             commitOrder = 0;
             if (string.IsNullOrWhiteSpace(entityPath) || snapshot == null)

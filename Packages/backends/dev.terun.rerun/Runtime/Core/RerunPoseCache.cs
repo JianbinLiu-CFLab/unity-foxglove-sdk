@@ -4,6 +4,8 @@
 // Module: Runtime/Core
 // Purpose: Tracks recorded poses and pinholes per output session, timeline, and capture order.
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 
@@ -122,7 +124,7 @@ namespace Unity.RerunSDK.Core
         }
 
         /// <summary>Returns the outputs that have a pose on <paramref name="canonicalPath"/> consistent across active timelines.</summary>
-        internal RerunOutputs OutputsWithConsistentPose(string canonicalPath, IReadOnlyList<string> activeUserTimelines)
+        internal RerunOutputs OutputsWithConsistentPose(string canonicalPath, IReadOnlyList<string>? activeUserTimelines)
         {
             lock (_gate)
             {
@@ -133,7 +135,7 @@ namespace Unity.RerunSDK.Core
 
         /// <summary>Returns whether the latest pinhole on <paramref name="canonicalPath"/> is on all active timelines.</summary>
         internal bool HasConsistentPinhole(
-            string canonicalPath, RerunOutputs outputs, IReadOnlyList<string> activeUserTimelines)
+            string canonicalPath, RerunOutputs outputs, IReadOnlyList<string>? activeUserTimelines)
         {
             lock (_gate)
             {
@@ -152,8 +154,8 @@ namespace Unity.RerunSDK.Core
         internal (RerunOutputs To, RerunPose3D Place)[] ResolvePlaces(
             string canonicalPath,
             RerunOutputs runningOutputs,
-            IReadOnlyList<string> activeUserTimelines,
-            out List<string> newConflictingTimelines)
+            IReadOnlyList<string>? activeUserTimelines,
+            out List<string>? newConflictingTimelines)
         {
             newConflictingTimelines = null;
             RerunPose3D inFile, inViewer;
@@ -185,17 +187,17 @@ namespace Unity.RerunSDK.Core
         }
 
         /// <summary>Returns the cached combined pose on a specific timeline (or built-in timelines when null) for diagnostics and tests.</summary>
-        internal RerunPose3D PlaceOn(RerunOutputs output, string entityPath, string timelineName = null)
+        internal RerunPose3D PlaceOn(RerunOutputs output, string entityPath, string? timelineName = null)
         {
             var path = RerunEntityPath.Canonical(entityPath);
             lock (_gate)
                 return (output == RerunOutputs.Live ? _live : _file).PlaceOf(path, timelineName);
         }
 
-        private static List<string> ExtractUserTimelines(RerunTimelineSnapshot timelines)
+        private static List<string>? ExtractUserTimelines(RerunTimelineSnapshot? timelines)
         {
             if (timelines == null) return null;
-            List<string> result = null;
+            List<string>? result = null;
             foreach (var entry in timelines.All())
             {
                 if (RerunTimelineClock.IsBuiltInTimeline(entry.Name)) continue;
@@ -226,7 +228,7 @@ namespace Unity.RerunSDK.Core
             internal void AddPose(
                 string path,
                 RerunPose3D pose,
-                List<string> userTimelines,
+                List<string>? userTimelines,
                 bool isStatic,
                 PoseSequence seq,
                 bool isPending)
@@ -244,7 +246,7 @@ namespace Unity.RerunSDK.Core
                     GetOrCreatePoseMap(userTimelines[i]).Add(path, pose, seq, isPending);
             }
 
-            internal void CompletePendingPose(string path, List<string> userTimelines, PoseSequence seq, bool accepted)
+            internal void CompletePendingPose(string path, List<string>? userTimelines, PoseSequence seq, bool accepted)
             {
                 _builtInPoses.CompletePending(path, seq, accepted);
                 if (userTimelines == null) return;
@@ -255,7 +257,7 @@ namespace Unity.RerunSDK.Core
                 }
             }
 
-            internal void Clear(string cleared, bool recursive, List<string> userTimelines, long order)
+            internal void Clear(string cleared, bool recursive, List<string>? userTimelines, long order)
             {
                 _builtInPoses.Remove(cleared, recursive, order);
                 _builtInPinholes.Remove(cleared, recursive, order);
@@ -267,7 +269,7 @@ namespace Unity.RerunSDK.Core
                 }
             }
 
-            internal void AddPinhole(string path, List<string> userTimelines, bool isStatic, long order)
+            internal void AddPinhole(string path, List<string>? userTimelines, bool isStatic, long order)
             {
                 if (isStatic)
                 {
@@ -281,7 +283,7 @@ namespace Unity.RerunSDK.Core
                     GetOrCreatePinholeMap(userTimelines[i]).Mark(path, order);
             }
 
-            internal bool HasConsistentPose(string path, IReadOnlyList<string> activeUserTimelines)
+            internal bool HasConsistentPose(string path, IReadOnlyList<string>? activeUserTimelines)
             {
                 if (_staticPoses.ContainsKey(path)) return true;
                 if (!_builtInPoses.TryGetPose(path, out var builtIn)) return false;
@@ -296,7 +298,7 @@ namespace Unity.RerunSDK.Core
                 return true;
             }
 
-            internal bool HasConsistentPinhole(string path, IReadOnlyList<string> activeUserTimelines)
+            internal bool HasConsistentPinhole(string path, IReadOnlyList<string>? activeUserTimelines)
             {
                 if (_staticPinholes.Contains(path)) return true;
                 if (!_builtInPinholes.TryGetLatest(path, out var latest)) return false;
@@ -311,9 +313,9 @@ namespace Unity.RerunSDK.Core
                 return true;
             }
 
-            internal RerunPose3D PlaceOf(string path, string timelineName)
+            internal RerunPose3D PlaceOf(string path, string? timelineName)
             {
-                TemporalPoseMap temporal = null;
+                TemporalPoseMap? temporal = null;
                 if (timelineName == null)
                     temporal = _builtInPoses;
                 else

@@ -4,6 +4,8 @@
 // Module: Runtime/Core
 // Purpose: Keeps the timelines that are attached to every logged row.
 
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 
@@ -107,7 +109,7 @@ namespace Unity.RerunSDK.Core
             lock (_gate)
             {
                 if (_user.Count == 0) return Array.Empty<string>();
-                List<string> active = null;
+                List<string>? active = null;
                 foreach (var name in _user.Keys)
                 {
                     if (IsBuiltInTimeline(name)) continue;
