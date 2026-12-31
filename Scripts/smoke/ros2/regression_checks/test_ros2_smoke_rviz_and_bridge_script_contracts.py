@@ -203,7 +203,7 @@ class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
 
         builder_text = (
             REPO_ROOT
-            / "Scripts/ros2forunity/windows/lyrical/Decomposed/build_r2fu_runtime_package/02_package_files.py"
+            / "Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package/package_files.py"
         ).read_text(encoding="utf-8")
         self.assertIn("byte-identical", builder_text)
 

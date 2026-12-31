@@ -48,7 +48,7 @@ class RuntimePackageExtractionTests(
             BUILDER_PATH.with_name("section_manifest.py").resolve(),
             Path(self.builder._PHASE192_SECTION_MANIFEST_MODULE.__file__).resolve(),
         )
-        section_dir = BUILDER_PATH.with_name("Decomposed") / BUILDER_PATH.stem
+        section_dir = BUILDER_PATH.with_suffix("")
         self.assertEqual(
             self.builder._shared_load_section_names(section_dir),
             self.builder.load_section_names(section_dir),

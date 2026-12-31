@@ -244,7 +244,7 @@ def main() -> int:
         results["performance-regression-python"] = run(
             [sys.executable, "-m", "unittest",
              "Scripts.performance.regression_checks.test_performance_tooling",
-             "Scripts.performance.regression_checks.test_phase188_replay"],
+             "Scripts.performance.regression_checks.test_replay_benchmark"],
             "Performance harness regression tests",
         )
 
@@ -492,7 +492,7 @@ def main() -> int:
         results["mcap-conformance-differential"] = run(
             [
                 sys.executable,
-                "Scripts/mcap/conformance/run_phase121_conformance.py",
+                "Scripts/mcap/conformance/run_mcap_conformance.py",
                 "--release-blocking",
                 "--report-path",
                 str(MCAP_REPORT_PATH),

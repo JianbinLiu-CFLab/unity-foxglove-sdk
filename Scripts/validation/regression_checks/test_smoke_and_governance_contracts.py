@@ -165,7 +165,7 @@ class SmokeAndGovernanceContractsTests(unittest.TestCase):
 
     def test_phase115h_r2fu_jazzy_scripts_preserve_local_patch_governance_and_boundaries(self) -> None:
         """115H-C4, 115H-C5, 115H-F4: R2FU runtime generator/validator and Phase138B orchestrator contracts."""
-        phase138b_path = _REPO_ROOT / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "phase138b_r2fu_jazzy_windows_build.py"
+        phase138b_path = _REPO_ROOT / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "build_r2fu_jazzy_windows.py"
 
         builder_mod = importlib.import_module("Scripts.ros2forunity.windows.jazzy.build_r2fu_runtime_package")
         self.assertTrue(callable(getattr(builder_mod, "collect_local_patch_overlays", None)))

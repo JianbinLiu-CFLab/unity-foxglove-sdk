@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
-from Scripts.test_support.phase181_scratch import temporary_directory
+from Scripts.test_support.repo_temp_dir import temporary_directory
 
 from Scripts.ros2forunity.interfaces.interface_digest import (
     DigestInput,

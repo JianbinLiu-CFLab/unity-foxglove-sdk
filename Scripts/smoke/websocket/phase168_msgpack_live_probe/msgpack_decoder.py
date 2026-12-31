@@ -38,7 +38,7 @@ def decode_msgpack_value(
     depth: int,
     budget: _MsgPackDecodeBudget,
 ) -> tuple[int, object]:
-    """Decode the subset of MessagePack emitted by Phase168MsgPackSmoke."""
+    """Decode the subset of MessagePack emitted by SchemalessMsgPackSmoke."""
     index = require_available(data, index, 1)
     marker = data[index]
     index += 1

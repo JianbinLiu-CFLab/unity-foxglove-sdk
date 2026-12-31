@@ -103,7 +103,7 @@ assert any(isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div) and ast.unpars
 assert any(isinstance(n, ast.arg) and n.arg == 'build_output_dir' and n.annotation is not None
            and ast.unparse(n.annotation) == 'Path' for n in ast.walk(sg_cli))
 
-conf = ast.parse((repo / 'Scripts/mcap/conformance/run_phase121_conformance/configuration.py').read_text(encoding='utf-8'))
+conf = ast.parse((repo / 'Scripts/mcap/conformance/run_mcap_conformance/configuration.py').read_text(encoding='utf-8'))
 commit_vals = [
     n.value.value for n in conf.body
     if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name)

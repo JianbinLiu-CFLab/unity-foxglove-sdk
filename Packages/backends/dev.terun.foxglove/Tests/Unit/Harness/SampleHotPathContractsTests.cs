@@ -66,7 +66,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var rel in new[]
             {
                 "Unity2Foxglove/Assets/Scripts/PointCloud/PointCloudSmokeSource.cs",
-                "Unity2Foxglove/Assets/Scripts/PointCloud/Phase88PointCloudFanoutSource.cs",
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/DracoPointCloudFanoutSource.cs",
             })
             {
                 var tree = ParseTree(rel);

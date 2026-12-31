@@ -29,20 +29,23 @@ namespace Unity.FoxgloveSDK.Tests
             => ReadSplitPythonSourcePath(RepositorySourceReaders.RepoPath(relativePath));
         internal static string ReadSplitPythonSourcePath(string facadePath)
         {
-            var packagePath = Path.Combine(
-                Path.GetDirectoryName(facadePath)
-                    ?? throw new DirectoryNotFoundException(facadePath),
-                Path.GetFileNameWithoutExtension(facadePath));
+            var directory = Path.GetDirectoryName(facadePath)
+                ?? throw new DirectoryNotFoundException(facadePath);
+            var stem = Path.GetFileNameWithoutExtension(facadePath);
+            var packagePath = Path.Combine(directory, stem);
+            var useManifest = Directory.Exists(packagePath)
+                && File.Exists(Path.Combine(packagePath, "sections.manifest"))
+                && !File.Exists(Path.Combine(packagePath, "__init__.py"));
             if (!Directory.Exists(packagePath))
             {
-                packagePath = Path.Combine(
-                    Path.GetDirectoryName(facadePath)
-                        ?? throw new DirectoryNotFoundException(facadePath),
-                    "Decomposed",
-                    Path.GetFileNameWithoutExtension(facadePath));
+                packagePath = Path.Combine(directory, "Decomposed", stem);
                 if (!Directory.Exists(packagePath))
                     return File.ReadAllText(facadePath);
+                useManifest = true;
+            }
 
+            if (useManifest)
+            {
                 var manifestPath = Path.Combine(packagePath, "sections.manifest");
                 if (!File.Exists(manifestPath))
                     throw new InvalidDataException("Missing Python source section manifest: " + manifestPath);

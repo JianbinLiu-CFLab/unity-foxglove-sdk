@@ -154,7 +154,7 @@ assert '""supportedRmwImplementations"": [""rmw_fastrtps_cpp""]' in h_src
 l_src, _ = parse('Scripts/ros2forunity/windows/lyrical/inspect_r2fu_runtime_artifact.py')
 assert '/ ""r2fu-runtime-artifacts""' in l_src
 
-_, b_tree = parse('Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/02_package_files.py')
+_, b_tree = parse('Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/package_files.py')
 metas_fn = find_fn(b_tree, 'write_generated_metas')
 assigns = {ast.unparse(n.targets[0]): ast.unparse(n.value) for n in ast.walk(metas_fn) if isinstance(n, ast.Assign) and len(n.targets) == 1}
 assert assigns.get('keyed_paths') == ""sorted(((path.as_posix(), path) for path in package.rglob('*')))""

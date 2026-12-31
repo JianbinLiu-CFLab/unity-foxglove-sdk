@@ -151,7 +151,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Components
                 "Packages/backends/dev.terun.foxglove/Tests/FoxgloveSdk.TestSurface.props",
                 "$(MSBuildThisFileDirectory)../Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs");
 
-            var smoke = ParseCSharp("Unity2Foxglove/Assets/Scripts/Smoke/Phase168MsgPackSmoke.cs");
+            var smoke = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/SchemalessMsgPackSmoke.cs");
             Assert.Contains(smoke.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                     && f.Declaration.Type.ToString() == "bool"

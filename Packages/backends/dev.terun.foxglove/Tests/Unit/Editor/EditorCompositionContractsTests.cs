@@ -213,7 +213,7 @@ for fn in ('capacity_hint_for_schema', 'writer_for_field', 'generate_serializers
 _, st_c, _, _ = defs_in([repo / 'Scripts/schema/regression_checks/test_schema_tooling/schema_tests.py'])
 assert 'SchemaToolingTests' in st_c
 
-_, _, conf_n, _ = defs_in([repo / 'Scripts/mcap/conformance/run_phase121_conformance.py'] + sorted((repo / 'Scripts/mcap/conformance/run_phase121_conformance').glob('*.py')) if (repo / 'Scripts/mcap/conformance/run_phase121_conformance').exists() else [repo / 'Scripts/mcap/conformance/run_phase121_conformance.py'])
+_, _, conf_n, _ = defs_in([repo / 'Scripts/mcap/conformance/run_mcap_conformance.py'] + sorted((repo / 'Scripts/mcap/conformance/run_mcap_conformance').glob('*.py')) if (repo / 'Scripts/mcap/conformance/run_mcap_conformance').exists() else [repo / 'Scripts/mcap/conformance/run_mcap_conformance.py'])
 assert 'OFFICIAL_REPOSITORY_URL' in conf_n
 
 for stem in ('phase128_rviz2_acceptance', 'phase129_pointcloud2_acceptance', 'phase130_markerarray_acceptance'):

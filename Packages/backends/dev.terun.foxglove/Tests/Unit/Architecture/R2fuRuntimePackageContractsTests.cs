@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
     {
         private const string ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_r2fu_runtime_script_contracts.py";
         private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_r2fu_runtime_script_contracts";
-        private const string ScriptTestSha256 = "e16ce289137a6d314bdaa1c521e95dbbacacc964819637e4b8897b8915edcecc";
+        private const string ScriptTestSha256 = "519e916b0eda89c3e3f4987413e030c57b50d1d7b7c9c8607fb7f034daa4cae5";
 
         private const string JazzyExpectedSha = "25040a5326aa756d31093771ffb3e461e17a4dc0e117a14567ac488bbfb8275d";
         private const string AdapterPackage = "Packages/ros2/dev.terun.ros2.native";
@@ -264,12 +264,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             RequireLiteralPresent(bridgeStrings, "RMW_IMPLEMENTATION");
             RequireLiteralPresent(bridgeStrings, "zenohBackpressureSkip");
 
-            var sceneLines = File.ReadAllLines(RepoPath("Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity"));
+            var sceneLines = File.ReadAllLines(RepoPath("Unity2Foxglove/Assets/Scenes/ManualAcceptance/VirtualLidarMcapSmoke.unity"));
             Assert.True(sceneLines.Any(l => l.IndexOf("_publishPackedPointCloudTfAnchor: 1", StringComparison.Ordinal) >= 0));
             Assert.True(sceneLines.Any(l => l.IndexOf("_packedPointCloudTfParentFrame: map", StringComparison.Ordinal) >= 0));
             Assert.True(sceneLines.Any(l => l.IndexOf("_frameId: os_lidar", StringComparison.Ordinal) >= 0));
 
-            var localPlaySetup = ParseTree("Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs", R2fuEditorSymbols);
+            var localPlaySetup = ParseTree("Unity2Foxglove/Assets/Editor/ManualAcceptance/LocalZenohPlaySetup.cs", R2fuEditorSymbols);
             Assert.Contains(localPlaySetup.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "SetField"
                     && inv.ArgumentList.Arguments.Count >= 3

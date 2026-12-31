@@ -13,7 +13,7 @@ import sys
 import unittest
 from dataclasses import dataclass
 
-from Scripts.test_support.phase181_scratch import temporary_directory
+from Scripts.test_support.repo_temp_dir import temporary_directory
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
@@ -66,7 +66,7 @@ class Phase181CustomRos2PeerProtocolTests(unittest.TestCase):
     def test_phase181_test_scratch_stays_inside_the_repository_build_root(self):
         """Verify Phase181 test fixtures do not use the host temporary directory."""
         with temporary_directory("peer-protocol-") as temporary:
-            self.assertTrue(pathlib.Path(temporary).is_relative_to(ROOT / "build" / "Tests" / "Phase181"))
+            self.assertTrue(pathlib.Path(temporary).is_relative_to(ROOT / "build" / "Tests" / "python_scratch"))
 
     def test_summary_redacts_token_environment_and_error_text_atomically(self):
         """Verify Phase181 behavior: summary redacts token environment and error text atomically."""

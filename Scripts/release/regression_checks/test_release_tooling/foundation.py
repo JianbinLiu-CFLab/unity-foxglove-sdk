@@ -35,7 +35,7 @@ from Scripts.validation.source_decomposition.source_layout import read_split_sou
 ROOT = Path(__file__).resolve().parents[4]
 BUMP_VERSION_PATH = ROOT / "Scripts" / "release" / "bump_version.py"
 RUN_CI_PATH = ROOT / "Scripts" / "release" / "run_ci.py"
-MCAP_CONFORMANCE_PATH = ROOT / "Scripts" / "mcap" / "conformance" / "run_phase121_conformance.py"
+MCAP_CONFORMANCE_PATH = ROOT / "Scripts" / "mcap" / "conformance" / "run_mcap_conformance.py"
 UNITY_IL2CPP_PATH = ROOT / "Scripts" / "unity_build" / "unity_il2cpp.py"
 UNITY_BATCH_COMPILE_PATH = ROOT / "Scripts" / "release" / "run_unity_batch_compile.py"
 LOCAL_ENTRYPOINT_VALIDATOR_PATH = ROOT / "Scripts" / "package" / "validate_local_entrypoints.py"
@@ -64,8 +64,19 @@ def read_runtime_validation_source(path: Path) -> str:
 
 
 def read_python_validation_source(path: Path) -> str:
-    """Read a Python validation facade together with its exported package section."""
-    if path.with_suffix("").is_dir():
+    """Read a Python validation facade together with its exported package or manifest sections."""
+    section_dir = path.with_suffix("")
+    manifest_path = section_dir / "sections.manifest"
+    if manifest_path.is_file() and not (section_dir / "__init__.py").is_file():
+        names = [
+            line.strip()
+            for line in manifest_path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+        parts = [path.read_text(encoding="utf-8")]
+        parts.extend((section_dir / name).read_text(encoding="utf-8") for name in names)
+        return "\n".join(parts)
+    if section_dir.is_dir():
         return read_split_source(path)
     return path.read_text(encoding="utf-8")
 WORKFLOW_PATHS = (

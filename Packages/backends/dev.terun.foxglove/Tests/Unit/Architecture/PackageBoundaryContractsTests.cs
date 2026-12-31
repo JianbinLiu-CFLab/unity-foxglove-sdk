@@ -410,7 +410,7 @@ assert any(
     for n in ast.walk(lv)
 )
 
-lb = parse('Scripts/ros2forunity/windows/lyrical/Decomposed/build_r2fu_runtime_package/04_build_pipeline.py')
+lb = parse('Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package/build_pipeline.py')
 assert any(
     is_call(n, 'validate_ros2cs_metadata_descriptions')
     and len(n.args) == 1 and ast.unparse(n.args[0]) == 'paths.package'

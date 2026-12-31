@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             }
 
             var fanoutRoots = B4V1ParseWithPartials(
-                "Unity2Foxglove/Assets/Scripts/PointCloud/Phase88PointCloudFanoutSource.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/DracoPointCloudFanoutSource.cs");
             B4V1AssertPhase88FanoutBoundaries(fanoutRoots);
 
             var dracoEvidence = MarkdownContractDocument.LoadRepositoryFile(

@@ -56,7 +56,7 @@ async def wait_for_msgpack_sample(
 
     raise TimeoutError(
         "No MsgPack MessageData received. In Unity, enable 'Allow Unsupported Live WebSocket Publish' "
-        "on Phase168MsgPackSmoke and either enable continuous publish or run 'MsgPack Smoke/Publish Once'."
+        "on SchemalessMsgPackSmoke and either enable continuous publish or run 'MsgPack Smoke/Publish Once'."
     )
 
 

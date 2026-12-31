@@ -93,11 +93,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(rvizDocs, d =>
                 d.Fields.TryGetValue("m_Sun", out var sun) && sun == "{fileID: 73391073}");
 
-            var smokeDocs = P48CamParseUnityYamlDocuments("Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity");
+            var smokeDocs = P48CamParseUnityYamlDocuments("Unity2Foxglove/Assets/Scenes/ManualAcceptance/VirtualLidarMcapSmoke.unity");
             Assert.Contains(smokeDocs, d =>
                 d.Fields.TryGetValue("m_Sun", out var sun) && sun == "{fileID: 176082739}");
 
-            var acceptanceDocs = P48CamParseUnityYamlDocuments("Unity2Foxglove/Assets/Scenes/Phase110Acceptance.unity");
+            var acceptanceDocs = P48CamParseUnityYamlDocuments("Unity2Foxglove/Assets/Scenes/ManualAcceptance/Ros2ExternalAdapterAcceptance.unity");
             foreach (var classId in new[]
                      {
                          "Assembly-CSharp::Phase106Ros2ForUnityAcceptance",
@@ -141,7 +141,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 d.Fields.TryGetValue("m_LightmapStripping", out var lm) && lm == "1"
                 && d.Fields.TryGetValue("m_FogStripping", out var fog) && fog == "1");
 
-            var smokeDocs = P47FxParseUnityYamlDocuments("Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity");
+            var smokeDocs = P47FxParseUnityYamlDocuments("Unity2Foxglove/Assets/Scenes/ManualAcceptance/VirtualLidarMcapSmoke.unity");
             Assert.Contains(smokeDocs, d => d.ClassId == "21");
             Assert.Contains(smokeDocs, d =>
                 d.Fields.TryGetValue("m_Name", out var name) && name == "Vehicle"
@@ -149,8 +149,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var scenePath in new[]
             {
-                "Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity",
-                "Unity2Foxglove/Assets/Scenes/Phase110Acceptance.unity",
+                "Unity2Foxglove/Assets/Scenes/ManualAcceptance/VirtualLidarMcapSmoke.unity",
+                "Unity2Foxglove/Assets/Scenes/ManualAcceptance/Ros2ExternalAdapterAcceptance.unity",
                 "Unity2Foxglove/Assets/Scenes/RViz2_Smokes.unity",
             })
             {

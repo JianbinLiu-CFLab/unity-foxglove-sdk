@@ -579,7 +579,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private const string ManagerEditorDiagnosticsPath = "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs";
 
-        private const string ZenohPlaySetupPath = "Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs";
+        private const string ZenohPlaySetupPath = "Unity2Foxglove/Assets/Editor/ManualAcceptance/LocalZenohPlaySetup.cs";
 
         private const string R2fuSettingsJsonPath = "Unity2Foxglove/ProjectSettings/Unity2FoxgloveRos2ForUnitySettings.json";
 

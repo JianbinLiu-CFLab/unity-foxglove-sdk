@@ -134,7 +134,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         public void LocalZenohSetupUsesR2fuProviderInsteadOfRemovedManagerField()
         {
             var source = File.ReadAllText(
-                PathOf("Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs"));
+                PathOf("Unity2Foxglove/Assets/Editor/ManualAcceptance/LocalZenohPlaySetup.cs"));
 
             Assert.Contains(
                 "AddComponent<TerunRos2TransportProvider>()",
@@ -154,7 +154,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         public void LocalZenohSetupRestoresProcessEnvironmentWhenConfigurationFails()
         {
             var source = File.ReadAllText(
-                PathOf("Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs"));
+                PathOf("Unity2Foxglove/Assets/Editor/ManualAcceptance/LocalZenohPlaySetup.cs"));
             var root = CSharpSyntaxTree.ParseText(
                 source,
                 CSharpParseOptions.Default.WithPreprocessorSymbols(

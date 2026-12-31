@@ -242,7 +242,7 @@ def _run_package_matrix(
 ) -> Mapping[str, Any]:
     """Run package matrix."""
     exit_code = _run_logged(
-        [sys.executable, "Scripts/package/validate_phase186_package_matrix.py"],
+        [sys.executable, "Scripts/package/validate_package_matrix.py"],
         repository=repository,
         log=output / "package-matrix.log",
         timeout_seconds=1800.0,

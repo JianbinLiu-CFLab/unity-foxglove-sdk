@@ -37,7 +37,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs",
                 EditorR2fuWinSymbols);
 
-            AssertStringConst(root, "ScenePath", "Assets/Scenes/Phase110Acceptance.unity");
+            AssertStringConst(root, "ScenePath", "Assets/Scenes/ManualAcceptance/Ros2ExternalAdapterAcceptance.unity");
             AssertStringConst(root, "NodeName", "unity2foxglove_phase110");
             AssertStringConst(root, "OutTopic", "/unity2foxglove/ros2forunity/string/out");
             AssertStringConst(root, "InTopic", "/unity2foxglove/ros2forunity/string/in");
@@ -202,7 +202,7 @@ print('OK')
             "Scripts/smoke/ros2/regression_checks/test_ros2_smoke_rviz_and_bridge_script_contracts.py";
 
         private const string SmokeScriptSha256 =
-            "17fc483055e908feeccc214188123a0c7b574d78c5dba628dd1c6e2e26a3f4bc";
+            "5285c917315612359fa64d917b269a9e9ebb8c4b3139c06e246c6bdce9e25b67";
 
         private static readonly string[] EditorR2fuWinSymbols =
         {

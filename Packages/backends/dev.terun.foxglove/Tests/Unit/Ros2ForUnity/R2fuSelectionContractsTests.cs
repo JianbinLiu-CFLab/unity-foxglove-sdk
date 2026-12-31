@@ -585,7 +585,7 @@ assert 'check_runtime_source_boundary' in bc_fns
 assert any(isinstance(n, ast.Name) and n.id == 'FORBIDDEN_RUNTIME_TOKENS'
            for n in ast.walk(bc_fns['check_runtime_source_boundary']))
 
-lyrical_pf = ast.parse((repo / 'Scripts/ros2forunity/windows/lyrical/Decomposed/build_r2fu_runtime_package/02_package_files.py').read_text(encoding='utf-8'))
+lyrical_pf = ast.parse((repo / 'Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package/package_files.py').read_text(encoding='utf-8'))
 lyrical_strs = [n.value for n in ast.walk(lyrical_pf) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
 assert any('byte-identical' in s for s in lyrical_strs)
 

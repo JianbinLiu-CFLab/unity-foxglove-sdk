@@ -236,7 +236,7 @@ class VersionBumpTests(unittest.TestCase):
             root = Path(temp)
             paths = [
                 root / "Scripts/package/validate_unity_package/package_contracts.py",
-                root / "Scripts/package/validate_phase186_package_matrix.py",
+                root / "Scripts/package/validate_package_matrix.py",
             ]
             for path in paths:
                 path.parent.mkdir(parents=True, exist_ok=True)

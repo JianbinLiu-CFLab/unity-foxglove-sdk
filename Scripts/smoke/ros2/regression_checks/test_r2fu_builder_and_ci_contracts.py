@@ -348,7 +348,7 @@ class R2fuBuilderAndCiContractTests(unittest.TestCase):
         self.assertEqual(ast.unparse(b_assigns["LOCAL_PATCH_OVERLAY_FILES"]), "set()")
         loader = _get_func(builder, "_load_source_sections")
         l_assigns = _assign_targets(loader)
-        self.assertEqual(ast.unparse(l_assigns["section_dir"]), "Path(__file__).with_name('Decomposed') / 'build_r2fu_runtime_package'")
+        self.assertEqual(ast.unparse(l_assigns["section_dir"]), "Path(__file__).with_name('build_r2fu_runtime_package')")
         self.assertIn("sections.manifest", _string_constants(loader))
 
         foundation = _parse_ast(VAL_SECTIONS_DIR / "checks_foundation.py")

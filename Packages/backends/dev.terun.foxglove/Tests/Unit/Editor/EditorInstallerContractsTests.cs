@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Editor
     {
         private const string BuilderCiTestPath = "Scripts/smoke/ros2/regression_checks/test_r2fu_builder_and_ci_contracts.py";
         private const string BuilderCiTestModule = "Scripts.smoke.ros2.regression_checks.test_r2fu_builder_and_ci_contracts";
-        private const string BuilderCiTestSha256 = "8336839b0f2488715b4863ab09bed41e15ade2347fc89e4ad4f95413c7e8d1fc";
+        private const string BuilderCiTestSha256 = "5b69533d23d7c51d358ef859348bd1e218c6595bc90ef196981e10a67285e4d8";
 
         private static readonly string[] ZenohSymbols = { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR", "UNITY_EDITOR_WIN" };
 
@@ -40,7 +40,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Editor
             var gitignorePath = Path.Combine(TestSources.RepoRoot, ".gitignore");
             Assert.Contains(File.ReadAllLines(gitignorePath), line => line.Replace('\\', '/').Trim().EndsWith("UserSettings/", StringComparison.Ordinal));
 
-            var setup = ParseCSharp("Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs", ZenohSymbols);
+            var setup = ParseCSharp("Unity2Foxglove/Assets/Editor/ManualAcceptance/LocalZenohPlaySetup.cs", ZenohSymbols);
             var autoCfg = GetMethod(setup, "AutoConfigureFromCommandLine");
             var tryCfg = GetMethod(setup, "TryConfigureAndPlay");
             Assert.Contains(autoCfg.AttributeLists.SelectMany(al => al.Attributes),
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Editor
                      && containsCall.ArgumentList.Arguments.Count == 2
                      && containsCall.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax tokenLit
                      && tokenLit.IsKind(SyntaxKind.StringLiteralExpression)
-                     && tokenLit.Token.ValueText == "Phase162LocalZenohPlaySetup.ConfigureAndPlay"
+                     && tokenLit.Token.ValueText == "LocalZenohPlaySetup.ConfigureAndPlay"
                      && containsCall.ArgumentList.Arguments[1].Expression.ToString() == "StringComparison.Ordinal");
             Assert.True(
                 cmdGuard.Statement is ReturnStatementSyntax

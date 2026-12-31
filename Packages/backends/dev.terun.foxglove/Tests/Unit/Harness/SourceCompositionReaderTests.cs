@@ -26,7 +26,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 {
                     ("Scripts/schema/generate_ros2_cdr_serializers.py", "def", "capacity_hint_for_schema"),
                     ("Scripts/schema/regression_checks/test_schema_tooling/schema_tests.py", "class", "SchemaToolingTests"),
-                    ("Scripts/mcap/conformance/run_phase121_conformance.py", "name", "OFFICIAL_REPOSITORY_URL"),
+                    ("Scripts/mcap/conformance/run_mcap_conformance.py", "name", "OFFICIAL_REPOSITORY_URL"),
                     ("Scripts/smoke/ros2/phase128_rviz2_acceptance.py", "str", "pixi"),
                     ("Scripts/smoke/ros2/phase129_pointcloud2_acceptance.py", "str", "pixi"),
                     ("Scripts/smoke/ros2/phase130_markerarray_acceptance.py", "str", "pixi"),

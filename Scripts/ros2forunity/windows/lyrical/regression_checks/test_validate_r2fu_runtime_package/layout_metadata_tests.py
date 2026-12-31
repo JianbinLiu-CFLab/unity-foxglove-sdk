@@ -16,7 +16,7 @@ class RuntimeLayoutMetadataTests:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             generator = root / "Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package.py"
-            section_dir = generator.with_name("Decomposed") / generator.stem
+            section_dir = generator.with_suffix("")
             section_dir.mkdir(parents=True)
             generator.write_text(
                 "\n".join(
@@ -69,10 +69,10 @@ class RuntimeLayoutMetadataTests:
         """The Phase146B loader fails closed before executing an empty package."""
         implementation_path = (
             ROOT
-            / "Scripts/ros2forunity/windows/lyrical/phase146b_r2fu_lyrical_windows_build/implementation.py"
+            / "Scripts/ros2forunity/windows/lyrical/build_r2fu_lyrical_windows.py"
         )
         spec = importlib.util.spec_from_file_location(
-            "phase146b_r2fu_lyrical_windows_build.implementation_test",
+            "build_r2fu_lyrical_windows.test_load",
             implementation_path,
         )
         module = importlib.util.module_from_spec(spec)
@@ -91,7 +91,7 @@ class RuntimeLayoutMetadataTests:
         """The implementation resolves the shared loader from its own source path."""
         implementation_path = (
             ROOT
-            / "Scripts/ros2forunity/windows/lyrical/phase146b_r2fu_lyrical_windows_build/implementation.py"
+            / "Scripts/ros2forunity/windows/lyrical/build_r2fu_lyrical_windows.py"
         )
         code = (
             "import importlib.util, sys\n"
@@ -118,7 +118,7 @@ class RuntimeLayoutMetadataTests:
     def test_phase146b_loader_isolated_across_file_path_checkouts(self) -> None:
         """Each file-path checkout must load its own section manifest module."""
         source_root = ROOT / "Scripts/ros2forunity/windows/lyrical"
-        implementation_source = source_root / "phase146b_r2fu_lyrical_windows_build/implementation.py"
+        implementation_source = source_root / "build_r2fu_lyrical_windows.py"
         section_manifest_source = source_root / "section_manifest.py"
         original_path = list(sys.path)
         with tempfile.TemporaryDirectory() as temp:

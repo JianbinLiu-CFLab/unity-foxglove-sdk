@@ -672,7 +672,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private const string BuilderCiTestModule = "Scripts.smoke.ros2.regression_checks.test_r2fu_builder_and_ci_contracts";
 
-        private const string BuilderCiTestSha256 = "8336839b0f2488715b4863ab09bed41e15ade2347fc89e4ad4f95413c7e8d1fc";
+        private const string BuilderCiTestSha256 = "5b69533d23d7c51d358ef859348bd1e218c6595bc90ef196981e10a67285e4d8";
 
         private const string SelectorPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs";
 

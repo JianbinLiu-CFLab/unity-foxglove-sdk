@@ -78,7 +78,7 @@ except BaseException:
     print("CLI_CALLS=" + repr(cli_main.call_args_list))
     raise
 '''
-        package_name = "Scripts.mcap.conformance.run_phase121_conformance"
+        package_name = "Scripts.mcap.conformance.run_mcap_conformance"
         for case, expected_return in (("return", 3), ("keyboard", 130), ("runtime", 1)):
             with self.subTest(case=case):
                 completed = subprocess.run(
@@ -124,8 +124,8 @@ except BaseException:
 
     def test_public_configuration_state_tracks_configuration_module(self) -> None:
         """Facade configuration values stay synchronized after runtime updates."""
-        from Scripts.mcap.conformance import run_phase121_conformance as facade
-        from Scripts.mcap.conformance.run_phase121_conformance import configuration
+        from Scripts.mcap.conformance import run_mcap_conformance as facade
+        from Scripts.mcap.conformance.run_mcap_conformance import configuration
 
         chosen = ROOT / "build" / "review-official-root"
         facade.set_official_root(chosen)
@@ -139,7 +139,7 @@ except BaseException:
 
     def test_conformance_report_json_contains_required_schema_fields(self) -> None:
         """Generated Phase121 reports must expose externalToolingStatus, runners, and verdict."""
-        from Scripts.mcap.conformance import run_phase121_conformance as facade
+        from Scripts.mcap.conformance import run_mcap_conformance as facade
 
         with tempfile.TemporaryDirectory() as temporary:
             report_path = Path(temporary) / "phase121-report.json"

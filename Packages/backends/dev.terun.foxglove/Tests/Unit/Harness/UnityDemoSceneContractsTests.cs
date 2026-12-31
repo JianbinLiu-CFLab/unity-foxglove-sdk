@@ -133,7 +133,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var scenePaths = new[]
             {
                 "Unity2Foxglove/Assets/Scenes/SampleScene.unity",
-                "Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity",
+                "Unity2Foxglove/Assets/Scenes/ManualAcceptance/VirtualLidarMcapSmoke.unity",
             };
 
             var scriptGuidRegex = new Regex(@"^\s*m_Script:\s*\{[^}]*guid:\s*([0-9a-f]{32})\b", RegexOptions.Multiline | RegexOptions.CultureInvariant);
@@ -284,7 +284,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_and_timeline_script_contracts";
 
-        private const string ScriptTestSha256 = "041a58d5f04ef57c707f1f290ad8e5c0c46c74ee1d8190bca5405ec35191134f";
+        private const string ScriptTestSha256 = "a4f0902041fe00f3f228799eb23c14f9e7e966ac50b9ddca4cae1d329ea99678";
 
         private static readonly string[] R2fuEditorSymbols =
         {

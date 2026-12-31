@@ -289,9 +289,9 @@ class RvizAndR2fuScriptContractTests(unittest.TestCase):
         gen_lits: set[str] = set()
         for rel in (
             "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package.py",
-            "Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/02_package_files.py",
-            "Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/03_runtime_extraction_and_patching.py",
-            "Scripts/ros2forunity/windows/jazzy/Decomposed/build_r2fu_runtime_package/04_build_pipeline.py",
+            "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/package_files.py",
+            "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/runtime_payload.py",
+            "Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package/build_pipeline.py",
         ):
             _, tr = _parse_ast(rel)
             gen_funcs |= _func_defs(tr)
@@ -318,8 +318,8 @@ class RvizAndR2fuScriptContractTests(unittest.TestCase):
         self.assertTrue(any("Stopwatch.Frequency" in lit for lit in val_lits))
         self.assertTrue(any("leaky upstream examples pruned" in lit for lit in val_lits))
 
-        _, build_tree = _parse_ast("Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py")
-        _, safety_tree = _parse_ast("Scripts/ros2forunity/windows/jazzy/Decomposed/phase138b_r2fu_jazzy_windows_build/safety_and_environment.py")
+        _, build_tree = _parse_ast("Scripts/ros2forunity/windows/jazzy/build_r2fu_jazzy_windows.py")
+        _, safety_tree = _parse_ast("Scripts/ros2forunity/windows/jazzy/build_r2fu_jazzy_windows/safety_and_environment.py")
         build_funcs = _func_defs(build_tree) | _func_defs(safety_tree)
         build_lits = _string_constants(build_tree) | _string_constants(safety_tree)
         self.assertIn("kill_process_tree_windows", build_funcs)

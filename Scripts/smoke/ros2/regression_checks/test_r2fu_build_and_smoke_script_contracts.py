@@ -12,9 +12,9 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
-JAZZY_BUILD = REPO_ROOT / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "phase138b_r2fu_jazzy_windows_build.py"
-JAZZY_BUILD_SECTIONS = REPO_ROOT / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "Decomposed" / "phase138b_r2fu_jazzy_windows_build"
-JAZZY_DEFAULTS_TEST = REPO_ROOT / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "regression_checks" / "test_phase138b_build_defaults.py"
+JAZZY_BUILD = REPO_ROOT / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "build_r2fu_jazzy_windows.py"
+JAZZY_BUILD_SECTIONS = REPO_ROOT / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "build_r2fu_jazzy_windows"
+JAZZY_DEFAULTS_TEST = REPO_ROOT / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "regression_checks" / "test_build_jazzy_defaults.py"
 HUMBLE_SCRIPTS = REPO_ROOT / "Scripts" / "ros2forunity" / "windows" / "humble"
 SMOKE_ROOT = REPO_ROOT / "Scripts" / "smoke" / "ros2"
 
@@ -403,7 +403,7 @@ class R2fuBuildAndSmokeScriptContractTests(unittest.TestCase):
             )
         )
 
-        pkg_files = _parse(HUMBLE_SCRIPTS / "Decomposed" / "build_r2fu_runtime_package" / "02_package_files.py")
+        pkg_files = _parse(HUMBLE_SCRIPTS / "build_r2fu_runtime_package" / "package_files.py")
         ensure_meta = _find_function(pkg_files, "ensure_generated_meta")
         arg_ann = {a.arg: ast.unparse(a.annotation) if a.annotation else "" for a in ensure_meta.args.args}
         self.assertEqual("set[str]", arg_ann.get("existing_paths"))
