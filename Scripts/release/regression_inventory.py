@@ -24,12 +24,12 @@ _MODULE_PATTERN = re.compile(r"Scripts(?:[./][A-Za-z0-9_]+)+\.regression_checks\
 # corresponding lane.
 _WORKFLOW_RUNNER_MODULES: dict[str, tuple[str, ...]] = {
     "phase184-acceptance-tooling": (
-        "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance_protocol",
-        "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance",
-        "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_protocol",
-        "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_cli_install",
-        "Scripts.smoke.terun.regression_checks.test_phase184_windows_job_owner",
-        "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_acceptance",
+        "Scripts.smoke.terun.regression_checks.test_terun_profile_acceptance_protocol",
+        "Scripts.smoke.terun.regression_checks.test_terun_profile_acceptance",
+        "Scripts.smoke.terun.regression_checks.test_foxglove_desktop_live_protocol",
+        "Scripts.smoke.terun.regression_checks.test_foxglove_cli_install",
+        "Scripts.smoke.terun.regression_checks.test_windows_job_owner",
+        "Scripts.smoke.terun.regression_checks.test_foxglove_desktop_live_acceptance",
     ),
     "phase186-bridge-tooling": (
         "Scripts.smoke.terun.regression_checks.test_ros2_bridge_acceptance_protocol",
@@ -145,7 +145,7 @@ _WORKFLOW_RUNNER_MODULES: dict[str, tuple[str, ...]] = {
         "Scripts.smoke.test_core_smoke_scripts",
         "Scripts.smoke.ros2.regression_checks.test_lyrical_zenoh_player_smoke",
         "Scripts.smoke.ros2.regression_checks.test_ros2_windows_env",
-        "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
+        "Scripts.smoke.terun.regression_checks.test_terun_messagepack_probe",
         "Scripts.smoke.terun.regression_checks.test_ros2_bridge_manual",
         "Scripts.validation.conformance.regression_checks.test_conformance_validators",
         "Scripts.validation.conformance.regression_checks.test_conformance_script_documentation",

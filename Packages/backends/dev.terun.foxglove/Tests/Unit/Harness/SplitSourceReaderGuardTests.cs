@@ -177,20 +177,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Assets",
                 "Scripts",
                 "ManualAcceptance",
-                "Decomposed",
-                "Phase184TerunProfileAcceptance");
+                "TerunProfileAcceptance");
             var expectedSources = new[]
             {
-                "Phase184AcceptanceRoute.cs",
-                "Phase184AcceptanceText.cs",
-                "Phase184DegradedTargetRoute.Implementation.cs",
-                "Phase184TerunProfileAcceptance.Context.cs",
-                "Phase184TerunProfileAcceptance.Lifecycle.cs",
-                "Phase184FoxgloveProfileRoute.Implementation.cs",
-                "Phase184MultiTargetRoute.Implementation.cs",
-                "Phase184QosContractRoute.Implementation.cs",
-                "Phase184StreamRoute.Implementation.cs",
-                "Phase184TransportClientMarkerState.cs",
+                "TerunProfileAcceptance.Context.cs",
+                "TerunProfileAcceptance.Lifecycle.cs",
+                "TerunProfileAcceptance.cs",
+                "TerunProfileAcceptanceRoute.cs",
+                "TerunProfileAcceptanceText.cs",
+                "TerunProfileClientMarkerState.cs",
+                "TerunProfileDegradedTargetRoute.Impl.cs",
+                "TerunProfileDegradedTargetRoute.cs",
+                "TerunProfileFoxgloveRoute.Impl.cs",
+                "TerunProfileFoxgloveRoute.cs",
+                "TerunProfileMultiTargetRoute.Impl.cs",
+                "TerunProfileMultiTargetRoute.cs",
+                "TerunProfileQosContractRoute.Impl.cs",
+                "TerunProfileQosContractRoute.cs",
+                "TerunProfileStreamRoute.Impl.cs",
+                "TerunProfileStreamRoute.cs",
             };
             var actualSources = Directory.GetFiles(sectionDirectory, "*.cs", SearchOption.AllDirectories)
                 .Select(path => Path.GetRelativePath(sectionDirectory, path).Replace('\\', '/'))
@@ -200,14 +205,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var expectedOwnership = new Dictionary<string, (string Stub, string Component)>(StringComparer.Ordinal)
             {
-                ["983acb559504477ebd0c4d69a7d1edbe"] = ("Phase184FoxgloveProfileRoute.cs", "Unity2Foxglove.ManualAcceptance.Phase184FoxgloveProfileRoute"),
-                ["7b052fef51264defb3b5934d0271da7a"] = ("Phase184MultiTargetRoute.cs", "Unity2Foxglove.ManualAcceptance.Phase184MultiTargetRoute"),
-                ["7f1320889ffd4aae8580cf5507278c6a"] = ("Phase184DegradedTargetRoute.cs", "Unity2Foxglove.ManualAcceptance.Phase184DegradedTargetRoute"),
-                ["ae2bf84a4ef244ccb4185841a415279b"] = ("Phase184QosContractRoute.cs", "Unity2Foxglove.ManualAcceptance.Phase184QosContractRoute"),
-                ["f08839578006415a9d94a9ce4ef663a9"] = ("Phase184StreamRoute.cs", "Unity2Foxglove.ManualAcceptance.Phase184StreamRoute"),
+                ["983acb559504477ebd0c4d69a7d1edbe"] = ("TerunProfileFoxgloveRoute.cs", "Unity2Foxglove.ManualAcceptance.TerunProfileFoxgloveRoute"),
+                ["7b052fef51264defb3b5934d0271da7a"] = ("TerunProfileMultiTargetRoute.cs", "Unity2Foxglove.ManualAcceptance.TerunProfileMultiTargetRoute"),
+                ["7f1320889ffd4aae8580cf5507278c6a"] = ("TerunProfileDegradedTargetRoute.cs", "Unity2Foxglove.ManualAcceptance.TerunProfileDegradedTargetRoute"),
+                ["ae2bf84a4ef244ccb4185841a415279b"] = ("TerunProfileQosContractRoute.cs", "Unity2Foxglove.ManualAcceptance.TerunProfileQosContractRoute"),
+                ["f08839578006415a9d94a9ce4ef663a9"] = ("TerunProfileStreamRoute.cs", "Unity2Foxglove.ManualAcceptance.TerunProfileStreamRoute"),
             };
             var sceneOwnership = StructuredYamlContract.LoadUnityYamlDocuments(
-                    "Unity2Foxglove/Assets/Scenes/ManualAcceptance/Phase184TerunProfileAcceptance.unity")
+                    "Unity2Foxglove/Assets/Scenes/ManualAcceptance/TerunProfileAcceptance.unity")
                 .Where(document => document.ClassId == "114")
                 .Select(document => document.Root.GetMapping("MonoBehaviour"))
                 .Select(component => (
@@ -219,7 +224,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(expectedOwnership.Count, sceneOwnership.Select(entry => entry.Guid).Distinct(StringComparer.Ordinal).Count());
             foreach (var (guid, expected) in expectedOwnership)
             {
-                var stubPath = Path.Combine(root, "Unity2Foxglove", "Assets", "Scripts", "ManualAcceptance", expected.Stub);
+                var stubPath = Path.Combine(sectionDirectory, expected.Stub);
                 var metaPath = stubPath + ".meta";
                 Assert.True(File.Exists(stubPath), "Phase184 root stub missing: " + expected.Stub);
                 Assert.True(File.Exists(metaPath), "Phase184 root stub meta missing: " + expected.Stub);
