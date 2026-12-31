@@ -12,7 +12,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from Scripts.test_support.phase181_scratch import temporary_directory
+from Scripts.test_support.repo_temp_dir import temporary_directory
 
 from Scripts.ros2forunity.interfaces import characterize_terun_custom_interface as characterization
 from Scripts.ros2forunity.interfaces.characterize_terun_custom_interface import (

@@ -75,7 +75,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
                 var jazzySafety = Path.Combine(
                     tempRepo, "Scripts", "ros2forunity", "windows", "jazzy",
-                    "Decomposed", "phase138b_r2fu_jazzy_windows_build", "safety_and_environment.py");
+                    "build_r2fu_jazzy_windows", "safety_and_environment.py");
                 File.WriteAllText(jazzySafety, "def clean(cleaned, merged_path):\n    cleaned['Path'] = merged_path\n");
                 Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
 
@@ -305,14 +305,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "from . import fixture_constants as _s0\nfrom . import fixture_validator as _s1\n");
             WriteRel("Scripts/smoke/mcap/phase34_attachment_mcap/fixture_constants.py", "ZERO_CRC_SENTINEL = 0\n");
             WriteRel("Scripts/smoke/mcap/phase34_attachment_mcap/fixture_validator.py", R4SrcCleanMcapValidatorSource);
-            WriteRel("Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py", "def main():\n    return 0\n");
-            WriteRel("Scripts/ros2forunity/windows/jazzy/Decomposed/phase138b_r2fu_jazzy_windows_build/sections.manifest",
+            WriteRel("Scripts/ros2forunity/windows/jazzy/build_r2fu_jazzy_windows.py", "def main():\n    return 0\n");
+            WriteRel("Scripts/ros2forunity/windows/jazzy/build_r2fu_jazzy_windows/sections.manifest",
                 "safety_and_environment.py\nbuild_pipeline.py\nevidence.py\n");
-            WriteRel("Scripts/ros2forunity/windows/jazzy/Decomposed/phase138b_r2fu_jazzy_windows_build/safety_and_environment.py",
+            WriteRel("Scripts/ros2forunity/windows/jazzy/build_r2fu_jazzy_windows/safety_and_environment.py",
                 "def clean(cleaned, merged_path):\n    cleaned['PATH'] = merged_path\n");
-            WriteRel("Scripts/ros2forunity/windows/jazzy/Decomposed/phase138b_r2fu_jazzy_windows_build/build_pipeline.py",
+            WriteRel("Scripts/ros2forunity/windows/jazzy/build_r2fu_jazzy_windows/build_pipeline.py",
                 "def build():\n    return True\n");
-            WriteRel("Scripts/ros2forunity/windows/jazzy/Decomposed/phase138b_r2fu_jazzy_windows_build/evidence.py",
+            WriteRel("Scripts/ros2forunity/windows/jazzy/build_r2fu_jazzy_windows/evidence.py",
                 "def write_evidence():\n    return True\n");
             WriteRel("Scripts/smoke/ros2/launch_phase128_rviz2.py", "def launch():\n    return 0\n");
             WriteRel("Scripts/smoke/ros2/phase130_markerarray_acceptance.py", "def check():\n    return True\n");
@@ -329,7 +329,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "    if not p.is_file(): sys.exit('MISSING_PY_FILE:' + rel)\n"
                 + "    files = [p]\n"
                 + "    pkg = p.parent / p.stem\n"
-                + "    if pkg.is_dir():\n"
+                + "    if pkg.is_dir() and (pkg / 'sections.manifest').is_file() and not (pkg / '__init__.py').is_file():\n"
+                + "        dec = pkg\n"
+                + "    elif pkg.is_dir():\n"
                 + "        init_py = pkg / '__init__.py'\n"
                 + "        if not init_py.is_file(): sys.exit('MISSING_PKG_INIT:' + rel)\n"
                 + "        init_tree = ast.parse(init_py.read_text(encoding='utf-8'), filename=str(init_py))\n"
@@ -359,7 +361,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "        if main_py.is_file(): files.append(main_py)\n"
                 + "        actual_rel = {x.relative_to(pkg).as_posix() for x in pkg.rglob('*.py') if x.relative_to(pkg).as_posix() not in ('__init__.py', '__main__.py')}\n"
                 + "        if actual_rel != declared_rel: sys.exit('PKG_SECTION_MISMATCH:' + rel)\n"
-                + "    dec = p.parent / 'Decomposed' / p.stem\n"
                 + "    if dec.is_dir():\n"
                 + "        mf = dec / 'sections.manifest'\n"
                 + "        if not mf.is_file(): sys.exit('MISSING_DECOMPOSED_MANIFEST:' + rel)\n"
@@ -454,7 +455,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "for f, t in mcap_mods:\n"
                 + "    hit = find_forbidden_ident(t, {'MESSAGE_RECORD_OFFSET_IN_CHUNK', 'NONZERO_CRC_SENTINEL', 'SUMMARY_OFFSET_ENTRY_COUNT'})\n"
                 + "    if hit: sys.exit('FORBIDDEN_MCAP_CONST:' + hit)\n"
-                + "jazzy_mods = load_pkg('Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py')\n"
+                + "jazzy_mods = load_pkg('Scripts/ros2forunity/windows/jazzy/build_r2fu_jazzy_windows.py')\n"
                 + "if len(jazzy_mods) < 4: sys.exit('MISSING_JAZZY_DECOMPOSED_SHARDS:' + str(len(jazzy_mods)))\n"
                 + "for f, t in jazzy_mods:\n"
                 + "    for n in ast.walk(t):\n"

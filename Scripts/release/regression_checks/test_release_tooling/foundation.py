@@ -35,7 +35,7 @@ from Scripts.validation.source_decomposition.source_layout import read_split_sou
 ROOT = Path(__file__).resolve().parents[4]
 BUMP_VERSION_PATH = ROOT / "Scripts" / "release" / "bump_version.py"
 RUN_CI_PATH = ROOT / "Scripts" / "release" / "run_ci.py"
-MCAP_CONFORMANCE_PATH = ROOT / "Scripts" / "mcap" / "conformance" / "run_phase121_conformance.py"
+MCAP_CONFORMANCE_PATH = ROOT / "Scripts" / "mcap" / "conformance" / "run_mcap_conformance.py"
 UNITY_IL2CPP_PATH = ROOT / "Scripts" / "unity_build" / "unity_il2cpp.py"
 UNITY_BATCH_COMPILE_PATH = ROOT / "Scripts" / "release" / "run_unity_batch_compile.py"
 LOCAL_ENTRYPOINT_VALIDATOR_PATH = ROOT / "Scripts" / "package" / "validate_local_entrypoints.py"

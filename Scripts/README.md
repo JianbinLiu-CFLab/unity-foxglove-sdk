@@ -395,7 +395,7 @@ Defaults:
 Repository CI runs a release-blocking differential against the pinned official `foxglove/mcap` implementation:
 
 ```bash
-python Scripts/mcap/conformance/run_phase121_conformance.py --release-blocking
+python Scripts/mcap/conformance/run_mcap_conformance.py --release-blocking
 ```
 
 ## Component MessagePack Acceptance

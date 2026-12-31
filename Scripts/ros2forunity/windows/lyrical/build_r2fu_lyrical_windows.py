@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from typing import Iterable
 
 
-_PHASE192_SECTION_MANIFEST_PATH = pathlib.Path(__file__).resolve().parents[1] / "section_manifest.py"
+_PHASE192_SECTION_MANIFEST_PATH = pathlib.Path(__file__).with_name("section_manifest.py")
 _PHASE192_SECTION_MANIFEST_SPEC = _phase192_importlib_util.spec_from_file_location(
     "_phase192_section_manifest",
     _PHASE192_SECTION_MANIFEST_PATH,
@@ -49,7 +49,7 @@ R2FU_REPO_URL = "https://github.com/RobotecAI/ros2-for-unity.git"
 R2FU_BRANCH = "feature/lyrical-support"
 ROS2CS_REPO_URL = "https://github.com/RobotecAI/ros2cs.git"
 ROS2CS_BRANCH = "feature/lyrical-support"
-DEFAULT_BUILD_ROOT = pathlib.Path(__file__).resolve().parents[5] / "build" / "r2fu-lyrical-win64"
+DEFAULT_BUILD_ROOT = pathlib.Path(__file__).resolve().parents[4] / "build" / "r2fu-lyrical-win64"
 DEFAULT_WORK_ROOT = DEFAULT_BUILD_ROOT / "work"
 DEFAULT_TEMP_ROOT = DEFAULT_BUILD_ROOT / "tmp"
 DEFAULT_EVIDENCE_PATH = pathlib.Path("build") / "phase146b" / "r2fu_lyrical_windows_build_evidence.md"
@@ -309,11 +309,7 @@ def _load_source_sections(
 ) -> None:
     """Load the decomposed source sections into the facade namespace."""
 
-    section_dir = section_dir or (
-        pathlib.Path(__file__).resolve().parents[1]
-        / "Decomposed"
-        / "phase146b_r2fu_lyrical_windows_build"
-    )
+    section_dir = section_dir or pathlib.Path(__file__).with_name("build_r2fu_lyrical_windows")
     target_namespace = globals() if namespace is None else namespace
     section_names = _phase192_load_section_names(section_dir)
     for section_name in section_names:

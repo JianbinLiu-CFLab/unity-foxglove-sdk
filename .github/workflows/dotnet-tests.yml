@@ -223,7 +223,7 @@ jobs:
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_interface_digest
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_characterize_terun_custom_interface
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_build_terun_custom_typesupport_addon
-          python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_refresh_phase181_custom_typesupport_addons
+          python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_refresh_custom_typesupport_addons
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_sync_terun_custom_typesupport_addon
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_validate_terun_custom_typesupport_addon
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_verify_terun_custom_typesupport_toolchain
@@ -312,7 +312,7 @@ jobs:
 
       - name: Run official MCAP differential conformance
         if: always()
-        run: python3 Scripts/mcap/conformance/run_phase121_conformance.py --release-blocking --report-path build/mcap-conformance/${{ github.run_id }}-${{ github.run_attempt }}/phase121-conformance-report.json
+        run: python3 Scripts/mcap/conformance/run_mcap_conformance.py --release-blocking --report-path build/mcap-conformance/${{ github.run_id }}-${{ github.run_attempt }}/phase121-conformance-report.json
 
       - name: Upload MCAP differential report
         if: always()

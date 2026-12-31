@@ -10,22 +10,22 @@ import sys as _phase192_sys
 import types as _phase192_types
 
 if __package__:
-    from .refresh_phase181_custom_typesupport_addons import *
-    _phase192_package_module = _phase192_sys.modules.get(__package__ + ".refresh_phase181_custom_typesupport_addons")
+    from .refresh_custom_typesupport_addons import *
+    _phase192_package_module = _phase192_sys.modules.get(__package__ + ".refresh_custom_typesupport_addons")
 else:
     from pathlib import Path as _Phase192Path
     _phase192_parent = _Phase192Path(__file__).resolve().parent
     if str(_phase192_parent) not in _phase192_sys.path:
         _phase192_sys.path.insert(0, str(_phase192_parent))
-    _phase192_self = _phase192_sys.modules.get(__name__) if __name__ == "refresh_phase181_custom_typesupport_addons" else None
+    _phase192_self = _phase192_sys.modules.get(__name__) if __name__ == "refresh_custom_typesupport_addons" else None
     if _phase192_self is not None:
-        _phase192_sys.modules.pop("refresh_phase181_custom_typesupport_addons", None)
+        _phase192_sys.modules.pop("refresh_custom_typesupport_addons", None)
     try:
-        from refresh_phase181_custom_typesupport_addons import *
-        _phase192_package_module = _phase192_sys.modules.get("refresh_phase181_custom_typesupport_addons")
+        from refresh_custom_typesupport_addons import *
+        _phase192_package_module = _phase192_sys.modules.get("refresh_custom_typesupport_addons")
     finally:
         if _phase192_self is not None:
-            _phase192_sys.modules["refresh_phase181_custom_typesupport_addons"] = _phase192_self
+            _phase192_sys.modules["refresh_custom_typesupport_addons"] = _phase192_self
 
 class _Phase192FacadeModule(_phase192_types.ModuleType):
     """Mirror facade attribute updates into the decomposed package."""

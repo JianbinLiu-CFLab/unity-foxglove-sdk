@@ -12,7 +12,7 @@ from .checkout_reporting import *
 from .execution import *
 
 from pathlib import Path as _Phase192Path
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "run_phase121_conformance.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "run_mcap_conformance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 

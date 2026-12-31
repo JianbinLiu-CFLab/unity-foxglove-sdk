@@ -33,9 +33,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             try
             {
                 var confDir = Path.Combine(tempRepo, "Scripts", "mcap", "conformance");
-                var pkgDir = Path.Combine(confDir, "run_phase121_conformance");
+                var pkgDir = Path.Combine(confDir, "run_mcap_conformance");
                 Directory.CreateDirectory(pkgDir);
-                File.WriteAllText(Path.Combine(confDir, "run_phase121_conformance.py"), "from .run_phase121_conformance import *\n");
+                File.WriteAllText(Path.Combine(confDir, "run_mcap_conformance.py"), "from .run_mcap_conformance import *\n");
                 File.WriteAllText(Path.Combine(pkgDir, "__init__.py"), "from . import overlay as _s0\nfrom . import cli as _s1\n");
                 var overlayPath = Path.Combine(pkgDir, "overlay.py");
                 const string cleanOverlay = "def apply_overlay():\n    return 'build/conformance/overlay'\n";
@@ -122,8 +122,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.ToString() == "options.UseChunking");
             Assert.NotNull(FindMethod(writer, "Unsupported"));
 
-            var wrapperDir = Path.GetDirectoryName(Resolve("Scripts/mcap/conformance/run_phase121_conformance.py"));
-            var splitDir = Path.Combine(wrapperDir, "run_phase121_conformance");
+            var wrapperDir = Path.GetDirectoryName(Resolve("Scripts/mcap/conformance/run_mcap_conformance.py"));
+            var splitDir = Path.Combine(wrapperDir, "run_mcap_conformance");
             var allWrapperLines = Directory.GetFiles(splitDir, "*.py")
                 .OrderBy(p => p, StringComparer.Ordinal)
                 .SelectMany(p => File.ReadAllLines(p))
@@ -156,7 +156,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             const string script =
                 "import ast, pathlib, sys\n"
                 + "repo = pathlib.Path(sys.argv[1])\n"
-                + "rel = 'Scripts/mcap/conformance/run_phase121_conformance.py'\n"
+                + "rel = 'Scripts/mcap/conformance/run_mcap_conformance.py'\n"
                 + "p = repo / rel\n"
                 + "if not p.is_file(): sys.exit('MISSING_PY_FILE:' + rel)\n"
                 + "pkg = p.parent / p.stem\n"

@@ -22,7 +22,7 @@ def run_release_verification(root: Path, package: str) -> int:
     else:
         commands = (
             [sys.executable, "-B", "Scripts/package/validate_unity_package.py"],
-            [sys.executable, "-B", "Scripts/package/validate_phase186_package_matrix.py"],
+            [sys.executable, "-B", "Scripts/package/validate_package_matrix.py"],
             [
                 sys.executable,
                 "-B",

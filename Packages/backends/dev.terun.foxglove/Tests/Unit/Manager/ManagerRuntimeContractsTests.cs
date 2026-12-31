@@ -389,7 +389,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
                 + "    if not p.is_file(): sys.exit('MISSING_PY_FILE:' + rel)\n"
                 + "    files = [p]\n"
                 + "    pkg = p.parent / p.stem\n"
-                + "    if pkg.is_dir():\n"
+                + "    if pkg.is_dir() and (pkg / 'sections.manifest').is_file() and not (pkg / '__init__.py').is_file():\n"
+                + "        dec = pkg\n"
+                + "    elif pkg.is_dir():\n"
                 + "        init_py = pkg / '__init__.py'\n"
                 + "        if not init_py.is_file(): sys.exit('MISSING_PKG_INIT:' + rel)\n"
                 + "        init_tree = ast.parse(init_py.read_text(encoding='utf-8'), filename=str(init_py))\n"
@@ -419,7 +421,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
                 + "        if main_py.is_file(): files.append(main_py)\n"
                 + "        actual_rel = {x.relative_to(pkg).as_posix() for x in pkg.rglob('*.py') if x.relative_to(pkg).as_posix() not in ('__init__.py', '__main__.py')}\n"
                 + "        if actual_rel != declared_rel: sys.exit('PKG_SECTION_MISMATCH:' + rel)\n"
-                + "    dec = p.parent / 'Decomposed' / p.stem\n"
                 + "    if dec.is_dir():\n"
                 + "        mf = dec / 'sections.manifest'\n"
                 + "        if not mf.is_file(): sys.exit('MISSING_DECOMPOSED_MANIFEST:' + rel)\n"
@@ -514,7 +515,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
                 + "for f, t in mcap_mods:\n"
                 + "    hit = find_forbidden_ident(t, {'MESSAGE_RECORD_OFFSET_IN_CHUNK', 'NONZERO_CRC_SENTINEL', 'SUMMARY_OFFSET_ENTRY_COUNT'})\n"
                 + "    if hit: sys.exit('FORBIDDEN_MCAP_CONST:' + hit)\n"
-                + "jazzy_mods = load_pkg('Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py')\n"
+                + "jazzy_mods = load_pkg('Scripts/ros2forunity/windows/jazzy/build_r2fu_jazzy_windows.py')\n"
                 + "if len(jazzy_mods) < 4: sys.exit('MISSING_JAZZY_DECOMPOSED_SHARDS:' + str(len(jazzy_mods)))\n"
                 + "for f, t in jazzy_mods:\n"
                 + "    for n in ast.walk(t):\n"
@@ -697,7 +698,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
 
         private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_and_timeline_script_contracts";
 
-        private const string ScriptTestSha256 = "041a58d5f04ef57c707f1f290ad8e5c0c46c74ee1d8190bca5405ec35191134f";
+        private const string ScriptTestSha256 = "a4f0902041fe00f3f228799eb23c14f9e7e966ac50b9ddca4cae1d329ea99678";
 
         private static void VerifyScriptContractPin()
         {

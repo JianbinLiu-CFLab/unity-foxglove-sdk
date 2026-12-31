@@ -38,7 +38,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var conformanceStep = allSteps.FirstOrDefault(s =>
                 (s.Name ?? string.Empty).Contains("Run official MCAP differential conformance", StringComparison.Ordinal));
             Assert.NotNull(conformanceStep);
-            Assert.Contains("run_phase121_conformance.py", conformanceStep.Run ?? string.Empty, StringComparison.Ordinal);
+            Assert.Contains("run_mcap_conformance.py", conformanceStep.Run ?? string.Empty, StringComparison.Ordinal);
             Assert.Contains("--release-blocking", conformanceStep.Run ?? string.Empty, StringComparison.Ordinal);
 
             Assert.Contains(allSteps, s => (s.Name ?? string.Empty).Contains("Run Manager production-boundary xUnit lane", StringComparison.Ordinal));
@@ -106,8 +106,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "        with contextlib.redirect_stdout(io.StringIO()):\n"
                 + "            rc = mod.main()\n"
                 + "live_cmd = observed.get('cmd', [])\n"
-                + "p57_ast_cmd_ok = any('run_phase121_conformance.py' in s for s in mcap_cmd_args) and '--release-blocking' in mcap_cmd_args\n"
-                + "p57_live_cmd_ok = rc == 0 and any('run_phase121_conformance.py' in s for s in live_cmd) and '--release-blocking' in live_cmd\n"
+                + "p57_ast_cmd_ok = any('run_mcap_conformance.py' in s for s in mcap_cmd_args) and '--release-blocking' in mcap_cmd_args\n"
+                + "p57_live_cmd_ok = rc == 0 and any('run_mcap_conformance.py' in s for s in live_cmd) and '--release-blocking' in live_cmd\n"
                 + "has_props_fields = all(any(k in s for s in lits) for k in ('BaseOutputPath', 'BaseIntermediateOutputPath', 'MSBuildProjectExtensionsPath', 'RestoreOutputPath'))\n"
                 + "print(json.dumps({\n"
                 + "    'p57_conformance': p57_ast_cmd_ok and p57_live_cmd_ok,\n"

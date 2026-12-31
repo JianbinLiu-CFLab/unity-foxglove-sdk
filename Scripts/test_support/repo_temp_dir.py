@@ -1,4 +1,4 @@
-"""Repository-local scratch roots for Phase181 regression fixtures."""
+"""Repository-local scratch roots for Python regression fixtures."""
 
 from __future__ import annotations
 
@@ -7,10 +7,10 @@ import tempfile
 
 
 _REPOSITORY_ROOT = pathlib.Path(__file__).resolve().parents[2]
-_PHASE181_SCRATCH_ROOT = _REPOSITORY_ROOT / "build" / "Tests" / "Phase181" / "python"
+_SCRATCH_ROOT = _REPOSITORY_ROOT / "build" / "Tests" / "python_scratch"
 
 
 def temporary_directory(prefix: str) -> tempfile.TemporaryDirectory[str]:
-    """Create one automatically cleaned Phase181 test directory inside the repository build root."""
-    _PHASE181_SCRATCH_ROOT.mkdir(parents=True, exist_ok=True)
-    return tempfile.TemporaryDirectory(prefix=prefix, dir=_PHASE181_SCRATCH_ROOT)
+    """Create one automatically cleaned test directory inside the repository build root."""
+    _SCRATCH_ROOT.mkdir(parents=True, exist_ok=True)
+    return tempfile.TemporaryDirectory(prefix=prefix, dir=_SCRATCH_ROOT)

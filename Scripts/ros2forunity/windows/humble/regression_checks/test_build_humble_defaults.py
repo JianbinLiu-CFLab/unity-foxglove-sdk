@@ -19,13 +19,13 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[5]
-SCRIPT_PATH = ROOT / "Scripts" / "ros2forunity" / "windows" / "humble" / "phase160_r2fu_humble_windows_build.py"
+SCRIPT_PATH = ROOT / "Scripts" / "ros2forunity" / "windows" / "humble" / "build_r2fu_humble_windows.py"
 EXPECTED_ROOT = ROOT / "build" / "r2fu-humble-win64"
 
 
 def load_build_module():
     """Load the Phase 160 build script as a Python module."""
-    spec = importlib.util.spec_from_file_location("phase160_r2fu_humble_windows_build", SCRIPT_PATH)
+    spec = importlib.util.spec_from_file_location("build_r2fu_humble_windows", SCRIPT_PATH)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
     sys.modules[spec.name] = module

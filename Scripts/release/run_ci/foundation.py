@@ -174,14 +174,14 @@ PHASE186_BRIDGE_TOOLING_REGRESSIONS = (
     "Scripts.smoke.terun.regression_checks.test_phase186_bridge_capability_probe",
     "Scripts.smoke.terun.regression_checks.test_phase186_provenance",
 )
-PHASE186_PACKAGE_MATRIX_VALIDATOR = "Scripts/package/validate_phase186_package_matrix.py"
+PHASE186_PACKAGE_MATRIX_VALIDATOR = "Scripts/package/validate_package_matrix.py"
 PHASE186_PROVENANCE_MODULE = "Scripts.smoke.terun.phase186_provenance"
 PHASE186_CERTIFICATION_MODULE = "Scripts.smoke.terun.phase186_bridge_certification"
 PHASE181_INTERFACE_TOOLING_REGRESSIONS = (
     "Scripts.ros2forunity.interfaces.regression_checks.test_interface_digest",
     "Scripts.ros2forunity.interfaces.regression_checks.test_characterize_terun_custom_interface",
     "Scripts.ros2forunity.interfaces.regression_checks.test_build_terun_custom_typesupport_addon",
-    "Scripts.ros2forunity.interfaces.regression_checks.test_refresh_phase181_custom_typesupport_addons",
+    "Scripts.ros2forunity.interfaces.regression_checks.test_refresh_custom_typesupport_addons",
     "Scripts.ros2forunity.interfaces.regression_checks.test_sync_terun_custom_typesupport_addon",
     "Scripts.ros2forunity.interfaces.regression_checks.test_validate_terun_custom_typesupport_addon",
     "Scripts.ros2forunity.interfaces.regression_checks.test_verify_terun_custom_typesupport_toolchain",
@@ -211,7 +211,7 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.release.regression_checks.test_windows_ros2_native",
     "Scripts.native.regression_checks.test_native_sources",
     "Scripts.package.regression_checks.test_validate_local_entrypoints",
-    "Scripts.package.regression_checks.test_validate_phase186_package_matrix",
+    "Scripts.package.regression_checks.test_validate_package_matrix",
     "Scripts.package.regression_checks.test_package_catalog",
     "Scripts.package.regression_checks.test_compose_unity_manifest",
     "Scripts.package.regression_checks.test_validate_unity_package",
@@ -222,12 +222,12 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.smoke.ros2.regression_checks.test_ros2_windows_env",
     "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
     "Scripts.smoke.terun.regression_checks.test_phase186_bridge_manual",
-    "Scripts.validation.conformance.regression_checks.test_phase190_validators",
-    "Scripts.validation.conformance.regression_checks.test_phase190_script_documentation",
+    "Scripts.validation.conformance.regression_checks.test_conformance_validators",
+    "Scripts.validation.conformance.regression_checks.test_conformance_script_documentation",
     "Scripts.validation.conformance.regression_checks.test_run_conformance",
     "Scripts.validation.source_decomposition.regression_checks.test_source_layout",
     "Scripts.validation.source_decomposition.regression_checks.test_u2r2_protocol_limits",
-    "Scripts.performance.regression_checks.test_phase188_replay",
+    "Scripts.performance.regression_checks.test_replay_benchmark",
     "Scripts.smoke.replay.regression_checks.test_phase188_deterministic_replay_acceptance",
 )
 PHASE181_TYPESUPPORT_VALIDATOR = "Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py"

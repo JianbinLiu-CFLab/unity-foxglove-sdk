@@ -65,7 +65,7 @@ class _RunCiTestsPart4:
                 for module in self.PHASE186_BRIDGE_TOOLING_SUITES
             ]
             + [
-                [sys.executable, "Scripts/package/validate_phase186_package_matrix.py"],
+                [sys.executable, "Scripts/package/validate_package_matrix.py"],
                 [sys.executable, "-m", "Scripts.smoke.terun.phase186_provenance"],
             ],
             commands,

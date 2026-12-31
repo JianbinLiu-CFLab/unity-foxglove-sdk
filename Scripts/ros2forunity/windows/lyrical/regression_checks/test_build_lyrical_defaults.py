@@ -17,13 +17,13 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[5]
-SCRIPT_PATH = ROOT / "Scripts" / "ros2forunity" / "windows" / "lyrical" / "phase146b_r2fu_lyrical_windows_build.py"
+SCRIPT_PATH = ROOT / "Scripts" / "ros2forunity" / "windows" / "lyrical" / "build_r2fu_lyrical_windows.py"
 EXPECTED_ROOT = ROOT / "build" / "r2fu-lyrical-win64"
 
 
 def load_build_module():
     """Load the Phase 138B build script as a Python module."""
-    spec = importlib.util.spec_from_file_location("phase146b_r2fu_lyrical_windows_build", SCRIPT_PATH)
+    spec = importlib.util.spec_from_file_location("build_r2fu_lyrical_windows", SCRIPT_PATH)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
     sys.modules[spec.name] = module

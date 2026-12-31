@@ -12,7 +12,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from Scripts.package.package_catalog import PACKAGES
-from Scripts.test_support.phase181_scratch import temporary_directory
+from Scripts.test_support.repo_temp_dir import temporary_directory
 from Scripts.ros2forunity.interfaces import (
     build_terun_custom_typesupport_addon as builder,
     interface_digest,

@@ -44,7 +44,7 @@ except BaseException:
     print("CLI_CALLS=" + repr(cli_main.call_args_list))
     raise
 '''
-        package_name = "Scripts.ros2forunity.interfaces.refresh_phase181_custom_typesupport_addons"
+        package_name = "Scripts.ros2forunity.interfaces.refresh_custom_typesupport_addons"
         for case, expected_return in (("return", 3), ("keyboard", 130), ("runtime", 1)):
             with self.subTest(case=case):
                 completed = subprocess.run(

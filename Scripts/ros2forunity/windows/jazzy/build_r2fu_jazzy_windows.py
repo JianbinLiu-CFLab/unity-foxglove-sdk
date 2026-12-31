@@ -337,7 +337,7 @@ def run_command(
 def _load_source_sections() -> None:
     """Load the decomposed source sections into the facade namespace."""
 
-    section_dir = pathlib.Path(__file__).with_name("Decomposed") / "phase138b_r2fu_jazzy_windows_build"
+    section_dir = pathlib.Path(__file__).with_name("build_r2fu_jazzy_windows")
     manifest_path = section_dir / "sections.manifest"
     section_names = tuple(
         line.strip()

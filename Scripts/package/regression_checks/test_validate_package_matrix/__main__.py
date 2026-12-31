@@ -6,4 +6,4 @@ from __future__ import annotations
 import unittest
 
 if __name__ == "__main__":
-    raise SystemExit(unittest.main(module="Scripts.package.regression_checks.test_validate_phase186_package_matrix"))
+    raise SystemExit(unittest.main(module="Scripts.package.regression_checks.test_validate_package_matrix"))

@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from Scripts.test_support.phase181_scratch import temporary_directory
+from Scripts.test_support.repo_temp_dir import temporary_directory
 
 from Scripts.ros2forunity.interfaces import terun_custom_typesupport_common as common
 from Scripts.ros2forunity.interfaces.terun_custom_typesupport_common import (

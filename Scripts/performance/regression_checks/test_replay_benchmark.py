@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 
-from Scripts.performance import run_phase188_replay
+from Scripts.performance import run_replay_benchmark
 
 
 class Phase188ReplayRunnerTests(unittest.TestCase):
@@ -14,7 +14,7 @@ class Phase188ReplayRunnerTests(unittest.TestCase):
     def test_runner_rejects_missing_mode(self):
         """Reject invocation that omits the required benchmark mode."""
         with self.assertRaises(SystemExit):
-            run_phase188_replay.main()
+            run_replay_benchmark.main()
 
     def test_result_contract_requires_deterministic_fields(self):
         """Require deterministic fixture and latency fields in result payloads."""
@@ -52,7 +52,7 @@ class Phase188ReplayRunnerTests(unittest.TestCase):
             stale.write_text(json.dumps({"fixtureHashSha256": "A" * 64}), encoding="utf-8")
             started = stale.stat().st_mtime_ns + 1
             with self.assertRaises(RuntimeError):
-                run_phase188_replay._current_result(root, started)
+                run_replay_benchmark._current_result(root, started)
 
     def test_comparison_exposes_and_enforces_noise_band(self):
         """A candidate outside the frozen p95 noise band must fail the gate."""
@@ -66,7 +66,7 @@ class Phase188ReplayRunnerTests(unittest.TestCase):
                 (root / "baseline" / f"phase188-replay_{index}.json").write_text(json.dumps(base), encoding="utf-8")
                 candidate = {**base, "p95Milliseconds": 15.0}
                 (root / "candidate" / f"phase188-replay_{index}.json").write_text(json.dumps(candidate), encoding="utf-8")
-            result = run_phase188_replay.compare_results(root / "baseline", root / "candidate", root / "comparison.json")
+            result = run_replay_benchmark.compare_results(root / "baseline", root / "candidate", root / "comparison.json")
             self.assertFalse(result["performanceWithinNoiseBand"])
 
     def test_compare_cli_exit_code_enforces_noise_band(self):
@@ -94,14 +94,14 @@ class Phase188ReplayRunnerTests(unittest.TestCase):
 
             command = [
                 sys.executable,
-                str(run_phase188_replay.__file__),
+                str(run_replay_benchmark.__file__),
                 "--compare",
                 str(baseline),
                 str(candidate),
                 "--output",
                 str(output),
             ]
-            failed = subprocess.run(command, cwd=run_phase188_replay.ROOT, text=True,
+            failed = subprocess.run(command, cwd=run_replay_benchmark.ROOT, text=True,
                                     capture_output=True, check=False)
             self.assertEqual(1, failed.returncode, failed.stdout + failed.stderr)
 
@@ -109,7 +109,7 @@ class Phase188ReplayRunnerTests(unittest.TestCase):
                 payload = json.loads(path.read_text(encoding="utf-8"))
                 payload["p95Milliseconds"] = 12.0
                 path.write_text(json.dumps(payload), encoding="utf-8")
-            passed = subprocess.run(command, cwd=run_phase188_replay.ROOT, text=True,
+            passed = subprocess.run(command, cwd=run_replay_benchmark.ROOT, text=True,
                                     capture_output=True, check=False)
             self.assertEqual(0, passed.returncode, passed.stdout + passed.stderr)
 
@@ -129,7 +129,7 @@ class Phase188ReplayRunnerTests(unittest.TestCase):
                 json.dumps({**fields, "resultDigestSha256": "B" * 64}), encoding="utf-8")
             (root / "candidate" / "phase188-replay_x.json").write_text(
                 json.dumps({**fields, "resultDigestSha256": "C" * 64}), encoding="utf-8")
-            comparison = run_phase188_replay.compare_results(
+            comparison = run_replay_benchmark.compare_results(
                 root / "baseline", root / "candidate", root / "comparison.json")
             self.assertFalse(comparison["semanticParity"])
 
@@ -153,7 +153,7 @@ class Phase188ReplayRunnerTests(unittest.TestCase):
                     json.dumps({**common, "p50Milliseconds": 1.0, "p95Milliseconds": 2.0,
                                 "p99Milliseconds": 2.0, "resultDigestSha256": "B" * 64}),
                     encoding="utf-8")
-            comparison = run_phase188_replay.compare_results(
+            comparison = run_replay_benchmark.compare_results(
                 root / "baseline", root / "candidate", root / "comparison.json")
             self.assertEqual("frozen", comparison["noiseBand"]["status"])
             self.assertEqual(3, comparison["noiseBand"]["runs"])

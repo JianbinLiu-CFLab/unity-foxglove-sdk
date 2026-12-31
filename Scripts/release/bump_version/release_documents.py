@@ -319,7 +319,7 @@ class ReleaseDocumentUpdatesMixin:
                 "```bash\n"
                 f"dotnet test --no-restore {SDK_PACKAGE}/Tests/Unit/FoxgloveSdk.UnitTests.csproj\n"
                 "python Scripts/package/validate_unity_package.py\n"
-                "python Scripts/package/validate_phase186_package_matrix.py\n"
+                "python Scripts/package/validate_package_matrix.py\n"
                 "```\n"
             )
         else:

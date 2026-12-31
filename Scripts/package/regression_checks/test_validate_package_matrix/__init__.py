@@ -7,7 +7,7 @@ import sys as _phase192_sys
 import types as _phase192_types
 from pathlib import Path as _Phase192Path
 
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "test_validate_phase186_package_matrix.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "test_validate_package_matrix.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 _PHASE192_PARENT = _PHASE192_FACADE_FILE.parent
 if str(_PHASE192_PARENT) not in _phase192_sys.path:

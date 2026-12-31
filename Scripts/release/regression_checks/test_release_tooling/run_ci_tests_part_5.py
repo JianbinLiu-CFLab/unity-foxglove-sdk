@@ -394,7 +394,7 @@ class _RunCiTestsPart5:
             with mock.patch.object(sys, "argv", ["run_ci.py", "--only", "mcap-conformance"]):
                 self.assertEqual(0, self.run_ci.main())
 
-        self.assertIn("run_phase121_conformance.py", " ".join(observed["cmd"]))
+        self.assertIn("run_mcap_conformance.py", " ".join(observed["cmd"]))
         self.assertEqual("Official MCAP differential conformance", observed["label"])
         self.assertEqual(self.run_ci.job_timeout_seconds(), observed["timeout_seconds"])
 

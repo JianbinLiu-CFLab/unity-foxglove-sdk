@@ -34,7 +34,7 @@ def load_phase121_reporting():
     package_root = str(PHASE121_PACKAGE_ROOT)
     if package_root not in sys.path:
         sys.path.insert(0, package_root)
-    return importlib.import_module("run_phase121_conformance.checkout_reporting")
+    return importlib.import_module("run_mcap_conformance.checkout_reporting")
 
 
 def varint(value: int) -> bytes:

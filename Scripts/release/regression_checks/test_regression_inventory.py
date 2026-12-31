@@ -184,7 +184,7 @@ class RegressionInventoryTests(unittest.TestCase):
     def test_decomposed_python_regression_surfaces_keep_expected_counts(self):
         """Explicit package loading keeps the four migrated suites complete."""
         expected = {
-            "Scripts.package.regression_checks.test_validate_phase186_package_matrix": 15,
+            "Scripts.package.regression_checks.test_validate_package_matrix": 15,
             "Scripts.remotegateway.regression_checks.test_remote_gateway_tooling": 26,
             "Scripts.ros2forunity.windows.humble.regression_checks.test_build_r2fu_runtime_package": 23,
             "Scripts.samples.regression_checks.test_sample_sync_tooling": 26,
@@ -199,9 +199,9 @@ class RegressionInventoryTests(unittest.TestCase):
     def test_discovery_load_tests_is_single_pass(self):
         """Repeated discovery does not execute split package tests twice."""
         names = (
-            'Scripts.package.regression_checks.test_validate_phase186_package_matrix',
+            'Scripts.package.regression_checks.test_validate_package_matrix',
             'Scripts.remotegateway.regression_checks.test_remote_gateway_tooling',
-            'Scripts.ros2forunity.interfaces.regression_checks.test_refresh_phase181_custom_typesupport_addons',
+            'Scripts.ros2forunity.interfaces.regression_checks.test_refresh_custom_typesupport_addons',
             'Scripts.ros2forunity.interfaces.regression_checks.test_validate_terun_custom_typesupport_addon',
             'Scripts.ros2forunity.windows.humble.regression_checks.test_build_r2fu_runtime_package',
             'Scripts.samples.regression_checks.test_sample_sync_tooling',
@@ -220,7 +220,7 @@ class RegressionInventoryTests(unittest.TestCase):
         """The three repaired facades retain stable direct-entry exception mapping."""
         root = Path(__file__).resolve().parents[3]
         expected = {
-            'Scripts/mcap/conformance/run_phase121_conformance.py': 'phase121-conformance',
+            'Scripts/mcap/conformance/run_mcap_conformance.py': 'phase121-conformance',
             'Scripts/smoke/ros2/phase179_terun_ros2_player_host.py': 'phase179-player-host',
             'Scripts/ros2forunity/interfaces/characterize_terun_custom_interface.py': 'phase181-characterization',
         }
@@ -355,7 +355,7 @@ class RegressionInventoryTests(unittest.TestCase):
             "build_terun_custom_typesupport_addon.py",
             "verify_terun_custom_typesupport_toolchain.py",
             "characterize_terun_custom_interface.py",
-            "run_phase121_conformance.py",
+            "run_mcap_conformance.py",
             "phase179_terun_ros2_player_host.py",
             "KeyboardInterrupt",
             "130",

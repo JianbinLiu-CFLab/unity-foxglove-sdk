@@ -145,8 +145,8 @@ class SchemaAndTimelineScriptContractTests(unittest.TestCase):
 
     def test_mcap_conformance_overlay_and_measurement_contracts(self) -> None:
         """Verify MCAP conformance runner injection guard, target framework lookup, and output parsing."""
-        overlay = _parse_module("Scripts/mcap/conformance/run_phase121_conformance/overlay.py")
-        measurement = _parse_module("Scripts/mcap/conformance/run_phase121_conformance/measurement.py")
+        overlay = _parse_module("Scripts/mcap/conformance/run_mcap_conformance/overlay.py")
+        measurement = _parse_module("Scripts/mcap/conformance/run_mcap_conformance/measurement.py")
 
         overlay_guard = any(
             isinstance(node, ast.If)

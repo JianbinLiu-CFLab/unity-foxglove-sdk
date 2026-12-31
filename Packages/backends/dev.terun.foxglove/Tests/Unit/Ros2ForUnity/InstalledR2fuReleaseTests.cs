@@ -133,7 +133,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     "sync_r2fu_artifact_to_unity2foxglove.py",
                     "validate_r2fu_runtime_package.py",
                     "validate_ros2forunity_package.py",
-                    "phase160_r2fu_humble_windows_build.py",
+                    "build_r2fu_humble_windows.py",
                 })
                 {
                     Assert.True(File.Exists(RepoPath("Scripts/ros2forunity/windows/humble/" + script)), script);

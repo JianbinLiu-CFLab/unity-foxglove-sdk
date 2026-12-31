@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
     {
         private const string ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_r2fu_runtime_script_contracts.py";
         private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_r2fu_runtime_script_contracts";
-        private const string ScriptTestSha256 = "e16ce289137a6d314bdaa1c521e95dbbacacc964819637e4b8897b8915edcecc";
+        private const string ScriptTestSha256 = "b49c53efa117383f9fb6fd2faafc91620a433be7b53524a96bacaf06683878e7";
 
         private const string JazzyExpectedSha = "25040a5326aa756d31093771ffb3e461e17a4dc0e117a14567ac488bbfb8275d";
         private const string AdapterPackage = "Packages/ros2/dev.terun.ros2.native";

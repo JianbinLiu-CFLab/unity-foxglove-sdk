@@ -60,7 +60,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             + "            if isinstance(arg0, ast.Call) and qname(arg0.func) == 'text.replace' and len(arg0.args) >= 2 and qname(arg0.args[0]) == 'UPSTREAM_PATH_BLOCK' and qname(arg0.args[1]) == 'PACKAGE_PATH_BLOCK':\n"
             + "                has_direct_write_text_replace = True\n"
             + "res['has_direct_write_text_replace'] = has_direct_write_text_replace\n"
-            + "conf_trees = parse_group('Scripts/mcap/conformance/run_phase121_conformance.py')\n"
+            + "conf_trees = parse_group('Scripts/mcap/conformance/run_mcap_conformance.py')\n"
             + "res['has_hardcoded_net10_path'] = any(isinstance(n, ast.Constant) and isinstance(n.value, str) and 'build/McapConformance/Release/net10.0' in n.value for t in conf_trees for n in ast.walk(t))\n"
             + "coup_trees = parse_group('Scripts/architecture/analyze_coupling.py')\n"
             + "res['has_phase126_report_title'] = any(isinstance(n, ast.Constant) and isinstance(n.value, str) and 'Unity2Foxglove Phase126 Architecture Coupling Report' in n.value for t in coup_trees for n in ast.walk(t))\n"
@@ -103,7 +103,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.False(root.GetProperty("has_direct_write_text_replace").GetBoolean(),
                     "build_r2fu_runtime_package must write patched ROS2ForUnity sources through the stable LF helper.");
                 Assert.False(root.GetProperty("has_hardcoded_net10_path").GetBoolean(),
-                    "run_phase121_conformance must resolve its DLL path from the C# target framework.");
+                    "run_mcap_conformance must resolve its DLL path from the C# target framework.");
                 Assert.False(root.GetProperty("has_phase126_report_title").GetBoolean(),
                     "analyze_coupling must use a phase-neutral report title.");
                 Assert.False(root.GetProperty("has_chained_rstrip").GetBoolean(),

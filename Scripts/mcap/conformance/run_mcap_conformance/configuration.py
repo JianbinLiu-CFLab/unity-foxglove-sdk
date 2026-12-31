@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Iterable
 
 from pathlib import Path as _Phase192Path
-_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "run_phase121_conformance.py"
+_PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "run_mcap_conformance.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
 
@@ -102,7 +102,7 @@ def sync_public_state() -> None:
     """Mirror mutable configuration values into both compatibility facades."""
 
     for module in tuple(sys.modules.values()):
-        if module is None or not module.__name__.endswith("run_phase121_conformance"):
+        if module is None or not module.__name__.endswith("run_mcap_conformance"):
             continue
         for name in _PUBLIC_STATE_NAMES:
             module.__dict__[name] = globals()[name]

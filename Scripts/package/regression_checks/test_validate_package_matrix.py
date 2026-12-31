@@ -7,8 +7,8 @@ import sys as _phase192_sys
 import types as _phase192_types
 
 if __package__:
-    from .test_validate_phase186_package_matrix import *
-    _phase192_package_module = _phase192_sys.modules.get(__package__ + ".test_validate_phase186_package_matrix")
+    from .test_validate_package_matrix import *
+    _phase192_package_module = _phase192_sys.modules.get(__package__ + ".test_validate_package_matrix")
 else:
     from pathlib import Path as _Phase192Path
     _phase192_parent = _Phase192Path(__file__).resolve().parent
@@ -17,15 +17,15 @@ else:
         _phase192_sys.path.insert(0, str(_phase192_repo_root))
     if str(_phase192_parent) not in _phase192_sys.path:
         _phase192_sys.path.insert(0, str(_phase192_parent))
-    _phase192_self = _phase192_sys.modules.get(__name__) if __name__ == "test_validate_phase186_package_matrix" else None
+    _phase192_self = _phase192_sys.modules.get(__name__) if __name__ == "test_validate_package_matrix" else None
     if _phase192_self is not None:
-        _phase192_sys.modules.pop("test_validate_phase186_package_matrix", None)
+        _phase192_sys.modules.pop("test_validate_package_matrix", None)
     try:
-        from test_validate_phase186_package_matrix import *
-        _phase192_package_module = _phase192_sys.modules.get("test_validate_phase186_package_matrix")
+        from test_validate_package_matrix import *
+        _phase192_package_module = _phase192_sys.modules.get("test_validate_package_matrix")
     finally:
         if _phase192_self is not None:
-            _phase192_sys.modules["test_validate_phase186_package_matrix"] = _phase192_self
+            _phase192_sys.modules["test_validate_package_matrix"] = _phase192_self
 
 
 class _Phase192FacadeModule(_phase192_types.ModuleType):

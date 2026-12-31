@@ -13,7 +13,7 @@ import sys
 import unittest
 from dataclasses import dataclass
 
-from Scripts.test_support.phase181_scratch import temporary_directory
+from Scripts.test_support.repo_temp_dir import temporary_directory
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]

@@ -103,9 +103,7 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
         self.assertIn("patch_rmw_guard", _function_names(build))
         self.assertTrue(any("ValidateRmwImplementation" in s for s in _string_constants(build)))
 
-        wrapper = _parse_group("Scripts/ros2forunity/windows/lyrical/phase146b_r2fu_lyrical_windows_build.py")
-        impl = _parse_group("Scripts/ros2forunity/windows/lyrical/phase146b_r2fu_lyrical_windows_build/implementation.py")
-        self.assertIn("implementation.py", _string_constants(wrapper))
+        impl = _parse_group("Scripts/ros2forunity/windows/lyrical/build_r2fu_lyrical_windows.py")
         impl_strings = _string_constants(impl)
         self.assertIn("r2fu-lyrical-win64", impl_strings)
         self.assertTrue(any("phase146b" in s for s in impl_strings))

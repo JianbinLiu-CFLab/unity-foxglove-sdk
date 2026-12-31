@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[4]
-VALIDATOR_PATH = ROOT / "Scripts/package/validate_phase186_package_matrix.py"
+VALIDATOR_PATH = ROOT / "Scripts/package/validate_package_matrix.py"
 
 
 def load_module(name: str, path: Path):
