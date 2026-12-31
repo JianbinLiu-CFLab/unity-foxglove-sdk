@@ -28,7 +28,7 @@ namespace Unity.RerunSDK.Transport
         internal string? ExecutablePath;
         internal bool AutoLaunch;
         internal bool AllowAttach;
-        internal string? ExpectedServerCertSha256;
+        internal string? ExpectedServerCertSha256 = null;
         internal int TimeoutMilliseconds = 30000;
     }
 

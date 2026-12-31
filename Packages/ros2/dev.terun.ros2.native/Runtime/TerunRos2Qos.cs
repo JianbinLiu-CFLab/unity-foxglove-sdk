@@ -329,7 +329,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 #if UNITY_5_3_OR_NEWER
         [SerializeField]
 #endif
-        private bool _overrideReliability;
+        private bool _overrideReliability = false;
 #if UNITY_5_3_OR_NEWER
         [SerializeField]
 #endif
@@ -338,7 +338,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 #if UNITY_5_3_OR_NEWER
         [SerializeField]
 #endif
-        private bool _overrideDurability;
+        private bool _overrideDurability = false;
 #if UNITY_5_3_OR_NEWER
         [SerializeField]
 #endif
@@ -347,7 +347,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 #if UNITY_5_3_OR_NEWER
         [SerializeField]
 #endif
-        private bool _overrideHistory;
+        private bool _overrideHistory = false;
 #if UNITY_5_3_OR_NEWER
         [SerializeField]
 #endif
@@ -356,7 +356,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 #if UNITY_5_3_OR_NEWER
         [SerializeField]
 #endif
-        private bool _overrideDepth;
+        private bool _overrideDepth = false;
 #if UNITY_5_3_OR_NEWER
         [SerializeField, Min(1)]
 #endif

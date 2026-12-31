@@ -248,7 +248,9 @@ namespace Unity.FoxgloveSDK.Components
         private FoxgloveTransportMode _transportMode = FoxgloveTransportMode.WebSocket;
         private bool _foxgloveOutputEnabled = true;
         private string _certificatePfxPath = string.Empty;
+#pragma warning disable CS0649 // Compile stub field usage varies by compile surface.
         private bool _rootCaDistributorEnabled;
+#pragma warning restore CS0649
         private int _rootCaDistributorPort = 8766;
 #pragma warning disable CS0414 // Compile stub field usage varies by compile surface.
         private bool _startServerAfterTransportCapture;

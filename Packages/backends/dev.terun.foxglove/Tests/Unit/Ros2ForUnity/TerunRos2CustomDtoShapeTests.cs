@@ -322,6 +322,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             public int?[] OptionalValues { get; set; }
         }
 
+#pragma warning disable CS0649 // Reflection test fixture fields are never assigned directly.
         private static class First
         {
             public sealed class CollisionDto
@@ -337,6 +338,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 public int Value;
             }
         }
+#pragma warning restore CS0649
     }
 }
 

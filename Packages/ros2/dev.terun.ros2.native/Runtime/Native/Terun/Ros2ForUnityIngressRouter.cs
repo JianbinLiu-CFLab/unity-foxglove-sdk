@@ -15,15 +15,15 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     public sealed class Ros2ForUnityIngressRouter : MonoBehaviour
     {
         [SerializeField] private FoxgloveManager _manager;
-        [SerializeField] private Ros2ForUnityPointCloud2InboundBridge _points;
-        [SerializeField] private Ros2ForUnityCompressedImageInboundBridge _images;
-        [SerializeField] private Ros2ForUnityImuInboundBridge _imu;
+        [SerializeField] private Ros2ForUnityPointCloud2InboundBridge _points = null;
+        [SerializeField] private Ros2ForUnityCompressedImageInboundBridge _images = null;
+        [SerializeField] private Ros2ForUnityImuInboundBridge _imu = null;
 
         private Ros2ForUnityPointCloud2InboundBridge _boundPoints;
         private Ros2ForUnityCompressedImageInboundBridge _boundImages;
         private Ros2ForUnityImuInboundBridge _boundImu;
 
-        [SerializeField] private TerunIngressTimeDomain _timeDomain;
+        [SerializeField] private TerunIngressTimeDomain _timeDomain = default;
         private TerunIngressRouter _router;
 
         public TerunOrdinaryTransportFanoutResult LastResult { get; private set; }
