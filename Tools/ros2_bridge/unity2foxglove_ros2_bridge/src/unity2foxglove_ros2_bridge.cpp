@@ -57,12 +57,15 @@
 
 namespace
 {
-#include "unity2foxglove_ros2_bridge/SocketAndOptions.inl"
-#include "unity2foxglove_ros2_bridge/ModelsAndBinding.inl"
-#include "unity2foxglove_ros2_bridge/FramingAndParsing.inl"
+#include "unity2foxglove_ros2_bridge/SocketPlatform.inl"
+#include "unity2foxglove_ros2_bridge/BridgeModels.inl"
+#include "unity2foxglove_ros2_bridge/PublisherContract.inl"
+#include "unity2foxglove_ros2_bridge/BridgeOptions.inl"
+#include "unity2foxglove_ros2_bridge/WireFraming.inl"
 #include "unity2foxglove_ros2_bridge/PublisherRuntime.inl"
 #include "unity2foxglove_ros2_bridge/SessionWriter.inl"
-#include "unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl"
+#include "unity2foxglove_ros2_bridge/ProtocolDispatch.inl"
+#include "unity2foxglove_ros2_bridge/SessionWorkers.inl"
 }  // namespace
 
 #ifndef UNITY2FOXGLOVE_ROS2_BRIDGE_TESTING
