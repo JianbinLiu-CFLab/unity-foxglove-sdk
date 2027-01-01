@@ -127,7 +127,24 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
             return ulong.Parse(token.Value<string>(), System.Globalization.CultureInfo.InvariantCulture);
         }
 
+        public static double ParseSpecialDouble(JToken token)
+        {
+            if (token == null)
+                throw new InvalidOperationException("CDR float token is null.");
+            if (token.Type == JTokenType.Float || token.Type == JTokenType.Integer)
+                return token.Value<double>();
+            if (token.Type == JTokenType.String)
+            {
+                var text = token.Value<string>()?.ToLowerInvariant();
+                if (text == "-0.0") return -0.0d;
+                if (text == "+inf" || text == "inf" || text == "+infinity" || text == "infinity") return double.PositiveInfinity;
+                if (text == "-inf" || text == "-infinity") return double.NegativeInfinity;
+                throw new InvalidOperationException($"Unsupported CDR float marker '{text}'.");
+            }
+            throw new InvalidOperationException($"Unsupported CDR float token type '{token.Type}'.");
+        }
+
         public static double[] ReadDoubleArray(JToken token)
-            => ((JArray)token).Select(item => item.Value<double>()).ToArray();
+            => ((JArray)token).Select(ParseSpecialDouble).ToArray();
     }
 }

@@ -78,10 +78,10 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
                         writer.WriteUInt64(ulong.Parse(valueToken.Value<string>(), CultureInfo.InvariantCulture));
                         break;
                     case "float32":
-                        writer.WriteFloat32((float)ParseSpecialDouble(valueToken));
+                        writer.WriteFloat32((float)BridgeSpecVectorLoader.ParseSpecialDouble(valueToken));
                         break;
                     case "float64":
-                        writer.WriteFloat64(ParseSpecialDouble(valueToken));
+                        writer.WriteFloat64(BridgeSpecVectorLoader.ParseSpecialDouble(valueToken));
                         break;
                     case "string":
                         writer.WriteString(valueToken.Value<string>());
@@ -181,8 +181,8 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
                     return Ros2CdrLaserScanBuilder.Serialize(
                         sampleTimeNs,
                         input.Value<string>("frameId"),
-                        input.Value<double>("startAngle"),
-                        input.Value<double>("endAngle"),
+                        BridgeSpecVectorLoader.ParseSpecialDouble(input["startAngle"]),
+                        BridgeSpecVectorLoader.ParseSpecialDouble(input["endAngle"]),
                         BridgeSpecVectorLoader.ReadDoubleArray(input["ranges"]),
                         BridgeSpecVectorLoader.ReadDoubleArray(input["intensities"]));
                 case Ros2CdrPointCloudBuilder.SchemaName:
@@ -208,17 +208,6 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
                 frame.Points.Add(new PointCloudPoint((float)pt[0], (float)pt[1], (float)pt[2]) { Intensity = (float)pt[3] });
             }
             return frame;
-        }
-
-        private static double ParseSpecialDouble(JToken token)
-        {
-            if (token.Type == JTokenType.Float || token.Type == JTokenType.Integer)
-                return token.Value<double>();
-            var text = token.Value<string>()?.ToLowerInvariant();
-            if (text == "-0.0") return -0.0d;
-            if (text == "+inf" || text == "inf" || text == "+infinity" || text == "infinity") return double.PositiveInfinity;
-            if (text == "-inf" || text == "-infinity") return double.NegativeInfinity;
-            throw new InvalidOperationException($"Unsupported CDR float marker '{text}'.");
         }
     }
 }

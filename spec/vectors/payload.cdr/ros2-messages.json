@@ -150,6 +150,27 @@
       }
     },
     {
+      "id": "payload.cdr.msg.laser-scan-special-floats",
+      "chapter": "payloads.md#cdr-xcdr1-bytes",
+      "capability": "payload.cdr",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Verifies ROS 2 message float sequences accept '+inf', '-inf', and '-0.0' markers consistently in both Python and C#.",
+      "input": {
+        "kind": "ros2-message",
+        "schemaName": "foxglove_msgs/msg/LaserScan",
+        "sampleTimeNs": "1700092000000000000",
+        "frameId": "laser",
+        "startAngle": -1.0,
+        "endAngle": 1.0,
+        "ranges": ["+inf", "-inf", "-0.0"],
+        "intensities": []
+      },
+      "expected": {
+        "hex": "000100006058556500000000060000006c6173657200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f03f000000000000f0bf000000000000f03f0300000000000000000000000000f07f000000000000f0ff000000000000008000000000"
+      }
+    },
+    {
       "id": "payload.cdr.msg.point-cloud",
       "chapter": "payloads.md#cdr-xcdr1-bytes",
       "capability": "payload.cdr",

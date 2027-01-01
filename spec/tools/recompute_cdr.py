@@ -88,36 +88,36 @@ class _Xcdr1Writer:
         self.write_i32(sec)
         self.write_u32(nsec)
 
-    def write_vec3(self, xyz: list[float]) -> None:
+    def write_vec3(self, xyz: list[Any]) -> None:
         """Write three float64 coordinates."""
-        self.write_f64(float(xyz[0]))
-        self.write_f64(float(xyz[1]))
-        self.write_f64(float(xyz[2]))
+        self.write_f64(_parse_float(xyz[0]))
+        self.write_f64(_parse_float(xyz[1]))
+        self.write_f64(_parse_float(xyz[2]))
 
-    def write_quat(self, xyzw: list[float]) -> None:
+    def write_quat(self, xyzw: list[Any]) -> None:
         """Write four float64 quaternion components."""
-        self.write_f64(float(xyzw[0]))
-        self.write_f64(float(xyzw[1]))
-        self.write_f64(float(xyzw[2]))
-        self.write_f64(float(xyzw[3]))
+        self.write_f64(_parse_float(xyzw[0]))
+        self.write_f64(_parse_float(xyzw[1]))
+        self.write_f64(_parse_float(xyzw[2]))
+        self.write_f64(_parse_float(xyzw[3]))
 
     def write_identity_pose(self) -> None:
         """Write an identity geometry_msgs/Pose."""
         self.write_vec3([0.0, 0.0, 0.0])
         self.write_quat([0.0, 0.0, 0.0, 1.0])
 
-    def write_f64_seq(self, values: list[float]) -> None:
+    def write_f64_seq(self, values: list[Any]) -> None:
         """Write a length-prefixed sequence of float64 values."""
         self.write_u32(len(values))
         for value in values:
-            self.write_f64(float(value))
+            self.write_f64(_parse_float(value))
 
-    def write_f64_fixed(self, values: list[float], expected: int) -> None:
+    def write_f64_fixed(self, values: list[Any], expected: int) -> None:
         """Write a fixed-length array of float64 values."""
         if len(values) != expected:
             raise ValueError(f"expected {expected} float64 values, got {len(values)}")
         for value in values:
-            self.write_f64(float(value))
+            self.write_f64(_parse_float(value))
 
 
 def _parse_float(raw: Any) -> float:
@@ -203,7 +203,7 @@ def _encode_ros2_message(inp: dict[str, Any]) -> bytes:
         writer.write_identity_pose()
         writer.write_vec3(inp["cubeSize"])
         for channel in inp["cubeColorRgba"]:
-            writer.write_f64(float(channel))
+            writer.write_f64(_parse_float(channel))
         for _ in range(6):
             writer.write_u32(0)
     elif schema == "foxglove_msgs/msg/CompressedImage":
@@ -243,13 +243,13 @@ def _encode_ros2_message(inp: dict[str, Any]) -> bytes:
         writer.write_time(sample_ns)
         writer.write_string(inp["frameId"])
         writer.write_identity_pose()
-        writer.write_f64(float(inp["startAngle"]))
-        writer.write_f64(float(inp["endAngle"]))
+        writer.write_f64(_parse_float(inp["startAngle"]))
+        writer.write_f64(_parse_float(inp["endAngle"]))
         writer.write_f64_seq(inp["ranges"])
         writer.write_f64_seq(inp["intensities"])
     elif schema in {"foxglove_msgs/msg/PointCloud", "sensor_msgs/msg/PointCloud2"}:
         points = inp["points"]
-        packed = b"".join(struct.pack("<4f", *[float(v) for v in pt]) for pt in points)
+        packed = b"".join(struct.pack("<4f", *[_parse_float(v) for v in pt]) for pt in points)
         fields = [("x", 0, 7), ("y", 4, 7), ("z", 8, 7), ("intensity", 12, 7)]
         writer.write_time(sample_ns)
         writer.write_string(inp["frameId"])
