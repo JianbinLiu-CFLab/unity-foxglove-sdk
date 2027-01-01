@@ -68,10 +68,10 @@ class BagJobTestCase(unittest.TestCase):
         )
         return folder / f"{name}{SUFFIXES[storage]}"
 
-    def assert_rejected(self, pattern: str, source: Path, target: str):
+    def assert_rejected(self, pattern: str, source: Path, target: str, **options):
         before = contents(self.root)
         with self.assertRaisesRegex(ConversionError, pattern):
-            self.convert(source, target)
+            self.convert(source, target, **options)
         self.assertEqual(contents(self.root), before)
         self.assertEqual([p for p in self.root.rglob(".*")], [])
 
@@ -259,6 +259,38 @@ class RejectionTests(BagJobTestCase):
             with self.subTest(source.suffix, target=target):
                 self.convert(source, target)
                 self.assert_rejected("already exists", source, target)
+
+    def test_overwrite_replaces_existing_converted_ros2_bags(self):
+        ros1 = self.ros1_bag(count=1)
+        out_mcap = self.convert(ros1, "mcap")
+        self.assertEqual(len([m for m in bags.read_bag(out_mcap) if m[0] == "/imu"]), 1)
+        ros1 = self.ros1_bag(count=2)
+        self.assertEqual(self.convert(ros1, "mcap", overwrite=True), out_mcap)
+        self.assertEqual(len([m for m in bags.read_bag(out_mcap) if m[0] == "/imu"]), 2)
+
+        ros2 = self.ros2_bag("mcap")
+        out_sqlite = self.convert(ros2, "sqlite3")
+        updated = self.sources / "record"
+        shutil.rmtree(updated)
+        bags.write_ros2_bag(updated, "mcap", [("/imu", 0.5, bags.imu(9.0))])
+        self.assertEqual(self.convert(updated / "record.mcap", "sqlite3", overwrite=True), out_sqlite)
+        imu = [m for m in bags.read_bag(out_sqlite) if m[0] == "/imu"]
+        self.assertEqual(len(imu), 1)
+        self.assertEqual(imu[0][2].angular_velocity.x, 9.0)
+
+    def test_overwrite_rejects_unmarked_folders_and_ros1_targets(self):
+        ros1 = self.ros1_bag(count=1)
+        other = self.results / "drive"
+        other.mkdir(parents=True)
+        (other / "notes.txt").write_text("keep")
+        self.assert_rejected("not a converted bag", ros1, "mcap", overwrite=True)
+        self.assertEqual((other / "notes.txt").read_text(), "keep")
+
+        ros2 = self.ros2_bag("mcap")
+        out_bag = self.convert(ros2, "bag")
+        before = out_bag.read_bytes()
+        self.assert_rejected("cannot be safely replaced", ros2, "bag", overwrite=True)
+        self.assertEqual(out_bag.read_bytes(), before)
 
     def test_nobody_is_told_to_delete_the_source(self):
         source = self.ros2_bag("mcap")

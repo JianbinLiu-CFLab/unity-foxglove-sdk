@@ -269,6 +269,30 @@ class ConvertPageTests(WindowTestCase):
         self.assertIn(f"Saved to {output}", self.output)
         self.assertRegex(self.output, re.compile(r"^progress: 100%$", re.MULTILINE))
 
+    def test_overwrite_replaces_an_existing_converted_bag(self):
+        source = self.ros1_bag()
+        output = self.repo / "datasets" / "mcap" / "drive"
+        self.assertEqual(self.run_page("convert", "--source", source), 0)
+        self.assertEqual(len(bags.read_bag(output)), 3)
+        self.assertEqual(self.run_page("convert", "--source", source), 1)
+        self.assertIn("already exists", self.output)
+        source = self.ros1_bag(("/imu", 2.0, bags.imu(8.0)))
+        self.assertEqual(self.run_page("convert", "--source", source, "--overwrite"), 0, self.output)
+        self.assertEqual(len(bags.read_bag(output)), 4)
+
+        ros2 = self.ros2_bag(("/imu", 0.0, bags.imu(1.0)))
+        sqlite_out = self.repo / "out" / "record"
+        page = ("convert", "--source", ros2, "--format", "ROS 2 SQLite (.db3)", "--output-folder", "out")
+        self.assertEqual(self.run_page(*page), 0, self.output)
+        self.assertEqual(self.run_page(*page), 1)
+        self.assertIn("already exists", self.output)
+        shutil.rmtree((self.repo / ros2).parent)
+        ros2 = self.ros2_bag(("/imu", 0.0, bags.imu(7.0)))
+        self.assertEqual(self.run_page(*page, "--overwrite"), 0, self.output)
+        messages = bags.read_bag(sqlite_out)
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(messages[0][2].angular_velocity.x, 7.0)
+
     def test_every_format_can_be_chosen(self):
         for title, target in gui.TARGETS.items():
             source = self.ros2_bag(("/imu", 0.0, bags.imu())) if target == "bag" else self.ros1_bag()

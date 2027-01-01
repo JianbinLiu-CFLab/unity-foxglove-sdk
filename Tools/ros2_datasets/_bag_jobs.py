@@ -54,12 +54,14 @@ def convert_file(
     target: str,
     keep_raw_image: bool = False,
     on_progress: Callable[[int, int], None] | None = None,
+    overwrite: bool = False,
 ) -> Converted:
     """Convert source into a new bag in folder, which is named after the source.
 
     target is a value of FORMATS. A ROS 2 bag is selected by one of its storage files.
     Bags from releases before Humble are only converted if their messages fit the Humble types.
     keep_raw_image also writes the uncompressed images of a ROS 1 source.
+    overwrite replaces an existing ROS 2 bag that this converter created.
     on_progress(done, total) is called while the partial folder exists: after each message, and
     again when the file is closed, just before the new bag gets its name.
     The only errors are ConversionError and Cancelled.
@@ -78,14 +80,22 @@ def convert_file(
     if output == source.parent:
         raise ConversionError(f"{output} is the source itself; save the new bag in another folder")
     if output.exists():
-        raise ConversionError(f"{output} already exists; choose another folder or delete it first")
+        if not overwrite:
+            raise ConversionError(
+                f"{output} already exists; choose another folder, delete it first, or enable Replace existing"
+            )
+        if target == ROS1:
+            raise ConversionError(
+                f"{output} is a ROS 1 .bag file and cannot be safely replaced; choose another folder or delete it first"
+            )
     try:
         if source_format == ROS1:
             args = ["--src", str(source), "--dst", str(output), "--storage", target]
             args += ["--keep-raw-image"] * keep_raw_image
+            args += ["--overwrite"] * overwrite
             report = convert_bag.run(convert_bag.parse_args(args), on_progress)
             return Converted(output, report["skipped_topics"], [])
-        return Converted(output, [], convert_ros2(source, output, target, on_progress))
+        return Converted(output, [], convert_ros2(source, output, target, on_progress, overwrite))
     except (ConversionError, Cancelled):
         raise
     except Exception as error:
@@ -101,7 +111,13 @@ def output_path(source: Path, folder: Path, target: str) -> Path:
     return folder.resolve() / (f"{name}.bag" if target == ROS1 else name)
 
 
-def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable | None) -> list[str]:
+def convert_ros2(
+    source: Path,
+    output: Path,
+    target: str,
+    on_progress: Callable | None,
+    overwrite: bool = False,
+) -> list[str]:
     """Copy the messages of a ROS 2 bag and return the lost fields, which only a ROS 1 bag has."""
     bag = source.parent
     if not (bag / "metadata.yaml").is_file():
@@ -130,7 +146,7 @@ def convert_ros2(source: Path, output: Path, target: str, on_progress: Callable 
                     f"{source}: a type hash of {msgtype} does not match its definition in the bag, "
                     "or the ROS 2 Humble definition if the bag has none"
                 )
-        with new_bag(output, target) as path:
+        with new_bag(output, target, overwrite) as path:
             if target == ROS1:
                 with rosbag1.Writer(path) as writer:
                     lost = copy_messages(reader, writer, assumed, total, on_progress)

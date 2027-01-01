@@ -110,12 +110,34 @@ class GooeyWindowTests(unittest.TestCase):
         }
         self.assertEqual(
             list(fields),
-            ["Source", "Convert to", "Save in", "Images", "ROS 2 bag", "ROS 2 installation", "Repeat"],
+            [
+                "Source",
+                "Convert to",
+                "Save in",
+                "Images",
+                "Replace existing",
+                "ROS 2 bag",
+                "ROS 2 installation",
+                "Repeat",
+            ],
         )
         self.assertEqual(fields["Source"]["type"], "FileChooser")
         self.assertEqual(fields["Save in"]["data"]["default"], str(Path("datasets/mcap")))
         self.assertEqual(fields["Convert to"]["data"]["choices"], list(gui.TARGETS))
         self.assertEqual(fields["ROS 2 installation"]["data"]["default"], roots[1])
+
+    def test_edit_button_is_labeled_back(self):
+        from gooey.gui.lang import i18n
+        from gooey.gui.util.freeze import getResourcePath
+
+        with (
+            mock.patch.object(i18n, "load", i18n.load),
+            mock.patch.object(i18n, "_DICTIONARY", i18n._DICTIONARY),
+        ):
+            self.window.fix_button_labels()
+            i18n.load(getResourcePath("languages"), "english", "utf-8")
+            self.assertEqual(i18n._("edit"), "Back")
+            self.assertEqual(i18n._("restart"), "Restart")
 
     def test_the_executable_starts_itself(self):
         with mock.patch.object(self.window, "FROZEN", True), mock.patch.object(sys, "executable", "/a b/gui"):
