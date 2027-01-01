@@ -169,7 +169,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                     .Select(t => t.TextToken.ValueText));
             Assert.Contains("PublishTerunJsonBytes", pubEmitStrings, StringComparison.Ordinal);
 
-            var testLogGen = ParseStructural("Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
+            var testLogGen = ParseStructural("Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/PreExtractionMessagePack_Terun.g.cs.txt");
             Assert.Contains(testLogGen.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "/phase185/messagepack/full-duplex");
             Assert.Contains(testLogGen.DescendantNodes().OfType<MethodDeclarationSyntax>(),

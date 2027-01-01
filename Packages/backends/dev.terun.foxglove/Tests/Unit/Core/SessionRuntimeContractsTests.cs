@@ -170,7 +170,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
                 "Unity2Foxglove/Assets/Scripts/FullDemoVisualization/TestLog.MessagePack.cs");
             Assert.NotEmpty(declaredTopics);
             var generatedRoot = P41RpcParse(
-                "Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/PreExtractionMessagePack_Terun.g.cs.txt");
             var generatedClass = generatedRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "TestLog");
             Assert.Contains(

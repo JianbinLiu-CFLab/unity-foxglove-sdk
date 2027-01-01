@@ -25,6 +25,8 @@ NAMING_SUFFIXES = frozenset(
         ".cpp",
         ".hpp",
         ".inl",
+        ".json",
+        ".txt",
     }
 )
 PHASE_PATTERN = re.compile(r"(?i)phase[_-]?\d+")

@@ -25,9 +25,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             var root = FindRepoRoot();
             var fixture = Path.Combine(root, "Packages", "backends", "dev.terun.foxglove", "Tests", "Unit", "Terun", "Fixtures");
-            var expectedSource = File.ReadAllText(Path.Combine(fixture, "Phase189A_PreExtraction_Terun.g.cs.txt"));
+            var expectedSource = File.ReadAllText(Path.Combine(fixture, "PreExtractionMessagePack_Terun.g.cs.txt"));
 
-            using var payloads = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixture, "Phase189A_PreExtraction_Payloads.json")));
+            using var payloads = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixture, "PreExtractionMessagePack_Payloads.json")));
             Assert.Equal(6, payloads.RootElement.EnumerateObject().Count());
             foreach (var property in payloads.RootElement.EnumerateObject())
             {
@@ -37,7 +37,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 Assert.All(hex, character => Assert.True(Uri.IsHexDigit(character)));
             }
 
-            using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixture, "Phase189A_PreExtraction_Manifest.json")));
+            using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixture, "PreExtractionMessagePack_Manifest.json")));
             Assert.Equal("e072d43f7846f16193b2830ac45c04d5b9ab843c", manifest.RootElement.GetProperty("base_sha").GetString());
             Assert.Equal("e746fc120ccd9a85c78eaebb8e6e153e309d5df072c7f44ac2e0005da30fe41a", manifest.RootElement.GetProperty("source_sha256").GetString());
             Assert.Equal(

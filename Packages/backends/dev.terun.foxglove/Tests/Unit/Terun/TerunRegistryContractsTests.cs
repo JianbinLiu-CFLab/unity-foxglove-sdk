@@ -146,7 +146,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Fact]
         public void TerunMessagePackArtifactsAndCustomInterfaceContractsHold()
         {
-            var generatedRoot = P47FxParseSingle("Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
+            var generatedRoot = P47FxParseSingle("Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/PreExtractionMessagePack_Terun.g.cs.txt");
             Assert.Contains(generatedRoot.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "/phase185/messagepack/full-duplex");
             Assert.Contains(generatedRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),

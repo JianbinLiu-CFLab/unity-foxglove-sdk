@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
         private static readonly string[] CheckedInGeneratedProductionFiles =
         {
-            "Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt"
+            "Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/PreExtractionMessagePack_Terun.g.cs.txt"
         };
 
         private static readonly string[] TextExtensions =
@@ -113,7 +113,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         public void CheckedInGeneratedCoreSourceIsPartOfTheProductionScan()
         {
             const string generatedSource =
-                "Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt";
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/PreExtractionMessagePack_Terun.g.cs.txt";
             var scanned = EnumerateProductionFiles()
                 .Select(Relative)
                 .ToArray();
