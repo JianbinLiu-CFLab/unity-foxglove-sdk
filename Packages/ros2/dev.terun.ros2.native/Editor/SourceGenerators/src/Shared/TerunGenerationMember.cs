@@ -18,8 +18,11 @@ namespace Unity.FoxgloveSDK.Editor
         public readonly string MemberName;
         public readonly string MemberKind;
         public readonly string RawTypeName;
+        /// <summary>Host-observed type text retained for provenance and debug evidence only.</summary>
         public readonly string RawObservedTypeName;
+        /// <summary>Legal generated C# type expression consumed by the shared emitter.</summary>
         public readonly string EmissionTypeName;
+        /// <summary>Canonical schema identity token used for manifests and replay hashes.</summary>
         public readonly string CanonicalType;
         public readonly bool IsValueType;
         public readonly bool IsArray;
@@ -933,6 +936,5 @@ namespace Unity.FoxgloveSDK.Editor
             if ((presence & flag) == flag)
                 names.Add(name);
         }
-}
-
+    }
 }
