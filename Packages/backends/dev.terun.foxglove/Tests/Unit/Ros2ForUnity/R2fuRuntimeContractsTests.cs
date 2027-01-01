@@ -166,14 +166,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 m => m.Identifier.ValueText == "Subscribe" && m.ReturnType.ToString() == "TerunTransportSubscribeResult");
 
             var emitterTree = ParseTree(AdapterRoot + "/Editor/Native/Terun/Ros2InputDispatchEmitter.cs", R2fuEditorSymbols);
+            var ownedCopyTree = ParseTree(AdapterRoot + "/Editor/Native/Terun/Ros2OwnedCopyEmitter.cs", R2fuEditorSymbols);
+            var ownedCopyLifecycleTree = ParseTree(AdapterRoot + "/Editor/Native/Terun/Ros2OwnedCopyEmitter.EqualsDispose.cs", R2fuEditorSymbols);
             var emitterStrings = CollectStringLiterals(emitterTree);
             Assert.Contains(emitterStrings, s => s.Contains("Register<", StringComparison.Ordinal));
             Assert.Contains(emitterStrings, s => s.Contains("static (source, budget) => __TerunRos2Copy_", StringComparison.Ordinal));
             Assert.Contains(emitterStrings, s => s.Contains("owned => __TerunRos2Apply_", StringComparison.Ordinal));
             Assert.Contains(emitterStrings, s => s.Contains(".TryEnqueueOwnedAfterAdmission(", StringComparison.Ordinal));
-            Assert.DoesNotContain("MakeGenericMethod", CollectIdentifiers(emitterTree));
-            Assert.DoesNotContain("Activator", CollectIdentifiers(emitterTree));
-            Assert.DoesNotContain("EnqueueRaw", CollectIdentifiers(emitterTree));
+            var emitterIds = new HashSet<string>(CollectIdentifiers(emitterTree));
+            emitterIds.UnionWith(CollectIdentifiers(ownedCopyTree));
+            emitterIds.UnionWith(CollectIdentifiers(ownedCopyLifecycleTree));
+            Assert.DoesNotContain("MakeGenericMethod", emitterIds);
+            Assert.DoesNotContain("Activator", emitterIds);
+            Assert.DoesNotContain("EnqueueRaw", emitterIds);
 
             var routerTree = ParseTree(CoreRoot_S23 + "/Runtime/Components/Terun/TerunInputRouter.cs");
             var routerDispatch = ParseTree(CoreRoot_S23 + "/Runtime/Components/Terun/TerunInputRouter.Dispatch.cs");
