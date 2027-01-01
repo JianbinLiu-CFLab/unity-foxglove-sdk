@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "payload.protobuf",
+  "vectors": [
+    {
+      "id": "payload.protobuf.explicit-scalars",
+      "chapter": "payloads.md#protobuf-decoded",
+      "capability": "payload.protobuf",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "Round-trip all scalar Protobuf v3 wire types with explicit field numbers, including negative int32 sign-extended to 10-byte varint and uint64 above 2^53.",
+      "input": {
+        "kind": "fields",
+        "fields": [
+          { "number": 1, "type": "bool", "value": true },
+          { "number": 2, "type": "int32", "value": -1 },
+          { "number": 3, "type": "uint32", "value": 3000000000 },
+          { "number": 4, "type": "i64", "value": "-9223372036854775808" },
+          { "number": 5, "type": "u64", "value": "9007199254740993" },
+          { "number": 6, "type": "float32", "value": 1.5 },
+          { "number": 7, "type": "float64", "value": -2.25 },
+          { "number": 8, "type": "string", "value": "héllo" },
+          { "number": 17, "type": "int32", "value": 42 }
+        ]
+      },
+      "expected": {
+        "fields": [
+          { "number": 1, "type": "bool", "value": true },
+          { "number": 2, "type": "int32", "value": -1 },
+          { "number": 3, "type": "uint32", "value": 3000000000 },
+          { "number": 4, "type": "i64", "value": "-9223372036854775808" },
+          { "number": 5, "type": "u64", "value": "9007199254740993" },
+          { "number": 6, "type": "float32", "value": 1.5 },
+          { "number": 7, "type": "float64", "value": -2.25 },
+          { "number": 8, "type": "string", "value": "héllo" },
+          { "number": 17, "type": "int32", "value": 42 }
+        ]
+      }
+    },
+    {
+      "id": "payload.protobuf.default-omission",
+      "chapter": "payloads.md#protobuf-decoded",
+      "capability": "payload.protobuf",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "Proto3 default values omit bytes on the wire and decode back to defaults (including -0.0).",
+      "input": {
+        "kind": "fields",
+        "fields": [
+          { "number": 1, "type": "bool", "value": false },
+          { "number": 2, "type": "int32", "value": 0 },
+          { "number": 3, "type": "float32", "value": "-0.0" },
+          { "number": 4, "type": "float64", "value": 0.0 },
+          { "number": 5, "type": "string", "value": "" }
+        ]
+      },
+      "expected": {
+        "expectEmptyWire": true,
+        "fields": [
+          { "number": 1, "type": "bool", "value": false },
+          { "number": 2, "type": "int32", "value": 0 },
+          { "number": 3, "type": "float32", "value": 0.0 },
+          { "number": 4, "type": "float64", "value": 0.0 },
+          { "number": 5, "type": "string", "value": "" }
+        ]
+      }
+    },
+    {
+      "id": "payload.protobuf.float-special-decoded",
+      "chapter": "payloads.md#protobuf-decoded",
+      "capability": "payload.protobuf",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "Non-finite IEEE-754 binary32 and binary64 values round-trip at decoded level without relying on quiet-NaN bit patterns.",
+      "input": {
+        "kind": "fields",
+        "fields": [
+          { "number": 1, "type": "float32", "value": "nan" },
+          { "number": 2, "type": "float32", "value": "+inf" },
+          { "number": 3, "type": "float32", "value": "-inf" },
+          { "number": 4, "type": "float64", "value": "nan" },
+          { "number": 5, "type": "float64", "value": "+inf" },
+          { "number": 6, "type": "float64", "value": "-inf" }
+        ]
+      },
+      "expected": {
+        "fields": [
+          { "number": 1, "type": "float32", "value": "nan" },
+          { "number": 2, "type": "float32", "value": "+inf" },
+          { "number": 3, "type": "float32", "value": "-inf" },
+          { "number": 4, "type": "float64", "value": "nan" },
+          { "number": 5, "type": "float64", "value": "+inf" },
+          { "number": 6, "type": "float64", "value": "-inf" }
+        ]
+      }
+    },
+    {
+      "id": "payload.protobuf.geometry-nested",
+      "chapter": "payloads.md#protobuf-decoded",
+      "capability": "payload.protobuf",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "Nested vector2, vector3 (with omitted default components), quaternion, and color submessages.",
+      "input": {
+        "kind": "fields",
+        "fields": [
+          { "number": 10, "type": "vector2", "value": { "x": 1.0, "y": -2.0 } },
+          { "number": 11, "type": "vector3", "value": { "x": 0.0, "y": 2.0, "z": 0.0 } },
+          { "number": 12, "type": "quaternion", "value": { "x": 0.0, "y": 0.0, "z": 0.5, "w": 0.8660253882408142 } },
+          { "number": 13, "type": "color", "value": { "r": 0.25, "g": 0.5, "b": 0.75, "a": 1.0 } }
+        ]
+      },
+      "expected": {
+        "fields": [
+          { "number": 10, "type": "vector2", "value": { "x": 1.0, "y": -2.0 } },
+          { "number": 11, "type": "vector3", "value": { "x": 0.0, "y": 2.0, "z": 0.0 } },
+          { "number": 12, "type": "quaternion", "value": { "x": 0.0, "y": 0.0, "z": 0.5, "w": 0.8660253882408142 } },
+          { "number": 13, "type": "color", "value": { "r": 0.25, "g": 0.5, "b": 0.75, "a": 1.0 } }
+        ]
+      }
+    },
+    {
+      "id": "payload.protobuf.auto-field-numbers",
+      "chapter": "payloads.md#protobuf-field-numbers",
+      "capability": "payload.protobuf",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "Deterministic FNV-1a 32-bit field number resolution, including skipping reserved range 19000..19999 (raw candidate 19780 advances to 20000).",
+      "input": {
+        "kind": "field-numbers",
+        "cases": [
+          { "canonicalIdentity": "Demo.Host|/demo/auto|Demo.Value|value", "explicit": 0 },
+          { "canonicalIdentity": "Terun.Spec|/reserved-probe|v|175214", "explicit": 0 },
+          { "canonicalIdentity": "ignored", "explicit": 17 }
+        ]
+      },
+      "expected": {
+        "numbers": [5223586, 20000, 17]
+      }
+    },
+    {
+      "id": "payload.protobuf.non-canonical-decode",
+      "chapter": "payloads.md#protobuf-decoded",
+      "capability": "payload.protobuf",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "Wire contains field 2 before field 1 and an explicit zero value for field 3; decoders must accept valid non-canonical wire orderings and explicit defaults.",
+      "input": {
+        "kind": "raw-decode",
+        "hex": "102a08011800"
+      },
+      "expected": {
+        "fields": [
+          { "number": 1, "type": "int32", "value": 1 },
+          { "number": 2, "type": "int32", "value": 42 },
+          { "number": 3, "type": "int32", "value": 0 }
+        ]
+      }
+    },
+    {
+      "id": "payload.protobuf.reject-truncated-varint",
+      "chapter": "payloads.md#protobuf-rejection",
+      "capability": "payload.protobuf",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "Continuation bit set with no terminating byte (field 17 tag truncated).",
+      "input": {
+        "kind": "raw-reject",
+        "hex": "88"
+      },
+      "expected": {
+        "rejected": true
+      }
+    },
+    {
+      "id": "payload.protobuf.reject-invalid-utf8",
+      "chapter": "payloads.md#protobuf-rejection",
+      "capability": "payload.protobuf",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "Field 1 wire type 2 string containing invalid UTF-8 byte 0xff.",
+      "input": {
+        "kind": "raw-reject-string",
+        "number": 1,
+        "hex": "0a01ff"
+      },
+      "expected": {
+        "rejected": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "payload.json",
+  "vectors": [
+    {
+      "id": "payload.json.float32-precision",
+      "chapter": "payloads.md#json-decoded",
+      "capability": "payload.json",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "1/3 rounded to IEEE-754 binary32 (0x3eaaaaab); Unity Mono and .NET 10 format different decimal strings that parse to the same float32 value.",
+      "input": {
+        "kind": "scalar",
+        "field": "value",
+        "type": "float32",
+        "value": 0.3333333432674408,
+        "wireCandidates": [
+          "{\"value\":0.33333334}",
+          "{\"value\":0.333333343}"
+        ]
+      },
+      "expected": {
+        "field": "value",
+        "type": "float32",
+        "value": 0.3333333432674408
+      }
+    },
+    {
+      "id": "payload.json.float64-precision",
+      "chapter": "payloads.md#json-decoded",
+      "capability": "payload.json",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "1/3 rounded to IEEE-754 binary64 (0x3fd5555555555555); Unity Mono and .NET 10 format different decimal strings that parse to the same float64 value.",
+      "input": {
+        "kind": "scalar",
+        "field": "value",
+        "type": "float64",
+        "value": 0.3333333333333333,
+        "wireCandidates": [
+          "{\"value\":0.3333333333333333}",
+          "{\"value\":0.33333333333333331}"
+        ]
+      },
+      "expected": {
+        "field": "value",
+        "type": "float64",
+        "value": 0.3333333333333333
+      }
+    },
+    {
+      "id": "payload.json.negative-zero",
+      "chapter": "payloads.md#json-decoded",
+      "capability": "payload.json",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "Negative zero is treated equal to zero in decoded JSON comparison because Unity Mono emits 0 while .NET 10 emits -0.",
+      "input": {
+        "kind": "negative-zero",
+        "field": "value",
+        "wireCandidates": [
+          "{\"value\":-0}",
+          "{\"value\":0}"
+        ]
+      },
+      "expected": {
+        "field": "value",
+        "value": 0
+      }
+    },
+    {
+      "id": "payload.json.non-finite-null",
+      "chapter": "payloads.md#json-decoded",
+      "capability": "payload.json",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "Non-finite float32 and float64 values (NaN, +inf, -inf) serialize as JSON null.",
+      "input": {
+        "kind": "non-finite-map",
+        "entries": [
+          { "key": "f32Nan", "type": "float32", "value": "nan" },
+          { "key": "f32PosInf", "type": "float32", "value": "+inf" },
+          { "key": "f32NegInf", "type": "float32", "value": "-inf" },
+          { "key": "f64Nan", "type": "float64", "value": "nan" },
+          { "key": "f64PosInf", "type": "float64", "value": "+inf" },
+          { "key": "f64NegInf", "type": "float64", "value": "-inf" }
+        ]
+      },
+      "expected": {
+        "json": {
+          "f32Nan": null,
+          "f32PosInf": null,
+          "f32NegInf": null,
+          "f64Nan": null,
+          "f64PosInf": null,
+          "f64NegInf": null
+        }
+      }
+    },
+    {
+      "id": "payload.json.int64-uint64-exact",
+      "chapter": "payloads.md#json-decoded",
+      "capability": "payload.json",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "64-bit signed and unsigned integers (including values beyond IEEE-754 double 2^53 precision) are unquoted base-10 integers on the JSON wire and string-encoded in vector JSON.",
+      "input": {
+        "kind": "int64-map",
+        "entries": [
+          { "key": "minInt64", "type": "i64", "value": "-9223372036854775808" },
+          { "key": "maxInt64", "type": "i64", "value": "9223372036854775807" },
+          { "key": "above2p53UInt64", "type": "u64", "value": "9007199254740993" },
+          { "key": "maxUInt64", "type": "u64", "value": "18446744073709551615" }
+        ]
+      },
+      "expected": {
+        "entries": [
+          { "key": "minInt64", "type": "i64", "value": "-9223372036854775808" },
+          { "key": "maxInt64", "type": "i64", "value": "9223372036854775807" },
+          { "key": "above2p53UInt64", "type": "u64", "value": "9007199254740993" },
+          { "key": "maxUInt64", "type": "u64", "value": "18446744073709551615" }
+        ]
+      }
+    },
+    {
+      "id": "payload.json.string-escaping",
+      "chapter": "payloads.md#json-decoded",
+      "capability": "payload.json",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "Standard RFC 8259 control escapes and non-ASCII UTF-8 round-trip to the exact string value.",
+      "input": {
+        "kind": "scalar",
+        "field": "text",
+        "type": "string",
+        "value": "a\n\"b\\\t\b\f\r\u0001é"
+      },
+      "expected": {
+        "field": "text",
+        "type": "string",
+        "value": "a\n\"b\\\t\b\f\r\u0001é"
+      }
+    },
+    {
+      "id": "payload.json.geometry-objects",
+      "chapter": "payloads.md#json-decoded",
+      "capability": "payload.json",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "Built-in vector2, vector3, quaternion, and color JSON field envelopes.",
+      "input": {
+        "kind": "geometry-map",
+        "vector2": { "x": 1.25, "y": -2.5 },
+        "vector3": { "x": 1.0, "y": 2.0, "z": 3.0 },
+        "quaternion": { "x": 0.0, "y": 0.5, "z": 0.0, "w": 0.8660253882408142 },
+        "color": { "r": 0.25, "g": 0.5, "b": 0.75, "a": 1.0 }
+      },
+      "expected": {
+        "vector2": { "x": 1.25, "y": -2.5 },
+        "vector3": { "x": 1.0, "y": 2.0, "z": 3.0 },
+        "quaternion": { "x": 0.0, "y": 0.5, "z": 0.0, "w": 0.8660253882408142 },
+        "color": { "r": 0.25, "g": 0.5, "b": 0.75, "a": 1.0 }
+      }
+    },
+    {
+      "id": "payload.json.reject-string-nan",
+      "chapter": "payloads.md#json-rejection",
+      "capability": "payload.json",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "Non-finite marker strings are rejected where a JSON number is expected.",
+      "input": {
+        "kind": "raw-float32",
+        "field": "value",
+        "hex": "7b2276616c7565223a224e614e227d"
+      },
+      "expected": {
+        "rejected": true
+      }
+    },
+    {
+      "id": "payload.json.reject-overflow",
+      "chapter": "payloads.md#json-rejection",
+      "capability": "payload.json",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "1e400 overflows IEEE-754 binary64 and must be rejected.",
+      "input": {
+        "kind": "raw-float64",
+        "field": "value",
+        "hex": "7b2276616c7565223a31653430307d"
+      },
+      "expected": {
+        "rejected": true
+      }
+    },
+    {
+      "id": "payload.json.reject-unknown-root",
+      "chapter": "payloads.md#json-rejection",
+      "capability": "payload.json",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "Unknown root properties outside the closed topic envelope are rejected.",
+      "input": {
+        "kind": "raw-float64",
+        "field": "value",
+        "hex": "7b2276616c7565223a312c22756e6578706563746564223a327d"
+      },
+      "expected": {
+        "rejected": true
+      }
+    },
+    {
+      "id": "payload.json.reject-invalid-utf8",
+      "chapter": "payloads.md#json-rejection",
+      "capability": "payload.json",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "Invalid UTF-8 byte sequence 0xff inside a JSON string must be rejected.",
+      "input": {
+        "kind": "raw-string",
+        "field": "value",
+        "hex": "7b2276616c7565223a22ff227d"
+      },
+      "expected": {
+        "rejected": true
+      }
+    }
+  ]
+}

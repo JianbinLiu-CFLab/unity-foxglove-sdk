@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "payload.msgpack",
+  "vectors": [
+    {
+      "id": "payload.msgpack.int-boundaries",
+      "chapter": "payloads.md#messagepack-canonical-bytes",
+      "capability": "payload.msgpack",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Shortest MessagePack integer encodings across signed negative boundaries and non-negative values encoded as unsigned (including values above 2^53).",
+      "input": {
+        "kind": "value",
+        "value": {
+          "type": "array",
+          "items": [
+            { "type": "i64", "value": "-1" },
+            { "type": "i64", "value": "-32" },
+            { "type": "i64", "value": "-33" },
+            { "type": "i64", "value": "-128" },
+            { "type": "i64", "value": "-129" },
+            { "type": "i64", "value": "-32768" },
+            { "type": "i64", "value": "-32769" },
+            { "type": "i64", "value": "-2147483648" },
+            { "type": "i64", "value": "-2147483649" },
+            { "type": "i64", "value": "-9223372036854775808" },
+            { "type": "i64", "value": "0" },
+            { "type": "i64", "value": "7" },
+            { "type": "i64", "value": "127" },
+            { "type": "i64", "value": "128" },
+            { "type": "i64", "value": "255" },
+            { "type": "i64", "value": "256" },
+            { "type": "i64", "value": "65535" },
+            { "type": "i64", "value": "65536" },
+            { "type": "i64", "value": "4294967295" },
+            { "type": "u64", "value": "4294967296" },
+            { "type": "u64", "value": "9007199254740993" },
+            { "type": "u64", "value": "18446744073709551615" }
+          ]
+        }
+      },
+      "expected": {
+        "hex": "dc0016ffe0d0dfd080d1ff7fd18000d2ffff7fffd280000000d3ffffffff7fffffffd3800000000000000000077fcc80ccffcd0100cdffffce00010000ceffffffffcf0000000100000000cf0020000000000001cfffffffffffffffff"
+      }
+    },
+    {
+      "id": "payload.msgpack.float-special-bytes",
+      "chapter": "payloads.md#messagepack-canonical-bytes",
+      "capability": "payload.msgpack",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "IEEE-754 negative zero, positive infinity, negative infinity, and non-shortened 1.5 encoded as fixed 0xca (float32) and 0xcb (float64) big-endian bytes.",
+      "input": {
+        "kind": "value",
+        "value": {
+          "type": "map",
+          "entries": [
+            { "key": "f32NegZero", "value": { "type": "float32", "value": "-0.0" } },
+            { "key": "f32PosInf", "value": { "type": "float32", "value": "+inf" } },
+            { "key": "f32NegInf", "value": { "type": "float32", "value": "-inf" } },
+            { "key": "f32OneHalf", "value": { "type": "float32", "value": 1.5 } },
+            { "key": "f64NegZero", "value": { "type": "float64", "value": "-0.0" } },
+            { "key": "f64PosInf", "value": { "type": "float64", "value": "+inf" } },
+            { "key": "f64NegInf", "value": { "type": "float64", "value": "-inf" } },
+            { "key": "f64OneHalf", "value": { "type": "float64", "value": 1.5 } }
+          ]
+        }
+      },
+      "expected": {
+        "hex": "88a96633324e6567496e66caff800000aa6633324e65675a65726fca80000000aa6633324f6e6548616c66ca3fc00000a9663332506f73496e66ca7f800000a96636344e6567496e66cbfff0000000000000aa6636344e65675a65726fcb8000000000000000aa6636344f6e6548616c66cb3ff8000000000000a9663634506f73496e66cb7ff0000000000000"
+      }
+    },
+    {
+      "id": "payload.msgpack.key-byte-order",
+      "chapter": "payloads.md#messagepack-canonical-bytes",
+      "capability": "payload.msgpack",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Topic fields declared out of order (zeta before alpha) are emitted in ascending UTF-8 byte order (alpha before zeta).",
+      "input": {
+        "kind": "topic-map",
+        "entries": [
+          { "key": "zeta", "value": { "type": "float64", "value": 1.5 } },
+          { "key": "alpha", "value": { "type": "int32", "value": 7 } }
+        ]
+      },
+      "expected": {
+        "hex": "82a5616c70686107a47a657461cb3ff8000000000000"
+      }
+    },
+    {
+      "id": "payload.msgpack.empty-and-scalar-families",
+      "chapter": "payloads.md#messagepack-canonical-bytes",
+      "capability": "payload.msgpack",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Shortest encodings for empty binary, bool, empty array, empty map, empty string, and nil.",
+      "input": {
+        "kind": "value",
+        "value": {
+          "type": "map",
+          "entries": [
+            { "key": "binary", "value": { "type": "bin", "hex": "" } },
+            { "key": "boolFalse", "value": { "type": "bool", "value": false } },
+            { "key": "boolTrue", "value": { "type": "bool", "value": true } },
+            { "key": "emptyArray", "value": { "type": "array", "items": [] } },
+            { "key": "emptyMap", "value": { "type": "map", "entries": [] } },
+            { "key": "emptyString", "value": { "type": "string", "value": "" } },
+            { "key": "nil", "value": { "type": "nil" } }
+          ]
+        }
+      },
+      "expected": {
+        "hex": "87a662696e617279c400a9626f6f6c46616c7365c2a8626f6f6c54727565c3aa656d707479417272617990a8656d7074794d617080ab656d707479537472696e67a0a36e696cc0"
+      }
+    },
+    {
+      "id": "payload.msgpack.nan-decoded",
+      "chapter": "payloads.md#messagepack-nan-decoded",
+      "capability": "payload.msgpack",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "Quiet-NaN bit patterns differ between runtimes, so float32 and float64 NaN payloads are verified at decoded level.",
+      "input": {
+        "kind": "nan-map",
+        "entries": [
+          { "key": "f32Nan", "type": "float32", "value": "nan" },
+          { "key": "f64Nan", "type": "float64", "value": "nan" }
+        ]
+      },
+      "expected": {
+        "entries": [
+          { "key": "f32Nan", "type": "float32", "value": "nan" },
+          { "key": "f64Nan", "type": "float64", "value": "nan" }
+        ]
+      }
+    }
+  ]
+}

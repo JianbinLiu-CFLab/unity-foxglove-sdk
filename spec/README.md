@@ -37,6 +37,9 @@ Each vector declares one `level`. Implementations must not relax a vector's leve
 | `frames.foxglove` | [chapters/frames.md](chapters/frames.md) | Specified with `numeric` vectors |
 | `frames.rerun` | [chapters/frames.md](chapters/frames.md) | Specified with `numeric` vectors (position and rotation; angular velocity excluded because Rerun does not publish it) |
 | `foxglove.ws` | [chapters/foxglove-ws.md](chapters/foxglove-ws.md) | Specified with `bytes`, `decoded`, and `reject` vectors |
+| `payload.msgpack` | [chapters/payloads.md](chapters/payloads.md) | Specified with `bytes` and `decoded` (`NaN`) vectors |
+| `payload.json` | [chapters/payloads.md](chapters/payloads.md) | Specified with `decoded` and `reject` vectors |
+| `payload.protobuf` | [chapters/payloads.md](chapters/payloads.md) | Specified with `decoded` and `reject` vectors |
 | `ros2.u2r2` | External index below | Owned and tested alongside the ROS 2 bridge sidecar |
 
 `frames.foxglove` and `frames.rerun` are separate optional capabilities because the Foxglove and Rerun integrations are mutually exclusive packages that each implement only one output frame convention.
@@ -69,12 +72,18 @@ spec/
   chapters/
     frames.md
     foxglove-ws.md
+    payloads.md
   vectors/
     frames.foxglove/*.json
+    frames.rerun/*.json
     foxglove.ws/*.json
+    payload.msgpack/*.json
+    payload.json/*.json
+    payload.protobuf/*.json
   tools/
     recompute_frames.py
     recompute_ws.py
+    recompute_payloads.py
     validate_spec.py
     test_validate_spec.py
 ```

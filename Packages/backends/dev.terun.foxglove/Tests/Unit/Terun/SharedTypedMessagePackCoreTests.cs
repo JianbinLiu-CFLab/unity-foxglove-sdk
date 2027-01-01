@@ -11,6 +11,7 @@ using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Unity.FoxgloveSDK.Editor;
+using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
@@ -27,11 +28,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             var fixture = Path.Combine(root, "Packages", "backends", "dev.terun.foxglove", "Tests", "Unit", "Terun", "Fixtures");
             var expectedSource = File.ReadAllText(Path.Combine(fixture, "PreExtractionMessagePack_Terun.g.cs.txt"));
 
-            using var payloads = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixture, "PreExtractionMessagePack_Payloads.json")));
-            Assert.Equal(6, payloads.RootElement.EnumerateObject().Count());
-            foreach (var property in payloads.RootElement.EnumerateObject())
+            var topicVectors = TerunSpecVectorLoader.LoadActiveVectors("payload.msgpack")
+                .Where(vector => vector.Id.StartsWith("payload.msgpack.topic.", StringComparison.Ordinal))
+                .ToArray();
+            Assert.Equal(6, topicVectors.Length);
+            foreach (var vector in topicVectors)
             {
-                var hex = property.Value.GetString();
+                var hex = vector.Expected.GetProperty("hex").GetString();
                 Assert.False(string.IsNullOrWhiteSpace(hex));
                 Assert.True(hex.Length % 2 == 0);
                 Assert.All(hex, character => Assert.True(Uri.IsHexDigit(character)));

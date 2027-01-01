@@ -1,0 +1,176 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "payload.msgpack",
+  "vectors": [
+    {
+      "id": "payload.msgpack.topic.vector2",
+      "chapter": "payloads.md#messagepack-canonical-bytes",
+      "capability": "payload.msgpack",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy pre-extraction MessagePack payload fixture and independently recomputed from the MessagePack specification (float32 x=1.0, y=2.0 in component order).",
+      "input": {
+        "kind": "topic-map",
+        "entries": [
+          {
+            "key": "value",
+            "value": {
+              "type": "vector2",
+              "x": 1.0,
+              "y": 2.0
+            }
+          }
+        ]
+      },
+      "expected": {
+        "hex": "81a576616c756582a178ca3f800000a179ca40000000"
+      }
+    },
+    {
+      "id": "payload.msgpack.topic.vector3",
+      "chapter": "payloads.md#messagepack-canonical-bytes",
+      "capability": "payload.msgpack",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy pre-extraction MessagePack payload fixture and independently recomputed from the MessagePack specification (float32 x=1.0, y=2.0, z=3.0 in component order).",
+      "input": {
+        "kind": "topic-map",
+        "entries": [
+          {
+            "key": "value",
+            "value": {
+              "type": "vector3",
+              "x": 1.0,
+              "y": 2.0,
+              "z": 3.0
+            }
+          }
+        ]
+      },
+      "expected": {
+        "hex": "81a576616c756583a178ca3f800000a179ca40000000a17aca40400000"
+      }
+    },
+    {
+      "id": "payload.msgpack.topic.quaternion",
+      "chapter": "payloads.md#messagepack-canonical-bytes",
+      "capability": "payload.msgpack",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy pre-extraction MessagePack payload fixture and independently recomputed from the MessagePack specification (float32 x=1.0, y=2.0, z=3.0, w=4.0 in component order).",
+      "input": {
+        "kind": "topic-map",
+        "entries": [
+          {
+            "key": "value",
+            "value": {
+              "type": "quaternion",
+              "x": 1.0,
+              "y": 2.0,
+              "z": 3.0,
+              "w": 4.0
+            }
+          }
+        ]
+      },
+      "expected": {
+        "hex": "81a576616c756584a178ca3f800000a179ca40000000a17aca40400000a177ca40800000"
+      }
+    },
+    {
+      "id": "payload.msgpack.topic.color",
+      "chapter": "payloads.md#messagepack-canonical-bytes",
+      "capability": "payload.msgpack",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy pre-extraction MessagePack payload fixture and independently recomputed from the MessagePack specification (float32 r=1.0, g=2.0, b=3.0, a=4.0 in component order).",
+      "input": {
+        "kind": "topic-map",
+        "entries": [
+          {
+            "key": "value",
+            "value": {
+              "type": "color",
+              "r": 1.0,
+              "g": 2.0,
+              "b": 3.0,
+              "a": 4.0
+            }
+          }
+        ]
+      },
+      "expected": {
+        "hex": "81a576616c756584a172ca3f800000a167ca40000000a162ca40400000a161ca40800000"
+      }
+    },
+    {
+      "id": "payload.msgpack.topic.envelope",
+      "chapter": "payloads.md#messagepack-canonical-bytes",
+      "capability": "payload.msgpack",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy pre-extraction MessagePack payload fixture and independently recomputed (enum integer, nested object, nullable nil, bin8, fixarray).",
+      "input": {
+        "kind": "topic-map",
+        "entries": [
+          {
+            "key": "value",
+            "value": {
+              "type": "map",
+              "entries": [
+                { "key": "Mode", "value": { "type": "int32", "value": 2 } },
+                {
+                  "key": "Nested",
+                  "value": {
+                    "type": "map",
+                    "entries": [
+                      { "key": "Value", "value": { "type": "int32", "value": 7 } }
+                    ]
+                  }
+                },
+                { "key": "Optional", "value": { "type": "nil" } },
+                { "key": "Payload", "value": { "type": "bin", "hex": "aabb" } },
+                {
+                  "key": "Samples",
+                  "value": {
+                    "type": "array",
+                    "items": [
+                      { "type": "int32", "value": 1 },
+                      { "type": "int32", "value": 2 }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "hex": "81a576616c756585a44d6f646502a64e657374656481a556616c756507a84f7074696f6e616cc0a75061796c6f6164c402aabba753616d706c6573920102"
+      }
+    },
+    {
+      "id": "payload.msgpack.topic.text-utf8-str8",
+      "chapter": "payloads.md#messagepack-canonical-bytes",
+      "capability": "payload.msgpack",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Sixteen U+00E9 characters encode to 32 UTF-8 bytes and require the str8 header 0xd9 0x20. The legacy pre-extraction JSON fixture mistakenly repeated c3a9 70 times (140 bytes) after d9 20; this vector matches both the MessagePack specification and the generated encoder output.",
+      "input": {
+        "kind": "topic-map",
+        "entries": [
+          {
+            "key": "value",
+            "value": {
+              "type": "string",
+              "value": "éééééééééééééééé"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "hex": "81a576616c7565d920c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9"
+      }
+    }
+  ]
+}
