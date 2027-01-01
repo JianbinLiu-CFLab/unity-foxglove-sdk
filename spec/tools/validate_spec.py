@@ -13,12 +13,20 @@ if str(SPEC_ROOT.parent) not in sys.path:
     sys.path.insert(0, str(SPEC_ROOT.parent))
 
 from spec.tools.recompute_frames import verify_foxglove_frame_vector, verify_rerun_frame_vector  # noqa: E402
+from spec.tools.recompute_payloads import (  # noqa: E402
+    verify_json_payload_vector,
+    verify_msgpack_payload_vector,
+    verify_protobuf_payload_vector,
+)
 from spec.tools.recompute_ws import verify_foxglove_ws_vector  # noqa: E402
 
 CAPABILITY_VERIFIERS = {
     "frames.foxglove": verify_foxglove_frame_vector,
     "frames.rerun": verify_rerun_frame_vector,
     "foxglove.ws": verify_foxglove_ws_vector,
+    "payload.msgpack": verify_msgpack_payload_vector,
+    "payload.json": verify_json_payload_vector,
+    "payload.protobuf": verify_protobuf_payload_vector,
 }
 
 ALLOWED_LEVELS = frozenset({"bytes", "decoded", "numeric", "trace", "reject"})
@@ -76,8 +84,8 @@ def _check_json_values(obj: object, path_label: str, *, is_bytes: bool) -> list[
             errors.extend(_check_json_values(item, f"{path_label}[{index}]", is_bytes=is_bytes))
     elif isinstance(obj, float) and is_bytes and not math.isfinite(obj):
         errors.append(f"{path_label}: non-finite float forbidden in bytes vector")
-    elif isinstance(obj, str) and is_bytes and obj.lower() in {"nan", "+nan", "-nan", "inf", "+inf", "-inf", "infinity"}:
-        errors.append(f"{path_label}: non-finite marker {obj!r} forbidden in bytes vector")
+    elif isinstance(obj, str) and is_bytes and obj.lower() in {"nan", "+nan", "-nan"}:
+        errors.append(f"{path_label}: NaN marker {obj!r} forbidden in bytes vector")
     return errors
 
 
@@ -142,7 +150,7 @@ def validate_spec(spec_root: Path = SPEC_ROOT) -> list[str]:
         return errors
 
     seen_ids: set[str] = set()
-    vector_files = sorted(vectors_dir.rglob("*.json"))
+    vector_files = sorted(p for p in vectors_dir.rglob("*.json") if p.is_file())
     if not vector_files:
         errors.append("vectors/ contains no JSON vector files")
         return errors

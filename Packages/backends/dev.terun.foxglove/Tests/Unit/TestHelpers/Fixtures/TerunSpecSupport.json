@@ -8,6 +8,15 @@
     "foxglove.ws": {
       "supported": true
     },
+    "payload.msgpack": {
+      "supported": true
+    },
+    "payload.json": {
+      "supported": true
+    },
+    "payload.protobuf": {
+      "supported": true
+    },
     "frames.rerun": {
       "supported": false,
       "reason": "The Foxglove backend package only publishes Foxglove coordinates; Rerun coordinates are implemented in the mutually exclusive Rerun package."

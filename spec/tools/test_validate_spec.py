@@ -91,7 +91,7 @@ class ValidateSpecTests(unittest.TestCase):
             doc["vectors"][5]["input"]["playbackSpeed"] = "NaN"
             path.write_text(json.dumps(doc), encoding="utf-8")
             errors = validate_spec(spec_dir)
-            self.assertTrue(any("non-finite" in err for err in errors), errors)
+            self.assertTrue(any("NaN marker" in err for err in errors), errors)
 
             path.write_text(path.read_text(encoding="utf-8").replace('"NaN"', "NaN"), encoding="utf-8")
             errors = validate_spec(spec_dir)
@@ -243,6 +243,93 @@ class ValidateSpecTests(unittest.TestCase):
         )
         errors = _check_json_values({"timestampNs": 123}, "sample", is_bytes=False)
         self.assertTrue(any("base-10 string" in err for err in errors), errors)
+
+    def test_inf_string_allowed_in_bytes_vector_while_bare_infinity_fails(self) -> None:
+        """String '+inf'/'-inf' markers are allowed in bytes vectors, whereas bare JSON Infinity fails."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "payload.msgpack" / "primitives.json"
+            self.assertEqual([], validate_spec(spec_dir))
+            raw = path.read_text(encoding="utf-8")
+            path.write_text(raw.replace('"+inf"', "Infinity", 1), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("bare JSON constant Infinity" in err for err in errors), errors)
+
+    def test_corrupted_msgpack_bytes_fails_recomputation(self) -> None:
+        """Appending extra trailing bytes to a MessagePack vector must fail recomputation."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "payload.msgpack" / "topics.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            doc["vectors"][5]["expected"]["hex"] += "c3a9"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("msgpack bytes mismatch" in err for err in errors), errors)
+
+    def test_corrupted_protobuf_field_number_fails_recomputation(self) -> None:
+        """Changing an expected FNV-1a Protobuf field number must fail recomputation."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "payload.protobuf" / "wire.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            for vector in doc["vectors"]:
+                if vector["id"] == "payload.protobuf.auto-field-numbers":
+                    vector["expected"]["numbers"][1] = 19780
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("field numbers mismatch" in err for err in errors), errors)
+
+    def test_corrupted_json_float_precision_fails_recomputation(self) -> None:
+        """A float32 JSON candidate that loses binary32 precision must fail recomputation."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "payload.json" / "values.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            doc["vectors"][0]["input"]["wireCandidates"][0] = '{"value":0.333333}'
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("does not decode to expected float32" in err for err in errors), errors)
+
+    def test_msgpack_utf8_order_rejected_for_supplementary_unicode(self) -> None:
+        """Ordering U+E000 before U+1F600 (UTF-8 order instead of UTF-16 order) must fail."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "payload.msgpack" / "primitives.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            for vector in doc["vectors"]:
+                if vector["id"] == "payload.msgpack.key-utf16-order":
+                    vector["expected"]["hex"] = "82a3ee808002a4f09f988001"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("msgpack bytes mismatch" in err for err in errors), errors)
+
+    def test_protobuf_wire_type_mismatch_fails_recomputation(self) -> None:
+        """Changing a Protobuf field's wire type from varint to fixed32 must fail verification."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "payload.protobuf" / "wire.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            for vector in doc["vectors"]:
+                if vector["id"] == "payload.protobuf.non-canonical-decode":
+                    vector["input"]["hex"] = "102a0d010000001800"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("raw-decode mismatch for field 1" in err for err in errors), errors)
+
+    def test_json_int64_missing_expected_entry_fails_recomputation(self) -> None:
+        """Dropping maxUInt64 from expected.entries while keeping input.entries must fail."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "payload.json" / "values.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            for vector in doc["vectors"]:
+                if vector["id"] == "payload.json.int64-uint64-exact":
+                    vector["expected"]["entries"] = [
+                        entry for entry in vector["expected"]["entries"] if entry["key"] != "maxUInt64"
+                    ]
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("entry count mismatch" in err for err in errors), errors)
 
 
 if __name__ == "__main__":
