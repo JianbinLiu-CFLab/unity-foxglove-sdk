@@ -118,6 +118,13 @@ def build_parser(window: argparse.ArgumentParser | None = None) -> argparse.Argu
         action="store_true",
         help="Store raw images of a ROS 1 bag only as JPEG (smaller file, but RViz2 cannot show them)",
     )
+    add(
+        page,
+        "--overwrite",
+        {"metavar": "Replace existing"},
+        action="store_true",
+        help="Replace an existing ROS 2 bag that this converter created",
+    )
 
     if PLAYBACK:
         page = pages.add_parser("play", prog="Play in RViz2 (optional)")
@@ -196,7 +203,9 @@ def convert(args: argparse.Namespace) -> None:
     if record := unfinished_record():
         output = str(output_path(source, folder, target))
         record.write_text(json.dumps([output, RUN_ID]), encoding="utf-8")
-    result = convert_file(source, folder, target, not args.jpeg_only, progress_printer())
+    result = convert_file(
+        source, folder, target, not args.jpeg_only, progress_printer(), overwrite=args.overwrite
+    )
     print("progress: 100%")
     if result.skipped_topics:
         print("\nNot in the new bag, because the type is not supported:")

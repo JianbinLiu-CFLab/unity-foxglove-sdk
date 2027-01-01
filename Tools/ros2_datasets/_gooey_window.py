@@ -43,6 +43,7 @@ def show(
     fix_process_control(stop_variable, after_kill)
     fix_dropdowns()
     fix_bold_text()
+    fix_button_labels()
     window = Gooey(program_name=title, **window_options(script))
     window(lambda: build_parser(GooeyParser()).parse_args())()
 
@@ -156,3 +157,17 @@ def fix_bold_text() -> None:
 
     wx_util.make_bold = lambda label: label.SetFont(label.GetFont().Bold())
     wx_util._header = header
+
+
+def fix_button_labels() -> None:
+    """Label the button that returns to the form as Back instead of Edit."""
+    from gooey.gui.lang import i18n
+
+    load = i18n.load
+
+    def load_with_back(*args, **kwargs):
+        load(*args, **kwargs)
+        if i18n._DICTIONARY is not None and "edit" in i18n._DICTIONARY:
+            i18n._DICTIONARY["edit"] = "Back"
+
+    i18n.load = load_with_back
