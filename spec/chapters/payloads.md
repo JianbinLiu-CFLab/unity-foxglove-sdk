@@ -1,6 +1,6 @@
 # Typed Payload Encodings
 
-This chapter specifies the cross-language wire representations for Terun typed payloads (`payload.msgpack`, `payload.json`, and `payload.protobuf`). CDR (`payload.cdr`) is specified in a follow-up revision.
+This chapter specifies the cross-language wire representations for Terun typed payloads (`payload.msgpack`, `payload.json`, `payload.protobuf`, and `payload.cdr`).
 
 ## MessagePack Canonical Bytes
 
@@ -88,3 +88,17 @@ Protobuf payloads are never required to match byte-for-byte across implementatio
 Capability: `payload.protobuf`, level: `reject`.
 
 Decoders must reject malformed Protobuf wire inputs, including truncated varints, invalid UTF-8 in `string` fields, out-of-range field numbers (`0` or `> 536870911`), and wire-type mismatches.
+
+## CDR XCDR1 Bytes
+
+Capability: `payload.cdr`, level: `bytes`, normative specification: OMG RTPS / XCDR1 plain little-endian (`CDR_LE`).
+
+- **Encapsulation header**: every payload begins with the 4-byte RTPS header `00 01 00 00`.
+- **Alignment origin**: member alignment is measured from byte offset `4` (immediately after the encapsulation header), up to a maximum alignment of `8` bytes (`bool`/`uint8`: `1`, `int16`/`uint16`: `2`, `int32`/`uint32`/`float32`/length prefixes: `4`, `int64`/`uint64`/`float64`: `8`).
+- **Padding**: alignment gaps are zero-filled (`0x00`). No trailing padding is appended after the last member.
+- **Byte order**: all multi-byte integers and IEEE-754 floating-point values are encoded **little-endian**.
+- **Strings**: encoded as a 4-byte aligned `uint32` byte length **including the trailing NUL byte (`0x00`)**, followed by strict UTF-8 bytes and a single `0x00`. An empty string encodes as `01 00 00 00 00`.
+- **Sequences and byte arrays**: encoded as a 4-byte aligned `uint32` element count followed by each encoded element (`uint8` sequences pack bytes contiguously with no per-byte padding).
+- **Floating-point values**: `-0.0`, `+inf`, and `-inf` have fixed IEEE-754 bit patterns and are valid in `bytes` vectors (represented as `"-0.0"`, `"+inf"`, and `"-inf"` strings in vector JSON). `NaN` is forbidden in `bytes` vectors.
+- **Timestamps and durations**: `sec` is `int32` and `nsec` is `uint32` (`0..999999999`).
+- **ROS 2 message layouts**: vectors cover `foxglove_msgs/msg/FrameTransform`, `foxglove_msgs/msg/SceneUpdate`, `foxglove_msgs/msg/CompressedImage`, `foxglove_msgs/msg/CameraCalibration`, `sensor_msgs/msg/CompressedImage`, `sensor_msgs/msg/CameraInfo`, `foxglove_msgs/msg/LaserScan`, `foxglove_msgs/msg/PointCloud`, `sensor_msgs/msg/PointCloud2` (packed little-endian points, `is_bigendian = false`), and `foxglove_msgs/msg/CompressedPointCloud`. Note `foxglove_msgs/msg/CameraCalibration` encodes `(width, height)` whereas `sensor_msgs/msg/CameraInfo` encodes `(height, width)`, and `foxglove_msgs/msg/CompressedImage` encodes `(data, format)` whereas `sensor_msgs/msg/CompressedImage` encodes `(format, data)`.

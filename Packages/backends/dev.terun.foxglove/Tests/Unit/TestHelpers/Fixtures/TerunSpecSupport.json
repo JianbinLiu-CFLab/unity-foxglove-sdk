@@ -17,6 +17,10 @@
     "payload.protobuf": {
       "supported": true
     },
+    "payload.cdr": {
+      "supported": false,
+      "reason": "ROS 2 XCDR1 CDR payload encoding is owned and verified by the ROS 2 bridge package."
+    },
     "frames.rerun": {
       "supported": false,
       "reason": "The Foxglove backend package only publishes Foxglove coordinates; Rerun coordinates are implemented in the mutually exclusive Rerun package."

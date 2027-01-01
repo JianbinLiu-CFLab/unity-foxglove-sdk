@@ -1,0 +1,214 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "payload.cdr",
+  "vectors": [
+    {
+      "id": "payload.cdr.msg.frame-transform",
+      "chapter": "payloads.md#cdr-xcdr1-bytes",
+      "capability": "payload.cdr",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy Bridge pre-move authority fixture and independently recomputed using OMG XCDR1 little-endian rules.",
+      "input": {
+        "kind": "ros2-message",
+        "schemaName": "foxglove_msgs/msg/FrameTransform",
+        "sampleTimeNs": "1700092000000000000",
+        "parentFrameId": "unity_world",
+        "childFrameId": "cube",
+        "translation": [1.0, 2.0, 3.0],
+        "rotationXyzw": [0.0, 0.0, 0.0, 1.0]
+      },
+      "expected": {
+        "hex": "0001000060585565000000000c000000756e6974795f776f726c640005000000637562650000000000000000000000000000f03f00000000000000400000000000000840000000000000000000000000000000000000000000000000000000000000f03f"
+      }
+    },
+    {
+      "id": "payload.cdr.msg.scene-update",
+      "chapter": "payloads.md#cdr-xcdr1-bytes",
+      "capability": "payload.cdr",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy Bridge pre-move authority fixture and independently recomputed using OMG XCDR1 little-endian rules.",
+      "input": {
+        "kind": "ros2-message",
+        "schemaName": "foxglove_msgs/msg/SceneUpdate",
+        "sampleTimeNs": "1700092000000000000",
+        "frameId": "unity_world",
+        "entityId": "cube",
+        "cubeSize": [1.0, 1.0, 1.0],
+        "cubeColorRgba": [0.0, 1.0, 0.0, 1.0]
+      },
+      "expected": {
+        "hex": "00010000000000000100000060585565000000000c000000756e6974795f776f726c640005000000637562650000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f03f000000000000f03f000000000000f03f000000000000f03f0000000000000000000000000000f03f0000000000000000000000000000f03f000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "payload.cdr.msg.compressed-image",
+      "chapter": "payloads.md#cdr-xcdr1-bytes",
+      "capability": "payload.cdr",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy Bridge pre-move authority fixture and independently recomputed using OMG XCDR1 little-endian rules.",
+      "input": {
+        "kind": "ros2-message",
+        "schemaName": "foxglove_msgs/msg/CompressedImage",
+        "sampleTimeNs": "1700092000000000000",
+        "frameId": "camera",
+        "dataHex": "ffd8ff",
+        "format": "jpeg"
+      },
+      "expected": {
+        "hex": "0001000060585565000000000700000063616d657261000003000000ffd8ff00050000006a70656700"
+      }
+    },
+    {
+      "id": "payload.cdr.msg.camera-calibration",
+      "chapter": "payloads.md#cdr-xcdr1-bytes",
+      "capability": "payload.cdr",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy Bridge pre-move authority fixture and independently recomputed using OMG XCDR1 little-endian rules.",
+      "input": {
+        "kind": "ros2-message",
+        "schemaName": "foxglove_msgs/msg/CameraCalibration",
+        "sampleTimeNs": "1700092000000000000",
+        "frameId": "camera",
+        "width": 640,
+        "height": 480,
+        "distortionModel": "plumb_bob",
+        "d": [],
+        "k": [100.0, 0.0, 320.0, 0.0, 100.0, 240.0, 0.0, 0.0, 1.0],
+        "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+        "p": [100.0, 0.0, 320.0, 0.0, 0.0, 100.0, 240.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+      },
+      "expected": {
+        "hex": "0001000060585565000000000700000063616d657261000080020000e00100000a000000706c756d625f626f6200000000000000000000000000594000000000000000000000000000007440000000000000000000000000000059400000000000006e4000000000000000000000000000000000000000000000f03f000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f0000000000005940000000000000000000000000000074400000000000000000000000000000000000000000000059400000000000006e40000000000000000000000000000000000000000000000000000000000000f03f0000000000000000"
+      }
+    },
+    {
+      "id": "payload.cdr.msg.sensor-compressed-image",
+      "chapter": "payloads.md#cdr-xcdr1-bytes",
+      "capability": "payload.cdr",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy Bridge pre-move authority fixture and independently recomputed using OMG XCDR1 little-endian rules.",
+      "input": {
+        "kind": "ros2-message",
+        "schemaName": "sensor_msgs/msg/CompressedImage",
+        "sampleTimeNs": "1700092000000000000",
+        "frameId": "camera",
+        "format": "jpeg",
+        "dataHex": "ffd8ff"
+      },
+      "expected": {
+        "hex": "0001000060585565000000000700000063616d6572610000050000006a7065670000000003000000ffd8ff"
+      }
+    },
+    {
+      "id": "payload.cdr.msg.sensor-camera-info",
+      "chapter": "payloads.md#cdr-xcdr1-bytes",
+      "capability": "payload.cdr",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy Bridge pre-move authority fixture and independently recomputed using OMG XCDR1 little-endian rules.",
+      "input": {
+        "kind": "ros2-message",
+        "schemaName": "sensor_msgs/msg/CameraInfo",
+        "sampleTimeNs": "1700092000000000000",
+        "frameId": "camera",
+        "width": 640,
+        "height": 480,
+        "distortionModel": "plumb_bob",
+        "d": [],
+        "k": [100.0, 0.0, 320.0, 0.0, 100.0, 240.0, 0.0, 0.0, 1.0],
+        "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+        "p": [100.0, 0.0, 320.0, 0.0, 0.0, 100.0, 240.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+      },
+      "expected": {
+        "hex": "0001000060585565000000000700000063616d6572610000e0010000800200000a000000706c756d625f626f6200000000000000000000000000594000000000000000000000000000007440000000000000000000000000000059400000000000006e4000000000000000000000000000000000000000000000f03f000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f000000000000000000000000000000000000000000000000000000000000f03f0000000000005940000000000000000000000000000074400000000000000000000000000000000000000000000059400000000000006e40000000000000000000000000000000000000000000000000000000000000f03f000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "payload.cdr.msg.laser-scan",
+      "chapter": "payloads.md#cdr-xcdr1-bytes",
+      "capability": "payload.cdr",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy Bridge pre-move authority fixture and independently recomputed using OMG XCDR1 little-endian rules.",
+      "input": {
+        "kind": "ros2-message",
+        "schemaName": "foxglove_msgs/msg/LaserScan",
+        "sampleTimeNs": "1700092000000000000",
+        "frameId": "laser",
+        "startAngle": -1.0,
+        "endAngle": 1.0,
+        "ranges": [1.0, 2.0],
+        "intensities": []
+      },
+      "expected": {
+        "hex": "000100006058556500000000060000006c6173657200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f03f000000000000f0bf000000000000f03f0200000000000000000000000000f03f000000000000004000000000"
+      }
+    },
+    {
+      "id": "payload.cdr.msg.point-cloud",
+      "chapter": "payloads.md#cdr-xcdr1-bytes",
+      "capability": "payload.cdr",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy Bridge pre-move authority fixture and independently recomputed using OMG XCDR1 little-endian rules.",
+      "input": {
+        "kind": "ros2-message",
+        "schemaName": "foxglove_msgs/msg/PointCloud",
+        "sampleTimeNs": "1700092000000000000",
+        "frameId": "unity_world",
+        "points": [
+          [1.0, 2.0, 3.0, 4.0],
+          [5.0, 6.0, 7.0, 8.0]
+        ]
+      },
+      "expected": {
+        "hex": "0001000060585565000000000c000000756e6974795f776f726c6400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f03f10000000040000000200000078000000000000000700000002000000790000000400000007000000020000007a00000008000000070000000a000000696e74656e736974790000000c00000007000000200000000000803f0000004000004040000080400000a0400000c0400000e04000000041"
+      }
+    },
+    {
+      "id": "payload.cdr.msg.sensor-point-cloud2",
+      "chapter": "payloads.md#cdr-xcdr1-bytes",
+      "capability": "payload.cdr",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy Bridge pre-move authority fixture and independently recomputed using OMG XCDR1 little-endian rules.",
+      "input": {
+        "kind": "ros2-message",
+        "schemaName": "sensor_msgs/msg/PointCloud2",
+        "sampleTimeNs": "1700092000000000000",
+        "frameId": "unity_world",
+        "points": [
+          [1.0, 2.0, 3.0, 4.0],
+          [5.0, 6.0, 7.0, 8.0]
+        ]
+      },
+      "expected": {
+        "hex": "0001000060585565000000000c000000756e6974795f776f726c640001000000020000000400000002000000780000000000000007000000010000000200000079000000040000000700000001000000020000007a0000000800000007000000010000000a000000696e74656e736974790000000c0000000700000001000000000000001000000020000000200000000000803f0000004000004040000080400000a0400000c0400000e0400000004101"
+      }
+    },
+    {
+      "id": "payload.cdr.msg.compressed-point-cloud",
+      "chapter": "payloads.md#cdr-xcdr1-bytes",
+      "capability": "payload.cdr",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Migrated from the legacy Bridge pre-move authority fixture and independently recomputed using OMG XCDR1 little-endian rules.",
+      "input": {
+        "kind": "ros2-message",
+        "schemaName": "foxglove_msgs/msg/CompressedPointCloud",
+        "sampleTimeNs": "1700092000000000000",
+        "frameId": "unity_world",
+        "dataHex": "445241434f",
+        "format": "draco"
+      },
+      "expected": {
+        "hex": "0001000060585565000000000c000000756e6974795f776f726c6400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f03f05000000445241434f00000006000000647261636f00"
+      }
+    }
+  ]
+}

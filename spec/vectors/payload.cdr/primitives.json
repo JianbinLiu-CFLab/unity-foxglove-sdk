@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "payload.cdr",
+  "vectors": [
+    {
+      "id": "payload.cdr.primitives.alignment-and-strings",
+      "chapter": "payloads.md#cdr-xcdr1-bytes",
+      "capability": "payload.cdr",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "XCDR1 little-endian primitive alignment measured from byte offset 4, covering zero-padding, empty and UTF-8 strings with NUL terminators, -0.0/+inf/-inf floats, int64/uint64 strings, and no trailing padding.",
+      "input": {
+        "kind": "primitives",
+        "ops": [
+          { "type": "bool", "value": true },
+          { "type": "uint8", "value": 171 },
+          { "type": "int16", "value": -1234 },
+          { "type": "uint16", "value": 54321 },
+          { "type": "int32", "value": -2000000000 },
+          { "type": "uint32", "value": 305419896 },
+          { "type": "uint8", "value": 1 },
+          { "type": "i64", "value": "-9223372036854775808" },
+          { "type": "u64", "value": "9007199254740993" },
+          { "type": "float32", "value": "-0.0" },
+          { "type": "float32", "value": "+inf" },
+          { "type": "float32", "value": "-inf" },
+          { "type": "float64", "value": "-0.0" },
+          { "type": "float64", "value": "+inf" },
+          { "type": "float64", "value": "-inf" },
+          { "type": "string", "value": "" },
+          { "type": "string", "value": "é" },
+          { "type": "uint8", "value": 127 }
+        ]
+      },
+      "expected": {
+        "hex": "0001000001ab2efb31d40000006cca8878563412010000000000000000000000000000800100000000002000000000800000807f000080ff000000000000000000000080000000000000f07f000000000000f0ff010000000000000003000000c3a9007f"
+      }
+    }
+  ]
+}
