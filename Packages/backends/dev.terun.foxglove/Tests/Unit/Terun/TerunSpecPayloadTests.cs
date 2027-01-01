@@ -67,8 +67,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                     {
                         Assert.True(reader.TryReadString(out var key), reader.Error);
                         Assert.Equal(exp.GetProperty("key").GetString(), key);
-                        Assert.True(reader.TryReadDouble(out var value), reader.Error);
-                        Assert.True(double.IsNaN(value), $"{vector.Id}.{key}: expected NaN, got {value}");
+                        var typeName = exp.GetProperty("type").GetString();
+                        if (string.Equals(typeName, "float32", StringComparison.Ordinal))
+                        {
+                            Assert.True(reader.TryReadSingle(out var floatValue), reader.Error);
+                            Assert.True(float.IsNaN(floatValue), $"{vector.Id}.{key}: expected float32 NaN, got {floatValue}");
+                        }
+                        else if (string.Equals(typeName, "float64", StringComparison.Ordinal))
+                        {
+                            Assert.True(reader.TryReadDouble(out var doubleValue), reader.Error);
+                            Assert.True(double.IsNaN(doubleValue), $"{vector.Id}.{key}: expected float64 NaN, got {doubleValue}");
+                        }
+                        else
+                        {
+                            throw new InvalidOperationException($"Unsupported nan-map type '{typeName}' on '{vector.Id}'.");
+                        }
                     }
                     Assert.True(reader.TryComplete(), reader.Error);
                 }
