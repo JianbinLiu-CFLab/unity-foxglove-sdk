@@ -28,12 +28,14 @@
     <Compile Include="..\Shared\TerunDescriptor\TerunEmissionTypeNameFormatter.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunGeneratedMemberIdentity.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunGenerationDescriptorComparer.cs" LinkBase="Shared/TerunDescriptor" />
+    <Compile Include="..\Shared\TerunDescriptor\TerunGenerationDescriptorComparison.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunGenerationDescriptorConstants.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunGenerationDescriptorJsonWriter.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunGenerationMemberContracts.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunGenerationModel.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunGenerationModelValidator.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunProtobufContractBuilder.cs" LinkBase="Shared/TerunDescriptor" />
+    <Compile Include="..\Shared\TerunDescriptor\TerunProtobufContract.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunProtobufFieldNumber.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunTypeShape.cs" LinkBase="Shared/TerunDescriptor" />
     <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />

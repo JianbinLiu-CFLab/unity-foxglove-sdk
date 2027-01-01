@@ -185,10 +185,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression.ToString() == "Rgb24ToI420Converter.TryConvertRgb24ToI420");
 
             var sidecar = ParseCSharp("Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbeSidecar.cs");
-            AssertConstIntField(sidecar, "MaxDimension");
-            AssertConstIntField(sidecar, "MaxFrameBytes");
+            var sidecarOptions = ParseCSharp("Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbeSidecarOptions.cs");
+            AssertConstIntField(sidecarOptions, "MaxDimension");
+            AssertConstIntField(sidecarOptions, "MaxFrameBytes");
 
-            var computeBytes = GetMethod(sidecar, "TryComputeFrameByteCount");
+            var computeBytes = GetMethod(sidecarOptions, "TryComputeFrameByteCount");
             Assert.Contains(computeBytes.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.Kind() == SyntaxKind.MultiplyExpression
                     && b.Left.ToString() == "(long)width"
@@ -198,7 +199,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && b.Left.ToString() == "bytes"
                     && b.Right.ToString() == "MaxFrameBytes");
 
-            Assert.Contains(sidecar.DescendantNodes().OfType<IfStatementSyntax>(),
+            Assert.Contains(sidecarOptions.DescendantNodes().OfType<IfStatementSyntax>(),
                 s => s.Condition is PrefixUnaryExpressionSyntax p
                     && p.Kind() == SyntaxKind.LogicalNotExpression
                     && p.Operand is InvocationExpressionSyntax inv
@@ -227,8 +228,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertInterlockedIncrement(sidecar, "_droppedInputFrames");
             AssertInterlockedIncrement(sidecar, "_accessUnitsReceived");
 
-            AssertPublicReadWriteProperty(sidecar, "HelperExecutablePath", "string");
-            AssertPublicReadWriteProperty(sidecar, "MaxOutputQueue", "int");
+            AssertPublicReadWriteProperty(sidecarOptions, "HelperExecutablePath", "string");
+            AssertPublicReadWriteProperty(sidecarOptions, "MaxOutputQueue", "int");
         }
 
         private static void AssertConstIntField(SyntaxNode root, string fieldName)

@@ -46,7 +46,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Editor
             Assert.True(compareSorted.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword)));
             Assert.True(compareSorted.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
             Assert.Equal("void", compareSorted.ReturnType.ToString());
-            var toReadOnly = EditorEmitterFindMethod(comparerRoot, "ToReadOnly");
+            var toReadOnly = EditorEmitterFindMethod(
+                EditorEmitterParse("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparison.cs"),
+                "ToReadOnly");
             Assert.True(toReadOnly.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
                 inv.Expression is MemberAccessExpressionSyntax ma
                 && ma.Name.Identifier.ValueText == "AsReadOnly"
