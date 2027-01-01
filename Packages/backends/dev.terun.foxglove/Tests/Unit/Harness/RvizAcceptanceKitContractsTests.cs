@@ -23,9 +23,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_rviz_and_r2fu_script_contracts.py";
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_rviz_and_r2fu_script_contracts";
         private const string ScriptContractTestSha256 = "d73ebc8af8e933f14f7cc063b7224afc4a7de4bae3904aecfd4480ec6983c125";
-        private const string SampleAndRvizV1ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_and_rviz_v1_script_contracts.py";
-        private const string SampleAndRvizV1ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts";
-        private const string SampleAndRvizV1ScriptTestSha256 = "980932f7dc8fd753527a32915045b2714f44ff77fd3b33220f5d3aa8cc05cd8e";
+        private const string SampleAndRvizV1ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_rviz_v1_script_contracts.py";
+        private const string SampleAndRvizV1ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_rviz_v1_script_contracts";
+        private const string SampleAndRvizV1ScriptTestSha256 = "3b10f85d9df43290bdecbdc60b6f06338e32b0b7566053db5fbf141e80250129";
+        private const string ScriptContractAstHelperPath = "Scripts/smoke/ros2/regression_checks/_script_contract_ast.py";
+        private const string ScriptContractAstHelperSha256 = "31a812e38993a07225b3092eab174b052badea9bc07fa5fccd2bb8943676d9ab";
 
         private static readonly string[] UnguardedR2fuTokens =
         {
@@ -451,6 +453,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/MarkerArray" && d.TopicValue == "/markers");
 
             AssertPythonRegressionPinnedAndRegistered(SampleAndRvizV1ScriptTestPath, SampleAndRvizV1ScriptTestModule, SampleAndRvizV1ScriptTestSha256);
+            AssertPythonRegressionPinnedAndRegistered(ScriptContractAstHelperPath, null, ScriptContractAstHelperSha256);
         }
 
         [Fact]
@@ -539,6 +542,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/Image" && d.TopicValue == "/camera/image_raw");
 
             AssertPythonRegressionPinnedAndRegistered(SampleAndRvizV1ScriptTestPath, SampleAndRvizV1ScriptTestModule, SampleAndRvizV1ScriptTestSha256);
+            AssertPythonRegressionPinnedAndRegistered(ScriptContractAstHelperPath, null, ScriptContractAstHelperSha256);
         }
 
         [Fact]
@@ -727,6 +731,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             using var sha = SHA256.Create();
             var actual = BitConverter.ToString(sha.ComputeHash(normalized)).Replace("-", string.Empty).ToLowerInvariant();
             Assert.Equal(expectedLfSha256, actual);
+
+            if (moduleName == null)
+                return;
 
             var invPath = Path.Combine(TestSources.RepoRoot, "Scripts", "release", "regression_inventory.py");
             Assert.True(File.Exists(invPath), "Missing regression inventory file.");
