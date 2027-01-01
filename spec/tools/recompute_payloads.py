@@ -135,7 +135,7 @@ def _encode_msgpack_value(node: dict[str, Any]) -> bytes:
         items = [_encode_msgpack_value(item) for item in node["items"]]
         return _encode_msgpack_array_header(len(items)) + b"".join(items)
     if kind == "map":
-        entries = sorted(node["entries"], key=lambda e: e["key"].encode("utf-8"))
+        entries = sorted(node["entries"], key=lambda e: e["key"].encode("utf-16-be"))
         encoded = [_encode_msgpack_str(e["key"]) + _encode_msgpack_value(e["value"]) for e in entries]
         return _encode_msgpack_map_header(len(entries)) + b"".join(encoded)
     if kind == "vector2":
@@ -176,7 +176,7 @@ def verify_msgpack_payload_vector(vector: dict[str, Any]) -> list[str]:
 
     if level == "bytes":
         if kind == "topic-map":
-            entries = sorted(inp["entries"], key=lambda e: e["key"].encode("utf-8"))
+            entries = sorted(inp["entries"], key=lambda e: e["key"].encode("utf-16-be"))
             actual = _encode_msgpack_map_header(len(entries)) + b"".join(
                 _encode_msgpack_str(e["key"]) + _encode_msgpack_value(e["value"]) for e in entries
             )
@@ -266,7 +266,11 @@ def verify_json_payload_vector(vector: dict[str, Any]) -> list[str]:
                     return [f"{vid}: non-finite entry {entry['key']} must map to null"]
             return []
         if kind == "int64-map":
-            for in_e, exp_e in zip(inp["entries"], exp["entries"]):
+            in_entries = inp["entries"]
+            exp_entries = exp["entries"]
+            if not in_entries or len(in_entries) != len(exp_entries):
+                return [f"{vid}: int64-map entry count mismatch ({len(in_entries)} != {len(exp_entries)})"]
+            for in_e, exp_e in zip(in_entries, exp_entries):
                 if in_e != exp_e:
                     return [f"{vid}: int64-map entry mismatch"]
                 val = int(in_e["value"], 10)
@@ -410,12 +414,32 @@ def _pb_parse_fields(buf: bytes) -> dict[int, tuple[int, bytes]]:
     return parsed
 
 
+_PB_EXPECTED_WIRE_TYPES = {
+    "bool": 0,
+    "int32": 0,
+    "uint32": 0,
+    "i64": 0,
+    "u64": 0,
+    "float64": 1,
+    "string": 2,
+    "vector2": 2,
+    "vector3": 2,
+    "quaternion": 2,
+    "color": 2,
+    "float32": 5,
+}
+
+
 def _pb_decode_match(parsed: dict[int, tuple[int, bytes]], spec: dict[str, Any]) -> bool:
-    """Return True if parsed Protobuf wire fields decode to the expected typed value."""
+    """Return True if parsed Protobuf wire fields match the expected wire type and typed value."""
     num = spec["number"]
     ftype = spec["type"]
     expected = spec["value"]
+    if ftype not in _PB_EXPECTED_WIRE_TYPES:
+        raise ValueError(f"unsupported Protobuf field type {ftype!r}")
     entry = parsed.get(num)
+    if entry is not None and entry[0] != _PB_EXPECTED_WIRE_TYPES[ftype]:
+        return False
     if ftype == "bool":
         return (False if entry is None else (_pb_read_varint(entry[1], 0)[0] != 0)) is bool(expected)
     if ftype in {"int32", "uint32", "i64", "u64"}:

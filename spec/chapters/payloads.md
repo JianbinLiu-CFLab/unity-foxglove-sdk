@@ -10,7 +10,7 @@ All multi-byte integers, length headers, and IEEE-754 floating-point values are 
 
 - **Top-level topic container**: a MessagePack map whose keys are the field names declared under the topic. Key casing is supplied by the topic declaration; the specification does not enforce a casing convention.
 - **Map key order**:
-  - Topic-level maps and general object maps order keys by ascending UTF-8 byte order (ordinal code-unit order for ASCII keys).
+  - Topic-level maps and general object maps order keys by ascending **UTF-16 code-unit order** (matching ordinal code-unit comparison; identical to UTF-8 byte order for ASCII keys, and ordering supplementary-plane characters such as `U+1F600` (`0xD83D 0xDE00`) before `U+E000` (`0xE000`)). Changing to UTF-8 byte order before `1.0` would require updating both this chapter and conforming encoders together.
   - Built-in geometry and color structures preserve component order: `x`, `y` (2D vector), `x`, `y`, `z` (3D vector), `x`, `y`, `z`, `w` (4D vector / quaternion), `r`, `g`, `b`, `a` (color).
 - **Integers**: use the shortest MessagePack representation. Non-negative integers always use unsigned encodings (`0x00..0x7f`, `0xcc`, `0xcd`, `0xce`, `0xcf`) even when declared with a signed type. Negative integers use `0xe0..0xff` (`-32..-1`), `0xd0` (`-128..-33`), `0xd1` (`-32768..-129`), `0xd2` (`-2147483648..-32769`), or `0xd3` (remaining `i64` values down to `-9223372036854775808`).
 - **Floating-point values**:

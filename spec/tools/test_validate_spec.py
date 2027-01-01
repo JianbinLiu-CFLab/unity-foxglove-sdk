@@ -290,6 +290,47 @@ class ValidateSpecTests(unittest.TestCase):
             errors = validate_spec(spec_dir)
             self.assertTrue(any("does not decode to expected float32" in err for err in errors), errors)
 
+    def test_msgpack_utf8_order_rejected_for_supplementary_unicode(self) -> None:
+        """Ordering U+E000 before U+1F600 (UTF-8 order instead of UTF-16 order) must fail."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "payload.msgpack" / "primitives.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            for vector in doc["vectors"]:
+                if vector["id"] == "payload.msgpack.key-utf16-order":
+                    vector["expected"]["hex"] = "82a3ee808002a4f09f988001"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("msgpack bytes mismatch" in err for err in errors), errors)
+
+    def test_protobuf_wire_type_mismatch_fails_recomputation(self) -> None:
+        """Changing a Protobuf field's wire type from varint to fixed32 must fail verification."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "payload.protobuf" / "wire.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            for vector in doc["vectors"]:
+                if vector["id"] == "payload.protobuf.non-canonical-decode":
+                    vector["input"]["hex"] = "102a0d010000001800"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("raw-decode mismatch for field 1" in err for err in errors), errors)
+
+    def test_json_int64_missing_expected_entry_fails_recomputation(self) -> None:
+        """Dropping maxUInt64 from expected.entries while keeping input.entries must fail."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "payload.json" / "values.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            for vector in doc["vectors"]:
+                if vector["id"] == "payload.json.int64-uint64-exact":
+                    vector["expected"]["entries"] = [
+                        entry for entry in vector["expected"]["entries"] if entry["key"] != "maxUInt64"
+                    ]
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("entry count mismatch" in err for err in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

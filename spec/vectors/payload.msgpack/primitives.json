@@ -76,7 +76,7 @@
       "capability": "payload.msgpack",
       "level": "bytes",
       "source": "spec",
-      "derivation": "Topic fields declared out of order (zeta before alpha) are emitted in ascending UTF-8 byte order (alpha before zeta).",
+      "derivation": "Topic fields declared out of order (zeta before alpha) are emitted in ascending UTF-16 code-unit order (identical to UTF-8 byte order for ASCII keys).",
       "input": {
         "kind": "topic-map",
         "entries": [
@@ -86,6 +86,24 @@
       },
       "expected": {
         "hex": "82a5616c70686107a47a657461cb3ff8000000000000"
+      }
+    },
+    {
+      "id": "payload.msgpack.key-utf16-order",
+      "chapter": "payloads.md#messagepack-canonical-bytes",
+      "capability": "payload.msgpack",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "Keys U+E000 and U+1F600 distinguish UTF-16 code-unit order (0xD83D 0xDE00 < 0xE000 -> U+1F600 then U+E000) from UTF-8 byte order (0xEE < 0xF0 -> U+E000 then U+1F600).",
+      "input": {
+        "kind": "topic-map",
+        "entries": [
+          { "key": "\ue000", "value": { "type": "int32", "value": 2 } },
+          { "key": "\ud83d\ude00", "value": { "type": "int32", "value": 1 } }
+        ]
+      },
+      "expected": {
+        "hex": "82a4f09f988001a3ee808002"
       }
     },
     {

@@ -149,21 +149,30 @@ namespace Unity2Foxglove.Tests.EditMode.RuntimeContracts
                 }
                 case "int64-map":
                 {
-                    foreach (var entry in (JArray)expected["entries"])
+                    var inEntries = (JArray)input["entries"];
+                    var expEntries = (JArray)expected["entries"];
+                    Assert.IsNotEmpty(inEntries);
+                    Assert.AreEqual(inEntries.Count, expEntries.Count, $"{id}: input/expected entry count mismatch.");
+                    for (var i = 0; i < inEntries.Count; i++)
                     {
-                        var key = entry.Value<string>("key");
-                        var typeName = entry.Value<string>("type");
-                        var text = entry.Value<string>("value");
-                        var wire = Encoding.UTF8.GetBytes($"{{\"{key}\":{text}}}");
+                        var inEntry = (JObject)inEntries[i];
+                        var expEntry = (JObject)expEntries[i];
+                        var key = inEntry.Value<string>("key");
+                        var typeName = inEntry.Value<string>("type");
+                        var inputText = inEntry.Value<string>("value");
+                        var expectedText = expEntry.Value<string>("value");
+                        Assert.AreEqual(key, expEntry.Value<string>("key"));
+                        Assert.AreEqual(typeName, expEntry.Value<string>("type"));
+                        var wire = Encoding.UTF8.GetBytes($"{{\"{key}\":{inputText}}}");
                         if (string.Equals(typeName, "i64", StringComparison.Ordinal))
                         {
                             Assert.IsTrue(TerunInboundJson.TryRead(wire, key, out long actual, out var err), $"{id}.{key}: {err}");
-                            Assert.AreEqual(long.Parse(text, CultureInfo.InvariantCulture), actual);
+                            Assert.AreEqual(long.Parse(expectedText, CultureInfo.InvariantCulture), actual);
                         }
                         else if (string.Equals(typeName, "u64", StringComparison.Ordinal))
                         {
                             Assert.IsTrue(TerunInboundJson.TryRead(wire, key, out ulong actual, out var err), $"{id}.{key}: {err}");
-                            Assert.AreEqual(ulong.Parse(text, CultureInfo.InvariantCulture), actual);
+                            Assert.AreEqual(ulong.Parse(expectedText, CultureInfo.InvariantCulture), actual);
                         }
                         else
                         {
