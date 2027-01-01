@@ -174,13 +174,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             var inboundRoot = UrnParse(
                 "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/Ros2ForUnityTerunInboundBackend.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
-            var driverIface = inboundRoot.DescendantNodes().OfType<InterfaceDeclarationSyntax>()
+            var nodeOwnerRoot = UrnParse(
+                "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Terun/Ros2ForUnityTerunNodeOwner.cs",
+                "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
+            var driverIface = nodeOwnerRoot.DescendantNodes().OfType<InterfaceDeclarationSyntax>()
                 .Single(i => i.Identifier.ValueText == "ITerunRos2R2fuNodeDriver");
             Assert.True(driverIface.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
                 m.Identifier.ValueText == "ReleaseNode"
                 && m.ReturnType.ToString() == "bool"
                 && m.ParameterList.Parameters.Count == 0));
-            var ownerCls = inboundRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
+            var ownerCls = nodeOwnerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "Ros2ForUnityTerunNodeOwner");
             Assert.True(ownerCls.DescendantNodes().OfType<FieldDeclarationSyntax>().Any(f =>
                 UrnHasExactMods(f, SyntaxKind.PrivateKeyword)
@@ -193,10 +196,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     && ifs.Statement.DescendantNodesAndSelf().OfType<AssignmentExpressionSyntax>()
                         .Any(a => a.Left.ToString() == "_nodeReleased" && a.Right.ToString() == "true"));
             Assert.True(driverReleaseAssign.SpanStart < ifReleased.SpanStart);
-            var tryRemoveGuard = inboundRoot.DescendantNodes().OfType<IfStatementSyntax>()
+            var tryRemoveGuard = nodeOwnerRoot.DescendantNodes().OfType<IfStatementSyntax>()
                 .Single(ifs => ifs.Condition.ToString() == "!_owner.TryRemoveNode(node)"
                     && ifs.Statement is ReturnStatementSyntax r && r.Expression?.ToString() == "false");
-            var compareExchange = inboundRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+            var compareExchange = nodeOwnerRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "Interlocked.CompareExchange"
                     && inv.ArgumentList.Arguments.Count == 3
                     && inv.ArgumentList.Arguments[0].ToString() == "ref _node"
