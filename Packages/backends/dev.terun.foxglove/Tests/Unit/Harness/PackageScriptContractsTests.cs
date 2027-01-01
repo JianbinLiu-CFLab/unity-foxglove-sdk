@@ -205,11 +205,14 @@ print('OK')
         [Fact]
         public void CacheCsprojEntriesAndPythonPinHold()
         {
-            var scriptPath = Path.Combine(RepoRoot, ScriptContractTestPath_S19.Replace('/', Path.DirectorySeparatorChar));
-            var normalizedBytes = Encoding.UTF8.GetBytes(File.ReadAllText(scriptPath, Encoding.UTF8).Replace("\r\n", "\n"));
             using var sha = SHA256.Create();
-            var actualHash = BitConverter.ToString(sha.ComputeHash(normalizedBytes)).Replace("-", string.Empty).ToLowerInvariant();
-            Assert.Equal(ExpectedScriptContractTestSha256, actualHash);
+            foreach (var (relativePath, expectedHash) in PinnedScriptContractTests)
+            {
+                var scriptPath = Path.Combine(RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+                var normalizedBytes = Encoding.UTF8.GetBytes(File.ReadAllText(scriptPath, Encoding.UTF8).Replace("\r\n", "\n"));
+                var actualHash = BitConverter.ToString(sha.ComputeHash(normalizedBytes)).Replace("-", string.Empty).ToLowerInvariant();
+                Assert.Equal(expectedHash, actualHash);
+            }
         }
 
         [Fact]
@@ -468,11 +471,17 @@ print('OK')
             throw new DirectoryNotFoundException("Could not locate repository root for " + relativePath);
         }
 
-        private const string ScriptContractTestPath_S19 =
-            "Scripts/smoke/ros2/regression_checks/test_r2fu_build_and_smoke_script_contracts.py";
-
-        private const string ExpectedScriptContractTestSha256 =
-            "bee5c13f5602eacc5696c8a9aba1dfec9f1756025c0f7a93f28fa33acd06dfce";
+        private static readonly (string Path, string Sha256)[] PinnedScriptContractTests =
+        {
+            (
+                "Scripts/smoke/ros2/regression_checks/test_r2fu_build_script_contracts.py",
+                "2592732c5b58a3dd25338b2e23b8384b9fe1f8bc5d0f6f39b64d8af7c31e2887"
+            ),
+            (
+                "Scripts/smoke/ros2/regression_checks/test_r2fu_smoke_script_contracts.py",
+                "76ad34c786cf2827522e180f696f88942f38bca93af34bb192ac1bf6df1d237f"
+            ),
+        };
 
         private static string RepoRoot
         {

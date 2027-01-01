@@ -19,9 +19,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 {
     public sealed class SampleImportIsolationTests
     {
-        private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_and_rviz_v1_script_contracts.py";
-        private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts";
-        private const string ScriptContractTestSha256 = "980932f7dc8fd753527a32915045b2714f44ff77fd3b33220f5d3aa8cc05cd8e";
+        private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_script_contracts.py";
+        private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_script_contracts";
+        private const string ScriptContractTestSha256 = "510bbacb82f057896e47e557722578fd62e1c68be51e2cb23b63329d4408ace8";
+        private const string ScriptContractAstHelperPath = "Scripts/smoke/ros2/regression_checks/_script_contract_ast.py";
+        private const string ScriptContractAstHelperSha256 = "31a812e38993a07225b3092eab174b052badea9bc07fa5fccd2bb8943676d9ab";
         private const string FullDemoScripts = "Packages/backends/dev.terun.foxglove/Samples~/FullDemoVisualization/Scripts";
         private const string BridgeSampleScripts = "Packages/ros2/dev.terun.ros2.bridge/Samples~/Ros2BridgeSample/Scripts";
 
@@ -178,6 +180,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                      || i.Expression.ToString() == "UnityEngine.Debug.Log");
 
             AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
+            AssertPythonRegressionPinnedAndRegistered(ScriptContractAstHelperPath, null, ScriptContractAstHelperSha256);
         }
 
         private static void AssertPythonRegressionPinnedAndRegistered(string relativePath, string moduleName, string expectedLfSha256)
@@ -195,6 +198,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             using var sha = SHA256.Create();
             var actual = BitConverter.ToString(sha.ComputeHash(normalized.ToArray())).Replace("-", string.Empty).ToLowerInvariant();
             Assert.Equal(expectedLfSha256, actual);
+
+            if (moduleName == null)
+                return;
 
             var invPath = Path.Combine(TestSources.RepoRoot, "Scripts", "release", "regression_inventory.py");
             Assert.True(File.Exists(invPath), "Missing regression inventory file.");
