@@ -35,33 +35,37 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
 
             var adapter = ParseCSharpUnit(
                 "Packages/backends/dev.terun.foxglove/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
-            var arbiterVar = LocateFieldVar(adapter, "_poseArbiter");
+            var adapterScene = ParseCSharpUnit(
+                "Packages/backends/dev.terun.foxglove/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.Scene.cs");
+            var adapterAll = SyntaxFactory.CompilationUnit()
+                .AddMembers(adapter.Members.Concat(adapterScene.Members).ToArray());
+            var arbiterVar = LocateFieldVar(adapterAll, "_poseArbiter");
             var arbiterDecl = (FieldDeclarationSyntax)arbiterVar.Parent.Parent;
             Assert.DoesNotContain(arbiterDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             Assert.Equal("ReplayPoseOwnershipArbiter", arbiterDecl.Declaration.Type.ToString());
 
-            var onReplay = LocateMethod(adapter, "OnReplayMessage");
+            var onReplay = LocateMethod(adapterAll, "OnReplayMessage");
             Assert.Single(onReplay.ParameterList.Parameters);
             Assert.Equal("ReplayMessageContext", onReplay.ParameterList.Parameters[0].Type.ToString());
             Assert.Equal("context", onReplay.ParameterList.Parameters[0].Identifier.ValueText);
 
-            Assert.Contains(adapter.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+            Assert.Contains(adapterAll.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_poseArbiter.OfferPose");
-            Assert.Contains(adapter.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+            Assert.Contains(adapterAll.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "_poseArbiter.EndInitDeferral");
-            Assert.NotNull(LocateMethod(adapter, "ApplyPoseSample"));
-            Assert.NotNull(LocateMethod(adapter, "ApplySceneVisuals"));
-            Assert.Contains(adapter.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+            Assert.NotNull(LocateMethod(adapterAll, "ApplyPoseSample"));
+            Assert.NotNull(LocateMethod(adapterAll, "ApplySceneVisuals"));
+            Assert.Contains(adapterAll.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "target.localScale");
 
-            var traceVar = LocateFieldVar(adapter, "ReplayPoseTraceEnabled");
+            var traceVar = LocateFieldVar(adapterAll, "ReplayPoseTraceEnabled");
             var traceDecl = (FieldDeclarationSyntax)traceVar.Parent.Parent;
             Assert.Contains(traceDecl.Modifiers, m => m.IsKind(SyntaxKind.ConstKeyword));
             Assert.Equal("false", traceVar.Initializer.Value.ToString());
-            var traceMethod = LocateMethod(adapter, "TracePoseWrite");
+            var traceMethod = LocateMethod(adapterAll, "TracePoseWrite");
             Assert.Contains(GatherLiterals(traceMethod), s => s.IndexOf("channel=", StringComparison.Ordinal) >= 0);
 
-            var contentionCalls = adapter.DescendantNodes().OfType<InvocationExpressionSyntax>()
+            var contentionCalls = adapterAll.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Where(i => GatherLiterals(i).Any(s =>
                     s.IndexOf("Pose ownership contention skipped", StringComparison.Ordinal) >= 0))
                 .ToList();
