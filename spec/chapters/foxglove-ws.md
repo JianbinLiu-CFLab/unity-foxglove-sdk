@@ -120,7 +120,7 @@ Rejection vectors cover only malformed frames that both the C# implementation an
 
 ## Unspecified Divergences
 
-The following three behaviors currently differ between the C# implementation and the pinned upstream Rust implementation. Per Terun specification rules, they are **unspecified** (no conformance vectors are defined and neither implementation is required to match the other):
+The following behaviors currently differ between the C# implementation and the pinned upstream Rust implementation. Per Terun specification rules, they are **unspecified** (no conformance vectors are defined and neither implementation is required to match the other):
 
 1. **Trailing bytes in `PlaybackControlRequest`**: the C# decoder rejects frames where `requestIdLen` does not exactly match the remaining byte count; the upstream Rust parser consumes `requestIdLen` bytes and ignores any trailing bytes.
 2. **`requestId` longer than 256 UTF-8 bytes in `PlaybackControlRequest` / `PlaybackState`**: the C# implementation enforces a 256-byte limit; the upstream Rust parser imposes no 256-byte limit.
