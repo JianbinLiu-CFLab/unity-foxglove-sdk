@@ -320,6 +320,13 @@ jobs:
         if: always()
         run: python3 Scripts/mcap/conformance/run_mcap_conformance.py --release-blocking --report-path build/mcap-conformance/${{ github.run_id }}-${{ github.run_attempt }}/phase121-conformance-report.json
 
+      - name: Run Terun MCAP spec bidirectional conformance
+        if: always()
+        run: |
+          dotnet build Packages/backends/dev.terun.foxglove/Tests/McapConformance/Unity2Foxglove.McapConformance.csproj -c Release --nologo
+          python3 -B -m unittest spec/tools/test_compare_mcap.py
+          python3 -B spec/tools/compare_mcap.py --adapter-cmd dotnet exec build/McapConformance/Release/net10.0/Unity2Foxglove.McapConformance.dll
+
       - name: Upload MCAP differential report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -7,6 +7,7 @@ import math
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 SPEC_ROOT = Path(__file__).resolve().parents[1]
 if str(SPEC_ROOT.parent) not in sys.path:
@@ -21,10 +22,36 @@ from spec.tools.recompute_payloads import (  # noqa: E402
 )
 from spec.tools.recompute_ws import verify_foxglove_ws_vector  # noqa: E402
 
+def verify_mcap_vector_metadata(vector: dict[str, Any]) -> list[str]:
+    """Validate foxglove.mcap vector metadata using only the Python standard library."""
+    vid = vector["id"]
+    if vector["level"] != "decoded":
+        return [f"{vid}: foxglove.mcap only supports level 'decoded', got {vector['level']!r}"]
+    inp = vector["input"]
+    exp = vector["expected"]
+    if inp.get("kind") != "container-scene":
+        return [f"{vid}: unsupported foxglove.mcap input kind {inp.get('kind')!r}"]
+    if not isinstance(inp.get("officialFile"), str) or not inp["officialFile"]:
+        return [f"{vid}: missing officialFile reference"]
+    schema_keys = {s["key"] for s in inp["schemas"]}
+    channel_keys = {c["key"] for c in inp["channels"]}
+    for ch in inp["channels"]:
+        if ch["schemaKey"] is not None and ch["schemaKey"] not in schema_keys:
+            return [f"{vid}: channel {ch['key']!r} references unknown schemaKey {ch['schemaKey']!r}"]
+    for msg in inp["messages"]:
+        if msg["channelKey"] not in channel_keys:
+            return [f"{vid}: message references unknown channelKey {msg['channelKey']!r}"]
+        bytes.fromhex(msg["dataHex"])
+    if len(exp.get("messages", [])) != len(inp["messages"]):
+        return [f"{vid}: expected message count mismatch"]
+    return []
+
+
 CAPABILITY_VERIFIERS = {
     "frames.foxglove": verify_foxglove_frame_vector,
     "frames.rerun": verify_rerun_frame_vector,
     "foxglove.ws": verify_foxglove_ws_vector,
+    "foxglove.mcap": verify_mcap_vector_metadata,
     "payload.msgpack": verify_msgpack_payload_vector,
     "payload.json": verify_json_payload_vector,
     "payload.protobuf": verify_protobuf_payload_vector,
@@ -106,6 +133,8 @@ def _check_isolation(spec_root: Path) -> list[str]:
             candidates.extend(sorted(p for p in folder.rglob("*") if p.is_file()))
 
     for file_path in candidates:
+        if file_path.suffix.lower() in {".mcap", ".rrd"}:
+            continue
         rel = file_path.relative_to(spec_root).as_posix()
         text = file_path.read_text(encoding="utf-8")
         lines = text.splitlines()
@@ -249,6 +278,11 @@ def validate_spec(spec_root: Path = SPEC_ROOT) -> list[str]:
                     continue
                 try:
                     errors.extend(verifier(vector))
+                    if file_capability == "foxglove.mcap" and "officialFile" in vector["input"]:
+                        rel_sample = vector["input"]["officialFile"]
+                        sample_path = (vec_file.parent / rel_sample).resolve()
+                        if vec_file.parent.resolve() not in sample_path.parents or not sample_path.is_file():
+                            errors.append(f"{vid}: missing official MCAP sample file {rel_sample!r}")
                 except (KeyError, TypeError, ValueError) as exc:
                     errors.append(f"{vid}: recomputation failed ({exc})")
     return errors
