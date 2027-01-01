@@ -29,7 +29,7 @@ NAMING_SUFFIXES = frozenset(
 )
 PHASE_PATTERN = re.compile(r"(?i)phase[_-]?\d+")
 PLAN_PATTERN = re.compile(r"(?:^|[^A-Za-z])(?i:plan)[_-]?\d+|(?<=[a-z])Plan[_-]?\d+")
-PART_SUFFIX_PATTERN = re.compile(r"(?i)(?:^|[_-])part[_-]?\d+\.(?:cs|py)$")
+PART_SUFFIX_PATTERN = re.compile(r"(?:(?:^|[_.-])(?i:part)|(?<=[a-z])Part)[_-]?\d+\.(?:cs|py)$")
 TESTS_NUM_PATTERN = re.compile(r"Tests\d+\.cs$")
 EXTENSION_NUM_PATTERN = re.compile(r"_extension_\d+")
 PY_NUM_PREFIX_PATTERN = re.compile(r"^\d{2}_.*\.py$")

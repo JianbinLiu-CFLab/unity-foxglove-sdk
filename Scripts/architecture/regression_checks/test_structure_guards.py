@@ -273,6 +273,15 @@ class StructureGuardTests(unittest.TestCase):
                 "Tools/bridge/bar-part2.cs": (
                     "G4 naming_hygiene=Tools/bridge/bar-part2.cs",
                 ),
+                "Tools/bridge/FooPart1.cs": (
+                    "G4 naming_hygiene=Tools/bridge/FooPart1.cs",
+                ),
+                "Tools/bridge/Foo.Part1.cs": (
+                    "G4 naming_hygiene=Tools/bridge/Foo.Part1.cs",
+                ),
+                "Tools/bridge/Foo.part_2.py": (
+                    "G4 naming_hygiene=Tools/bridge/Foo.part_2.py",
+                ),
                 "Packages/backends/dev.example.pkg/Tests/Unit/FooTests2.cs": (
                     "G4 naming_hygiene=Packages/backends/dev.example.pkg/Tests/Unit/FooTests2.cs",
                 ),
@@ -311,6 +320,8 @@ class StructureGuardTests(unittest.TestCase):
                 "Packages/backends/dev.example.pkg/Runtime/HandAndEyeV1V2.cs",
                 "Packages/backends/dev.example.pkg/Runtime/NetworkStreamReader.cs",
                 "Scripts/airplane1.py",
+                "Scripts/depart1.py",
+                "Packages/backends/dev.example.pkg/Runtime/ThirdParty1.cs",
                 "Plan/242_Foo.md",
                 "docs/releases/v1.9.8.md",
                 "docs/research-workstream-g-closure.md",
@@ -418,6 +429,39 @@ class StructureGuardTests(unittest.TestCase):
             )
             result = json.loads(baseline_path.read_text(encoding="utf-8"))
             self.assertEqual([kept], result["naming_hygiene_paths"])
+
+    def test_git_path_loaders_preserve_non_ascii_paths(self) -> None:
+        """Read unquoted UTF-8 paths with -z so non-ASCII filenames cannot bypass G3/G4."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            run = lambda *args: subprocess.run(
+                ["git", "-C", str(root), *args],
+                check=True,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            run("init")
+            run("config", "user.email", "tests@example.invalid")
+            run("config", "user.name", "Structure Guard Tests")
+            non_ascii_paths = (
+                "docs/Phase242\u8bf4\u660e.md",
+                "Packages/backends/dev.example.pkg/Runtime/Plan242\u793a\u4f8b.cs",
+            )
+            for rel in non_ascii_paths:
+                write_lines(root / rel, 1)
+            run("add", "-A")
+            run("commit", "-m", "non-ascii fixtures")
+            head = run("rev-parse", "HEAD").stdout.strip()
+            self.assertEqual(sorted(non_ascii_paths), sorted(self.guards.tracked_paths(root)))
+            self.assertEqual(sorted(non_ascii_paths), sorted(self.guards.tracked_paths_at_revision(root, head)))
+            errors = self.guards.violations(
+                root,
+                self.guards.tracked_paths(root),
+                {"files": {}, "partial_types": {}, "phase_paths": [], "naming_hygiene_paths": []},
+            )
+            self.assertIn("G3 phase_path=docs/Phase242\u8bf4\u660e.md", errors)
+            self.assertIn("G4 naming_hygiene=Packages/backends/dev.example.pkg/Runtime/Plan242\u793a\u4f8b.cs", errors)
 
 
 if __name__ == "__main__":

@@ -122,27 +122,29 @@ def _naming_hygiene_prefixes(paths: Iterable[str]) -> set[str]:
 def tracked_paths(root: Path) -> list[str]:
     """Return paths reported by git ls-files for a repository root."""
     completed = subprocess.run(
-        ["git", "-C", str(root), "ls-files"],
+        ["git", "-C", str(root), "ls-files", "-z"],
         check=False,
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
     if completed.returncode != 0:
         raise RuntimeError(completed.stderr.strip() or "git ls-files failed")
-    return [line for line in completed.stdout.splitlines() if line]
+    return [line for line in completed.stdout.split("\0") if line]
 
 
 def tracked_paths_at_revision(root: Path, revision: str) -> list[str]:
     """Return paths reported by git ls-tree for a trusted revision."""
     completed = subprocess.run(
-        ["git", "-C", str(root), "ls-tree", "-r", "--name-only", revision],
+        ["git", "-C", str(root), "ls-tree", "-r", "-z", "--name-only", revision],
         check=False,
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
     if completed.returncode != 0:
         raise RuntimeError(completed.stderr.strip() or "git ls-tree failed")
-    return [line for line in completed.stdout.splitlines() if line]
+    return [line for line in completed.stdout.split("\0") if line]
 
 
 def measured_tree(root: Path, paths: Iterable[str]) -> dict[str, object]:
