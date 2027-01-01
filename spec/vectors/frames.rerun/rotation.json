@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "frames.rerun",
+  "vectors": [
+    {
+      "id": "frames.rerun.rotation.identity",
+      "chapter": "frames.md#rerun-rotation",
+      "capability": "frames.rerun",
+      "level": "numeric",
+      "source": "spec",
+      "tolerance": 1e-6,
+      "derivation": "Zero-angle rotation around up leaves forward and up unchanged.",
+      "input": {
+        "axisFru": [0.0, 0.0, 1.0],
+        "angleDeg": 0.0,
+        "forwardAfterFru": [1.0, 0.0, 0.0],
+        "upAfterFru": [0.0, 0.0, 1.0]
+      },
+      "expected": {
+        "quaternionXyzw": [0.0, 0.0, 0.0, 1.0]
+      }
+    },
+    {
+      "id": "frames.rerun.rotation.yaw-up-90",
+      "chapter": "frames.md#rerun-rotation",
+      "capability": "frames.rerun",
+      "level": "numeric",
+      "source": "spec",
+      "tolerance": 1e-6,
+      "derivation": "Right-hand +90 deg around up rotates forward toward left (right=-1); in RIGHT_HAND_Y_UP Rodrigues matrix yields (0, sin 45, 0, cos 45).",
+      "input": {
+        "axisFru": [0.0, 0.0, 1.0],
+        "angleDeg": 90.0,
+        "forwardAfterFru": [0.0, -1.0, 0.0],
+        "upAfterFru": [0.0, 0.0, 1.0]
+      },
+      "expected": {
+        "quaternionXyzw": [0.0, 0.7071067811865475, 0.0, 0.7071067811865476]
+      }
+    },
+    {
+      "id": "frames.rerun.rotation.oblique-axis-72",
+      "chapter": "frames.md#rerun-rotation",
+      "capability": "frames.rerun",
+      "level": "numeric",
+      "source": "spec",
+      "tolerance": 1e-6,
+      "derivation": "Right-hand +72 deg around normalized physical axis (1, 2, -3) mapped to RIGHT_HAND_Y_UP (right, up, -forward) via Rodrigues matrix.",
+      "input": {
+        "axisFru": [1.0, 2.0, -3.0],
+        "angleDeg": 72.0,
+        "forwardAfterFru": [0.3583729233481655, 0.861253494968276, 0.36029330442823904],
+        "upAfterFru": [-0.6564288782675474, -0.041955028165361674, 0.7532203551339098]
+      },
+      "expected": {
+        "quaternionXyzw": [0.3141844330109881, -0.4712766495164822, -0.15709221650549404, 0.8090169943749475]
+      }
+    }
+  ]
+}

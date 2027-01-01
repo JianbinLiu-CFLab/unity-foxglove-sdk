@@ -77,7 +77,30 @@ Rerun output uses `RIGHT_HAND_Y_UP`:
 - `+Y` = up
 - `+Z` = back (`-forward`)
 
-The same physical position `(forward=3, right=1, up=2)` maps to `(1, 2, -3)`. Rerun conformance vectors are added in a separate change. Angular velocity is not published by the Rerun integration and is excluded from `frames.rerun`.
+With basis transform `B_rerun` mapping physical `(f, r, u)` to Rerun `(x, y, z)`:
+
+- `B_rerun = [[0, 1, 0], [0, 0, 1], [-1, 0, 0]]`, determinant `det(B_rerun) = -1` (orientation-reversing relative to left-handed `(f, r, u)`).
+- Basis check: `X × Y = right × up = back = -forward = Z` (right-handed).
+
+### Rerun Position
+
+Position is a polar vector and maps linearly by `B_rerun`:
+
+- `p_rerun = (right, up, -forward)` in meters.
+- Example: `(forward=3, right=1, up=2)` maps to `(1, 2, -3)`.
+
+### Rerun Rotation
+
+Rotation is represented as a unit quaternion `[x, y, z, w]` in `RIGHT_HAND_Y_UP`. Because `q` and `-q` encode the identical 3D rotation, conformance comparisons check unit length and `4 * atan2(||q_actual - q_expected||, ||q_actual + q_expected||) <= tolerance` after sign alignment.
+
+To derive `expected.quaternionXyzw` directly from physical `(axis, angleDeg)`:
+
+1. Express the physical axis in the right-handed Rerun basis `(right, up, back)`: `u = normalize((axis.right, axis.up, -axis.forward))`.
+2. Form the 3×3 rotation matrix `R` using Rodrigues' formula for angle `theta = radians(angleDeg)`.
+3. Extract the unit quaternion `[x, y, z, w]` from `R` (canonicalized with `w >= 0`, or first nonzero component positive when `w == 0`).
+4. Cross-check direction vectors: `forwardAfter = B_rerun^-1 * (R * [0, 0, -1])` and `upAfter = B_rerun^-1 * (R * [0, 1, 0])`.
+
+Angular velocity is not published by the Rerun integration and is excluded from `frames.rerun`.
 
 ## Out of Scope and Deferred Items
 

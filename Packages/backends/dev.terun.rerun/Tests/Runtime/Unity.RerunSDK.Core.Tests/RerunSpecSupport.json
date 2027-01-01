@@ -1,0 +1,18 @@
+{
+  "implementation": "csharp-terun-sdk/dev.terun.rerun",
+  "specVersion": "0.1.0",
+  "capabilities": {
+    "frames.rerun": {
+      "supported": true,
+      "notes": "Angular velocity is excluded because the Rerun package does not publish angular velocity."
+    },
+    "frames.foxglove": {
+      "supported": false,
+      "reason": "The Rerun backend package only publishes RIGHT_HAND_Y_UP coordinates; Foxglove coordinates are implemented in the mutually exclusive Foxglove package."
+    },
+    "foxglove.ws": {
+      "supported": false,
+      "reason": "Foxglove WebSocket protocol frames are implemented only in the mutually exclusive Foxglove package."
+    }
+  }
+}

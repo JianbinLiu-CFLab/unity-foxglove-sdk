@@ -24,6 +24,16 @@ def _physical_to_foxglove(vec: Sequence[float]) -> Vec3:
     return (float(vec[0]), -float(vec[1]), float(vec[2]))
 
 
+def _physical_to_rerun(vec: Sequence[float]) -> Vec3:
+    """Map physical (forward, right, up) to Rerun RIGHT_HAND_Y_UP (right, up, back)."""
+    return (float(vec[1]), float(vec[2]), -float(vec[0]))
+
+
+def _rerun_to_physical(vec: Sequence[float]) -> Vec3:
+    """Map Rerun RIGHT_HAND_Y_UP (right, up, back) back to physical (forward, right, up)."""
+    return (-float(vec[2]), float(vec[0]), float(vec[1]))
+
+
 def _mat_vec(mat: Mat3, vec: Vec3) -> Vec3:
     """Multiply a 3x3 row-major matrix by a 3-vector."""
     return (
@@ -116,6 +126,50 @@ def compute_foxglove_angular_velocity(axis_fru: Sequence[float], rate_rad_per_se
     return (rh_axis[0] * rate, rh_axis[1] * rate, rh_axis[2] * rate)
 
 
+def compute_rerun_position(physical_fru: Sequence[float]) -> Vec3:
+    """Convert physical (forward, right, up) meters into Rerun RIGHT_HAND_Y_UP coordinates."""
+    return _physical_to_rerun(physical_fru)
+
+
+def compute_rerun_rotation(axis_fru: Sequence[float], angle_deg: float) -> tuple[Quat, Vec3, Vec3]:
+    """Compute Rerun quaternion (x, y, z, w) and physical forwardAfter/upAfter directions."""
+    rh_axis = _normalize(_physical_to_rerun(axis_fru))
+    rot = _rodrigues_matrix(rh_axis, math.radians(float(angle_deg)))
+    quat = _matrix_to_quaternion_xyzw(rot)
+    forward_after = _rerun_to_physical(_mat_vec(rot, (0.0, 0.0, -1.0)))
+    up_after = _rerun_to_physical(_mat_vec(rot, (0.0, 1.0, 0.0)))
+    return quat, forward_after, up_after
+
+
+def _verify_quaternion_rotation(
+    vid: str,
+    tolerance: float,
+    inp: dict[str, object],
+    exp: dict[str, object],
+    recomputed: tuple[Quat, Vec3, Vec3],
+) -> list[str]:
+    """Validate quaternion unit norm, 4*atan2 geodesic rotation error, and forward/up directions."""
+    errors: list[str] = []
+    quat, fwd_after, up_after = recomputed
+    exp_quat = [float(v) for v in exp["quaternionXyzw"]]
+    q_norm = math.sqrt(sum(v * v for v in exp_quat))
+    if abs(q_norm - 1.0) > tolerance:
+        errors.append(f"{vid}: expected quaternion is not unit length (norm={q_norm})")
+    exp_unit = [v / q_norm for v in exp_quat]
+    if _dot4(quat, exp_unit) < 0.0:
+        exp_unit = [-v for v in exp_unit]
+    diff = math.sqrt(sum((a - b) ** 2 for a, b in zip(quat, exp_unit)))
+    total = math.sqrt(sum((a + b) ** 2 for a, b in zip(quat, exp_unit)))
+    angle_err = 4.0 * math.atan2(diff, total)
+    if angle_err > tolerance:
+        errors.append(f"{vid}: quaternion mismatch expected={exp_quat} recomputed={quat} angleErr={angle_err}")
+    if _max_abs_diff(fwd_after, inp["forwardAfterFru"]) > tolerance:
+        errors.append(f"{vid}: forwardAfterFru mismatch input={inp['forwardAfterFru']} recomputed={fwd_after}")
+    if _max_abs_diff(up_after, inp["upAfterFru"]) > tolerance:
+        errors.append(f"{vid}: upAfterFru mismatch input={inp['upAfterFru']} recomputed={up_after}")
+    return errors
+
+
 def verify_foxglove_frame_vector(vector: dict[str, object]) -> list[str]:
     """Recompute and verify one frames.foxglove vector against its physical inputs."""
     errors: list[str] = []
@@ -131,25 +185,11 @@ def verify_foxglove_frame_vector(vector: dict[str, object]) -> list[str]:
         if _max_abs_diff(actual, expected) > tolerance:
             errors.append(f"{vid}: position mismatch expected={expected} recomputed={actual}")
     elif "quaternionXyzw" in exp:
-        quat, fwd_after, up_after = compute_foxglove_rotation(inp["axisFru"], inp["angleDeg"])
-        exp_quat = [float(v) for v in exp["quaternionXyzw"]]
-        q_norm = math.sqrt(sum(v * v for v in exp_quat))
-        if abs(q_norm - 1.0) > tolerance:
-            errors.append(f"{vid}: expected quaternion is not unit length (norm={q_norm})")
-        exp_unit = [v / q_norm for v in exp_quat]
-        if _dot4(quat, exp_unit) < 0.0:
-            exp_unit = [-v for v in exp_unit]
-        diff = math.sqrt(sum((a - b) ** 2 for a, b in zip(quat, exp_unit)))
-        total = math.sqrt(sum((a + b) ** 2 for a, b in zip(quat, exp_unit)))
-        angle_err = 4.0 * math.atan2(diff, total)
-        if angle_err > tolerance:
-            errors.append(f"{vid}: quaternion mismatch expected={exp_quat} recomputed={quat} angleErr={angle_err}")
-        if _max_abs_diff(fwd_after, inp["forwardAfterFru"]) > tolerance:
-            errors.append(
-                f"{vid}: forwardAfterFru mismatch input={inp['forwardAfterFru']} recomputed={fwd_after}"
+        errors.extend(
+            _verify_quaternion_rotation(
+                vid, tolerance, inp, exp, compute_foxglove_rotation(inp["axisFru"], inp["angleDeg"])
             )
-        if _max_abs_diff(up_after, inp["upAfterFru"]) > tolerance:
-            errors.append(f"{vid}: upAfterFru mismatch input={inp['upAfterFru']} recomputed={up_after}")
+        )
     elif "angularVelocityRadPerSec" in exp:
         actual = compute_foxglove_angular_velocity(inp["axisFru"], inp["rateRadPerSec"])
         expected = exp["angularVelocityRadPerSec"]
@@ -157,4 +197,29 @@ def verify_foxglove_frame_vector(vector: dict[str, object]) -> list[str]:
             errors.append(f"{vid}: angular velocity mismatch expected={expected} recomputed={actual}")
     else:
         errors.append(f"{vid}: unrecognized frames.foxglove expected payload keys={sorted(exp)}")
+    return errors
+
+
+def verify_rerun_frame_vector(vector: dict[str, object]) -> list[str]:
+    """Recompute and verify one frames.rerun vector against its physical inputs."""
+    errors: list[str] = []
+    vid = str(vector["id"])
+    tolerance = float(vector.get("tolerance", 1e-6))
+    inp = vector["input"]
+    exp = vector["expected"]
+    assert isinstance(inp, dict) and isinstance(exp, dict)
+
+    if "position" in exp:
+        actual = compute_rerun_position(inp["physicalFruMeters"])
+        expected = exp["position"]
+        if _max_abs_diff(actual, expected) > tolerance:
+            errors.append(f"{vid}: position mismatch expected={expected} recomputed={actual}")
+    elif "quaternionXyzw" in exp:
+        errors.extend(
+            _verify_quaternion_rotation(
+                vid, tolerance, inp, exp, compute_rerun_rotation(inp["axisFru"], inp["angleDeg"])
+            )
+        )
+    else:
+        errors.append(f"{vid}: unrecognized frames.rerun expected payload keys={sorted(exp)}")
     return errors

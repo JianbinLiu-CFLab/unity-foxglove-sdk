@@ -12,8 +12,14 @@ SPEC_ROOT = Path(__file__).resolve().parents[1]
 if str(SPEC_ROOT.parent) not in sys.path:
     sys.path.insert(0, str(SPEC_ROOT.parent))
 
-from spec.tools.recompute_frames import verify_foxglove_frame_vector  # noqa: E402
+from spec.tools.recompute_frames import verify_foxglove_frame_vector, verify_rerun_frame_vector  # noqa: E402
 from spec.tools.recompute_ws import verify_foxglove_ws_vector  # noqa: E402
+
+CAPABILITY_VERIFIERS = {
+    "frames.foxglove": verify_foxglove_frame_vector,
+    "frames.rerun": verify_rerun_frame_vector,
+    "foxglove.ws": verify_foxglove_ws_vector,
+}
 
 ALLOWED_LEVELS = frozenset({"bytes", "decoded", "numeric", "trace", "reject"})
 ALLOWED_SOURCES = frozenset({"spec", "official", "captured"})
@@ -23,7 +29,7 @@ OPTIONAL_VECTOR_KEYS = frozenset({"derivation", "retired", "tolerance"})
 VECTOR_ID_RE = re.compile(r"^[a-z0-9]+(\.[a-z0-9-]+)+$")
 CHAPTER_REF_RE = re.compile(r"^([a-z0-9-]+\.md)#([a-z0-9-]+)$")
 SEMVER_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
-INT64_KEY_RE = re.compile(r"(Ns|Int64|UInt64|u64|i64)$", re.IGNORECASE)
+INT64_KEY_RE = re.compile(r"(Ns|Int64|UInt64|u64|i64)$")
 FORBIDDEN_REPO_PATHS = (
     "Packages/",
     "Scripts/",
@@ -143,9 +149,11 @@ def validate_spec(spec_root: Path = SPEC_ROOT) -> list[str]:
 
     for vec_file in vector_files:
         rel = vec_file.relative_to(spec_root).as_posix()
-        if len(vec_file.relative_to(vectors_dir).parts) != 2:
+        rel_parts = vec_file.relative_to(vectors_dir).parts
+        if len(rel_parts) != 2:
             errors.append(f"{rel}: vector JSON files must sit directly under vectors/<capability>/")
             continue
+        dir_capability = rel_parts[0]
         try:
             doc = json.loads(
                 vec_file.read_text(encoding="utf-8"),
@@ -163,6 +171,8 @@ def validate_spec(spec_root: Path = SPEC_ROOT) -> list[str]:
         if not SEMVER_RE.match(str(doc["schemaVersion"])):
             errors.append(f"{rel}: invalid schemaVersion {doc['schemaVersion']!r}")
         file_capability = doc["capability"]
+        if file_capability != dir_capability:
+            errors.append(f"{rel}: directory name {dir_capability!r} does not match capability {file_capability!r}")
         vectors = doc["vectors"]
         if not isinstance(vectors, list) or not vectors:
             errors.append(f"{rel}: vectors must be a non-empty array")
@@ -223,11 +233,12 @@ def validate_spec(spec_root: Path = SPEC_ROOT) -> list[str]:
                 continue
 
             if level in ALLOWED_LEVELS and not vector.get("retired", False):
+                verifier = CAPABILITY_VERIFIERS.get(file_capability)
+                if verifier is None:
+                    errors.append(f"{vid}: no recomputation verifier registered for capability {file_capability!r}")
+                    continue
                 try:
-                    if file_capability == "frames.foxglove":
-                        errors.extend(verify_foxglove_frame_vector(vector))
-                    elif file_capability == "foxglove.ws":
-                        errors.extend(verify_foxglove_ws_vector(vector))
+                    errors.extend(verifier(vector))
                 except (KeyError, TypeError, ValueError) as exc:
                     errors.append(f"{vid}: recomputation failed ({exc})")
     return errors
