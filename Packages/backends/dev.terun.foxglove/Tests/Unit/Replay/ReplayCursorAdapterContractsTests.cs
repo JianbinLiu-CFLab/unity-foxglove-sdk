@@ -69,7 +69,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
             Assert.True(nonPoseCheck.SpanStart < returnBehavior.SpanStart && returnBehavior.SpanStart < classifyCall.SpanStart);
 
             var adapterRoots = ParseWithPartialsAcrossProfiles(
-                "Packages/backends/dev.terun.foxglove/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs")
+                .Concat(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+                    "Packages/backends/dev.terun.foxglove/Runtime/Components/Replay/ReplayPoseReader.cs"))
+                .ToArray();
             var resolveFrames = adapterRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "ResolveFrame"))
                 .ToArray();

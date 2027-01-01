@@ -99,7 +99,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 R3CwmAssertNoHeaderAttribute(root, "Schema Evidence");
 
             var adapterRoots = R3CwmParseWithPartials(
-                CoreRoot_S03 + "/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
+                    CoreRoot_S03 + "/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs")
+                .Concat(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+                    CoreRoot_S03 + "/Runtime/Components/Replay/ReplayPoseReader.cs"))
+                .ToArray();
             foreach (var retired in new[] { "ReplayHasTopic", "ReplayPoseOwnershipPolicy", "ShouldApplyScenePose" })
             {
                 RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(adapterRoots, retired);
