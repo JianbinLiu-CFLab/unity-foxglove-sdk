@@ -10,6 +10,7 @@ from pathlib import Path
 
 from spec.tools.compare_mcap import (
     DEFAULT_VECTOR_FILE,
+    _load_json_exact,
     compare_mcap_file,
     write_official_mcap,
 )
@@ -17,7 +18,7 @@ from spec.tools.compare_mcap import (
 
 def _load_vector() -> dict:
     """Load the checked-in foxglove.mcap container vector."""
-    doc = json.loads(DEFAULT_VECTOR_FILE.read_text(encoding="utf-8"))
+    doc = _load_json_exact(DEFAULT_VECTOR_FILE.read_text(encoding="utf-8"))
     return doc["vectors"][0]
 
 
@@ -82,6 +83,66 @@ class CompareMcapTests(unittest.TestCase):
             errors = compare_mcap_file(path, _load_vector())
             self.assertTrue(any("metadata mismatch" in err for err in errors), errors)
             self.assertTrue(any("attachments mismatch" in err for err in errors), errors)
+
+    def test_extra_empty_channel_fails(self) -> None:
+        """An extra channel with no associated messages must fail comparison."""
+        for use_chunking in (True, False):
+            vector = copy.deepcopy(_load_vector())
+            vector["input"]["channels"].append({
+                "key": "extra-empty",
+                "topic": "/telemetry/extra_empty",
+                "messageEncoding": "json",
+                "metadata": {},
+                "schemaKey": None,
+            })
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "extra_channel.mcap"
+                write_official_mcap(vector, path, use_chunking=use_chunking)
+                errors = compare_mcap_file(path, _load_vector())
+                self.assertTrue(any("channels mismatch" in err for err in errors), errors)
+
+    def test_extra_unused_schema_fails(self) -> None:
+        """An extra schema with no associated channels or messages must fail comparison."""
+        vector = copy.deepcopy(_load_vector())
+        vector["input"]["schemas"].append({
+            "key": "unused-schema",
+            "name": "terun.Unused",
+            "encoding": "jsonschema",
+            "dataHex": b"{}".hex(),
+        })
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "extra_schema.mcap"
+            write_official_mcap(vector, path, use_chunking=True)
+            errors = compare_mcap_file(path, _load_vector())
+            self.assertTrue(any("schemas mismatch" in err for err in errors), errors)
+
+    def test_json_high_precision_decimal_fails(self) -> None:
+        """A JSON decimal differing beyond IEEE-754 float64 precision must fail comparison."""
+        vector = copy.deepcopy(_load_vector())
+        vector["input"]["messages"][0]["dataHex"] = b'{"value": 1.25000000000000001}'.hex()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "precision.mcap"
+            write_official_mcap(vector, path, use_chunking=True)
+            errors = compare_mcap_file(path, _load_vector())
+            self.assertTrue(any("json mismatch" in err for err in errors), errors)
+
+    def test_json_negative_zero_and_trailing_zero_pass(self) -> None:
+        """JSON numeric comparison must treat -0.0 equal to 0 and 1.250 equal to 1.25."""
+        expected_vector = copy.deepcopy(_load_vector())
+        expected_vector["expected"]["messages"][0]["json"] = {"value": 0}
+        vector = copy.deepcopy(expected_vector)
+        vector["input"]["messages"][0]["dataHex"] = b'{"value": -0.0}'.hex()
+        with tempfile.TemporaryDirectory() as tmp:
+            neg_zero = Path(tmp) / "neg_zero.mcap"
+            write_official_mcap(vector, neg_zero, use_chunking=True)
+            self.assertEqual([], compare_mcap_file(neg_zero, expected_vector))
+
+        trailing = copy.deepcopy(_load_vector())
+        trailing["input"]["messages"][0]["dataHex"] = b'{"value": 1.250}'.hex()
+        with tempfile.TemporaryDirectory() as tmp:
+            trailing_path = Path(tmp) / "trailing.mcap"
+            write_official_mcap(trailing, trailing_path, use_chunking=True)
+            self.assertEqual([], compare_mcap_file(trailing_path, _load_vector()))
 
 
 if __name__ == "__main__":

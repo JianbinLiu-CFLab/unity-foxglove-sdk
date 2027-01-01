@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal
 import json
 import subprocess
 import tempfile
@@ -72,11 +73,16 @@ def _normalize_container(
     }
 
 
+def _load_json_exact(text: str) -> Any:
+    """Decode JSON while preserving exact decimal precision via Decimal."""
+    return json.loads(text, parse_float=Decimal)
+
+
 def _json_equal(actual: Any, expected: Any) -> bool:
     """Compare decoded JSON values strictly for numbers (exact equality, -0 == 0) and recursively."""
     if type(actual) is bool or type(expected) is bool:
         return type(actual) is type(expected) and actual == expected
-    if isinstance(actual, (int, float)) and isinstance(expected, (int, float)):
+    if isinstance(actual, (int, float, Decimal)) and isinstance(expected, (int, float, Decimal)):
         return actual == expected
     if type(actual) is not type(expected):
         return False
@@ -108,7 +114,7 @@ def compare_mcap_dict(actual: dict[str, Any], expected: dict[str, Any], *, inclu
                 if act_m["messageEncoding"] != "json":
                     errors.append(f"message[{idx}]: expected json encoding")
                 else:
-                    act_json = json.loads(bytes.fromhex(act_m["dataHex"]).decode("utf-8"))
+                    act_json = _load_json_exact(bytes.fromhex(act_m["dataHex"]).decode("utf-8"))
                     if not _json_equal(act_json, exp_m["json"]):
                         errors.append(f"message[{idx}].json mismatch: expected {exp_m['json']!r}, got {act_json!r}")
             elif act_m["dataHex"] != exp_m["dataHex"]:
@@ -186,48 +192,63 @@ def write_official_mcap(
 
 
 def read_mcap_via_official(mcap_path: Path) -> dict[str, Any]:
-    """Read an MCAP file via NonSeekingReader (CRC-validated, index-independent) and normalize it."""
+    """Read all MCAP records via StreamReader (CRC-validated, single-pass) and normalize them."""
     import io
-    from mcap.reader import NonSeekingReader
+    from mcap.exceptions import McapError
+    from mcap.records import Attachment, Channel, Header, Message, Metadata, Schema
+    from mcap.stream_reader import StreamReader
 
     raw = mcap_path.read_bytes()
+    profile: str | None = None
     schemas_by_id: dict[int, dict[str, Any]] = {}
     channels_by_id: dict[int, dict[str, Any]] = {}
     messages: list[dict[str, Any]] = []
     metadata: list[dict[str, Any]] = []
     attachments: list[dict[str, Any]] = []
 
-    profile = NonSeekingReader(io.BytesIO(raw), validate_crcs=True).get_header().profile
-    for schema, channel, message in NonSeekingReader(io.BytesIO(raw), validate_crcs=True).iter_messages():
-        norm_schema = None
-        if schema is not None:
-            norm_schema = _normalize_schema(schema.name, schema.encoding, schema.data)
-            schemas_by_id[schema.id] = norm_schema
-        channels_by_id[channel.id] = {
-            "topic": channel.topic,
-            "messageEncoding": channel.message_encoding,
-            "metadata": dict(channel.metadata),
-            "schema": norm_schema,
-        }
-        messages.append({
-            "topic": channel.topic,
-            "messageEncoding": channel.message_encoding,
-            "schema": norm_schema,
-            "sequence": message.sequence,
-            "logTimeNs": str(message.log_time),
-            "publishTimeNs": str(message.publish_time),
-            "dataHex": message.data.hex(),
-        })
-    for meta in NonSeekingReader(io.BytesIO(raw), validate_crcs=True).iter_metadata():
-        metadata.append({"name": meta.name, "metadata": dict(meta.metadata)})
-    for att in NonSeekingReader(io.BytesIO(raw), validate_crcs=True).iter_attachments():
-        attachments.append({
-            "logTimeNs": str(att.log_time),
-            "createTimeNs": str(att.create_time),
-            "name": att.name,
-            "mediaType": att.media_type,
-            "dataHex": att.data.hex(),
-        })
+    for record in StreamReader(io.BytesIO(raw), validate_crcs=True).records:
+        if profile is None:
+            if not isinstance(record, Header):
+                raise McapError(f"expected header at beginning of MCAP file, found {type(record)}")
+            profile = record.profile
+        elif isinstance(record, Schema):
+            schemas_by_id[record.id] = _normalize_schema(record.name, record.encoding, record.data)
+        elif isinstance(record, Channel):
+            if record.schema_id != 0 and record.schema_id not in schemas_by_id:
+                raise McapError(f"no schema record found with id {record.schema_id}")
+            norm_schema = None if record.schema_id == 0 else schemas_by_id[record.schema_id]
+            channels_by_id[record.id] = {
+                "topic": record.topic,
+                "messageEncoding": record.message_encoding,
+                "metadata": dict(record.metadata),
+                "schema": norm_schema,
+            }
+        elif isinstance(record, Message):
+            if record.channel_id not in channels_by_id:
+                raise McapError(f"no channel record found with id {record.channel_id}")
+            ch = channels_by_id[record.channel_id]
+            messages.append({
+                "topic": ch["topic"],
+                "messageEncoding": ch["messageEncoding"],
+                "schema": ch["schema"],
+                "sequence": record.sequence,
+                "logTimeNs": str(record.log_time),
+                "publishTimeNs": str(record.publish_time),
+                "dataHex": record.data.hex(),
+            })
+        elif isinstance(record, Metadata):
+            metadata.append({"name": record.name, "metadata": dict(record.metadata)})
+        elif isinstance(record, Attachment):
+            attachments.append({
+                "logTimeNs": str(record.log_time),
+                "createTimeNs": str(record.create_time),
+                "name": record.name,
+                "mediaType": record.media_type,
+                "dataHex": record.data.hex(),
+            })
+
+    if profile is None:
+        raise McapError("expected header at beginning of MCAP file")
 
     return _normalize_container(
         profile,
@@ -390,7 +411,7 @@ def normalize_adapter_output(doc: dict[str, Any], *, indexed: bool) -> dict[str,
 
 def run_bidirectional(vector_file: Path, adapter_cmd: list[str]) -> list[str]:
     """Run bidirectional MCAP write (chunked + unchunked) and read (streamed + indexed) checks."""
-    doc = json.loads(vector_file.read_text(encoding="utf-8"))
+    doc = _load_json_exact(vector_file.read_text(encoding="utf-8"))
     errors: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
@@ -445,7 +466,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.generate_official:
-        doc = json.loads(args.vector_file.read_text(encoding="utf-8"))
+        doc = _load_json_exact(args.vector_file.read_text(encoding="utf-8"))
         for vector in doc["vectors"]:
             out = args.vector_file.parent / vector["input"]["officialFile"]
             write_official_mcap(vector, out, use_chunking=True)
