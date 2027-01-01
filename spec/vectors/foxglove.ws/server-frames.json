@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "foxglove.ws",
+  "vectors": [
+    {
+      "id": "foxglove.ws.server.message-data.distinct-bytes",
+      "chapter": "foxglove-ws.md#messagedata",
+      "capability": "foxglove.ws",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "opcode=1, subscriptionId=0x11223344 LE, logTimeNs=0x123456789ABCDEF0 (>2^53) LE, payload=a1b2c3.",
+      "input": {
+        "frameType": "server.message-data",
+        "subscriptionId": 287454020,
+        "logTimeNs": "1311768467463790320",
+        "payloadHex": "a1b2c3"
+      },
+      "expected": {
+        "hex": "0144332211f0debc9a78563412a1b2c3"
+      }
+    },
+    {
+      "id": "foxglove.ws.server.time.large-u64",
+      "chapter": "foxglove-ws.md#time",
+      "capability": "foxglove.ws",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "opcode=2, timestampNs=0xFEDCBA9876543210 LE (distinct bytes, >2^63).",
+      "input": {
+        "frameType": "server.time",
+        "timestampNs": "18364758544493064720"
+      },
+      "expected": {
+        "hex": "021032547698badcfe"
+      }
+    },
+    {
+      "id": "foxglove.ws.server.service-call-response.basic",
+      "chapter": "foxglove-ws.md#servicecallresponse",
+      "capability": "foxglove.ws",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "opcode=3, serviceId=0x0A0B0C0D LE, callId=0x14151617 LE, encoding='json', payload='{\"ok\":true}'.",
+      "input": {
+        "frameType": "server.service-call-response",
+        "serviceId": 168496141,
+        "callId": 336926231,
+        "encoding": "json",
+        "payloadHex": "7b226f6b223a747275657d"
+      },
+      "expected": {
+        "hex": "030d0c0b0a17161514040000006a736f6e7b226f6b223a747275657d"
+      }
+    },
+    {
+      "id": "foxglove.ws.server.fetch-asset-response.success",
+      "chapter": "foxglove-ws.md#fetchassetresponse",
+      "capability": "foxglove.ws",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "opcode=4, requestId=0x01030507 LE, status=0 (success), errorMessageLen=0, payload=deadbeef.",
+      "input": {
+        "frameType": "server.fetch-asset-response",
+        "requestId": 16975111,
+        "status": "success",
+        "payloadHex": "deadbeef"
+      },
+      "expected": {
+        "hex": "04070503010000000000deadbeef"
+      }
+    },
+    {
+      "id": "foxglove.ws.server.fetch-asset-response.error",
+      "chapter": "foxglove-ws.md#fetchassetresponse",
+      "capability": "foxglove.ws",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "opcode=4, requestId=0x02040608 LE, status=1 (error), errorMessageLen=9, message='not found'.",
+      "input": {
+        "frameType": "server.fetch-asset-response",
+        "requestId": 33818120,
+        "status": "error",
+        "errorMessage": "not found"
+      },
+      "expected": {
+        "hex": "040806040201090000006e6f7420666f756e64"
+      }
+    },
+    {
+      "id": "foxglove.ws.server.playback-state.with-request-id",
+      "chapter": "foxglove-ws.md#playbackstate",
+      "capability": "foxglove.ws",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "opcode=5, status=0 (Playing), currentTimeNs=2^53+3 LE, speed=1.5f LE, didSeek=1, requestId='req-1'.",
+      "input": {
+        "frameType": "server.playback-state",
+        "status": 0,
+        "currentTimeNs": "9007199254740995",
+        "playbackSpeed": 1.5,
+        "didSeek": true,
+        "requestId": "req-1"
+      },
+      "expected": {
+        "hex": "050003000000000020000000c03f01050000007265712d31"
+      }
+    },
+    {
+      "id": "foxglove.ws.server.playback-state.without-request-id",
+      "chapter": "foxglove-ws.md#playbackstate",
+      "capability": "foxglove.ws",
+      "level": "bytes",
+      "source": "spec",
+      "derivation": "opcode=5, status=1 (Paused), currentTimeNs=0, speed=0.5f LE, didSeek=0, requestId=null (len=0).",
+      "input": {
+        "frameType": "server.playback-state",
+        "status": 1,
+        "currentTimeNs": "0",
+        "playbackSpeed": 0.5,
+        "didSeek": false,
+        "requestId": null
+      },
+      "expected": {
+        "hex": "050100000000000000000000003f0000000000"
+      }
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+"""Validate Terun spec formatting, isolation rules, anchors, and recomputed vectors."""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+SPEC_ROOT = Path(__file__).resolve().parents[1]
+if str(SPEC_ROOT.parent) not in sys.path:
+    sys.path.insert(0, str(SPEC_ROOT.parent))
+
+from spec.tools.recompute_frames import verify_foxglove_frame_vector  # noqa: E402
+from spec.tools.recompute_ws import verify_foxglove_ws_vector  # noqa: E402
+
+ALLOWED_LEVELS = frozenset({"bytes", "decoded", "numeric", "trace", "reject"})
+ALLOWED_SOURCES = frozenset({"spec", "official", "captured"})
+REQUIRED_FILE_KEYS = frozenset({"schemaVersion", "capability", "vectors"})
+REQUIRED_VECTOR_KEYS = frozenset({"id", "chapter", "capability", "level", "source", "input", "expected"})
+OPTIONAL_VECTOR_KEYS = frozenset({"derivation", "retired", "tolerance"})
+VECTOR_ID_RE = re.compile(r"^[a-z0-9]+(\.[a-z0-9-]+)+$")
+CHAPTER_REF_RE = re.compile(r"^([a-z0-9-]+\.md)#([a-z0-9-]+)$")
+SEMVER_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
+INT64_KEY_RE = re.compile(r"(Ns|Int64|UInt64|u64|i64)$", re.IGNORECASE)
+FORBIDDEN_REPO_PATHS = (
+    "Packages/",
+    "Scripts/",
+    "Tools/",
+    "Unity2Foxglove/",
+    "third-party/",
+)
+FORBIDDEN_TYPE_RE = re.compile(
+    r"\b(?:Vector2|Vector3|Vector4|Quaternion|Matrix4x4|CoordinateConverter|RerunCoordinateConverter|"
+    r"BinaryEncoding|ServerOpcode|ClientOpcode|FoxgloveManager|RerunManager|IntPtr|UInt32|UInt64)\b"
+)
+
+
+def _heading_slug(text: str) -> str:
+    """Convert a Markdown heading title into a lowercase hyphenated anchor slug."""
+    cleaned = re.sub(r"[`*_]", "", text.strip()).lower()
+    cleaned = re.sub(r"[^a-z0-9\s-]", "", cleaned)
+    cleaned = re.sub(r"\s+", "-", cleaned)
+    return cleaned.strip("-")
+
+
+def _extract_anchors(chapter_path: Path) -> set[str]:
+    """Extract all Markdown heading anchors from a chapter file."""
+    anchors: set[str] = set()
+    for line in chapter_path.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"^#{1,6}\s+(.+?)\s*$", line)
+        if match:
+            anchors.add(_heading_slug(match.group(1)))
+    return anchors
+
+
+def _check_json_values(obj: object, path_label: str, *, is_bytes: bool) -> list[str]:
+    """Check 64-bit integer string encoding and forbid NaN in bytes vectors."""
+    errors: list[str] = []
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            child_label = f"{path_label}.{key}"
+            if INT64_KEY_RE.search(key) and value is not None:
+                if not isinstance(value, str) or not re.fullmatch(r"-?[0-9]+", value):
+                    errors.append(f"{child_label}: 64-bit integer must be a base-10 string")
+            errors.extend(_check_json_values(value, child_label, is_bytes=is_bytes))
+    elif isinstance(obj, list):
+        for index, item in enumerate(obj):
+            errors.extend(_check_json_values(item, f"{path_label}[{index}]", is_bytes=is_bytes))
+    elif isinstance(obj, float) and is_bytes and not math.isfinite(obj):
+        errors.append(f"{path_label}: non-finite float forbidden in bytes vector")
+    elif isinstance(obj, str) and is_bytes and obj.lower() in {"nan", "+nan", "-nan", "inf", "+inf", "-inf", "infinity"}:
+        errors.append(f"{path_label}: non-finite marker {obj!r} forbidden in bytes vector")
+    return errors
+
+
+def _reject_json_nan_constant(token: str) -> object:
+    """Reject bare NaN/Infinity JSON constants during parsing."""
+    raise ValueError(f"bare JSON constant {token} is forbidden")
+
+
+def _check_isolation(spec_root: Path) -> list[str]:
+    """Ensure spec docs, schema, and vectors do not reference repo paths or engine/C# type names."""
+    errors: list[str] = []
+    candidates: list[Path] = [spec_root / "README.md", spec_root / "vector.schema.json"]
+    for subdir in ("chapters", "vectors"):
+        folder = spec_root / subdir
+        if folder.is_dir():
+            candidates.extend(sorted(p for p in folder.rglob("*") if p.is_file()))
+
+    for file_path in candidates:
+        rel = file_path.relative_to(spec_root).as_posix()
+        text = file_path.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        for line_no, line in enumerate(lines, start=1):
+            stripped = line
+            if rel == "README.md":
+                stripped = re.sub(r"https://github\.com/[^\s)]+", "", line)
+            for forbidden in FORBIDDEN_REPO_PATHS:
+                if forbidden in stripped:
+                    errors.append(f"{rel}:{line_no}: forbidden repository path reference {forbidden!r}")
+            match = FORBIDDEN_TYPE_RE.search(stripped)
+            if match:
+                errors.append(f"{rel}:{line_no}: forbidden engine/C# type name {match.group(0)!r}")
+    return errors
+
+
+def validate_spec(spec_root: Path = SPEC_ROOT) -> list[str]:
+    """Validate structure, isolation, provenance, anchors, and recomputed values of spec_root."""
+    errors: list[str] = []
+    version_path = spec_root / "VERSION"
+    if not version_path.is_file():
+        return ["VERSION file is missing"]
+    version_text = version_path.read_text(encoding="utf-8").strip()
+    if not SEMVER_RE.match(version_text):
+        errors.append(f"VERSION must be semver, got {version_text!r}")
+
+    for required in ("README.md", "vector.schema.json"):
+        if not (spec_root / required).is_file():
+            errors.append(f"{required} is missing")
+
+    errors.extend(_check_isolation(spec_root))
+
+    chapters_dir = spec_root / "chapters"
+    chapter_anchors: dict[str, set[str]] = {}
+    if chapters_dir.is_dir():
+        for chapter_path in sorted(chapters_dir.glob("*.md")):
+            chapter_anchors[chapter_path.name] = _extract_anchors(chapter_path)
+    else:
+        errors.append("chapters/ directory is missing")
+
+    vectors_dir = spec_root / "vectors"
+    if not vectors_dir.is_dir():
+        errors.append("vectors/ directory is missing")
+        return errors
+
+    seen_ids: set[str] = set()
+    vector_files = sorted(vectors_dir.rglob("*.json"))
+    if not vector_files:
+        errors.append("vectors/ contains no JSON vector files")
+        return errors
+
+    for vec_file in vector_files:
+        rel = vec_file.relative_to(spec_root).as_posix()
+        if len(vec_file.relative_to(vectors_dir).parts) != 2:
+            errors.append(f"{rel}: vector JSON files must sit directly under vectors/<capability>/")
+            continue
+        try:
+            doc = json.loads(
+                vec_file.read_text(encoding="utf-8"),
+                parse_constant=_reject_json_nan_constant,
+            )
+        except (OSError, ValueError) as exc:
+            errors.append(f"{rel}: invalid JSON ({exc})")
+            continue
+        if not isinstance(doc, dict):
+            errors.append(f"{rel}: root must be a JSON object")
+            continue
+        if set(doc.keys()) != REQUIRED_FILE_KEYS:
+            errors.append(f"{rel}: expected keys {sorted(REQUIRED_FILE_KEYS)}, got {sorted(doc.keys())}")
+            continue
+        if not SEMVER_RE.match(str(doc["schemaVersion"])):
+            errors.append(f"{rel}: invalid schemaVersion {doc['schemaVersion']!r}")
+        file_capability = doc["capability"]
+        vectors = doc["vectors"]
+        if not isinstance(vectors, list) or not vectors:
+            errors.append(f"{rel}: vectors must be a non-empty array")
+            continue
+
+        for idx, vector in enumerate(vectors):
+            label = f"{rel}[{idx}]"
+            if not isinstance(vector, dict):
+                errors.append(f"{label}: vector entry must be an object")
+                continue
+            keys = set(vector.keys())
+            missing = REQUIRED_VECTOR_KEYS - keys
+            unknown = keys - REQUIRED_VECTOR_KEYS - OPTIONAL_VECTOR_KEYS
+            if missing:
+                errors.append(f"{label}: missing required keys {sorted(missing)}")
+                continue
+            if unknown:
+                errors.append(f"{label}: unknown keys {sorted(unknown)}")
+            vid = vector["id"]
+            if not isinstance(vid, str) or not VECTOR_ID_RE.match(vid):
+                errors.append(f"{label}: invalid vector id {vid!r}")
+                continue
+            if vid in seen_ids:
+                errors.append(f"{vid}: duplicate vector id")
+            seen_ids.add(vid)
+
+            if vector["capability"] != file_capability:
+                errors.append(f"{vid}: capability mismatch ({vector['capability']!r} != {file_capability!r})")
+            level = vector["level"]
+            if level not in ALLOWED_LEVELS:
+                errors.append(f"{vid}: invalid level {level!r}")
+            source = vector["source"]
+            if source not in ALLOWED_SOURCES:
+                errors.append(f"{vid}: invalid source {source!r}")
+            if level == "numeric" and ("tolerance" not in vector or not isinstance(vector["tolerance"], (int, float)) or vector["tolerance"] <= 0):
+                errors.append(f"{vid}: numeric vector requires positive tolerance")
+            if source == "captured" and "derivation" not in vector:
+                errors.append(f"{vid}: captured vector requires derivation cross-check note")
+
+            chapter_match = CHAPTER_REF_RE.match(str(vector["chapter"]))
+            if not chapter_match:
+                errors.append(f"{vid}: invalid chapter reference {vector['chapter']!r}")
+            else:
+                chapter_file, anchor = chapter_match.groups()
+                if chapter_file not in chapter_anchors:
+                    errors.append(f"{vid}: missing chapter file {chapter_file}")
+                elif anchor not in chapter_anchors[chapter_file]:
+                    errors.append(f"{vid}: missing chapter anchor #{anchor} in {chapter_file}")
+
+            if not isinstance(vector["input"], dict) or not isinstance(vector["expected"], dict):
+                errors.append(f"{vid}: input and expected must be JSON objects")
+                continue
+
+            value_errors = _check_json_values(vector["input"], f"{vid}.input", is_bytes=(level == "bytes"))
+            value_errors.extend(_check_json_values(vector["expected"], f"{vid}.expected", is_bytes=(level == "bytes")))
+            if value_errors:
+                errors.extend(value_errors)
+                continue
+
+            if level in ALLOWED_LEVELS and not vector.get("retired", False):
+                try:
+                    if file_capability == "frames.foxglove":
+                        errors.extend(verify_foxglove_frame_vector(vector))
+                    elif file_capability == "foxglove.ws":
+                        errors.extend(verify_foxglove_ws_vector(vector))
+                except (KeyError, TypeError, ValueError) as exc:
+                    errors.append(f"{vid}: recomputation failed ({exc})")
+    return errors
+
+
+def main() -> int:
+    """Validate the repository spec directory and print results."""
+    errors = validate_spec()
+    if errors:
+        print("\n".join(errors))
+        return 1
+    print("TERUN_SPEC_OK")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

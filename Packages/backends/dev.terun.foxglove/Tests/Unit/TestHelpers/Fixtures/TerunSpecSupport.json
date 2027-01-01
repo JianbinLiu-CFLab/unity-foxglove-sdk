@@ -1,0 +1,20 @@
+{
+  "implementation": "csharp-terun-sdk/dev.terun.foxglove",
+  "specVersion": "0.1.0",
+  "capabilities": {
+    "frames.foxglove": {
+      "supported": true
+    },
+    "foxglove.ws": {
+      "supported": true
+    },
+    "frames.rerun": {
+      "supported": false,
+      "reason": "The Foxglove backend package only publishes Foxglove coordinates; Rerun coordinates are implemented in the mutually exclusive Rerun package."
+    },
+    "ros2.u2r2": {
+      "supported": false,
+      "reason": "The U2R2 sidecar protocol is owned and verified by the ROS 2 bridge package."
+    }
+  }
+}

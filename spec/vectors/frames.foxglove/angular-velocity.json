@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "frames.foxglove",
+  "vectors": [
+    {
+      "id": "frames.foxglove.angular-velocity.up-1rad",
+      "chapter": "frames.md#foxglove-angular-velocity",
+      "capability": "frames.foxglove",
+      "level": "numeric",
+      "source": "spec",
+      "tolerance": 1e-6,
+      "derivation": "Physical right-hand spin of 1 rad/s around up maps directly to +Z in Foxglove right-handed (forward, left, up).",
+      "input": {
+        "axisFru": [0.0, 0.0, 1.0],
+        "rateRadPerSec": 1.0
+      },
+      "expected": {
+        "angularVelocityRadPerSec": [0.0, 0.0, 1.0]
+      }
+    },
+    {
+      "id": "frames.foxglove.angular-velocity.oblique-axis",
+      "chapter": "frames.md#foxglove-angular-velocity",
+      "capability": "frames.foxglove",
+      "level": "numeric",
+      "source": "spec",
+      "tolerance": 1e-6,
+      "derivation": "Physical right-hand spin of 2.5 rad/s around normalized (1, 2, -3) expressed in right-handed (forward, left, up).",
+      "input": {
+        "axisFru": [1.0, 2.0, -3.0],
+        "rateRadPerSec": 2.5
+      },
+      "expected": {
+        "angularVelocityRadPerSec": [0.6681531047810609, -1.3363062095621219, -2.004459314343183]
+      }
+    }
+  ]
+}
