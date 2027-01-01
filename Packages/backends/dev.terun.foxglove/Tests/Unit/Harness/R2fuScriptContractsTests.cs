@@ -278,6 +278,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var selector = ParseCSharp_S33(SelectorPath, EditorSymbols);
             var capabilities = ParseCSharp_S33(CapabilityPath, EditorSymbols);
+            var capabilityParser = ParseCSharp_S33(CapabilityParserPath, EditorSymbols);
             var jazzyRt = ParseCSharp_S33(JazzyRuntimePath, EditorSymbols);
             var jazzyRtStandalone = ParseCSharp_S33(JazzyRuntimePath, StandaloneSymbols);
             var jazzyComp = ParseCSharp_S33(JazzyComponentPath, EditorSymbols);
@@ -286,8 +287,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertMemberAccess(selector, "Ros2ForUnityRuntimeCapabilityParser.Parse");
             AssertMemberAccess(selector, "capabilities.SupportsZenoh");
             AssertNoIdentifierToken(selector, "IsZenohCapableDistro");
-            Assert.DoesNotContain(capabilities.DescendantNodes().OfType<LiteralExpressionSyntax>(),
-                l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "lyrical");
+            foreach (var capRoot in new[] { capabilities, capabilityParser })
+            {
+                Assert.DoesNotContain(capRoot.DescendantNodes().OfType<LiteralExpressionSyntax>(),
+                    l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "lyrical");
+            }
 
             var isEmbedded = GetMethod_S33(selector, "IsEmbeddedPackage");
             var comparisonDecl = Assert.Single(isEmbedded.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -677,6 +681,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string SelectorPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs";
 
         private const string CapabilityPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeCapabilityModel.cs";
+        private const string CapabilityParserPath = "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeCapabilityParser.cs";
 
         private const string JazzyRuntimePath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
 

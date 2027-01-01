@@ -109,8 +109,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             Assert.DoesNotContain(r2fuUnshippedLines, l => l.IndexOf("TERUN", StringComparison.Ordinal) >= 0);
             Assert.DoesNotContain(r2fuUnshipped.InlineCodeTokens, t => t.IndexOf("TERUN", StringComparison.Ordinal) >= 0);
 
-            var hubRoots = R1P179ParseWithPartials(
-                NativeRoot + "/Terun/TerunRos2SubscriptionHub.cs");
+            var hubRoots = new[]
+                {
+                    NativeRoot + "/Terun/TerunRos2SubscriptionHub.cs",
+                    NativeRoot + "/Terun/TerunRos2HostCleanupQueue.cs",
+                    NativeRoot + "/Terun/TerunRos2SessionAdmissionState.cs",
+                    NativeRoot + "/Terun/TerunRos2ApplyGates.cs",
+                    NativeRoot + "/Terun/TerunRos2ContractActivation.cs",
+                    NativeRoot + "/Terun/TerunRos2HostBindings.cs",
+                }
+                .SelectMany(R1P179ParseWithPartials)
+                .ToArray();
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(hubRoots, "RuntimeInitializeOnLoadMethod");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(hubRoots, "HideAndDontSave");
             R1P179AssertNoTokenOrLiteral(hubRoots, "RuntimeInitializeOnLoadMethod", StringComparison.Ordinal);

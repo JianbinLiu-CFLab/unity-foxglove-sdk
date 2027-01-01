@@ -47,6 +47,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCameraMessageBuilder.cs",
             "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityCompressedImageInboundBridge.cs",
             "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
+            "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityImuInboundGuard.cs",
             "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityInboundTimestamp.cs",
             "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs",
             "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Ros2ForUnityNativeBridgeRecovery.cs",
