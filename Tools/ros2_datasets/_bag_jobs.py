@@ -79,6 +79,10 @@ def convert_file(
     output = output_path(source, folder, target)
     if output == source.parent:
         raise ConversionError(f"{output} is the source itself; save the new bag in another folder")
+    if output.is_symlink() or (hasattr(output, "is_junction") and output.is_junction()):
+        raise ConversionError(
+            f"{output} is a link and cannot be replaced; choose another folder or remove it first"
+        )
     if output.exists():
         if not overwrite:
             raise ConversionError(

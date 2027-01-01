@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import shutil
 import sqlite3
 import sys
@@ -291,6 +292,35 @@ class RejectionTests(BagJobTestCase):
         before = out_bag.read_bytes()
         self.assert_rejected("cannot be safely replaced", ros2, "bag", overwrite=True)
         self.assertEqual(out_bag.read_bytes(), before)
+
+    def test_overwrite_rejects_linked_output(self):
+        ros1 = self.ros1_bag(count=1)
+        ros2 = self.ros2_bag("sqlite3", name="drive")
+        real_root = self.root / "real_target"
+        with contextlib.redirect_stdout(io.StringIO()):
+            target = _bag_jobs.convert_file(ros1, real_root, "mcap").output
+        before = contents(real_root)
+        self.results.mkdir(parents=True, exist_ok=True)
+        link = self.results / "drive"
+        if os.name == "nt":
+            try:
+                link.symlink_to(target, target_is_directory=True)
+            except OSError:
+                import _winapi
+
+                _winapi.CreateJunction(str(target), str(link))
+        else:
+            link.symlink_to(target, target_is_directory=True)
+        for source in (ros1, ros2):
+            with self.subTest(source.suffix):
+                with self.assertRaisesRegex(ConversionError, "is a link and cannot be replaced"):
+                    self.convert(source, "mcap", overwrite=True)
+                self.assertEqual(contents(real_root), before)
+                self.assertEqual([p.name for p in self.results.iterdir()], ["drive"])
+        if link.is_symlink():
+            link.unlink()
+        else:
+            link.rmdir()
 
     def test_nobody_is_told_to_delete_the_source(self):
         source = self.ros2_bag("mcap")
