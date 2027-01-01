@@ -284,6 +284,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
+        public void JsonDecoderReadsUInt64AboveInt64MaxAndRejectsOutOfRangeValues()
+        {
+            Assert.True(TerunInboundJson.TryRead(Encoding.UTF8.GetBytes("{\"v\":0}"), "v", out ulong zero, out var err), err);
+            Assert.Equal(0UL, zero);
+            Assert.True(TerunInboundJson.TryRead(Encoding.UTF8.GetBytes("{\"v\":9007199254740993}"), "v", out ulong aboveDouble, out err), err);
+            Assert.Equal(9007199254740993UL, aboveDouble);
+            Assert.True(TerunInboundJson.TryRead(Encoding.UTF8.GetBytes("{\"v\":9223372036854775807}"), "v", out ulong int64Max, out err), err);
+            Assert.Equal(9223372036854775807UL, int64Max);
+            Assert.True(TerunInboundJson.TryRead(Encoding.UTF8.GetBytes("{\"v\":9223372036854775808}"), "v", out ulong aboveInt64Max, out err), err);
+            Assert.Equal(9223372036854775808UL, aboveInt64Max);
+            Assert.True(TerunInboundJson.TryRead(Encoding.UTF8.GetBytes("{\"v\":18446744073709551615}"), "v", out ulong maxUInt64, out err), err);
+            Assert.Equal(ulong.MaxValue, maxUInt64);
+
+            Assert.False(TerunInboundJson.TryRead(Encoding.UTF8.GetBytes("{\"v\":18446744073709551616}"), "v", out ulong overflow, out _));
+            Assert.Equal(0UL, overflow);
+            Assert.False(TerunInboundJson.TryRead(Encoding.UTF8.GetBytes("{\"v\":-1}"), "v", out ulong negative, out _));
+            Assert.Equal(0UL, negative);
+            Assert.False(TerunInboundJson.TryRead(Encoding.UTF8.GetBytes("{\"v\":-9223372036854775809}"), "v", out ulong bigNegative, out _));
+            Assert.Equal(0UL, bigNegative);
+        }
+
+        [Fact]
         public void RouterUsesGeneratedAllowlistAndRegistrationOrder()
         {
             var first = new RecordingInput("/phase157/cmd");
