@@ -25,7 +25,7 @@ namespace Unity2Foxglove.Ros2Bridge
     /// to the generic retirement owner, so it cannot retain its Manager or
     /// Provider.
     /// </summary>
-    public sealed class Ros2BridgeRuntime : IRos2BridgeSink
+    public sealed partial class Ros2BridgeRuntime : IRos2BridgeSink
     {
         internal const int MaxRuntimeDiagnosticChars =
             Ros2BridgeWorkerLease.MaxRuntimeDiagnosticChars;
@@ -302,15 +302,6 @@ namespace Unity2Foxglove.Ros2Bridge
             return run.TryBeginInboundApply(out lease);
         }
 
-        internal Ros2BridgeInboundStatsSnapshot
-            GetInboundStatsSnapshot()
-        {
-            Ros2BridgeWorkerLease run;
-            lock (_lifecycleGate)
-                run = _run;
-            return run?.GetInboundStatsSnapshot();
-        }
-
         public bool TryEnqueue(Ros2BridgeFrame frame, out string reason)
         {
             lock (_lifecycleGate)
@@ -343,20 +334,6 @@ namespace Unity2Foxglove.Ros2Bridge
                 }
                 return _run.TryEnqueuePrepared(frame, out reason);
             }
-        }
-
-        public Ros2BridgeStatsSnapshot GetStatsSnapshot()
-        {
-            lock (_lifecycleGate)
-                return _run?.GetStatsSnapshot() ?? _lastSnapshot;
-        }
-
-        internal Ros2BridgePublisherObservationSnapshot
-            GetPublisherObservationSnapshot()
-        {
-            lock (_lifecycleGate)
-                return _run?.GetPublisherObservationSnapshot()
-                       ?? Ros2BridgePublisherObservationSnapshot.Empty;
         }
 
         public void Stop()
@@ -458,62 +435,6 @@ namespace Unity2Foxglove.Ros2Bridge
                        + "connect before sending frames.";
             }
             return "ROS2 Bridge runtime is not ready.";
-        }
-
-        private static Ros2BridgeStatsSnapshot CreateIdleSnapshot(
-            Ros2BridgeStatsSnapshot source,
-            bool enabled)
-        {
-            return new Ros2BridgeStatsSnapshot(
-                enabled,
-                connected: false,
-                connecting: false,
-                queuedFrames: 0,
-                source.SentFrames,
-                source.DroppedFrames,
-                source.FailedFrames,
-                source.LastError,
-                source.LastConnectedUnixMs,
-                source.LastDisconnectedUnixMs,
-                source.AcceptedFrames,
-                source.ReplacedFrames,
-                source.OversizeFrames,
-                source.BackpressureRejectedFrames,
-                source.RejectedAfterStopFrames,
-                source.FaultedFrames,
-                source.DisposalFailures,
-                queuedBytes: 0,
-                transientBytes: 0,
-                inFlightBytes: 0);
-        }
-
-        private void RecordRejectedAfterStop()
-        {
-            if (!_hasStarted)
-                return;
-            _lastSnapshot = new Ros2BridgeStatsSnapshot(
-                _lastSnapshot.Enabled,
-                _lastSnapshot.Connected,
-                _lastSnapshot.Connecting,
-                _lastSnapshot.QueuedFrames,
-                _lastSnapshot.SentFrames,
-                _lastSnapshot.DroppedFrames,
-                _lastSnapshot.FailedFrames,
-                _lastSnapshot.LastError,
-                _lastSnapshot.LastConnectedUnixMs,
-                _lastSnapshot.LastDisconnectedUnixMs,
-                _lastSnapshot.AcceptedFrames,
-                _lastSnapshot.ReplacedFrames,
-                _lastSnapshot.OversizeFrames,
-                _lastSnapshot.BackpressureRejectedFrames,
-                _lastSnapshot.RejectedAfterStopFrames == long.MaxValue
-                    ? long.MaxValue
-                    : _lastSnapshot.RejectedAfterStopFrames + 1,
-                _lastSnapshot.FaultedFrames,
-                _lastSnapshot.DisposalFailures,
-                _lastSnapshot.QueuedBytes,
-                _lastSnapshot.TransientBytes,
-                _lastSnapshot.InFlightBytes);
         }
 
         private static IRos2BridgeSink CreateTcpSink()
