@@ -152,6 +152,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var folder = Path.Combine(TestSources.RepoRoot, VideoPath);
             var paths = Directory.GetFiles(folder, name + "*.cs").Where(p =>
                 Path.GetFileName(p).Split('.')[0] == name).ToList();
+            if (name is "FfmpegH264EncoderSidecar" or "FfmpegH265EncoderSidecar")
+                paths.AddRange(Directory.GetFiles(folder, "FfmpegVideoEncoderSidecarCore*.cs"));
             var partials = Path.Combine(folder, "Decomposed", name);
             if (Directory.Exists(partials))
                 paths.AddRange(Directory.GetFiles(partials, "*.cs", SearchOption.AllDirectories));
