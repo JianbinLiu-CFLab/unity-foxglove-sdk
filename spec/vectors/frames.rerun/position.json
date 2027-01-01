@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "frames.rerun",
+  "vectors": [
+    {
+      "id": "frames.rerun.position.forward-right-up",
+      "chapter": "frames.md#rerun-position",
+      "capability": "frames.rerun",
+      "level": "numeric",
+      "source": "spec",
+      "tolerance": 1e-6,
+      "derivation": "Physical (forward=3, right=1, up=2) mapped to RIGHT_HAND_Y_UP (right, up, -forward).",
+      "input": {
+        "physicalFruMeters": [3.0, 1.0, 2.0]
+      },
+      "expected": {
+        "position": [1.0, 2.0, -3.0]
+      }
+    },
+    {
+      "id": "frames.rerun.position.negative-components",
+      "chapter": "frames.md#rerun-position",
+      "capability": "frames.rerun",
+      "level": "numeric",
+      "source": "spec",
+      "tolerance": 1e-6,
+      "derivation": "Physical (forward=-1.5, right=2.25, up=-0.75) mapped to RIGHT_HAND_Y_UP (right, up, -forward).",
+      "input": {
+        "physicalFruMeters": [-1.5, 2.25, -0.75]
+      },
+      "expected": {
+        "position": [2.25, -0.75, 1.5]
+      }
+    }
+  ]
+}

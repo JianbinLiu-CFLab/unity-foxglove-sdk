@@ -35,7 +35,7 @@ Each vector declares one `level`. Implementations must not relax a vector's leve
 | Capability | Chapter | Status in `0.1.0` |
 | --- | --- | --- |
 | `frames.foxglove` | [chapters/frames.md](chapters/frames.md) | Specified with `numeric` vectors |
-| `frames.rerun` | [chapters/frames.md](chapters/frames.md) | Documented; vectors added in the follow-up Rerun change |
+| `frames.rerun` | [chapters/frames.md](chapters/frames.md) | Specified with `numeric` vectors (position and rotation; angular velocity excluded because Rerun does not publish it) |
 | `foxglove.ws` | [chapters/foxglove-ws.md](chapters/foxglove-ws.md) | Specified with `bytes`, `decoded`, and `reject` vectors |
 | `ros2.u2r2` | External index below | Owned and tested alongside the ROS 2 bridge sidecar |
 

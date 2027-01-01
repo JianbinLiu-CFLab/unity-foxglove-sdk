@@ -190,6 +190,60 @@ class ValidateSpecTests(unittest.TestCase):
             errors = validate_spec(spec_dir)
             self.assertTrue(any("must sit directly under" in err for err in errors), errors)
 
+    def test_unknown_capability_without_verifier_fails(self) -> None:
+        """Capabilities lacking a registered recomputation verifier must be rejected."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            unknown = spec_dir / "vectors" / "frames.unknown" / "position.json"
+            unknown.parent.mkdir(parents=True)
+            unknown.write_text(
+                json.dumps(
+                    {
+                        "schemaVersion": "0.1.0",
+                        "capability": "frames.unknown",
+                        "vectors": [
+                            {
+                                "id": "frames.unknown.position.sample",
+                                "chapter": "frames.md#foxglove-position",
+                                "capability": "frames.unknown",
+                                "level": "numeric",
+                                "source": "spec",
+                                "tolerance": 1e-6,
+                                "input": {"physicalFruMeters": [1.0, 2.0, 3.0]},
+                                "expected": {"position": [99.0, 99.0, 99.0]},
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("no recomputation verifier" in err for err in errors), errors)
+
+    def test_directory_name_must_match_capability(self) -> None:
+        """A vector file whose parent directory differs from its capability must fail."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "frames.rerun" / "position.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            doc["capability"] = "frames.foxglove"
+            for entry in doc["vectors"]:
+                entry["capability"] = "frames.foxglove"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("does not match capability" in err for err in errors), errors)
+
+    def test_int64_key_regex_avoids_false_positives_on_lowercase_ns(self) -> None:
+        """Field names like positions and columns must not be flagged as 64-bit integer keys."""
+        from spec.tools.validate_spec import _check_json_values
+
+        self.assertEqual(
+            [],
+            _check_json_values({"positions": [1, 2, 3], "columns": 4}, "sample", is_bytes=False),
+        )
+        errors = _check_json_values({"timestampNs": 123}, "sample", is_bytes=False)
+        self.assertTrue(any("base-10 string" in err for err in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

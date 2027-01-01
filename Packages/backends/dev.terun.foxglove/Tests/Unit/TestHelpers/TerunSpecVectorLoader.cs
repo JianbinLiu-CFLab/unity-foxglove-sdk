@@ -78,8 +78,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
+        public static void ValidateAllVectorDirectoriesDeclared()
+        {
+            var root = RequireRepoRoot();
+            var manifestPath = Path.Combine(root, SupportManifestRelativePath.Replace('/', Path.DirectorySeparatorChar));
+            var vectorsRoot = Path.Combine(root, "spec", "vectors");
+            if (!Directory.Exists(vectorsRoot))
+                throw new DirectoryNotFoundException($"Spec vectors root directory not found: {vectorsRoot}");
+
+            using (var doc = JsonDocument.Parse(File.ReadAllText(manifestPath)))
+            {
+                var caps = doc.RootElement.GetProperty("capabilities");
+                foreach (var dir in Directory.GetDirectories(vectorsRoot))
+                {
+                    var name = Path.GetFileName(dir);
+                    if (!caps.TryGetProperty(name, out _))
+                        throw new InvalidOperationException($"Vector directory '{name}' is missing from support manifest '{SupportManifestRelativePath}'.");
+                }
+            }
+        }
+
         public static IReadOnlyList<SpecVector> LoadActiveVectors(string capability)
         {
+            ValidateAllVectorDirectoriesDeclared();
             if (!IsCapabilitySupported(capability, out var reason))
                 throw new InvalidOperationException($"Capability '{capability}' is declared unsupported: {reason}");
 

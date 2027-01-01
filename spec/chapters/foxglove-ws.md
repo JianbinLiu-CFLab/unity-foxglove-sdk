@@ -125,3 +125,4 @@ The following three behaviors currently differ between the C# implementation and
 1. **Trailing bytes in `PlaybackControlRequest`**: the C# decoder rejects frames where `requestIdLen` does not exactly match the remaining byte count; the upstream Rust parser consumes `requestIdLen` bytes and ignores any trailing bytes.
 2. **`requestId` longer than 256 UTF-8 bytes in `PlaybackControlRequest` / `PlaybackState`**: the C# implementation enforces a 256-byte limit; the upstream Rust parser imposes no 256-byte limit.
 3. **Unknown `command` byte in `PlaybackControlRequest`**: the C# decoder accepts arbitrary `command` bytes; the upstream Rust parser rejects values other than `0` (`Play`) and `1` (`Pause`).
+4. **Empty `requestId` in `PlaybackControlRequest`**: when `requestIdLen` is `0`, the C# decoder returns `null` while the upstream Rust parser returns an empty string (`""`).
