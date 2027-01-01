@@ -58,7 +58,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                        && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "ElementTypeName", StringComparison.Ordinal));
 
             var comparerRoots = ParseDecomposedAcrossProfiles(
-                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparer.cs");
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparer.cs")
+                .Concat(ParseDecomposedAcrossProfiles(
+                    "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparison.cs"))
+                .ToArray();
             RoslynNegativeContractAssert.AssertNoInvocation(comparerRoots, "Except");
             RoslynNegativeContractAssert.AssertNoInvocation(comparerRoots, "Intersect");
 

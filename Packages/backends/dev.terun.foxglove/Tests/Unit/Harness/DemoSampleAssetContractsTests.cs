@@ -323,7 +323,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var probeSidecarRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbeSidecar.cs");
+                    "Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbeSidecar.cs")
+                .Concat(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+                    "Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbeSidecarOptions.cs"))
+                .ToArray();
             foreach (var root in probeSidecarRoots)
             {
                 Assert.DoesNotContain(

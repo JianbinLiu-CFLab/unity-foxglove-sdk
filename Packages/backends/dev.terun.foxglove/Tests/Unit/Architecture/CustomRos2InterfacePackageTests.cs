@@ -87,12 +87,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Contains("Terun Encoding applies only to the foxglove.websocket Provider.", CollectStringLiterals(validatorTree));
 
             var pipelineTree = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/TerunR2fuAnalyzerPipeline.cs");
-            var providerConst = pipelineTree.DescendantNodes().OfType<FieldDeclarationSyntax>()
+            var analyzerTree = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/TerunProviderAnalyzer.cs");
+            var providerConst = analyzerTree.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .FirstOrDefault(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "ProviderId"));
             Assert.NotNull(providerConst);
             Assert.Equal("unity2foxglove.r2fu",
                 (providerConst.Declaration.Variables[0].Initializer.Value as LiteralExpressionSyntax)?.Token.ValueText);
             var pipelineIds = CollectIdentifiers(pipelineTree);
+            pipelineIds.UnionWith(CollectIdentifiers(analyzerTree));
             Assert.Contains("SelectedForSubscribe", pipelineIds);
             Assert.Contains("SelectedForPublish", pipelineIds);
             Assert.Contains(pipelineTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),

@@ -1,0 +1,419 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Editor/SourceGenerators
+// Purpose: Extracted from TerunR2fuAnalyzerPipeline.cs (TerunProviderAnalyzer).
+
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using System.Text;
+using Microsoft.CodeAnalysis;
+using Unity.FoxgloveSDK.Editor;
+
+namespace Unity.FoxgloveSDK.SourceGenerators
+{
+    internal static class TerunProviderAnalyzer
+    {
+        private const string ProviderId = "unity2foxglove.r2fu";
+
+        internal static void Register(
+            IncrementalGeneratorInitializationContext context,
+            IncrementalValuesProvider<MemberData> members)
+        {
+            var compilationEvidence =
+                context.CompilationProvider.Select(
+                    static (compilation, _) =>
+                        NativeCompilationEvidence.FromCompilation(
+                            compilation));
+            context.RegisterSourceOutput(
+                members.Collect().Combine(compilationEvidence),
+                static (productionContext, input) =>
+                    Generate(
+                        productionContext,
+                        input.Left,
+                        input.Right));
+        }
+
+        private static void Generate(
+            SourceProductionContext context,
+            ImmutableArray<MemberData> items,
+            NativeCompilationEvidence compilationEvidence)
+        {
+            var neutralMembers =
+                new List<TerunRoslynGenerationMember>();
+            var firstByClass =
+                new Dictionary<
+                    (string Ns, string ClassName),
+                    MemberData>();
+            var shapesByMember =
+                new Dictionary<string, RoslynShapeData>(
+                    StringComparer.Ordinal);
+            var unavailableTypes =
+                new HashSet<string>(StringComparer.Ordinal);
+
+            foreach (var item in items)
+            {
+                if (item == null)
+                {
+                    continue;
+                }
+
+                if (item.DiagnosticLocation != null)
+                {
+                    if (TerunR2fuDiagnostics.TryGet(
+                            item.DiagnosticId,
+                            out var descriptor))
+                    {
+                        context.ReportDiagnostic(
+                            Diagnostic.Create(
+                                descriptor,
+                                item.DiagnosticLocation,
+                                string.IsNullOrEmpty(item.DiagnosticMessage)
+                                    ? "unsupported host shape"
+                                    : item.DiagnosticMessage));
+                    }
+                    continue;
+                }
+
+                item.AppendRoslynMembers(neutralMembers);
+                var classKey = (item.Ns, item.ClassName);
+                if (!firstByClass.ContainsKey(classKey))
+                    firstByClass.Add(classKey, item);
+                shapesByMember[MemberKey(
+                    item.Ns,
+                    item.ClassName,
+                    item.MemberName)] =
+                    new RoslynShapeData(
+                        item.Ros2MessageShape,
+                        item.Ros2CustomDtoShape,
+                        item.Ros2ContractKind);
+
+                if (!UsesR2fu(item))
+                    continue;
+
+                ReportShapeDiagnostics(
+                    context,
+                    item.MemberLocation,
+                    item.Ros2ContractKind
+                    == TerunRos2ContractKind
+                        .PackagedRos2Message
+                        ? item.Ros2MessageShape?.Diagnostics
+                        : item.Ros2CustomDtoShape?.Diagnostics);
+
+                var hasSubscribeDirection = item.Topics.Any(topic =>
+                    topic.Mode == 2 || topic.Mode == 3);
+                if (HasUsableShape(item)
+                    && (!compilationEvidence
+                            .HasNativeAssemblyReference
+                        || (hasSubscribeDirection
+                            && item.IsStream
+                            && !compilationEvidence
+                                .HasStreamRegistrarSeam)))
+                {
+                    unavailableTypes.Add(
+                        DeclaringType(
+                            item.Ns,
+                            item.ClassName));
+                    context.ReportDiagnostic(
+                        Diagnostic.Create(
+                            TerunR2fuDiagnostics
+                                .MissingNativeReference,
+                            item.MemberLocation,
+                            "R2FU generation requires the optional "
+                            + "Unity2Foxglove.Ros2ForUnity.Native "
+                            + "assembly."));
+                }
+            }
+
+            if (neutralMembers.Count == 0)
+                return;
+
+            var model =
+                TerunRoslynGenerationModelLowerer
+                    .Lower(neutralMembers);
+            var invalidTypes =
+                new HashSet<string>(
+                    TerunGenerationModelValidator
+                        .Validate(model)
+                        .Where(diagnostic =>
+                            string.Equals(
+                                diagnostic.Severity,
+                                "Error",
+                                StringComparison.Ordinal))
+                        .Select(DiagnosticDeclaringType),
+                    StringComparer.Ordinal);
+
+            ReportHintCollisions(
+                context,
+                model.Types,
+                firstByClass,
+                invalidTypes);
+
+            foreach (var type in model.Types)
+            {
+                if (invalidTypes.Contains(type.DeclaringType)
+                    || unavailableTypes.Contains(
+                        type.DeclaringType)
+                    || !firstByClass.TryGetValue(
+                        (type.Namespace, type.ClassName),
+                        out var first)
+                    || !first.IsPartial)
+                {
+                    continue;
+                }
+
+                var unsupported = Ros2CustomPublishEmitter.UnsupportedPublishGroup(type);
+                if (unsupported != null)
+                {
+                    var item = items.First(candidate => candidate != null
+                        && candidate.Ns == type.Namespace && candidate.ClassName == type.ClassName
+                        && candidate.MemberName == unsupported.MemberName);
+                    context.ReportDiagnostic(Diagnostic.Create(TerunR2fuDiagnostics.InvalidTargets,
+                        item.MemberLocation, Ros2CustomPublishEmitter.UnsupportedPublishMessage(unsupported)));
+                    continue;
+                }
+
+                var source = TerunR2fuAnalyzerEmitter.Emit(
+                    type,
+                    shapesByMember);
+                if (string.IsNullOrWhiteSpace(source))
+                    continue;
+                context.AddSource(
+                    TerunR2fuAnalyzerEmitter
+                        .GeneratedSourceName(
+                            type.Namespace,
+                            type.ClassName),
+                    source);
+            }
+        }
+
+        private static bool UsesR2fu(MemberData item)
+            => item?.Topics != null
+               && item.Topics.Any(topic =>
+                   ((topic.Mode == 1 || topic.Mode == 3)
+                    && topic.PublishTransportIds != null
+                    && topic.PublishTransportIds.Contains(
+                        ProviderId,
+                        StringComparer.Ordinal))
+                   || ((topic.Mode == 2 || topic.Mode == 3)
+                       && string.Equals(
+                           topic.SubscribeTransportId,
+                           ProviderId,
+                       StringComparison.Ordinal)));
+
+        private static void ReportHintCollisions(
+            SourceProductionContext context,
+            IReadOnlyList<TerunGenerationType> types,
+            IReadOnlyDictionary<(string Ns, string ClassName), MemberData> firstByClass,
+            ISet<string> invalidTypes)
+        {
+            var owners = new Dictionary<string, TerunGenerationType>(StringComparer.OrdinalIgnoreCase);
+            var reported = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var type in types ?? Array.Empty<TerunGenerationType>())
+            {
+                if (type == null)
+                    continue;
+                var hint = TerunR2fuAnalyzerEmitter.GeneratedSourceName(
+                    type.Namespace,
+                    type.ClassName);
+                if (!owners.TryGetValue(hint, out var owner))
+                {
+                    owners.Add(hint, type);
+                    continue;
+                }
+
+                if (string.Equals(
+                        owner.DeclaringType,
+                        type.DeclaringType,
+                        StringComparison.Ordinal))
+                    continue;
+
+                foreach (var conflict in new[] { owner, type })
+                {
+                    invalidTypes.Add(conflict.DeclaringType);
+                    if (!reported.Add(conflict.DeclaringType))
+                        continue;
+                    if (!firstByClass.TryGetValue(
+                            (conflict.Namespace, conflict.ClassName),
+                            out var first))
+                        continue;
+                    context.ReportDiagnostic(
+                        Diagnostic.Create(
+                            TerunR2fuDiagnostics.HostIdentity,
+                            first.MemberLocation,
+                            "generated source hint '"
+                            + hint
+                            + "' collides for declaring hosts '"
+                            + owner.DeclaringType
+                            + "' and '"
+                            + type.DeclaringType
+                            + "'"));
+                }
+            }
+        }
+
+        private static bool HasUsableShape(MemberData item)
+            => item.Ros2MessageShape != null
+                   && item.Ros2MessageShape
+                       .ImplementsRos2Message
+                   && item.Ros2MessageShape
+                       .HasPublicParameterlessConstructor
+                   && item.Ros2MessageShape.Diagnostics.Count == 0
+               || item.Ros2CustomDtoShape != null
+                   && item.Ros2CustomDtoShape.IsSupported
+                   && item.Ros2CustomDtoShape
+                       .HasPublicParameterlessConstructor
+                   && item.Ros2CustomDtoShape.Diagnostics.Count == 0;
+
+        private static void ReportShapeDiagnostics(
+            SourceProductionContext context,
+            Location location,
+            IReadOnlyList<string> encodedDiagnostics)
+        {
+            if (encodedDiagnostics == null)
+                return;
+
+            foreach (var encoded in encodedDiagnostics)
+            {
+                if (!TerunRos2ShapeDiagnostic.TryDecode(
+                        encoded,
+                        out var id,
+                        out var path,
+                        out var message)
+                    || !TerunR2fuDiagnostics.TryGet(
+                        id,
+                        out var descriptor))
+                {
+                    continue;
+                }
+
+                context.ReportDiagnostic(
+                    Diagnostic.Create(
+                        descriptor,
+                        location,
+                        string.IsNullOrEmpty(path)
+                            ? message
+                            : path + ": " + message));
+            }
+        }
+
+        private static string DiagnosticDeclaringType(
+            TerunGenerationDiagnostic diagnostic)
+        {
+            if (diagnostic == null)
+                return string.Empty;
+            var target = diagnostic.Target ?? string.Empty;
+            var member = diagnostic.MemberName ?? string.Empty;
+            if (member.Length == 0)
+                return target;
+            var suffix = "." + member;
+            return target.EndsWith(
+                suffix,
+                StringComparison.Ordinal)
+                ? target.Substring(
+                    0,
+                    target.Length - suffix.Length)
+                : target;
+        }
+
+        private static string MemberKey(
+            string ns,
+            string className,
+            string memberName)
+            => DeclaringType(ns, className)
+               + "\n"
+               + (memberName ?? string.Empty);
+
+        private static string DeclaringType(
+            string ns,
+            string className)
+            => string.IsNullOrEmpty(ns)
+                ? className ?? string.Empty
+                : ns + "." + className;
+
+        private readonly struct NativeCompilationEvidence
+        {
+            private NativeCompilationEvidence(
+                bool hasNativeAssemblyReference,
+                bool hasStreamRegistrarSeam)
+            {
+                HasNativeAssemblyReference =
+                    hasNativeAssemblyReference;
+                HasStreamRegistrarSeam =
+                    hasStreamRegistrarSeam;
+            }
+
+            internal bool HasNativeAssemblyReference { get; }
+            internal bool HasStreamRegistrarSeam { get; }
+
+            internal static NativeCompilationEvidence
+                FromCompilation(Compilation compilation)
+            {
+                var source = compilation.GetTypeByMetadataName(
+                    "Unity2Foxglove.Ros2ForUnity.Native."
+                    + "ITerunRos2SubscriptionSource");
+                var registrar =
+                    compilation.GetTypeByMetadataName(
+                        "Unity2Foxglove.Ros2ForUnity.Native."
+                        + "ITerunRos2SubscriptionRegistrar");
+                var contract =
+                    compilation.GetTypeByMetadataName(
+                        "Unity2Foxglove.Ros2ForUnity.Native."
+                        + "TerunRos2GeneratedContract");
+                var copyContext =
+                    compilation.GetTypeByMetadataName(
+                        "Unity2Foxglove.Ros2ForUnity.Native."
+                        + "TerunRos2CopyContext");
+                var rosMessage =
+                    compilation.GetTypeByMetadataName(
+                        "ROS2.Message");
+                var hasNative =
+                    IsPublicNativeType(source)
+                    && IsPublicNativeType(registrar)
+                    && IsPublicNativeType(contract)
+                    && IsPublicNativeType(copyContext)
+                    && rosMessage != null;
+                var hasStream =
+                    hasNative
+                    && registrar.GetMembers("RegisterStream")
+                        .OfType<IMethodSymbol>()
+                        .Any(method =>
+                            !method.IsStatic
+                            && method.DeclaredAccessibility
+                            == Accessibility.Public);
+                return new NativeCompilationEvidence(
+                    hasNative,
+                    hasStream);
+            }
+
+            private static bool IsPublicNativeType(
+                INamedTypeSymbol symbol)
+                => symbol != null
+                   && symbol.DeclaredAccessibility
+                   == Accessibility.Public
+                   && string.Equals(
+                       symbol.ContainingAssembly?.Identity.Name,
+                       "Unity2Foxglove.Ros2ForUnity.Native",
+                       StringComparison.Ordinal);
+        }
+
+        internal readonly struct RoslynShapeData
+        {
+            internal RoslynShapeData(
+                TerunRos2MessageShape messageShape,
+                TerunRos2CustomDtoShape customDtoShape,
+                TerunRos2ContractKind contractKind)
+            {
+                MessageShape = messageShape;
+                CustomDtoShape = customDtoShape;
+                ContractKind = contractKind;
+            }
+
+            internal TerunRos2MessageShape MessageShape { get; }
+            internal TerunRos2CustomDtoShape CustomDtoShape { get; }
+            internal TerunRos2ContractKind ContractKind { get; }
+        }
+    }
+}
