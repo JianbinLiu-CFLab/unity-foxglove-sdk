@@ -14,6 +14,11 @@ __ALLOWED_DECOMPOSED_SOURCE_PART_PATHS = frozenset(
         "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Scenarios.cs",
         "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Helpers.cs",
         "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2ResourceAccounting.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2SessionState.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2OutboundFrame.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2OutboundLeases.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2BoundedOutboundScheduler.QueueState.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/U2R2RequestReplayAuthority.Claims.cs",
     }
 )
 
