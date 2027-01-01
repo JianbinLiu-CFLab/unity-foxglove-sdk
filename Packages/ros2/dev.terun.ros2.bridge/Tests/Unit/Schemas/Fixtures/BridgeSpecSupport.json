@@ -1,0 +1,33 @@
+{
+  "implementation": "csharp-terun-sdk/dev.terun.ros2.bridge",
+  "specVersion": "0.1.0",
+  "capabilities": {
+    "payload.cdr": {
+      "supported": true
+    },
+    "frames.foxglove": {
+      "supported": false,
+      "reason": "Foxglove coordinate conversion is owned by the Foxglove SDK package."
+    },
+    "frames.rerun": {
+      "supported": false,
+      "reason": "Rerun coordinate conversion is owned by the Rerun backend package."
+    },
+    "foxglove.ws": {
+      "supported": false,
+      "reason": "Foxglove WebSocket protocol frames are owned by the Foxglove SDK package."
+    },
+    "payload.msgpack": {
+      "supported": false,
+      "reason": "Terun typed MessagePack payload encoding is owned by the Foxglove SDK package."
+    },
+    "payload.json": {
+      "supported": false,
+      "reason": "Terun typed JSON payload encoding is owned by the Foxglove SDK package."
+    },
+    "payload.protobuf": {
+      "supported": false,
+      "reason": "Terun typed Protobuf payload encoding is owned by the Foxglove SDK package."
+    }
+  }
+}

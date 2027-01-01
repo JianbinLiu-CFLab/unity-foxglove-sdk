@@ -40,6 +40,7 @@ Each vector declares one `level`. Implementations must not relax a vector's leve
 | `payload.msgpack` | [chapters/payloads.md](chapters/payloads.md) | Specified with `bytes` and `decoded` (`NaN`) vectors |
 | `payload.json` | [chapters/payloads.md](chapters/payloads.md) | Specified with `decoded` and `reject` vectors |
 | `payload.protobuf` | [chapters/payloads.md](chapters/payloads.md) | Specified with `decoded` and `reject` vectors |
+| `payload.cdr` | [chapters/payloads.md](chapters/payloads.md) | Specified with `bytes` vectors (10 ROS 2 messages and primitive alignment) |
 | `ros2.u2r2` | External index below | Owned and tested alongside the ROS 2 bridge sidecar |
 
 `frames.foxglove` and `frames.rerun` are separate optional capabilities because the Foxglove and Rerun integrations are mutually exclusive packages that each implement only one output frame convention.
@@ -80,10 +81,12 @@ spec/
     payload.msgpack/*.json
     payload.json/*.json
     payload.protobuf/*.json
+    payload.cdr/*.json
   tools/
     recompute_frames.py
     recompute_ws.py
     recompute_payloads.py
+    recompute_cdr.py
     validate_spec.py
     test_validate_spec.py
 ```

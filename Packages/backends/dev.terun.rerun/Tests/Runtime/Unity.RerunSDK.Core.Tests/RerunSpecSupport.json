@@ -25,6 +25,10 @@
     "payload.protobuf": {
       "supported": false,
       "reason": "Terun typed Protobuf payload encoding is owned by the Foxglove package."
+    },
+    "payload.cdr": {
+      "supported": false,
+      "reason": "ROS 2 XCDR1 CDR payload encoding is owned by the ROS 2 bridge package."
     }
   }
 }

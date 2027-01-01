@@ -65,6 +65,8 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
                     .OrderBy(value => value, StringComparer.Ordinal)
                     .ToArray());
 
+            var specById = BridgeSpecVectorLoader.LoadActiveVectors("payload.cdr")
+                .ToDictionary(v => v.Id, StringComparer.Ordinal);
             for (var i = 0; i < vectors.Length; i++)
             {
                 var vector = vectors[i];
@@ -75,9 +77,10 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
                 Assert.Equal(vector.Value<string>("schemaName"), sample.SchemaName);
                 Assert.Equal("ros2msg", vector.Value<string>("schemaEncoding"));
                 Assert.Equal(Ros2BridgeFrame.CdrEncoding, vector.Value<string>("messageEncoding"));
-                Assert.Equal(vector.Value<int>("payloadLength"), sample.Payload.Length);
-                Assert.Equal(vector.Value<string>("payloadBase64"), Convert.ToBase64String(sample.Payload));
-                Assert.Equal(vector.Value<string>("payloadSha256"), Sha256(sample.Payload));
+                var specVectorId = vector.Value<string>("specVectorId");
+                var expectedPayload = BridgeSpecVectorLoader.ParseHex(specById[specVectorId].Expected.Value<string>("hex"));
+                Assert.Equal(expectedPayload.Length, sample.Payload.Length);
+                Assert.Equal(expectedPayload, sample.Payload);
 
                 var frame = Ros2BridgeFrame.CreateValidated(
                     sample.Topic,

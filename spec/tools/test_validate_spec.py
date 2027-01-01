@@ -331,6 +331,23 @@ class ValidateSpecTests(unittest.TestCase):
             errors = validate_spec(spec_dir)
             self.assertTrue(any("entry count mismatch" in err for err in errors), errors)
 
+    def test_corrupted_cdr_bytes_and_header_fail_recomputation(self) -> None:
+        """Flipping the XCDR1 header or dropping the trailing unaligned byte must fail verification."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "payload.cdr" / "primitives.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            original_hex = doc["vectors"][0]["expected"]["hex"]
+            doc["vectors"][0]["expected"]["hex"] = "00000000" + original_hex[8:]
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("cdr bytes mismatch" in err for err in errors), errors)
+
+            doc["vectors"][0]["expected"]["hex"] = original_hex[:-2]
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("cdr bytes mismatch" in err for err in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -12,6 +12,7 @@ SPEC_ROOT = Path(__file__).resolve().parents[1]
 if str(SPEC_ROOT.parent) not in sys.path:
     sys.path.insert(0, str(SPEC_ROOT.parent))
 
+from spec.tools.recompute_cdr import verify_cdr_payload_vector  # noqa: E402
 from spec.tools.recompute_frames import verify_foxglove_frame_vector, verify_rerun_frame_vector  # noqa: E402
 from spec.tools.recompute_payloads import (  # noqa: E402
     verify_json_payload_vector,
@@ -27,6 +28,7 @@ CAPABILITY_VERIFIERS = {
     "payload.msgpack": verify_msgpack_payload_vector,
     "payload.json": verify_json_payload_vector,
     "payload.protobuf": verify_protobuf_payload_vector,
+    "payload.cdr": verify_cdr_payload_vector,
 }
 
 ALLOWED_LEVELS = frozenset({"bytes", "decoded", "numeric", "trace", "reject"})
