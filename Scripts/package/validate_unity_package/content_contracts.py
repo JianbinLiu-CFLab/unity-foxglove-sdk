@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+from Scripts.package.package_catalog import iter_package_roots
+
 from .foundation import *
+
+PACKAGE_MANIFEST_MILESTONE_PATTERN = re.compile(r"(?i)\b(?:phase|plan)\s*\d+")
+
+
 def check_forbidden_public_content(
     results: list[CheckResult],
     samples_files: list[Path] | None = None,
     docs_files: list[Path] | None = None,
 ) -> None:
-    """Scan public docs and samples for local-only markers."""
+    """Scan public docs, samples, and package manifest descriptions for forbidden markers."""
     samples_files = samples_files if samples_files is not None else list(iter_files(SAMPLES))
     docs_files = docs_files if docs_files is not None else list(iter_files(DOCS))
     package_readme = PACKAGE / "README.md"
@@ -23,6 +29,32 @@ def check_forbidden_public_content(
         for match in FORBIDDEN_PUBLIC_SCAN_PATTERN.finditer(text):
             label = FORBIDDEN_PUBLIC_LABELS_BY_GROUP.get(match.lastgroup or "", "forbidden marker")
             offenders.append(f"{rel(path)} ({label})")
+    packages_dir = ROOT / "Packages"
+    package_roots = (
+        list(iter_package_roots(packages_dir))
+        if packages_dir.is_dir() and path_is_relative_to(PACKAGE, packages_dir)
+        else ([PACKAGE] if (PACKAGE / "package.json").is_file() else [])
+    )
+    for pkg_root in package_roots:
+        manifest_path = pkg_root / "package.json"
+        if not manifest_path.is_file():
+            continue
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(manifest, dict):
+            continue
+        display_path = rel(manifest_path) if path_is_relative_to(manifest_path, ROOT) else manifest_path.name
+        if PACKAGE_MANIFEST_MILESTONE_PATTERN.search(str(manifest.get("description", ""))):
+            offenders.append(f"{display_path} (internal milestone number in description)")
+        samples = manifest.get("samples", [])
+        if isinstance(samples, list):
+            for sample in samples:
+                if isinstance(sample, dict) and PACKAGE_MANIFEST_MILESTONE_PATTERN.search(
+                    str(sample.get("description", ""))
+                ):
+                    offenders.append(f"{display_path} (internal milestone number in sample description)")
     add(
         results,
         "public docs/samples have no forbidden markers",
