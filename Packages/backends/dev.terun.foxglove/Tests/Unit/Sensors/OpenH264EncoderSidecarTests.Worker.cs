@@ -201,7 +201,8 @@ public sealed partial class OpenH264EncoderSidecarTests
             var submit = sidecar.GetType().GetMethod(
                 "TrySubmitFrame",
                 new[] { typeof(byte[]), typeof(ulong) });
-            var drain = sidecar.GetType().GetMethod(
+            var core = UnwrapCore(sidecar);
+            var drain = core.GetType().GetMethod(
                 "DrainInputQueue",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(submit);
@@ -215,7 +216,7 @@ public sealed partial class OpenH264EncoderSidecarTests
                 signal.Release(extraWakeups);
                 var initialWakeups = signal.CurrentCount;
 
-                var drainTask = Task.Run(() => drain.Invoke(sidecar, null));
+                var drainTask = Task.Run(() => drain.Invoke(core, null));
                 Assert.True(
                     SpinWait.SpinUntil(
                         () => signal.CurrentCount < initialWakeups,
@@ -284,18 +285,27 @@ public sealed partial class OpenH264EncoderSidecarTests
             throw new DirectoryNotFoundException("Repository root not found.");
         }
 
+        private static object UnwrapCore(object target)
+            => target is FfmpegH264EncoderSidecar h264
+                ? (object)h264.Core
+                : target is FfmpegH265EncoderSidecar h265
+                    ? h265.Core
+                    : target;
+
         private static object GetField(object target, string name)
         {
-            var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+            var unwrapped = UnwrapCore(target);
+            var field = unwrapped.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(field);
-            return field.GetValue(target);
+            return field.GetValue(unwrapped);
         }
 
         private static void SetField(object target, string name, object value)
         {
-            var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+            var unwrapped = UnwrapCore(target);
+            var field = unwrapped.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(field);
-            field.SetValue(target, value);
+            field.SetValue(unwrapped, value);
         }
 
         private static void SetProperty(object target, string name, object value)
@@ -307,7 +317,8 @@ public sealed partial class OpenH264EncoderSidecarTests
 
         private static void Invoke(object target, string name)
         {
-            target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(target, null);
+            var unwrapped = UnwrapCore(target);
+            unwrapped.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(unwrapped, null);
         }
     }
 }

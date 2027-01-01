@@ -99,11 +99,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 },
                 startStderrReader: (sidecar, process, token, _) =>
                 {
-                    var method = typeof(FfmpegH264EncoderSidecar).GetMethod(
+                    var core = ((FfmpegH264EncoderSidecar)sidecar).Core;
+                    var method = core.GetType().GetMethod(
                         "RunStderrReader",
                         BindingFlags.Instance | BindingFlags.NonPublic);
                     Assert.NotNull(method);
-                    return (Task)method.Invoke(sidecar, new object[] { process, token });
+                    return (Task)method.Invoke(core, new object[] { process, token });
                 },
                 readLastDiagnostic: sidecar => ((FfmpegH264EncoderSidecar)sidecar).LastStderrLine,
                 expectedTruncatedLine: expectedTruncatedLine,
@@ -120,11 +121,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 },
                 startStderrReader: (sidecar, process, token, _) =>
                 {
-                    var method = typeof(FfmpegH265EncoderSidecar).GetMethod(
+                    var core = ((FfmpegH265EncoderSidecar)sidecar).Core;
+                    var method = core.GetType().GetMethod(
                         "RunStderrReader",
                         BindingFlags.Instance | BindingFlags.NonPublic);
                     Assert.NotNull(method);
-                    return (Task)method.Invoke(sidecar, new object[] { process, token });
+                    return (Task)method.Invoke(core, new object[] { process, token });
                 },
                 readLastDiagnostic: sidecar => ((FfmpegH265EncoderSidecar)sidecar).LastStderrLine,
                 expectedTruncatedLine: expectedTruncatedLine,
@@ -210,20 +212,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal(0, readOutputDepth(tailDisposeInstance));
         }
 
+        private static object UnwrapCore(object sidecar)
+            => sidecar is FfmpegH264EncoderSidecar h264
+                ? (object)h264.Core
+                : sidecar is FfmpegH265EncoderSidecar h265
+                    ? h265.Core
+                    : sidecar;
+
         private static void SeedPendingAccessUnitForStopTest(
             ITimestampedCameraVideoEncoderSidecar sidecar,
             byte[] payload,
             ulong timestampNs)
         {
-            var type = sidecar.GetType();
+            var target = UnwrapCore(sidecar);
+            var type = target.GetType();
             var queueField = type.GetField("_outputAccessUnits", BindingFlags.Instance | BindingFlags.NonPublic);
             var countField = type.GetField("_outputCount", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(queueField);
             Assert.NotNull(countField);
 
-            var queue = (ConcurrentQueue<EncodedVideoAccessUnit>)queueField.GetValue(sidecar);
+            var queue = (ConcurrentQueue<EncodedVideoAccessUnit>)queueField.GetValue(target);
             queue.Enqueue(new EncodedVideoAccessUnit(payload, timestampNs));
-            countField.SetValue(sidecar, (int)countField.GetValue(sidecar) + 1);
+            countField.SetValue(target, (int)countField.GetValue(target) + 1);
         }
 
         private static int ReadPrivateSidecarOutputCount(ITimestampedCameraVideoEncoderSidecar sidecar)
@@ -270,11 +280,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 process = Process.Start(startInfo);
                 Assert.NotNull(process);
 
-                var type = sidecar.GetType();
+                var target = UnwrapCore(sidecar);
+                var type = target.GetType();
                 const long sessionId = 42L;
-                type.GetField("_options", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(sidecar, optionsFactory());
-                type.GetField("_process", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(sidecar, process);
-                type.GetField("_sessionId", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(sidecar, sessionId);
+                type.GetField("_options", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(target, optionsFactory());
+                type.GetField("_process", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(target, process);
+                type.GetField("_sessionId", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(target, sessionId);
 
                 var stderrTask = startStderrReader(sidecar, process, stopCts.Token, sessionId);
                 Assert.Equal(
@@ -305,7 +316,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                     process.Dispose();
                 }
 
-                sidecar.GetType().GetField("_process", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(sidecar, null);
+                var target = UnwrapCore(sidecar);
+                target.GetType().GetField("_process", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(target, null);
                 if (Directory.Exists(tempDir))
                     Directory.Delete(tempDir, recursive: true);
             }

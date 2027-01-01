@@ -128,11 +128,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             return result;
         }
 
+        private static object UnwrapCore(object sidecar)
+            => sidecar is FfmpegH264EncoderSidecar h264
+                ? (object)h264.Core
+                : sidecar is FfmpegH265EncoderSidecar h265
+                    ? h265.Core
+                    : sidecar;
+
         private static void Drain(object sidecar)
-            => sidecar.GetType().GetMethod("DrainPacketizer", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(sidecar, null);
+        {
+            var target = UnwrapCore(sidecar);
+            target.GetType().GetMethod("DrainPacketizer", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(target, null);
+        }
 
         private static void EnqueueTimestamp(object sidecar, ulong timestamp)
-            => sidecar.GetType().GetMethod("EnqueueTimestampForTests", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(sidecar, new object[] { timestamp });
+        {
+            var target = UnwrapCore(sidecar);
+            target.GetType().GetMethod("EnqueueTimestampForTests", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(target, new object[] { timestamp });
+        }
 
         private static EncodedVideoAccessUnit? Dequeue(object sidecar)
         {
@@ -147,10 +160,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             => (int)sidecar.GetType().GetProperty("PendingTimestampCountForTests", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(sidecar);
 
         private static object Get(object target, string name)
-            => target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(target);
+        {
+            var unwrapped = UnwrapCore(target);
+            return unwrapped.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(unwrapped);
+        }
 
         private static void Set(object target, string name, object value)
-            => target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+        {
+            var unwrapped = UnwrapCore(target);
+            unwrapped.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(unwrapped, value);
+        }
 
         private static string Read(string relativePath)
         {

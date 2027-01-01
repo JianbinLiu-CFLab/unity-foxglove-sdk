@@ -477,15 +477,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                            && arr.Type.RankSpecifiers.Any(r => r.Sizes.Any(s => string.Equals(s.ToString(), "4", StringComparison.Ordinal))));
             }
 
-            foreach (var sidecarPath in new[]
-            {
-                CoreRoot_S56 + "/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs",
-                CoreRoot_S56 + "/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs",
-                CoreRoot_S56 + "/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs",
-            })
-            {
+            foreach (var sidecarPath in new[] {
+                CoreRoot_S56 + "/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs", CoreRoot_S56 + "/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs",
+                CoreRoot_S56 + "/Runtime/Schemas/Proto/Video/FfmpegVideoEncoderSidecarCore.cs", CoreRoot_S56 + "/Runtime/Schemas/Proto/Video/FfmpegVideoEncoderSidecarCore.Workers.cs",
+                CoreRoot_S56 + "/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs" })
                 R4SrcAssertNoCopyFrameByteArrayParameter(R4SrcParseWithPartials(sidecarPath));
-            }
         }
 
         [Fact]
@@ -605,10 +601,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
             var h264 = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs", null);
             var h265 = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs", null);
-            Assert.Contains(h264.DescendantNodes().OfType<MethodDeclarationSyntax>(),
-                m => m.Identifier.ValueText == "TryEnqueueFrame" && m.TypeParameterList != null);
-            Assert.Contains(h265.DescendantNodes().OfType<MethodDeclarationSyntax>(),
-                m => m.Identifier.ValueText == "TryEnqueueFrame" && m.TypeParameterList != null);
+            var ffmpegCore = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegVideoEncoderSidecarCore.cs", null);
+            Assert.Contains(h264.DescendantNodes().OfType<InvocationExpressionSyntax>(), inv => inv.Expression.ToString() == "Core.TrySubmitFrameSource");
+            Assert.Contains(h265.DescendantNodes().OfType<InvocationExpressionSyntax>(), inv => inv.Expression.ToString() == "Core.TrySubmitFrameSource");
+            Assert.Contains(ffmpegCore.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryEnqueueFrame" && m.TypeParameterList != null);
 
             var session = ParseTree("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs", null);
             Assert.Contains("ICameraVideoSidecarDeferredCleanup", CollectIdentifiers(session));

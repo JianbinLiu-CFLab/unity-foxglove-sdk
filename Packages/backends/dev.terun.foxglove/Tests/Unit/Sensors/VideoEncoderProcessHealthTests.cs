@@ -195,18 +195,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 : codec == 1 ? new FfmpegH265EncoderSidecar()
                 : new OpenH264EncoderSidecar();
             var process = Process.GetCurrentProcess();
-            var type = sidecar.GetType();
+            var target = UnwrapCore(sidecar);
+            var type = target.GetType();
             var gate = type.GetMethod("IsCurrentSessionForTests", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(gate);
-            Set(sidecar, "_process", process);
-            Set(sidecar, "_sessionId", 11L);
+            Set(target, "_process", process);
+            Set(target, "_sessionId", 11L);
 
-            Assert.True((bool)gate.Invoke(sidecar, new object[] { process, 11L }));
-            Assert.False((bool)gate.Invoke(sidecar, new object[] { process, 10L }));
-            Set(sidecar, "_sessionId", 12L);
-            Assert.False((bool)gate.Invoke(sidecar, new object[] { process, 11L }));
-            Set(sidecar, "_process", null);
-            Assert.False((bool)gate.Invoke(sidecar, new object[] { process, 12L }));
+            Assert.True((bool)gate.Invoke(target, new object[] { process, 11L }));
+            Assert.False((bool)gate.Invoke(target, new object[] { process, 10L }));
+            Set(target, "_sessionId", 12L);
+            Assert.False((bool)gate.Invoke(target, new object[] { process, 11L }));
+            Set(target, "_process", null);
+            Assert.False((bool)gate.Invoke(target, new object[] { process, 12L }));
         }
 
         private sealed class WorkerFixture : IDisposable
@@ -292,17 +293,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
             public Task StartWriterTask()
             {
-                var method = Sidecar.GetType().GetMethod("RunStdinWriter", BindingFlags.Instance | BindingFlags.NonPublic);
+                var target = UnwrapCore(Sidecar);
+                var method = target.GetType().GetMethod("RunStdinWriter", BindingFlags.Instance | BindingFlags.NonPublic);
                 var args = bytes == 6 ? new object[] { Process, stop.Token } : new object[] { Process, stop.Token, bytes };
-                var task = (Task)method.Invoke(Sidecar, args);
+                var task = (Task)method.Invoke(target, args);
                 Set("_stdinTask", task);
                 return task;
             }
 
             public Task StartReader()
             {
-                var task = (Task)Sidecar.GetType().GetMethod("RunStdoutReader", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .Invoke(Sidecar, new object[] { Process, stop.Token });
+                var target = UnwrapCore(Sidecar);
+                var task = (Task)target.GetType().GetMethod("RunStdoutReader", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(target, new object[] { Process, stop.Token });
                 Set("_stdoutTask", task);
                 return task;
             }
@@ -317,8 +320,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 while (Sidecar.IsRunning || InputCount != 0 || PendingTimestamps != 0)
                     await Task.Delay(10, deadline.Token);
             }
-            private object Get(string name) => Sidecar.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(Sidecar);
-            private void Set(string name, object value) => Sidecar.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(Sidecar, value);
+            private object Get(string name)
+            {
+                var target = UnwrapCore(Sidecar);
+                return target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(target);
+            }
+            private void Set(string name, object value)
+            {
+                var target = UnwrapCore(Sidecar);
+                target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+            }
             public void Dispose()
             {
                 try { if (!Observer.HasExited) Observer.Kill(); } catch (InvalidOperationException) { }
@@ -330,8 +341,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             }
         }
 
+        private static object UnwrapCore(object sidecar)
+            => sidecar is FfmpegH264EncoderSidecar h264
+                ? (object)h264.Core
+                : sidecar is FfmpegH265EncoderSidecar h265
+                    ? h265.Core
+                    : sidecar;
+
         private static void Set(object target, string name, object value)
-            => target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+        {
+            var unwrapped = UnwrapCore(target);
+            unwrapped.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(unwrapped, value);
+        }
 
         private static readonly Lazy<byte[]> HelperAssembly = new Lazy<byte[]>(() =>
         {

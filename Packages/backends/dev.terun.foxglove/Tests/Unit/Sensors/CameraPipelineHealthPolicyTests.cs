@@ -262,6 +262,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                      {
                          "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs",
                          "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs",
+                         "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegVideoEncoderSidecarCore.cs",
                          "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs",
                          "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs"
                      })
@@ -277,6 +278,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                     .Any(p => p.Identifier.ValueText == "MaxOutputQueue"));
             }
 
+            var workersRoot = CSharpSyntaxTree.ParseText(
+                Text("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegVideoEncoderSidecarCore.Workers.cs")).GetRoot();
+            Assert.False(workersRoot.DescendantNodes().OfType<WhileStatementSyntax>()
+                .Any(w => SyntaxFactory.AreEquivalent(
+                    w.Condition,
+                    SyntaxFactory.ParseExpression("_outputCount >= _maxOutputQueue && _outputAccessUnits.TryDequeue(out _)"))));
         }
 
         [Fact]
@@ -288,21 +295,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                          "Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs"
                      })
             {
-                var sidecarRoot = CSharpSyntaxTree.ParseText(Text(relativePath)).GetRoot();
-                var invocations = sidecarRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
-                Assert.True(invocations.Any(c => SyntaxFactory.AreEquivalent(
-                    c,
-                    SyntaxFactory.ParseExpression("DateTime.UtcNow.AddMilliseconds(ShutdownTimeoutMs)"))));
-                Assert.True(invocations.Any(c => SyntaxFactory.AreEquivalent(
-                    c,
-                    SyntaxFactory.ParseExpression("process.WaitForExit(RemainingMilliseconds(deadlineUtc))"))));
-                Assert.True(invocations.Any(c => SyntaxFactory.AreEquivalent(
-                    c,
-                    SyntaxFactory.ParseExpression("task.Wait(RemainingMilliseconds(deadlineUtc))"))));
-                Assert.False(invocations.Any(c => SyntaxFactory.AreEquivalent(
-                    c,
-                    SyntaxFactory.ParseExpression("task.Wait(ShutdownTimeoutMs)"))));
+                var shellRoot = CSharpSyntaxTree.ParseText(Text(relativePath)).GetRoot();
+                var shellInvocations = shellRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+                Assert.True(shellInvocations.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("Core.Stop()"))));
+                Assert.True(shellInvocations.Any(c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("Core.Dispose()"))));
             }
+
+            var coreRoot = CSharpSyntaxTree.ParseText(
+                Text("Packages/backends/dev.terun.foxglove/Runtime/Schemas/Proto/Video/FfmpegVideoEncoderSidecarCore.cs")).GetRoot();
+            var invocations = coreRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+            Assert.True(invocations.Any(c => SyntaxFactory.AreEquivalent(
+                c,
+                SyntaxFactory.ParseExpression("DateTime.UtcNow.AddMilliseconds(ShutdownTimeoutMs)"))));
+            Assert.True(invocations.Any(c => SyntaxFactory.AreEquivalent(
+                c,
+                SyntaxFactory.ParseExpression("process.WaitForExit(RemainingMilliseconds(deadlineUtc))"))));
+            Assert.True(invocations.Any(c => SyntaxFactory.AreEquivalent(
+                c,
+                SyntaxFactory.ParseExpression("task.Wait(RemainingMilliseconds(deadlineUtc))"))));
+            Assert.False(invocations.Any(c => SyntaxFactory.AreEquivalent(
+                c,
+                SyntaxFactory.ParseExpression("task.Wait(ShutdownTimeoutMs)"))));
         }
 
         private static string Text(string relativePath)

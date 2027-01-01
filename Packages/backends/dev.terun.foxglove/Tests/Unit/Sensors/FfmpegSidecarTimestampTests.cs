@@ -39,8 +39,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             byte[] decodableAccessUnitA,
             byte[] decodableAccessUnitB)
         {
-            var demuxerField = sidecarType.GetField("_mpegTsDemuxer", BindingFlags.Instance | BindingFlags.NonPublic);
-            var matcherField = sidecarType.GetField("_timestampMatcher", BindingFlags.Instance | BindingFlags.NonPublic);
+            using var sidecar = (IDisposable)Activator.CreateInstance(sidecarType);
+            var target = sidecar is FfmpegH264EncoderSidecar h264
+                ? (object)h264.Core
+                : sidecar is FfmpegH265EncoderSidecar h265
+                    ? h265.Core
+                    : sidecar;
+            var targetType = target.GetType();
+            var demuxerField = targetType.GetField("_mpegTsDemuxer", BindingFlags.Instance | BindingFlags.NonPublic);
+            var matcherField = targetType.GetField("_timestampMatcher", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.NotNull(demuxerField);
             Assert.NotNull(matcherField);
             Assert.Equal(typeof(MpegTsVideoDemuxer), demuxerField.FieldType);
@@ -48,8 +55,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
             // Compiled-IL verification: DrainMpegTs pulls from MpegTsVideoDemuxer and forwards Pts90k to EnqueueAccessUnit(byte[], long),
             // which resolves timestamps via FfmpegTimestampMatcher.TryResolve.
-            var drainMethod = sidecarType.GetMethod("DrainMpegTs", BindingFlags.Instance | BindingFlags.NonPublic);
-            var enqueuePtsMethod = sidecarType.GetMethod(
+            var drainMethod = targetType.GetMethod("DrainMpegTs", BindingFlags.Instance | BindingFlags.NonPublic);
+            var enqueuePtsMethod = targetType.GetMethod(
                 "EnqueueAccessUnit",
                 BindingFlags.Instance | BindingFlags.NonPublic,
                 null,
@@ -66,7 +73,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains(enqueueCalls, m => m.DeclaringType == typeof(FfmpegTimestampMatcher) && m.Name == nameof(FfmpegTimestampMatcher.TryResolve));
 
             // End-to-end behavioral execution on synthetic PTS-bearing MPEG-TS packets.
-            using var sidecar = (IDisposable)Activator.CreateInstance(sidecarType);
             var demuxer = new MpegTsVideoDemuxer();
             var matcher = new FfmpegTimestampMatcher();
             matcher.Reset(frameRate: 30);
@@ -76,8 +82,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             matcher.Track(captureNs0);
             matcher.Track(captureNs1);
 
-            demuxerField.SetValue(sidecar, demuxer);
-            matcherField.SetValue(sidecar, matcher);
+            demuxerField.SetValue(target, demuxer);
+            matcherField.SetValue(target, matcher);
 
             var tsStream = AssembleSyntheticMpegTs(streamType, new[]
             {
@@ -87,7 +93,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             demuxer.Append(tsStream, 0, tsStream.Length);
             demuxer.Flush();
 
-            drainMethod.Invoke(sidecar, null);
+            drainMethod.Invoke(target, null);
 
             var timestamped = Assert.IsAssignableFrom<ITimestampedCameraVideoEncoderSidecar>(sidecar);
             Assert.True(timestamped.TryDequeueEncodedAccessUnit(out var unit0));

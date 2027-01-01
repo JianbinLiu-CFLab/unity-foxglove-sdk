@@ -75,35 +75,42 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [InlineData("FfmpegH265EncoderSidecar.cs")]
         public void FfmpegSidecarsDrainTailUseLockOnlyOutputCountersAndAppendRanges(string fileName)
         {
-            var root = ParseVideoPipelineFile(Path.Combine(VideoDir, fileName));
-
-            // MPEG-TS PTS matching types wired into the sidecar.
-            var tokens = root.DescendantTokens().Select(t => t.ValueText).ToHashSet(StringComparer.Ordinal);
+            var shell = ParseVideoPipelineFile(Path.Combine(VideoDir, fileName));
+            Assert.Contains("FfmpegVideoEncoderSidecarCore", shell.DescendantTokens().Select(t => t.ValueText));
+            var core = ParseVideoPipelineFile(Path.Combine(VideoDir, "FfmpegVideoEncoderSidecarCore.cs"));
+            var workers = ParseVideoPipelineFile(Path.Combine(VideoDir, "FfmpegVideoEncoderSidecarCore.Workers.cs"));
+            var tokens = core.DescendantTokens().Concat(workers.DescendantTokens())
+                .Select(t => t.ValueText).ToHashSet(StringComparer.Ordinal);
             Assert.Contains("MpegTsVideoDemuxer", tokens);
             Assert.Contains("FfmpegTimestampMatcher", tokens);
-            Assert.Contains(root.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
+            Assert.Contains(workers.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 ma => SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("accessUnit.Pts90k")));
 
             // Stdout reader drains packetizer tail after EOF flush and appends buffer ranges directly.
-            var reader = Assert.Single(root.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+            var reader = Assert.Single(workers.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "RunStdoutReaderForSession");
             var flushCall = Assert.Single(reader.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                call => SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("_packetizer.FlushPendingEvents"))
-                     || SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("_packetizer.Flush")));
+                call => SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("FlushPacketizer")));
             var drainAfterFlush = reader.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Where(call => call.Expression is SimpleNameSyntax name && name.Identifier.ValueText == "DrainPacketizer"
                                && call.SpanStart > flushCall.SpanStart)
                 .ToArray();
             Assert.NotEmpty(drainAfterFlush);
             Assert.Contains(reader.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("_packetizer.Append(buffer, 0, read)")));
+                call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("AppendPacketizer(_packetizer, buffer, 0, read)")));
+            var appendHelper = Assert.Single(workers.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == "AppendPacketizer");
+            Assert.Contains(appendHelper.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("h264.Append(buffer, offset, count)")));
+            Assert.Contains(appendHelper.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("h265.Append(buffer, offset, count)")));
             Assert.DoesNotContain(reader.DescendantNodes().OfType<ArrayCreationExpressionSyntax>(),
                 arr => SyntaxFactory.AreEquivalent(arr, SyntaxFactory.ParseExpression("new byte[read]")));
             Assert.DoesNotContain(reader.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 call => SyntaxFactory.AreEquivalent(call.Expression, SyntaxFactory.ParseExpression("Buffer.BlockCopy")));
 
             // EnqueueAccessUnit uses plain arithmetic under _outputLock (no Interlocked/Volatile on _outputCount).
-            var enqueue = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+            var enqueue = workers.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "EnqueueAccessUnit" && m.ParameterList.Parameters.Count == 1);
             Assert.Contains(enqueue.DescendantNodes().OfType<PostfixUnaryExpressionSyntax>(),
                 u => SyntaxFactory.AreEquivalent(u, SyntaxFactory.ParseExpression("_outputCount++")));
@@ -121,7 +128,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [InlineData("OpenH264EncoderSidecar.cs")]
         public void SidecarsCacheBoundedQueueCapacitiesOnStart(string fileName)
         {
-            var root = ParseVideoPipelineFile(Path.Combine(VideoDir, fileName));
+            var isFfmpeg = fileName is "FfmpegH264EncoderSidecar.cs" or "FfmpegH265EncoderSidecar.cs";
+            var root = isFfmpeg
+                ? ParseVideoPipelineFile(Path.Combine(VideoDir, "FfmpegVideoEncoderSidecarCore.cs"))
+                : ParseVideoPipelineFile(Path.Combine(VideoDir, fileName));
             var fields = root.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .SelectMany(f => f.Declaration.Variables)
                 .ToArray();
@@ -132,10 +142,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.True(SyntaxFactory.AreEquivalent(maxOut.Initializer.Value, SyntaxFactory.ParseExpression("4")));
 
             var assignments = root.DescendantNodes().OfType<AssignmentExpressionSyntax>().ToArray();
-            Assert.Contains(assignments, a =>
-                SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("_maxInputQueue = Math.Max(1, _options.MaxInputQueue)")));
-            Assert.Contains(assignments, a =>
-                SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("_maxOutputQueue = Math.Max(1, _options.MaxOutputQueue)")));
+            if (isFfmpeg)
+            {
+                Assert.Contains(assignments, a =>
+                    SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("_maxInputQueue = Math.Max(1, OptionMaxInputQueue(_options))")));
+                Assert.Contains(assignments, a =>
+                    SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("_maxOutputQueue = Math.Max(1, OptionMaxOutputQueue(_options))")));
+            }
+            else
+            {
+                Assert.Contains(assignments, a =>
+                    SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("_maxInputQueue = Math.Max(1, _options.MaxInputQueue)")));
+                Assert.Contains(assignments, a =>
+                    SyntaxFactory.AreEquivalent(a, SyntaxFactory.ParseExpression("_maxOutputQueue = Math.Max(1, _options.MaxOutputQueue)")));
+            }
             Assert.Contains(root.DescendantNodes().OfType<WhileStatementSyntax>(),
                 loop => loop.Condition.DescendantNodesAndSelf().OfType<BinaryExpressionSyntax>().Any(bin =>
                     SyntaxFactory.AreEquivalent(bin, SyntaxFactory.ParseExpression("_inputCount >= _maxInputQueue"))));

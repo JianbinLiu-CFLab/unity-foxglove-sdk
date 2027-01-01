@@ -81,18 +81,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 using (encoder)
                 {
                     var media = encoder is MediaFoundationH264EncoderSidecar;
+                    var target = encoder is FfmpegH264EncoderSidecar h264
+                        ? (object)h264.Core
+                        : encoder is FfmpegH265EncoderSidecar h265
+                            ? h265.Core
+                            : encoder;
                     const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
-                    var active = encoder.GetType().GetField(media ? "_isRunning" : "_process", fields);
-                    var options = encoder.GetType().GetField("_options", fields);
-                    options.SetValue(encoder, null);
-                    active.SetValue(encoder, media ? (object)true : process);
+                    var active = target.GetType().GetField(media ? "_isRunning" : "_process", fields);
+                    var options = target.GetType().GetField("_options", fields);
+                    options.SetValue(target, null);
+                    active.SetValue(target, media ? (object)true : process);
                     try
                     {
                         Assert.False(encoder.TrySubmitFrame(new byte[] { 1 }));
                         Assert.Contains("invalid " + format + " frame size", encoder.LastError);
                         Assert.Equal(0, encoder.InputQueueDepth);
                     }
-                    finally { active.SetValue(encoder, media ? (object)false : null); }
+                    finally { active.SetValue(target, media ? (object)false : null); }
                 }
             }
         }
