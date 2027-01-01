@@ -36,4 +36,5 @@ namespace Unity.FoxgloveSDK.Editor
         public readonly string DeclaringType;
         public readonly IReadOnlyList<TerunGenerationMember> Members;
     }
+
 }

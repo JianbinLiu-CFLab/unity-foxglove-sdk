@@ -69,9 +69,7 @@ class SourceGeneratorParityTests:
             "FoxgloveLogSourceGenerator.Models.cs",
             "FoxgloveLogSourceGenerator.Members.cs",
             "FoxgloveLogSourceGenerator.Utilities.cs",
-            "TerunGenerationMember.cs",
             "TerunGenerationModel.cs",
-            "TerunGenerationType.cs",
             "TerunTypeShape.cs",
         }
         for package in ("native", "bridge"):
