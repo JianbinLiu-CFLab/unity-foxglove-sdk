@@ -12,7 +12,7 @@ Each vector declares one `level`. Implementations must not relax a vector's leve
 | --- | --- |
 | `bytes` | Output bytes match `expected.hex` byte-for-byte. `NaN` values are forbidden in `bytes` vectors because quiet-NaN bit patterns vary across runtimes. |
 | `decoded` | Decoded fields, types, and ordering match `expected`. Container IDs, wall-clock timestamps, chunking, and compression are ignored only where a chapter explicitly permits it. |
-| `numeric` | Numeric outputs agree within the tolerance declared by the vector. For unit quaternions, `q` and `-q` represent the same rotation: check unit length within `tolerance`, align signs so `dot(q_actual, q_expected) >= 0`, and check geodesic angle error `2 * atan2(\|\|q_actual - q_expected\|\|, \|\|q_actual + q_expected\|\|) <= tolerance`. |
+| `numeric` | Numeric outputs agree within the tolerance declared by the vector. For unit quaternions, `q` and `-q` represent the same rotation: check unit length within `tolerance`, align signs so `dot(q_actual, q_expected) >= 0`, and check 3D geodesic rotation angle error `4 * atan2(\|\|q_actual - q_expected\|\|, \|\|q_actual + q_expected\|\|) <= tolerance`. |
 | `trace` | Given a deterministic clock and input sequence, the emitted event sequence matches `expected`. |
 | `reject` | Malformed or out-of-range inputs must be rejected. Error message wording is not compared. |
 

@@ -141,7 +141,7 @@ def verify_foxglove_frame_vector(vector: dict[str, object]) -> list[str]:
             exp_unit = [-v for v in exp_unit]
         diff = math.sqrt(sum((a - b) ** 2 for a, b in zip(quat, exp_unit)))
         total = math.sqrt(sum((a + b) ** 2 for a, b in zip(quat, exp_unit)))
-        angle_err = 2.0 * math.atan2(diff, total)
+        angle_err = 4.0 * math.atan2(diff, total)
         if angle_err > tolerance:
             errors.append(f"{vid}: quaternion mismatch expected={exp_quat} recomputed={quat} angleErr={angle_err}")
         if _max_abs_diff(fwd_after, inp["forwardAfterFru"]) > tolerance:

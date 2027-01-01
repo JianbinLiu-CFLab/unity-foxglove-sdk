@@ -87,7 +87,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             if (!Directory.Exists(vectorDir))
                 throw new DirectoryNotFoundException($"Spec vector directory not found for capability '{capability}': {vectorDir}");
 
-            var files = Directory.GetFiles(vectorDir, "*.json", SearchOption.TopDirectoryOnly);
+            var files = Directory.GetFiles(vectorDir, "*.json", SearchOption.AllDirectories);
             Array.Sort(files, StringComparer.Ordinal);
             if (files.Length == 0)
                 throw new InvalidOperationException($"No vector files found for supported capability '{capability}'.");

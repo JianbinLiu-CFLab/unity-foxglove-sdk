@@ -206,7 +206,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Components
             var sum = Math.Sqrt(
                 (a0 + e0) * (a0 + e0) + (a1 + e1) * (a1 + e1)
                 + (a2 + e2) * (a2 + e2) + (a3 + e3) * (a3 + e3));
-            var angleErr = 2.0 * Math.Atan2(diff, sum);
+            var angleErr = 4.0 * Math.Atan2(diff, sum);
             Assert.True(
                 angleErr <= tolerance,
                 $"{label}: expected ({expected[0]}, {expected[1]}, {expected[2]}, {expected[3]}), actual ({actual.x}, {actual.y}, {actual.z}, {actual.w}), angleErr={angleErr}, tol={tolerance}");

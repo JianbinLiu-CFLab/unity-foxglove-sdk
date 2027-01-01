@@ -14,6 +14,15 @@ SERVER_OPCODE_PLAYBACK_STATE = 5
 CLIENT_OPCODE_MESSAGE_DATA = 1
 CLIENT_OPCODE_SERVICE_CALL_REQUEST = 2
 CLIENT_OPCODE_PLAYBACK_CONTROL_REQUEST = 3
+MAX_PLAYBACK_REQUEST_ID_BYTES = 256
+
+
+class _SharedRejectError(ValueError):
+    """Raised for malformed frames that both C# and upstream Rust must reject."""
+
+
+class _UnspecifiedDivergenceError(ValueError):
+    """Raised for behaviors where C# and upstream Rust diverge and vectors are forbidden."""
 
 
 def _parse_u64(value: object, field_name: str) -> int:
@@ -87,16 +96,19 @@ def _decode_client_frame(frame_type: str, data: bytes) -> dict[str, object]:
     """Strictly decode a client-to-server Foxglove WS v1 binary frame."""
     if frame_type == "client.message-data":
         if len(data) < 5 or data[0] != CLIENT_OPCODE_MESSAGE_DATA:
-            raise ValueError("buffer too short or opcode mismatch")
+            raise _SharedRejectError("buffer too short or opcode mismatch")
         (channel_id,) = struct.unpack_from("<I", data, 1)
         return {"channelId": channel_id, "payloadHex": data[5:].hex()}
     if frame_type == "client.service-call-request":
         if len(data) < 13 or data[0] != CLIENT_OPCODE_SERVICE_CALL_REQUEST:
-            raise ValueError("buffer too short or opcode mismatch")
+            raise _SharedRejectError("buffer too short or opcode mismatch")
         service_id, call_id, enc_len = struct.unpack_from("<III", data, 1)
         if enc_len > len(data) - 13:
-            raise ValueError("encoding length exceeds frame")
-        encoding = data[13 : 13 + enc_len].decode("utf-8", errors="strict")
+            raise _SharedRejectError("encoding length exceeds frame")
+        try:
+            encoding = data[13 : 13 + enc_len].decode("utf-8", errors="strict")
+        except UnicodeDecodeError as exc:
+            raise _SharedRejectError(f"invalid UTF-8 encoding: {exc}") from exc
         payload = data[13 + enc_len :]
         return {
             "serviceId": service_id,
@@ -106,15 +118,22 @@ def _decode_client_frame(frame_type: str, data: bytes) -> dict[str, object]:
         }
     if frame_type == "client.playback-control-request":
         if len(data) < 19 or data[0] != CLIENT_OPCODE_PLAYBACK_CONTROL_REQUEST:
-            raise ValueError("buffer too short or opcode mismatch")
+            raise _SharedRejectError("buffer too short or opcode mismatch")
         command, speed, has_seek_byte, seek_time, req_len = struct.unpack_from("<BfBQI", data, 1)
-        if command not in (0, 1):
-            raise ValueError(f"unknown playback command: {command}")
         if req_len > len(data) - 19:
-            raise ValueError("requestId length exceeds frame")
+            raise _SharedRejectError("requestId length exceeds frame")
+        if command not in (0, 1):
+            raise _UnspecifiedDivergenceError(f"unknown playback command: {command}")
+        if req_len > MAX_PLAYBACK_REQUEST_ID_BYTES:
+            raise _UnspecifiedDivergenceError(
+                f"requestId length {req_len} exceeds {MAX_PLAYBACK_REQUEST_ID_BYTES}-byte C# limit"
+            )
         if req_len != len(data) - 19:
-            raise ValueError("trailing bytes are unspecified and forbidden in vectors")
-        request_id = data[19 : 19 + req_len].decode("utf-8", errors="strict")
+            raise _UnspecifiedDivergenceError("trailing bytes are unspecified and forbidden in vectors")
+        try:
+            request_id = data[19 : 19 + req_len].decode("utf-8", errors="strict")
+        except UnicodeDecodeError as exc:
+            raise _SharedRejectError(f"invalid UTF-8 requestId: {exc}") from exc
         has_seek = has_seek_byte != 0
         return {
             "command": command,
@@ -150,7 +169,9 @@ def verify_foxglove_ws_vector(vector: dict[str, object]) -> list[str]:
         frame = bytes.fromhex(str(inp["hex"]))
         try:
             _decode_client_frame(frame_type, frame)
-        except (ValueError, UnicodeDecodeError, struct.error):
+        except _UnspecifiedDivergenceError as exc:
+            return [f"{vid}: unspecified divergence cannot be used as a reject vector ({exc})"]
+        except _SharedRejectError:
             return []
         return [f"{vid}: reject vector was unexpectedly accepted"]
     return [f"{vid}: unsupported foxglove.ws level={level}"]

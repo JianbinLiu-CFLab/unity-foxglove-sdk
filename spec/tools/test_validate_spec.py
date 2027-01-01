@@ -133,6 +133,63 @@ class ValidateSpecTests(unittest.TestCase):
             errors = validate_spec(spec_dir)
             self.assertTrue(any("bytes mismatch" in err for err in errors), errors)
 
+    def test_quaternion_rotation_error_uses_factor_of_four(self) -> None:
+        """A 1.5e-6 rad 3D rotation error must fail when tolerance is 1e-6 rad."""
+        import math
+
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "frames.foxglove" / "rotation.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            half_err = 1.5e-6 / 2.0
+            doc["vectors"][0]["expected"]["quaternionXyzw"] = [0.0, 0.0, math.sin(half_err), math.cos(half_err)]
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("quaternion mismatch" in err for err in errors), errors)
+
+    def test_unspecified_divergences_cannot_be_reject_vectors(self) -> None:
+        """Trailing bytes, unknown commands, and >256-byte requestIds must fail reject validation."""
+        import struct
+
+        cases = (
+            ("trailing", struct.pack("<BBfBQI", 3, 0, 1.0, 0, 0, 2) + b"okX"),
+            ("command", struct.pack("<BBfBQI", 3, 2, 1.0, 0, 0, 2) + b"ok"),
+            ("long-id", struct.pack("<BBfBQI", 3, 0, 1.0, 0, 0, 257) + b"a" * 257),
+        )
+        for name, frame in cases:
+            with self.subTest(case=name), tempfile.TemporaryDirectory() as temp:
+                spec_dir = _copy_spec(Path(temp))
+                path = spec_dir / "vectors" / "foxglove.ws" / "reject-frames.json"
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                doc["vectors"].append(
+                    {
+                        "id": f"foxglove.ws.reject.playback-control-request.{name}",
+                        "chapter": "foxglove-ws.md#shared-rejection-rules",
+                        "capability": "foxglove.ws",
+                        "level": "reject",
+                        "source": "spec",
+                        "input": {"frameType": "client.playback-control-request", "hex": frame.hex()},
+                        "expected": {"rejected": True},
+                    }
+                )
+                path.write_text(json.dumps(doc), encoding="utf-8")
+                errors = validate_spec(spec_dir)
+                self.assertTrue(any("unspecified divergence" in err for err in errors), errors)
+
+    def test_nested_vector_directory_fails(self) -> None:
+        """Nested JSON files under vectors/<capability>/ must be rejected so runners stay aligned."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            nested = spec_dir / "vectors" / "frames.foxglove" / "extra" / "position.json"
+            nested.parent.mkdir(parents=True)
+            src = spec_dir / "vectors" / "frames.foxglove" / "position.json"
+            doc = json.loads(src.read_text(encoding="utf-8"))
+            doc["vectors"][0]["id"] = "frames.foxglove.position.nested-extra"
+            doc["vectors"] = [doc["vectors"][0]]
+            nested.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("must sit directly under" in err for err in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -143,6 +143,9 @@ def validate_spec(spec_root: Path = SPEC_ROOT) -> list[str]:
 
     for vec_file in vector_files:
         rel = vec_file.relative_to(spec_root).as_posix()
+        if len(vec_file.relative_to(vectors_dir).parts) != 2:
+            errors.append(f"{rel}: vector JSON files must sit directly under vectors/<capability>/")
+            continue
         try:
             doc = json.loads(
                 vec_file.read_text(encoding="utf-8"),
