@@ -179,6 +179,18 @@ namespace Unity.FoxgloveSDK.Components
             }
             try
             {
+                if (typeof(T) == typeof(ulong)
+                    && token is JValue rawValue
+                    && rawValue.Value is System.Numerics.BigInteger bigInteger)
+                {
+                    if (bigInteger < System.Numerics.BigInteger.Zero || bigInteger > ulong.MaxValue)
+                    {
+                        error = "Terun inbound field '" + field + "' is out of range for UInt64.";
+                        return false;
+                    }
+                    value = (T)(object)(ulong)bigInteger;
+                    return true;
+                }
                 value = token.Value<T>();
                 if (!IsFinite(value))
                 {
