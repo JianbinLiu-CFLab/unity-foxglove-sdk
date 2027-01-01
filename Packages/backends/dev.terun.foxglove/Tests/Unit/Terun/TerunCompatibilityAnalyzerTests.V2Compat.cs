@@ -145,7 +145,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                    && !File.Exists(Path.Combine(root.FullName, ".git")))
                 root = root.Parent;
             Assert.NotNull(root);
-            var path = Path.Combine(root.FullName, "Packages", "backends", "dev.terun.foxglove", "Tests", "Unit", "Terun", "Fixtures", "Phase191CompatibilityVectors.json");
+            var path = Path.Combine(root.FullName, "Packages", "backends", "dev.terun.foxglove", "Tests", "Unit", "Terun", "Fixtures", "TerunCompatibilityVectors.json");
             var vectors = JObject.Parse(File.ReadAllText(path))["vectors"] as JArray;
             Assert.NotNull(vectors);
             Assert.Equal(13, vectors.Count);

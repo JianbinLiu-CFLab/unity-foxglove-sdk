@@ -287,7 +287,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
                 onClientMsg.DescendantNodes().OfType<ArgumentSyntax>(),
                 a => a.Expression.ToString() == "encoding");
 
-            var testLogGen = P45McParse("Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
+            var testLogGen = P45McParse("Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/Fixtures/PreExtractionMessagePack_Terun.g.cs.txt");
             Assert.Contains(
                 testLogGen.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "/phase185/messagepack/full-duplex");

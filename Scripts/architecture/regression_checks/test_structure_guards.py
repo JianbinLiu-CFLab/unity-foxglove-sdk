@@ -261,6 +261,12 @@ class StructureGuardTests(unittest.TestCase):
                 "Packages/ros2/dev.example.pkg/Ros2Package~/msg/plan_12.msg": (
                     "G4 naming_hygiene=Packages/ros2/dev.example.pkg/Ros2Package~/msg/plan_12.msg",
                 ),
+                "Packages/backends/dev.example.pkg/Tests/Unit/Terun/Fixtures/Phase191Vectors.json": (
+                    "G3 phase_path=Packages/backends/dev.example.pkg/Tests/Unit/Terun/Fixtures/Phase191Vectors.json",
+                ),
+                "Packages/backends/dev.example.pkg/Tests/Unit/Terun/Fixtures/Plan242Snapshot.txt": (
+                    "G4 naming_hygiene=Packages/backends/dev.example.pkg/Tests/Unit/Terun/Fixtures/Plan242Snapshot.txt",
+                ),
                 ".github/workflows/phase_197.yml": (
                     "G3 phase_path=.github/workflows/phase_197.yml",
                 ),
