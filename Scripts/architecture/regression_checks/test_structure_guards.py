@@ -184,7 +184,10 @@ class StructureGuardTests(unittest.TestCase):
             original_path = self.guards.BASELINE_PATH
             self.guards.BASELINE_PATH = baseline_path
             try:
-                self.assertEqual({"files": {}, "partial_types": {}, "phase_paths": []}, self.guards.load_baseline_at_revision(root, present_revision))
+                self.assertEqual(
+                    {"files": {}, "partial_types": {}, "phase_paths": [], "naming_hygiene_paths": []},
+                    self.guards.load_baseline_at_revision(root, present_revision),
+                )
                 self.assertIsNone(self.guards.load_baseline_at_revision(root, missing_revision))
                 with self.assertRaises(RuntimeError):
                     self.guards.load_baseline_at_revision(root, "not-a-revision")
@@ -227,9 +230,9 @@ class StructureGuardTests(unittest.TestCase):
                 "Packages/backends/dev.example.pkg/Runtime/Phase999Fake.cs",
                 "Packages/ros2/runtimes/dev.example.pkg/Editor/Phase999Tool.cs",
                 "Packages/backends/dev.example.pkg/Tests/Unit/Phase999Tests.cs",
+                "Packages/backends/dev.example.pkg/Samples~/Phase999Sample.cs",
             )
-            phase_out_of_scope = "Packages/backends/dev.example.pkg/Samples~/Phase999Sample.cs"
-            for rel in (*phase_in_scope, phase_out_of_scope):
+            for rel in phase_in_scope:
                 write_lines(root / rel, 1)
                 paths.append(rel)
 
@@ -243,7 +246,178 @@ class StructureGuardTests(unittest.TestCase):
             self.assertFalse(any("SharedThing" in error for error in errors), errors)
             for rel in phase_in_scope:
                 self.assertIn(f"G3 phase_path={rel}", errors)
-            self.assertNotIn(phase_out_of_scope, "\n".join(errors))
+
+    def test_naming_hygiene_surfaces_and_patterns(self) -> None:
+        """Enforce G3/G4 naming rules across expanded surfaces and file extensions."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            expected_errors = {
+                "Packages/backends/dev.example.pkg/Samples~/Demo/Phase12Sample.cs": (
+                    "G3 phase_path=Packages/backends/dev.example.pkg/Samples~/Demo/Phase12Sample.cs",
+                ),
+                "Packages/backends/dev.example.pkg/Documentation~/Plan242Notes.md": (
+                    "G4 naming_hygiene=Packages/backends/dev.example.pkg/Documentation~/Plan242Notes.md",
+                ),
+                "Packages/ros2/dev.example.pkg/Ros2Package~/msg/plan_12.msg": (
+                    "G4 naming_hygiene=Packages/ros2/dev.example.pkg/Ros2Package~/msg/plan_12.msg",
+                ),
+                ".github/workflows/phase_197.yml": (
+                    "G3 phase_path=.github/workflows/phase_197.yml",
+                ),
+                "Unity2Foxglove/Assets/Scenes/MyPlan99.unity": (
+                    "G4 naming_hygiene=Unity2Foxglove/Assets/Scenes/MyPlan99.unity",
+                ),
+                "Tools/bridge/foo_part_1.py": (
+                    "G4 naming_hygiene=Tools/bridge/foo_part_1.py",
+                ),
+                "Tools/bridge/bar-part2.cs": (
+                    "G4 naming_hygiene=Tools/bridge/bar-part2.cs",
+                ),
+                "Packages/backends/dev.example.pkg/Tests/Unit/FooTests2.cs": (
+                    "G4 naming_hygiene=Packages/backends/dev.example.pkg/Tests/Unit/FooTests2.cs",
+                ),
+                "Scripts/smoke/foo_extension_3.py": (
+                    "G4 naming_hygiene=Scripts/smoke/foo_extension_3.py",
+                ),
+                "Scripts/build/01_setup.py": (
+                    "G4 naming_hygiene=Scripts/build/01_setup.py",
+                ),
+                "Packages/backends/dev.example.pkg/Runtime/Decomposed/Foo.cs": (
+                    "G4 naming_hygiene=Packages/backends/dev.example.pkg/Runtime/Decomposed",
+                ),
+                "docs/WorkstreamTracker.md": (
+                    "G4 naming_hygiene=docs/WorkstreamTracker.md",
+                ),
+            }
+            for rel in expected_errors:
+                write_lines(root / rel, 1)
+            errors = self.guards.violations(
+                root,
+                list(expected_errors),
+                {"files": {}, "partial_types": {}, "phase_paths": [], "naming_hygiene_paths": []},
+            )
+            for rel, messages in expected_errors.items():
+                for message in messages:
+                    self.assertIn(message, errors, rel)
+
+    def test_naming_hygiene_allows_valid_names_and_excluded_paths(self) -> None:
+        """Avoid false positives on doc numbering, domain identifiers, and excluded paths."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            allowed = (
+                "docs/00_Overview.md",
+                "Packages/backends/dev.example.pkg/Documentation~/01_Prerequisites.md",
+                "Packages/ros2/dev.example.pkg/Runtime/Ros2PointCloud2RViz2U2R2Bridge.cs",
+                "Packages/backends/dev.example.pkg/Runtime/HandAndEyeV1V2.cs",
+                "Packages/backends/dev.example.pkg/Runtime/NetworkStreamReader.cs",
+                "Scripts/airplane1.py",
+                "Plan/242_Foo.md",
+                "docs/releases/v1.9.8.md",
+                "docs/research-workstream-g-closure.md",
+                "third-party/Phase1.cs",
+                "Packages/backends/dev.example.pkg/Runtime/Generated/Phase1.cs",
+                "Packages/backends/dev.example.pkg/Runtime/Phase1.cs.meta",
+                "Packages/backends/dev.example.pkg/Runtime/Phase1.g.cs",
+            )
+            for rel in allowed:
+                write_lines(root / rel, 1)
+            errors = self.guards.violations(
+                root,
+                allowed,
+                {"files": {}, "partial_types": {}, "phase_paths": [], "naming_hygiene_paths": []},
+            )
+            self.assertEqual([], errors)
+
+    def test_public_and_workflow_paths_have_zero_baseline_exemptions(self) -> None:
+        """Reject exemptions on public package surfaces and workflows even if listed in baseline."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            paths = (
+                "Packages/backends/dev.example.pkg/Runtime/Phase12Widget.cs",
+                "Packages/backends/dev.example.pkg/Samples~/Demo/Plan242Demo.cs",
+                "Packages/backends/dev.example.pkg/Documentation~/Plan242Guide.md",
+                ".github/workflows/phase_197.yml",
+            )
+            for rel in paths:
+                write_lines(root / rel, 1)
+            baseline = {
+                "files": {},
+                "partial_types": {},
+                "phase_paths": [
+                    "Packages/backends/dev.example.pkg/Runtime/Phase12Widget.cs",
+                    ".github/workflows/phase_197.yml",
+                ],
+                "naming_hygiene_paths": [
+                    "Packages/backends/dev.example.pkg/Samples~/Demo/Plan242Demo.cs",
+                    "Packages/backends/dev.example.pkg/Documentation~/Plan242Guide.md",
+                ],
+            }
+            integrity = self.guards.baseline_integrity_violations(baseline, baseline)
+            self.assertIn(
+                "BASELINE phase_paths zero_exemption=Packages/backends/dev.example.pkg/Runtime/Phase12Widget.cs",
+                integrity,
+            )
+            self.assertIn("BASELINE phase_paths zero_exemption=.github/workflows/phase_197.yml", integrity)
+            self.assertIn(
+                "BASELINE naming_hygiene_paths zero_exemption=Packages/backends/dev.example.pkg/Samples~/Demo/Plan242Demo.cs",
+                integrity,
+            )
+            self.assertIn(
+                "BASELINE naming_hygiene_paths zero_exemption=Packages/backends/dev.example.pkg/Documentation~/Plan242Guide.md",
+                integrity,
+            )
+            errors = self.guards.violations(root, paths, baseline)
+            self.assertIn("G3 phase_path=Packages/backends/dev.example.pkg/Runtime/Phase12Widget.cs", errors)
+            self.assertIn("G3 phase_path=.github/workflows/phase_197.yml", errors)
+            self.assertIn("G4 naming_hygiene=Packages/backends/dev.example.pkg/Samples~/Demo/Plan242Demo.cs", errors)
+            self.assertIn(
+                "G4 naming_hygiene=Packages/backends/dev.example.pkg/Documentation~/Plan242Guide.md",
+                errors,
+            )
+
+    def test_naming_hygiene_baseline_stale_and_write_behavior(self) -> None:
+        """Flag stale naming exemptions, reject additions, and prune fixed entries when writing."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            kept = "Scripts/legacy/foo_part_1.py"
+            write_lines(root / kept, 1)
+            baseline = {
+                "files": {},
+                "partial_types": {},
+                "phase_paths": [],
+                "naming_hygiene_paths": [kept, "Scripts/legacy/gone_part_2.py"],
+            }
+            stale = self.guards.stale_baseline_violations(root, [kept], baseline)
+            self.assertEqual(["BASELINE stale_naming_hygiene_path=Scripts/legacy/gone_part_2.py"], stale)
+            added = self.guards.baseline_integrity_violations(
+                {**baseline, "naming_hygiene_paths": [kept, "Tools/new_part_1.py"]},
+                baseline,
+            )
+            self.assertIn("BASELINE naming_hygiene_paths added=Tools/new_part_1.py", added)
+            baseline_path = root / "baseline.json"
+            baseline_path.write_text(
+                json.dumps(
+                    {
+                        "files": {},
+                        "partial_types": {},
+                        "phase_paths": [],
+                        "naming_hygiene_paths": [
+                            kept,
+                            "Scripts/legacy/gone_part_2.py",
+                            "Packages/backends/dev.example.pkg/Samples~/Plan99.cs",
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            write_lines(root / "Packages/backends/dev.example.pkg/Samples~/Plan99.cs", 1)
+            self.guards.write_baseline(
+                root,
+                [kept, "Packages/backends/dev.example.pkg/Samples~/Plan99.cs"],
+                baseline_path,
+            )
+            result = json.loads(baseline_path.read_text(encoding="utf-8"))
+            self.assertEqual([kept], result["naming_hygiene_paths"])
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Enforce source-size, partial-type, and phase-path growth guards."""
+"""Enforce source-size, partial-type, phase-path, and naming-hygiene guards."""
 
 from __future__ import annotations
 
@@ -14,6 +14,12 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
+from Scripts.architecture.naming_hygiene import (  # noqa: E402
+    PHASE_PATTERN,
+    is_zero_exemption_path,
+    naming_hygiene_prefixes,
+    phase_prefixes,
+)
 from Scripts.architecture.reviewed_renames import completed_renames, load_reviewed_renames  # noqa: E402
 from Scripts.package.package_catalog import package_root_for_path  # noqa: E402
 
@@ -26,12 +32,14 @@ PARTIAL_PATTERN = re.compile(
 )
 TYPE_PATTERN = re.compile(r"\b(?:class|struct|interface|enum|record(?:\s+(?:class|struct))?)\s+([A-Za-z_]\w*)")
 NAMESPACE_PATTERN = re.compile(r"\bnamespace\s+([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)")
-PHASE_PATTERN = re.compile(r"(?i)phase\d+")
 
 
 def _relative_path(path: str | Path) -> str:
     """Return a repository-style path with forward slashes."""
-    return Path(path).as_posix().lstrip("./")
+    normalized = Path(path).as_posix()
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
+    return normalized
 
 
 def _is_excluded(path: str) -> bool:
@@ -102,23 +110,13 @@ def _partial_totals(root: Path, paths: Iterable[str]) -> dict[str, int]:
 
 
 def _phase_prefixes(paths: Iterable[str]) -> set[str]:
-    """Return baseline prefixes for phase-numbered source path segments."""
-    prefixes: set[str] = set()
-    for path in paths:
-        normalized = _relative_path(path)
-        path_obj = Path(normalized)
-        if path_obj.suffix not in CODE_SUFFIXES:
-            continue
-        parts = path_obj.parts
-        package = package_root_for_path(normalized)
-        inner_root = package[1].split("/", 1)[0] if package is not None else ""
-        in_scope = bool(parts and parts[0] == "Scripts") or inner_root in {"Runtime", "Editor", "Tests"}
-        if not in_scope:
-            continue
-        for index, part in enumerate(parts):
-            if PHASE_PATTERN.search(part):
-                prefixes.add("/".join(parts[: index + 1]))
-    return prefixes
+    """Return baseline prefixes for phase-numbered path segments."""
+    return phase_prefixes(paths)
+
+
+def _naming_hygiene_prefixes(paths: Iterable[str]) -> set[str]:
+    """Return baseline prefixes for non-phase naming-hygiene violations."""
+    return naming_hygiene_prefixes(paths)
 
 
 def tracked_paths(root: Path) -> list[str]:
@@ -148,14 +146,16 @@ def tracked_paths_at_revision(root: Path, revision: str) -> list[str]:
 
 
 def measured_tree(root: Path, paths: Iterable[str]) -> dict[str, object]:
-    """Measure current source ceilings and phase prefixes from tracked paths."""
-    source_paths = _source_paths(root, paths)
+    """Measure current source ceilings, phase prefixes, and naming-hygiene prefixes."""
+    path_list = [_relative_path(item) for item in paths]
+    source_paths = _source_paths(root, path_list)
     counts = {path: line_count(root / path) for path in source_paths}
     partials = _partial_totals(root, source_paths)
     return {
         "files": {path: count for path, count in counts.items() if count > FILE_LIMIT},
         "partial_types": {key: count for key, count in partials.items() if count > PARTIAL_LIMIT},
-        "phase_paths": sorted(_phase_prefixes(source_paths)),
+        "phase_paths": sorted(_phase_prefixes(path_list)),
+        "naming_hygiene_paths": sorted(_naming_hygiene_prefixes(path_list)),
     }
 
 
@@ -166,12 +166,19 @@ def _normalise_baseline(value: object) -> dict[str, object]:
     files = value.get("files", {})
     partial_types = value.get("partial_types", {})
     phase_paths = value.get("phase_paths", [])
-    if not isinstance(files, dict) or not isinstance(partial_types, dict) or not isinstance(phase_paths, list):
+    naming_hygiene_paths = value.get("naming_hygiene_paths", [])
+    if (
+        not isinstance(files, dict)
+        or not isinstance(partial_types, dict)
+        or not isinstance(phase_paths, list)
+        or not isinstance(naming_hygiene_paths, list)
+    ):
         raise ValueError("baseline sections have invalid types")
     return {
         "files": {str(path): int(limit) for path, limit in files.items()},
         "partial_types": {str(key): int(limit) for key, limit in partial_types.items()},
         "phase_paths": [str(path) for path in phase_paths],
+        "naming_hygiene_paths": [str(path) for path in naming_hygiene_paths],
     }
 
 
@@ -217,12 +224,18 @@ def baseline_integrity_violations(
     base_baseline: dict[str, object] | None,
     base_phase_paths: set[str] | None = None,
     renamed_ceilings: Mapping[str, Mapping[str, int]] | None = None,
+    base_naming_hygiene_paths: set[str] | None = None,
 ) -> list[str]:
-    """Reject baseline additions and ceiling growth relative to the trusted base and its reviewed renames."""
-    if base_baseline is None:
-        return []
-
+    """Reject baseline additions, public-surface exemptions, and ceiling growth."""
     errors: list[str] = []
+    for section in ("phase_paths", "naming_hygiene_paths"):
+        for path in sorted(baseline.get(section, [])):
+            if is_zero_exemption_path(path):
+                errors.append(f"BASELINE {section} zero_exemption={path}")
+
+    if base_baseline is None:
+        return errors
+
     for section in ("files", "partial_types"):
         current = baseline[section]
         base = {**base_baseline[section], **(renamed_ceilings or {}).get(section, {})}
@@ -237,8 +250,14 @@ def baseline_integrity_violations(
     added_phase_paths = set(baseline["phase_paths"]) - set(base_baseline["phase_paths"])
     if base_phase_paths is not None:
         added_phase_paths -= base_phase_paths
-    added_phase_paths = sorted(added_phase_paths)
-    errors.extend(f"BASELINE phase_paths added={path}" for path in added_phase_paths)
+    errors.extend(f"BASELINE phase_paths added={path}" for path in sorted(added_phase_paths))
+
+    added_naming_paths = set(baseline.get("naming_hygiene_paths", [])) - set(
+        base_baseline.get("naming_hygiene_paths", [])
+    )
+    if base_naming_hygiene_paths is not None:
+        added_naming_paths -= base_naming_hygiene_paths
+    errors.extend(f"BASELINE naming_hygiene_paths added={path}" for path in sorted(added_naming_paths))
     return errors
 
 
@@ -300,10 +319,12 @@ def stale_baseline_violations(
     baseline: dict[str, object],
 ) -> list[str]:
     """Reject baseline entries that no longer match the measured tree."""
-    source_paths = _source_paths(root, paths)
+    path_list = [_relative_path(item) for item in paths]
+    source_paths = _source_paths(root, path_list)
     counts = {path: line_count(root / path) for path in source_paths}
     partials = _partial_totals(root, source_paths)
-    phase_paths = _phase_prefixes(source_paths)
+    measured_phase_paths = _phase_prefixes(path_list)
+    measured_naming_paths = _naming_hygiene_prefixes(path_list)
     errors: list[str] = []
 
     for path, ceiling in sorted(baseline["files"].items()):
@@ -324,17 +345,23 @@ def stale_baseline_violations(
         elif int(ceiling) > count:
             errors.append(f"BASELINE stale_partial_type={key} ceiling={ceiling} measured={count}")
 
-    for path in sorted(set(baseline["phase_paths"]) - phase_paths):
+    for path in sorted(set(baseline["phase_paths"]) - measured_phase_paths):
         errors.append(f"BASELINE stale_phase_path={path}")
+    for path in sorted(set(baseline.get("naming_hygiene_paths", [])) - measured_naming_paths):
+        errors.append(f"BASELINE stale_naming_hygiene_path={path}")
     return errors
 
 
 def violations(root: Path, paths: Iterable[str], baseline: dict[str, object]) -> list[str]:
-    """Return all guard violations for a tracked source tree."""
-    source_paths = _source_paths(root, paths)
+    """Return all guard violations for a tracked repository tree."""
+    path_list = [_relative_path(item) for item in paths]
+    source_paths = _source_paths(root, path_list)
     file_baseline = baseline["files"]
     partial_baseline = baseline["partial_types"]
-    phase_baseline = set(baseline["phase_paths"])
+    phase_baseline = {path for path in baseline["phase_paths"] if not is_zero_exemption_path(path)}
+    naming_baseline = {
+        path for path in baseline.get("naming_hygiene_paths", []) if not is_zero_exemption_path(path)
+    }
     errors: list[str] = []
     for path in source_paths:
         count = line_count(root / path)
@@ -346,14 +373,17 @@ def violations(root: Path, paths: Iterable[str], baseline: dict[str, object]) ->
         ceiling = partial_baseline.get(key, PARTIAL_LIMIT)
         if count > ceiling:
             errors.append(f"G2 partial_type={key} lines={count} limit={ceiling}")
-    for prefix in sorted(_phase_prefixes(source_paths) - phase_baseline):
+    for prefix in sorted(_phase_prefixes(path_list) - phase_baseline):
         errors.append(f"G3 phase_path={prefix}")
+    for prefix in sorted(_naming_hygiene_prefixes(path_list) - naming_baseline):
+        errors.append(f"G4 naming_hygiene={prefix}")
     return errors
 
 
 def update_baseline(root: Path, paths: Iterable[str], baseline: dict[str, object]) -> dict[str, object]:
     """Lower existing ceilings and remove obsolete entries without adding entries."""
-    source_paths = _source_paths(root, paths)
+    path_list = [_relative_path(item) for item in paths]
+    source_paths = _source_paths(root, path_list)
     counts = {path: line_count(root / path) for path in source_paths}
     partials = _partial_totals(root, source_paths)
     files = {
@@ -366,8 +396,22 @@ def update_baseline(root: Path, paths: Iterable[str], baseline: dict[str, object
         for key, limit in baseline["partial_types"].items()
         if key in partials and partials[key] > PARTIAL_LIMIT
     }
-    phase_paths = sorted(set(baseline["phase_paths"]) & _phase_prefixes(source_paths))
-    return {"files": files, "partial_types": partial_types, "phase_paths": phase_paths}
+    phase_paths = sorted(
+        (set(baseline["phase_paths"]) & _phase_prefixes(path_list))
+        - {p for p in baseline["phase_paths"] if is_zero_exemption_path(p)}
+    )
+    naming_hygiene_paths = sorted(
+        (set(baseline.get("naming_hygiene_paths", [])) & _naming_hygiene_prefixes(path_list))
+        - {p for p in baseline.get("naming_hygiene_paths", []) if is_zero_exemption_path(p)}
+    )
+    updated: dict[str, object] = {
+        "files": files,
+        "partial_types": partial_types,
+        "phase_paths": phase_paths,
+    }
+    if naming_hygiene_paths or "naming_hygiene_paths" in baseline:
+        updated["naming_hygiene_paths"] = naming_hygiene_paths
+    return updated
 
 
 def write_baseline(root: Path, paths: Iterable[str], path: Path = BASELINE_PATH) -> None:
@@ -393,15 +437,18 @@ def main(argv: list[str] | None = None) -> int:
     baseline = load_baseline()
     base_baseline = load_baseline_at_revision(REPOSITORY_ROOT, args.base_ref) if args.base_ref else None
     base_phase_paths = None
+    base_naming_hygiene_paths = None
     renamed_ceilings = None
     if args.base_ref:
         base_paths = tracked_paths_at_revision(REPOSITORY_ROOT, args.base_ref)
-        base_phase_paths = _phase_prefixes(_source_paths(REPOSITORY_ROOT, base_paths))
+        base_phase_paths = _phase_prefixes(base_paths)
+        base_naming_hygiene_paths = _naming_hygiene_prefixes(base_paths)
         if base_baseline is not None:
             renamed_paths, renamed_ceilings = reviewed_rename_ceilings(
                 REPOSITORY_ROOT, args.base_ref, base_paths, paths, base_baseline
             )
             base_phase_paths |= _phase_prefixes(renamed_paths)
+            base_naming_hygiene_paths |= _naming_hygiene_prefixes(renamed_paths)
     errors = stale_baseline_violations(REPOSITORY_ROOT, paths, baseline)
     errors.extend(
         baseline_integrity_violations(
@@ -409,6 +456,7 @@ def main(argv: list[str] | None = None) -> int:
             base_baseline,
             base_phase_paths,
             renamed_ceilings,
+            base_naming_hygiene_paths,
         )
     )
     errors.extend(violations(REPOSITORY_ROOT, paths, baseline))

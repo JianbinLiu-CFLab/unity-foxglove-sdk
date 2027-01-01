@@ -45,6 +45,86 @@ class PackageContentPolicyTests:
         self.assertIn("local Windows path", results[-1].detail)
         self.assertIn("to-do marker", results[-1].detail)
 
+    def test_forbidden_public_content_rejects_milestone_numbers_in_package_manifests(self) -> None:
+        """Package descriptions and sample descriptions must omit Phase/Plan milestone numbers."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pkg = root / "Packages" / "backends" / "dev.example.pkg"
+            nested = root / "Packages" / "ros2" / "runtimes" / "dev.example.other"
+            (pkg / "Samples~").mkdir(parents=True)
+            (pkg / "Documentation~").mkdir(parents=True)
+            nested.mkdir(parents=True)
+            (pkg / "package.json").write_text(
+                json.dumps(
+                    {
+                        "name": "dev.example.pkg",
+                        "description": "Integration shipped in Phase 181.",
+                        "samples": [
+                            {"displayName": "Demo", "description": "Valid ROS 2 v2 sample."},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (nested / "package.json").write_text(
+                json.dumps(
+                    {
+                        "name": "dev.example.other",
+                        "description": "Clean ROS 2 runtime package v2.",
+                        "samples": [
+                            {"displayName": "Sample", "description": "Built for plan 242."},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            self.validator.ROOT = root
+            self.validator.PACKAGE = pkg
+            self.validator.SAMPLES = pkg / "Samples~"
+            self.validator.DOCS = pkg / "Documentation~"
+            results = []
+            self.validator.check_forbidden_public_content(results)
+
+        self.assertFalse(results[-1].ok)
+        self.assertIn(
+            "Packages/backends/dev.example.pkg/package.json (internal milestone number in description)",
+            results[-1].detail,
+        )
+        self.assertIn(
+            "Packages/ros2/runtimes/dev.example.other/package.json (internal milestone number in sample description)",
+            results[-1].detail,
+        )
+
+    def test_forbidden_public_content_allows_clean_package_manifests(self) -> None:
+        """Package manifests using product names like ROS 2 and v2 remain allowed."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pkg = root / "Packages" / "backends" / "dev.example.pkg"
+            (pkg / "Samples~").mkdir(parents=True)
+            (pkg / "Documentation~").mkdir(parents=True)
+            (pkg / "package.json").write_text(
+                json.dumps(
+                    {
+                        "name": "dev.example.pkg",
+                        "description": "ROS 2 bridge and v2 transport.",
+                        "samples": [
+                            {"displayName": "Demo", "description": "PointCloud2 visualization sample."},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            self.validator.ROOT = root
+            self.validator.PACKAGE = pkg
+            self.validator.SAMPLES = pkg / "Samples~"
+            self.validator.DOCS = pkg / "Documentation~"
+            results = []
+            self.validator.check_forbidden_public_content(results)
+
+        self.assertTrue(results[-1].ok, results[-1].detail)
+
     def test_manual_phase_service_guard_ignores_commented_demo(self) -> None:
         """Commented manual smoke services remain inert and allowed."""
         with tempfile.TemporaryDirectory() as temp:
