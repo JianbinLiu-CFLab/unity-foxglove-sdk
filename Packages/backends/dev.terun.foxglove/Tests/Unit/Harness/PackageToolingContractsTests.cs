@@ -239,8 +239,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && string.Equals(ma.Expression.ToString(), "property", StringComparison.Ordinal));
             R3CwmAssertNoTokenOrLiteral(terunLabelsRoots, "ROS2", StringComparison.Ordinal);
 
-            var ros2InputRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Editor/Native/Terun/Ros2InputDispatchEmitter.cs");
+            var ros2InputRoots = new[] { "/Editor/Native/Terun/Ros2InputDispatchEmitter.cs", "/Editor/Native/Terun/Ros2OwnedCopyEmitter.cs", "/Editor/Native/Terun/Ros2OwnedCopyEmitter.EqualsDispose.cs" }
+                .SelectMany(rel => RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(R2fuRoot + rel)).ToArray();
             R3CwmAssertNoTokenOrLiteral(ros2InputRoots, "msgpack", StringComparison.OrdinalIgnoreCase);
 
             var ros2PublishRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(

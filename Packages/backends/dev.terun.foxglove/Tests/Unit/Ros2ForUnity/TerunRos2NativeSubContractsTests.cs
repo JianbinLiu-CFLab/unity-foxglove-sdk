@@ -63,8 +63,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(attrRoots, "TerunEndpoint");
             R1P179AssertNoTokenOrLiteral(attrRoots, "TerunEndpoint", StringComparison.Ordinal);
 
-            var emitterRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/ros2/dev.terun.ros2.native/Editor/Native/Terun/Ros2InputDispatchEmitter.cs");
+            var emitterRoots = new[]
+                {
+                    "Packages/ros2/dev.terun.ros2.native/Editor/Native/Terun/Ros2InputDispatchEmitter.cs",
+                    "Packages/ros2/dev.terun.ros2.native/Editor/Native/Terun/Ros2OwnedCopyEmitter.cs",
+                    "Packages/ros2/dev.terun.ros2.native/Editor/Native/Terun/Ros2OwnedCopyEmitter.EqualsDispose.cs",
+                }
+                .SelectMany(path => RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(path))
+                .ToArray();
             foreach (var forbidden in new[] { "MakeGenericMethod", "Activator", "EnqueueRaw" })
             {
                 RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(emitterRoots, forbidden);
