@@ -14,6 +14,10 @@
       "supported": false,
       "reason": "Foxglove WebSocket protocol frames are implemented only in the mutually exclusive Foxglove package."
     },
+    "foxglove.mcap": {
+      "supported": false,
+      "reason": "MCAP container reading and writing are implemented only in the mutually exclusive Foxglove package."
+    },
     "payload.msgpack": {
       "supported": false,
       "reason": "Terun typed MessagePack payload encoding is owned by the Foxglove package."

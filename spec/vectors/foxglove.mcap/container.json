@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "foxglove.mcap",
+  "vectors": [
+    {
+      "id": "foxglove.mcap.container.mixed-scene",
+      "chapter": "foxglove-mcap.md#mcap-decoded-container",
+      "capability": "foxglove.mcap",
+      "level": "decoded",
+      "source": "official",
+      "derivation": "Generated and cross-checked with official Python mcap==1.3.1 (CompressionType.NONE) in both chunked and unchunked modes.",
+      "input": {
+        "kind": "container-scene",
+        "profile": "terun",
+        "officialFile": "files/official_sample.mcap",
+        "schemas": [
+          {
+            "key": "telemetry",
+            "name": "demo.Telemetry",
+            "encoding": "jsonschema",
+            "dataHex": "7b2274797065223a226f626a656374222c2270726f70657274696573223a7b2276616c7565223a7b2274797065223a226e756d626572227d7d7d"
+          }
+        ],
+        "channels": [
+          {
+            "key": "telemetry",
+            "schemaKey": "telemetry",
+            "topic": "/telemetry/value",
+            "messageEncoding": "json",
+            "metadata": {
+              "frame": "world"
+            }
+          },
+          {
+            "key": "raw",
+            "schemaKey": null,
+            "topic": "/raw/bytes",
+            "messageEncoding": "application/octet-stream",
+            "metadata": {}
+          }
+        ],
+        "messages": [
+          {
+            "channelKey": "telemetry",
+            "sequence": 1,
+            "logTimeNs": "1700000000000000001",
+            "publishTimeNs": "1700000000000000002",
+            "dataHex": "7b2276616c7565223a312e32357d"
+          },
+          {
+            "channelKey": "telemetry",
+            "sequence": 2,
+            "logTimeNs": "1700000000500000001",
+            "publishTimeNs": "1700000000500000002",
+            "dataHex": "7b2276616c7565223a322e357d"
+          },
+          {
+            "channelKey": "raw",
+            "sequence": 3,
+            "logTimeNs": "1700000001000000001",
+            "publishTimeNs": "1700000001000000002",
+            "dataHex": "deadbeef"
+          }
+        ],
+        "metadata": [
+          {
+            "name": "recording.info",
+            "metadata": {
+              "source": "terun-spec",
+              "unit": "meters"
+            }
+          }
+        ],
+        "attachments": [
+          {
+            "logTimeNs": "1700000000250000000",
+            "createTimeNs": "1700000000250000001",
+            "name": "note.txt",
+            "mediaType": "text/plain",
+            "dataHex": "68656c6c6f206d636170"
+          }
+        ]
+      },
+      "expected": {
+        "profile": "terun",
+        "schemas": [
+          {
+            "name": "demo.Telemetry",
+            "encoding": "jsonschema",
+            "dataHex": "7b2274797065223a226f626a656374222c2270726f70657274696573223a7b2276616c7565223a7b2274797065223a226e756d626572227d7d7d"
+          }
+        ],
+        "channels": [
+          {
+            "topic": "/raw/bytes",
+            "messageEncoding": "application/octet-stream",
+            "metadata": {},
+            "schema": null
+          },
+          {
+            "topic": "/telemetry/value",
+            "messageEncoding": "json",
+            "metadata": {
+              "frame": "world"
+            },
+            "schema": {
+              "name": "demo.Telemetry",
+              "encoding": "jsonschema",
+              "dataHex": "7b2274797065223a226f626a656374222c2270726f70657274696573223a7b2276616c7565223a7b2274797065223a226e756d626572227d7d7d"
+            }
+          }
+        ],
+        "messages": [
+          {
+            "topic": "/telemetry/value",
+            "messageEncoding": "json",
+            "schema": {
+              "name": "demo.Telemetry",
+              "encoding": "jsonschema",
+              "dataHex": "7b2274797065223a226f626a656374222c2270726f70657274696573223a7b2276616c7565223a7b2274797065223a226e756d626572227d7d7d"
+            },
+            "sequence": 1,
+            "logTimeNs": "1700000000000000001",
+            "publishTimeNs": "1700000000000000002",
+            "dataHex": "7b2276616c7565223a312e32357d",
+            "json": {
+              "value": 1.25
+            }
+          },
+          {
+            "topic": "/telemetry/value",
+            "messageEncoding": "json",
+            "schema": {
+              "name": "demo.Telemetry",
+              "encoding": "jsonschema",
+              "dataHex": "7b2274797065223a226f626a656374222c2270726f70657274696573223a7b2276616c7565223a7b2274797065223a226e756d626572227d7d7d"
+            },
+            "sequence": 2,
+            "logTimeNs": "1700000000500000001",
+            "publishTimeNs": "1700000000500000002",
+            "dataHex": "7b2276616c7565223a322e357d",
+            "json": {
+              "value": 2.5
+            }
+          },
+          {
+            "topic": "/raw/bytes",
+            "messageEncoding": "application/octet-stream",
+            "schema": null,
+            "sequence": 3,
+            "logTimeNs": "1700000001000000001",
+            "publishTimeNs": "1700000001000000002",
+            "dataHex": "deadbeef"
+          }
+        ],
+        "metadata": [
+          {
+            "name": "recording.info",
+            "metadata": {
+              "source": "terun-spec",
+              "unit": "meters"
+            }
+          }
+        ],
+        "attachments": [
+          {
+            "logTimeNs": "1700000000250000000",
+            "createTimeNs": "1700000000250000001",
+            "name": "note.txt",
+            "mediaType": "text/plain",
+            "dataHex": "68656c6c6f206d636170"
+          }
+        ]
+      }
+    }
+  ]
+}

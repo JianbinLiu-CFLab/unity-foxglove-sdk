@@ -8,6 +8,9 @@
     "foxglove.ws": {
       "supported": true
     },
+    "foxglove.mcap": {
+      "supported": true
+    },
     "payload.msgpack": {
       "supported": true
     },

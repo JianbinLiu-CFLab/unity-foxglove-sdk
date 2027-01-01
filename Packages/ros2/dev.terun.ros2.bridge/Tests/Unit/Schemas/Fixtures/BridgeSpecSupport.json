@@ -17,6 +17,10 @@
       "supported": false,
       "reason": "Foxglove WebSocket protocol frames are owned by the Foxglove SDK package."
     },
+    "foxglove.mcap": {
+      "supported": false,
+      "reason": "MCAP container reading and writing are owned by the Foxglove SDK package."
+    },
     "payload.msgpack": {
       "supported": false,
       "reason": "Terun typed MessagePack payload encoding is owned by the Foxglove SDK package."
