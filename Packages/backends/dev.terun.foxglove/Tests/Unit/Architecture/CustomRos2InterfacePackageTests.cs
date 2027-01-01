@@ -88,7 +88,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
             var pipelineTree = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/TerunR2fuAnalyzerPipeline.cs");
             var analyzerTree = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/TerunProviderAnalyzer.cs");
-            var providerConst = pipelineTree.DescendantNodes().OfType<FieldDeclarationSyntax>()
+            var providerConst = analyzerTree.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .FirstOrDefault(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "ProviderId"));
             Assert.NotNull(providerConst);
             Assert.Equal("unity2foxglove.r2fu",
