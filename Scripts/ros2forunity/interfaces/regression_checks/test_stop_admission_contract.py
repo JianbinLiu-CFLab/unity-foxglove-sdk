@@ -8,6 +8,7 @@ class H03StopAdmissionContractTests(unittest.TestCase):
     """R4.1 regression contract."""
 
     def _slot_text(self):
+        """Return concatenated source text of the split slot files."""
         return SLOT.read_text(encoding='utf-8') + '\n' + SLOT_STOP.read_text(encoding='utf-8')
 
     def test_stop_does_not_spin_behind_admitted_operations(self):
