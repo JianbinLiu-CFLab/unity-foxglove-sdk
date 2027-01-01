@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "foxglove.ws",
+  "vectors": [
+    {
+      "id": "foxglove.ws.reject.client-message-data.too-short",
+      "chapter": "foxglove-ws.md#shared-rejection-rules",
+      "capability": "foxglove.ws",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "Client MessageData requires at least 5 bytes; frame has 4.",
+      "input": {
+        "frameType": "client.message-data",
+        "hex": "01020304"
+      },
+      "expected": {
+        "rejected": true
+      }
+    },
+    {
+      "id": "foxglove.ws.reject.service-call-request.too-short",
+      "chapter": "foxglove-ws.md#shared-rejection-rules",
+      "capability": "foxglove.ws",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "ServiceCallRequest requires at least 13 bytes; frame has 12.",
+      "input": {
+        "frameType": "client.service-call-request",
+        "hex": "020100000002000000616263"
+      },
+      "expected": {
+        "rejected": true
+      }
+    },
+    {
+      "id": "foxglove.ws.reject.service-call-request.encoding-length-overflow",
+      "chapter": "foxglove-ws.md#shared-rejection-rules",
+      "capability": "foxglove.ws",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "Declared encodingLen=10 exceeds 2 remaining bytes.",
+      "input": {
+        "frameType": "client.service-call-request",
+        "hex": "0201000000020000000a0000006162"
+      },
+      "expected": {
+        "rejected": true
+      }
+    },
+    {
+      "id": "foxglove.ws.reject.service-call-request.invalid-utf8-encoding",
+      "chapter": "foxglove-ws.md#shared-rejection-rules",
+      "capability": "foxglove.ws",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "encoding bytes ff fe are invalid UTF-8.",
+      "input": {
+        "frameType": "client.service-call-request",
+        "hex": "02010000000200000002000000fffe"
+      },
+      "expected": {
+        "rejected": true
+      }
+    },
+    {
+      "id": "foxglove.ws.reject.playback-control-request.too-short",
+      "chapter": "foxglove-ws.md#shared-rejection-rules",
+      "capability": "foxglove.ws",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "PlaybackControlRequest requires at least 19 bytes; frame has 18.",
+      "input": {
+        "frameType": "client.playback-control-request",
+        "hex": "03000000803f000000000000000000616263"
+      },
+      "expected": {
+        "rejected": true
+      }
+    },
+    {
+      "id": "foxglove.ws.reject.playback-control-request.request-id-length-overflow",
+      "chapter": "foxglove-ws.md#shared-rejection-rules",
+      "capability": "foxglove.ws",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "Declared requestIdLen=10 (within 256-byte cap) exceeds 3 remaining bytes.",
+      "input": {
+        "frameType": "client.playback-control-request",
+        "hex": "03000000803f0000000000000000000a000000616263"
+      },
+      "expected": {
+        "rejected": true
+      }
+    },
+    {
+      "id": "foxglove.ws.reject.playback-control-request.invalid-utf8-request-id",
+      "chapter": "foxglove-ws.md#shared-rejection-rules",
+      "capability": "foxglove.ws",
+      "level": "reject",
+      "source": "spec",
+      "derivation": "requestId bytes c3 28 are an invalid 2-byte UTF-8 sequence.",
+      "input": {
+        "frameType": "client.playback-control-request",
+        "hex": "03000000803f00000000000000000002000000c328"
+      },
+      "expected": {
+        "rejected": true
+      }
+    }
+  ]
+}

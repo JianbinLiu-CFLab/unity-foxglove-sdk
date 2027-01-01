@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "frames.foxglove",
+  "vectors": [
+    {
+      "id": "frames.foxglove.position.forward-right-up",
+      "chapter": "frames.md#foxglove-position",
+      "capability": "frames.foxglove",
+      "level": "numeric",
+      "source": "spec",
+      "tolerance": 1e-6,
+      "derivation": "Physical (forward=3, right=1, up=2) mapped by B=diag(1,-1,1) to Foxglove (forward, left, up).",
+      "input": {
+        "physicalFruMeters": [3.0, 1.0, 2.0]
+      },
+      "expected": {
+        "position": [3.0, -1.0, 2.0]
+      }
+    },
+    {
+      "id": "frames.foxglove.position.negative-components",
+      "chapter": "frames.md#foxglove-position",
+      "capability": "frames.foxglove",
+      "level": "numeric",
+      "source": "spec",
+      "tolerance": 1e-6,
+      "derivation": "Physical (forward=-1.5, right=2.25, up=-0.75) mapped by B=diag(1,-1,1).",
+      "input": {
+        "physicalFruMeters": [-1.5, 2.25, -0.75]
+      },
+      "expected": {
+        "position": [-1.5, -2.25, -0.75]
+      }
+    }
+  ]
+}

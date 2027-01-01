@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "0.1.0",
+  "capability": "foxglove.ws",
+  "vectors": [
+    {
+      "id": "foxglove.ws.client.message-data.basic",
+      "chapter": "foxglove-ws.md#client-messagedata",
+      "capability": "foxglove.ws",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "opcode=1, channelId=0x05060708 LE, payload=cafebabe.",
+      "input": {
+        "frameType": "client.message-data",
+        "hex": "0108070605cafebabe"
+      },
+      "expected": {
+        "channelId": 84281096,
+        "payloadHex": "cafebabe"
+      }
+    },
+    {
+      "id": "foxglove.ws.client.service-call-request.basic",
+      "chapter": "foxglove-ws.md#servicecallrequest",
+      "capability": "foxglove.ws",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "opcode=2, serviceId=0x01020304 LE, callId=0x05060708 LE, encoding='protobuf', payload=0801.",
+      "input": {
+        "frameType": "client.service-call-request",
+        "hex": "0204030201080706050800000070726f746f6275660801"
+      },
+      "expected": {
+        "serviceId": 16909060,
+        "callId": 84281096,
+        "encoding": "protobuf",
+        "payloadHex": "0801"
+      }
+    },
+    {
+      "id": "foxglove.ws.client.playback-control-request.with-seek",
+      "chapter": "foxglove-ws.md#playbackcontrolrequest",
+      "capability": "foxglove.ws",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "opcode=3, command=0 (Play), speed=1.5f LE, hasSeek=1, seekTimeNs=0x123456789ABCDEF0 (>2^53) LE, requestId='seek-1'.",
+      "input": {
+        "frameType": "client.playback-control-request",
+        "hex": "03000000c03f01f0debc9a78563412060000007365656b2d31"
+      },
+      "expected": {
+        "command": 0,
+        "playbackSpeed": 1.5,
+        "hasSeek": true,
+        "seekTimeNs": "1311768467463790320",
+        "requestId": "seek-1"
+      }
+    },
+    {
+      "id": "foxglove.ws.client.playback-control-request.without-seek",
+      "chapter": "foxglove-ws.md#playbackcontrolrequest",
+      "capability": "foxglove.ws",
+      "level": "decoded",
+      "source": "spec",
+      "derivation": "opcode=3, command=1 (Pause), speed=0.0f LE, hasSeek=0, seekTimeNs=0, requestId='pause-1'.",
+      "input": {
+        "frameType": "client.playback-control-request",
+        "hex": "0301000000000000000000000000000700000070617573652d31"
+      },
+      "expected": {
+        "command": 1,
+        "playbackSpeed": 0.0,
+        "hasSeek": false,
+        "seekTimeNs": "0",
+        "requestId": "pause-1"
+      }
+    }
+  ]
+}

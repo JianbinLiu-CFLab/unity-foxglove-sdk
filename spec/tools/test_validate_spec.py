@@ -1,0 +1,138 @@
+"""Unit tests for the Terun spec validator, including negative counterexamples."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from spec.tools.validate_spec import SPEC_ROOT, validate_spec
+
+
+def _copy_spec(destination: Path) -> Path:
+    """Copy the repository spec directory into a temporary location for mutation tests."""
+    target = destination / "spec"
+    shutil.copytree(SPEC_ROOT, target, ignore=shutil.ignore_patterns("__pycache__"))
+    return target
+
+
+class ValidateSpecTests(unittest.TestCase):
+    """Exercise format, isolation, anchor, integer, NaN, and recomputation checks."""
+
+    def test_repository_spec_passes(self) -> None:
+        """The checked-in spec tree must pass all validation rules."""
+        self.assertEqual([], validate_spec(SPEC_ROOT))
+
+    def test_missing_required_field_fails(self) -> None:
+        """A vector missing a required field must be rejected."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "frames.foxglove" / "position.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            del doc["vectors"][0]["source"]
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("missing required keys" in err for err in errors), errors)
+
+    def test_invalid_level_and_source_fail(self) -> None:
+        """Unknown level or source values must fail validation."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "frames.foxglove" / "position.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            doc["vectors"][0]["level"] = "fuzzy"
+            doc["vectors"][0]["source"] = "guess"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("invalid level" in err for err in errors), errors)
+            self.assertTrue(any("invalid source" in err for err in errors), errors)
+
+    def test_duplicate_id_fails(self) -> None:
+        """Reusing an existing vector id must be rejected."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "frames.foxglove" / "position.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            doc["vectors"].append(dict(doc["vectors"][0]))
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("duplicate vector id" in err for err in errors), errors)
+
+    def test_missing_chapter_anchor_fails(self) -> None:
+        """A vector referencing a nonexistent heading anchor must fail."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "frames.foxglove" / "position.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            doc["vectors"][0]["chapter"] = "frames.md#no-such-anchor"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("missing chapter anchor" in err for err in errors), errors)
+
+    def test_integer_u64_field_fails(self) -> None:
+        """A 64-bit integer serialized as a JSON number instead of a string must fail."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "foxglove.ws" / "server-frames.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            doc["vectors"][1]["input"]["timestampNs"] = 12345
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("base-10 string" in err for err in errors), errors)
+
+    def test_nan_in_bytes_vector_fails(self) -> None:
+        """Both bare NaN and string 'NaN' must be rejected in bytes vectors."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "foxglove.ws" / "server-frames.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            doc["vectors"][5]["input"]["playbackSpeed"] = "NaN"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("non-finite" in err for err in errors), errors)
+
+            path.write_text(path.read_text(encoding="utf-8").replace('"NaN"', "NaN"), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("bare JSON constant NaN" in err for err in errors), errors)
+
+    def test_repo_path_and_type_name_leaks_fail(self) -> None:
+        """References to other repo paths or Unity/C# type names must fail isolation checks."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            chapter = spec_dir / "chapters" / "frames.md"
+            chapter.write_text(
+                chapter.read_text(encoding="utf-8") + "\nSee " + "Packages" + "/example/" + "Vector" + "3.cs\n",
+                encoding="utf-8",
+            )
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("forbidden repository path" in err for err in errors), errors)
+            self.assertTrue(any("forbidden engine/C# type name" in err for err in errors), errors)
+
+    def test_corrupted_coordinate_vector_fails_recomputation(self) -> None:
+        """Changing an expected coordinate component must fail independent recomputation."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "frames.foxglove" / "position.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            doc["vectors"][0]["expected"]["position"][1] = 1.0
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("position mismatch" in err for err in errors), errors)
+
+    def test_corrupted_ws_frame_bytes_fails_recomputation(self) -> None:
+        """Changing a single byte in expected WS frame hex must fail recomputation."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "foxglove.ws" / "server-frames.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            hex_value = doc["vectors"][0]["expected"]["hex"]
+            doc["vectors"][0]["expected"]["hex"] = hex_value[:-2] + "ff"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("bytes mismatch" in err for err in errors), errors)
+
+
+if __name__ == "__main__":
+    unittest.main()
