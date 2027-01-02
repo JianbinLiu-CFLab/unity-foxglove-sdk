@@ -5,6 +5,10 @@
 // Purpose: Publishes prepared PointCloud2 native frames as a diagnostic mirror via ROS2 For Unity.
 // All ROS2 references are guarded by #if UNITY2FOXGLOVE_ROS2_FOR_UNITY.
 
+#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))
+#pragma warning disable CS0414 // Inspector diagnostic fields are read only when the Windows native ROS2 runtime compiles.
+#endif
+
 using System;
 using Stopwatch = System.Diagnostics.Stopwatch;
 using Unity.FoxgloveSDK.Components;

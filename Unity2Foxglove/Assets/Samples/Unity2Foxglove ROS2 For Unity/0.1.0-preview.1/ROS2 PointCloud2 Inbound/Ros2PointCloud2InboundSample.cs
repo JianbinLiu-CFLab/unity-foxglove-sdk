@@ -4,6 +4,10 @@
 // Module: Samples/ROS2 PointCloud2 Inbound
 // Purpose: Minimal main-thread PointCloud2 inbound acceptance consumer.
 
+#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))
+#pragma warning disable CS0414 // Inspector diagnostic fields are read only when the Windows native ROS2 runtime compiles.
+#endif
+
 using UnityEngine;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)

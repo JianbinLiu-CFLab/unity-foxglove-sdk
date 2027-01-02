@@ -32,6 +32,7 @@ namespace Unity2Foxglove.ManualAcceptance
         private const float WarmupPulseIntervalSeconds = 0.25f;
         private const float WarmupTimeoutSeconds = 300f;
 
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         [Terun(
             Topic,
             Mode = TerunFlow.PublishAndSubscribe,
@@ -46,6 +47,7 @@ namespace Unity2Foxglove.ManualAcceptance
             Encoding = TerunEncoding.Protobuf,
             Policy = TerunPolicy.Change,
             Hz = 4f)]
+#endif
         [SerializeField] private SampleCustomState _multiTarget;
 
         [Header("Read-only Fanout/Origin Evidence")]

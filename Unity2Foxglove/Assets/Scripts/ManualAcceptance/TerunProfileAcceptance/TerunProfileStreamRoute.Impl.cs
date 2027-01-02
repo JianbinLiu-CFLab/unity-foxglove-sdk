@@ -34,6 +34,7 @@ namespace Unity2Foxglove.ManualAcceptance
         private const float StreamEvidenceTimeoutSeconds = 5f;
         private const float StreamTransportSettleSeconds = 0.5f;
 
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         [Terun(
             StreamTopic,
             Mode = TerunFlow.Subscribe,
@@ -43,6 +44,7 @@ namespace Unity2Foxglove.ManualAcceptance
             Durability = TerunDeliveryDurability.Volatile,
             History = TerunDeliveryHistory.KeepLast,
             Depth = 5)]
+#endif
         private TerunStream<SampleCustomState> _inputStream =
             new TerunStream<SampleCustomState>(
                 new TerunStreamOptions(
@@ -51,6 +53,7 @@ namespace Unity2Foxglove.ManualAcceptance
                     16,
                     TerunStreamOverflowPolicy.DropOldest));
 
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         [Terun(
             OriginTopic,
             Mode = TerunFlow.PublishAndSubscribe,
@@ -65,6 +68,7 @@ namespace Unity2Foxglove.ManualAcceptance
             History = TerunDeliveryHistory.KeepLast,
             Depth = 5,
             Policy = TerunPolicy.Change)]
+#endif
         [SerializeField] private SampleCustomState _zenohOrigin;
 
         [Header("Read-only Stream Evidence")]

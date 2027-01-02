@@ -4,6 +4,10 @@
 // Module: Ros2ForUnity.Sample
 // Purpose: Publishes RViz2 TF and LaserScan acceptance topics.
 
+#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))
+#pragma warning disable CS0414 // Inspector diagnostic fields are read only when the Windows native ROS2 runtime compiles.
+#endif
+
 using System;
 using System.IO;
 using System.Reflection;

@@ -4,6 +4,10 @@
 // Module: ManualAcceptance
 // Purpose: Phase127 ROS2 For Unity real-project runtime smoke.
 
+#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))
+#pragma warning disable CS0414 // Inspector diagnostic fields are read only when the Windows native ROS2 runtime compiles.
+#endif
+
 using System;
 using System.Collections;
 using System.IO;
