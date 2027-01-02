@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Apache.Arrow" Version="19.0.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.29.3" />
+    <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../../../Runtime/Core/IRerunBackend.cs" Link="Core/IRerunBackend.cs" />
+    <Compile Include="../../../Runtime/Core/RerunRuntime.cs" Link="Core/RerunRuntime.cs" />
+    <Compile Include="../../../Runtime/Core/RerunEntityPath.cs" Link="Core/RerunEntityPath.cs" />
+    <Compile Include="../../../Runtime/Core/RerunTimeline.cs" Link="Core/RerunTimeline.cs" />
+    <Compile Include="../../../Runtime/Core/RerunTimelineEntry.cs" Link="Core/RerunTimelineEntry.cs" />
+    <Compile Include="../../../Runtime/Core/RerunRecordingCompression.cs" Link="Core/RerunRecordingCompression.cs" />
+    <Compile Include="../../../Runtime/Core/RerunRowMerger.cs" Link="Core/RerunRowMerger.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunRow.cs" Link="Encoding/RerunRow.cs" />
+    <Compile Include="../../../Runtime/Encoding/IRerunEncoder.cs" Link="Encoding/IRerunEncoder.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunTuidGenerator.cs" Link="Encoding/RerunTuidGenerator.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunGeometry.cs" Link="Encoding/RerunGeometry.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunPinhole.cs" Link="Encoding/RerunPinhole.cs" />
+    <Compile Include="../../../Runtime/Encoding/Protos/Generated/Common.cs" Link="Encoding/Common.cs" />
+    <Compile Include="../../../Runtime/Encoding/Protos/Generated/LogMsg.cs" Link="Encoding/LogMsg.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunProtobufEncoding.cs" Link="Encoding/RerunProtobufEncoding.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunArrowPayloadCompression.cs" Link="Encoding/RerunArrowPayloadCompression.cs" />
+    <Compile Include="../../../Runtime/Encoding/EncodedRerunMessage.cs" Link="Encoding/EncodedRerunMessage.cs" />
+    <Compile Include="../../../Runtime/Encoding/RrdManifestChunkInfo.cs" Link="Encoding/RrdManifestChunkInfo.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunArrowIpcEncoder.cs" Link="Encoding/RerunArrowIpcEncoder.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunArrowIpcEncoder.Columns.cs" Link="Encoding/RerunArrowIpcEncoder.Columns.cs" />
+    <Compile Include="../../../Runtime/Encoding/ManagedRerunEncoder.cs" Link="Encoding/ManagedRerunEncoder.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/RrdWriter.cs" Link="IO/RrdWriter.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/RrdPayloadSpan.cs" Link="IO/RrdPayloadSpan.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/RrdFooterBuilder.cs" Link="IO/RrdFooterBuilder.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/RrdFooterBuilder.Arrays.cs" Link="IO/RrdFooterBuilder.Arrays.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/RrdFooterBuilder.Chunks.cs" Link="IO/RrdFooterBuilder.Chunks.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/RrdRerunBackend.cs" Link="IO/RrdRerunBackend.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdReadOptions.cs" Link="IO/Reading/RrdReadOptions.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdChunk.cs" Link="IO/Reading/RrdChunk.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdMessageReader.cs" Link="IO/Reading/RrdMessageReader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdStreamingReader.cs" Link="IO/Reading/RrdStreamingReader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/FlatBufferTable.cs" Link="IO/Reading/FlatBufferTable.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdArrowTable.cs" Link="IO/Reading/RrdArrowTable.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdFileIndex.cs" Link="IO/Reading/RrdFileIndex.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdIndexedReader.cs" Link="IO/Reading/RrdIndexedReader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdChunkEntry.cs" Link="IO/Reading/RrdChunkEntry.cs" />
+    <Compile Include="../../../Runtime/Utilities/XxHash32.cs" Link="Utilities/XxHash32.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+
+</Project>
