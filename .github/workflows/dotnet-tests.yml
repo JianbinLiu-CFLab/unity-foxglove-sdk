@@ -31,6 +31,16 @@ jobs:
       - name: Install pinned Python test dependencies
         run: python3 -m pip install --disable-pip-version-check --no-input psutil==7.0.0 websockets==15.0.1 mcap==1.3.1
 
+      - name: Install pinned Rerun SDK and Arrow test dependencies
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-input --no-deps \
+            rerun-sdk==0.31.4 \
+            pyarrow==21.0.0 \
+            numpy==2.3.5 \
+            attrs==25.4.0 \
+            pillow==12.0.0 \
+            typing-extensions==4.15.0
+
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: "10.0"
@@ -85,6 +95,18 @@ jobs:
       - name: Run Terun.Foxglove library xUnit tests
         if: always()
         run: dotnet test --no-restore src/Terun.Foxglove.Tests/Terun.Foxglove.Tests.csproj -p:TreatWarningsAsErrors=true --logger "trx;LogFileName=terun-foxglove-lib.trx" --results-directory build/TestResults/TerunFoxglove
+
+      - name: Build Unity-independent Terun.Rerun library
+        if: always()
+        run: dotnet build src/Terun.Rerun/Terun.Rerun.csproj -c Release -p:TreatWarningsAsErrors=true --nologo
+
+      - name: Restore Terun.Rerun library xUnit tests
+        if: always()
+        run: dotnet restore src/Terun.Rerun.Tests/Terun.Rerun.Tests.csproj
+
+      - name: Run Terun.Rerun library xUnit tests
+        if: always()
+        run: dotnet test --no-restore src/Terun.Rerun.Tests/Terun.Rerun.Tests.csproj -p:TreatWarningsAsErrors=true --logger "trx;LogFileName=terun-rerun-lib.trx" --results-directory build/TestResults/TerunRerun
 
       - name: Upload xUnit test results
         id: sdk-test-results
@@ -645,6 +667,16 @@ jobs:
         if: always()
         shell: pwsh
         run: dotnet test src/Terun.Foxglove.Tests/Terun.Foxglove.Tests.csproj -p:TreatWarningsAsErrors=true --logger "trx;LogFileName=terun-foxglove-lib-win.trx" --results-directory build/TestResults/TerunFoxgloveWin
+
+      - name: Build Unity-independent Terun.Rerun library
+        if: always()
+        shell: pwsh
+        run: dotnet build src/Terun.Rerun/Terun.Rerun.csproj -c Release -p:TreatWarningsAsErrors=true --nologo
+
+      - name: Run Windows Terun.Rerun library xUnit tests
+        if: always()
+        shell: pwsh
+        run: dotnet test src/Terun.Rerun.Tests/Terun.Rerun.Tests.csproj -p:TreatWarningsAsErrors=true --logger "trx;LogFileName=terun-rerun-lib-win.trx" --results-directory build/TestResults/TerunRerunWin
 
   analyzer-freshness:
     runs-on: windows-latest
