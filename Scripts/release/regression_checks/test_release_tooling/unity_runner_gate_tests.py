@@ -422,4 +422,31 @@ class _UnityRunnerGateTests:
             expected_platform_constraint = "UNITY_EDITOR_WIN" if index else "UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN"
             self.assertIn(expected_platform_constraint, asmdef.get("defineConstraints", []))
 
+    def test_unity_workflows_pin_explicit_editor_path_for_gate_scripts(self) -> None:
+        """CI workflows must pass an explicit pinned --unity path so ambient env vars cannot drift the Editor."""
+        gate = load_module("unity_batch_compile_workflow_pin_check", UNITY_BATCH_COMPILE_PATH)
+        expected_flag = f'--unity "{gate.WINDOWS_DEFAULT_UNITY}"'
+        workflow_paths = (
+            UNITY_COMPILE_WORKFLOW_PATH,
+            ROOT / ".github" / "workflows" / "package-topology-unity.yml",
+        )
+        invocations = 0
+        for workflow_path in workflow_paths:
+            jobs = parse_workflow_jobs(workflow_path.read_text(encoding="utf-8"))
+            for job_id, job in jobs.items():
+                for step in job["steps"]:
+                    run_text = str(step.get("run", ""))
+                    for match in re.finditer(
+                        r"python\s+-B\s+Scripts/release/run_unity_(?:batch_compile|tests)\.py[^\n]*(?:\n\s+--[^\n]*)*",
+                        run_text,
+                    ):
+                        invocations += 1
+                        snippet = match.group(0)
+                        self.assertIn(
+                            expected_flag,
+                            snippet,
+                            f"{workflow_path.name}:{job_id} missing pinned {expected_flag} in: {snippet}",
+                        )
+        self.assertEqual(11, invocations)
+
 __all__ = ['_UnityRunnerGateTests']
