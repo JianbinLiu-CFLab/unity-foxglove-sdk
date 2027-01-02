@@ -11,6 +11,10 @@
     "foxglove.mcap": {
       "supported": true
     },
+    "rerun.rrd": {
+      "supported": false,
+      "reason": "Rerun RRD container reading and writing are owned by the mutually exclusive Rerun backend package."
+    },
     "payload.msgpack": {
       "supported": true
     },

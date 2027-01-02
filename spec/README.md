@@ -38,6 +38,7 @@ Each vector declares one `level`. Implementations must not relax a vector's leve
 | `frames.rerun` | [chapters/frames.md](chapters/frames.md) | Specified with `numeric` vectors (position and rotation; angular velocity excluded because Rerun does not publish it) |
 | `foxglove.ws` | [chapters/foxglove-ws.md](chapters/foxglove-ws.md) | Specified with `bytes`, `decoded`, and `reject` vectors |
 | `foxglove.mcap` | [chapters/foxglove-mcap.md](chapters/foxglove-mcap.md) | Specified with `decoded` bidirectional container vector verified by `mcap==1.3.1` |
+| `rerun.rrd` | [chapters/rerun-rrd.md](chapters/rerun-rrd.md) | Specified with `decoded` bidirectional container vector verified by `rerun-sdk==0.31.4` |
 | `payload.msgpack` | [chapters/payloads.md](chapters/payloads.md) | Specified with `bytes` and `decoded` (`NaN`) vectors |
 | `payload.json` | [chapters/payloads.md](chapters/payloads.md) | Specified with `decoded` and `reject` vectors |
 | `payload.protobuf` | [chapters/payloads.md](chapters/payloads.md) | Specified with `decoded` and `reject` vectors |
@@ -75,6 +76,7 @@ spec/
     frames.md
     foxglove-ws.md
     foxglove-mcap.md
+    rerun-rrd.md
     payloads.md
   vectors/
     frames.foxglove/*.json
@@ -82,6 +84,8 @@ spec/
     foxglove.ws/*.json
     foxglove.mcap/*.json
     foxglove.mcap/files/*.mcap
+    rerun.rrd/*.json
+    rerun.rrd/files/*.rrd
     payload.msgpack/*.json
     payload.json/*.json
     payload.protobuf/*.json
@@ -93,6 +97,8 @@ spec/
     recompute_cdr.py
     compare_mcap.py
     test_compare_mcap.py
+    compare_rrd.py
+    test_compare_rrd.py
     validate_spec.py
     test_validate_spec.py
 ```

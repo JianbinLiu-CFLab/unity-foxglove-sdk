@@ -21,6 +21,10 @@
       "supported": false,
       "reason": "MCAP container reading and writing are owned by the Foxglove SDK package."
     },
+    "rerun.rrd": {
+      "supported": false,
+      "reason": "Rerun RRD container reading and writing are owned by the Rerun backend package."
+    },
     "payload.msgpack": {
       "supported": false,
       "reason": "Terun typed MessagePack payload encoding is owned by the Foxglove SDK package."

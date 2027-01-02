@@ -348,6 +348,24 @@ class ValidateSpecTests(unittest.TestCase):
             errors = validate_spec(spec_dir)
             self.assertTrue(any("cdr bytes mismatch" in err for err in errors), errors)
 
+    def test_rrd_missing_official_sample_and_row_count_mismatch_fail(self) -> None:
+        """A missing official_sample.rrd or mismatched expected row count must fail stdlib validation."""
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            sample = spec_dir / "vectors" / "rerun.rrd" / "files" / "official_sample.rrd"
+            sample.unlink()
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("missing official rerun.rrd sample file" in err for err in errors), errors)
+
+        with tempfile.TemporaryDirectory() as temp:
+            spec_dir = _copy_spec(Path(temp))
+            path = spec_dir / "vectors" / "rerun.rrd" / "container.json"
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            doc["vectors"][0]["expected"]["rows"].pop()
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            errors = validate_spec(spec_dir)
+            self.assertTrue(any("expected row count mismatch" in err for err in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

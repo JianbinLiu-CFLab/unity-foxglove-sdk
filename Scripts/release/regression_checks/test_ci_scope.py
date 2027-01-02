@@ -460,7 +460,7 @@ class CiScopeTests(unittest.TestCase):
             ("M", f"{sdk}/package.json", dict(unity_required=True, graphics_required=True, rerun_modes=("foxglove-only",), rerun_il2cpp="all")),
             ("M", f"{sdk}/Tests/Unit/Harness/PointCloudPipelineContractsTests.cs", {}),
             ("A", f"{sdk}/Tests/Unit/Ros2ForUnity/NewNestedTests.cs", dict(windows_ros2_native=True)),
-            ("M", f"{rerun}/Runtime/Core/RerunRuntime.cs", dict(rerun_modes=("rerun-only",), rerun_il2cpp="all")),
+            ("M", f"{rerun}/Runtime/Core/RerunRuntime.cs", dict(rerun_modes=("rerun-only",), rerun_il2cpp="all", rrd_conformance=True)),
             ("M", f"{rerun}/Editor/RerunManagerEditor.cs", dict(rerun_modes=("rerun-only",))),
             ("M", f"{rerun}/README.md", {}),
             ("M", "Packages/ros2/dev.terun.ros2.native/Runtime/Native/Bridge.cs", dict(windows_ros2_native=True, unity_required=True)),
@@ -487,6 +487,68 @@ class CiScopeTests(unittest.TestCase):
             )
             self.assertEqual(0, cli.returncode, cli.stderr)
             self.assertEqual("true", json.loads(cli.stdout)["unity_required"])
+
+    def test_rrd_conformance_routing_covers_adapter_inputs_and_stays_isolated(self) -> None:
+        """RRD conformance triggers on Rerun encoding/IO and spec rerun.rrd without triggering self-hosted Unity."""
+        rerun = "Packages/backends/dev.terun.rerun"
+        adapter_csproj = ROOT / f"{rerun}/Tests/Runtime/Unity.RerunSDK.RrdConformance/Unity.RerunSDK.RrdConformance.csproj"
+        adapter_props = adapter_csproj.parent / "Directory.Build.props"
+        for project_file in (adapter_csproj, adapter_props):
+            rel = project_file.relative_to(ROOT).as_posix()
+            self.assertTrue(ci_scope.matches_rrd_conformance(rel), rel)
+        base_dir = adapter_csproj.parent.relative_to(ROOT).as_posix()
+        xml_root = ET.fromstring(adapter_csproj.read_text(encoding="utf-8"))
+        compiled = 0
+        for elem in xml_root.iter():
+            if elem.tag.split("}")[-1] == "Compile" and elem.attrib.get("Include"):
+                raw = elem.attrib["Include"].replace("\\", "/")
+                resolved = posixpath.normpath(posixpath.join(base_dir, raw))
+                self.assertTrue(ci_scope.matches_rrd_conformance(resolved), resolved)
+                compiled += 1
+        self.assertGreater(compiled, 30)
+
+        for trigger_path in (
+            f"{rerun}/Runtime/Encoding/ManagedRerunEncoder.cs",
+            f"{rerun}/Runtime/IO/Rrd/RrdWriter.cs",
+            f"{rerun}/Runtime/IO/Rrd/Reading/RrdIndexedReader.cs",
+            f"{rerun}/Tests/Runtime/Unity.RerunSDK.RrdConformance/Program.cs",
+            "spec/chapters/rerun-rrd.md",
+            "spec/vectors/rerun.rrd/container.json",
+            "spec/vectors/rerun.rrd/files/official_sample.rrd",
+            "spec/tools/compare_rrd.py",
+            "spec/tools/test_compare_rrd.py",
+            "Scripts/release/ci_scope.py",
+            ".github/workflows/rrd-spec-conformance.yml",
+        ):
+            with self.subTest(trigger=trigger_path):
+                with mock.patch.object(ci_scope, "_read_changed_entries", return_value=[("M", trigger_path)]):
+                    decision, _ = ci_scope.evaluate_scope(ROOT, event="pull_request", base="base", head="head", lane="rrd")
+                self.assertTrue(decision.rrd_conformance, trigger_path)
+                if trigger_path.startswith("spec/"):
+                    self.assertFalse(decision.unity_required, trigger_path)
+                    self.assertFalse(decision.windows_ros2_native, trigger_path)
+                    self.assertFalse(decision.rerun_integration, trigger_path)
+
+        for skip_path in (
+            "docs/guide.md",
+            "spec/vectors/frames.foxglove/position.json",
+            "spec/vectors/foxglove.mcap/container.json",
+            "Packages/backends/dev.terun.foxglove/Runtime/IO/Mcap/Writer/McapWriter.cs",
+            f"{rerun}/README.md",
+            f"{rerun}/Editor/RerunManagerEditor.cs",
+        ):
+            with self.subTest(skip=skip_path):
+                with mock.patch.object(ci_scope, "_read_changed_entries", return_value=[("M", skip_path)]):
+                    decision, _ = ci_scope.evaluate_scope(ROOT, event="pull_request", base="base", head="head", lane="rrd")
+                self.assertFalse(decision.rrd_conformance, skip_path)
+
+        workflow_text = (ROOT / ".github/workflows/rrd-spec-conformance.yml").read_text(encoding="utf-8")
+        self.assertIn("Scripts/release/ci_scope.py --lane rrd", workflow_text)
+        self.assertIn("needs.rrd_scope.outputs.rrd_conformance == 'true'", workflow_text)
+        self.assertIn("--no-deps", workflow_text)
+        self.assertIn("rerun-sdk==0.31.4", workflow_text)
+        self.assertIn("pyarrow==21.0.0", workflow_text)
+        self.assertIn("numpy==2.3.5", workflow_text)
 
 
 if __name__ == "__main__":

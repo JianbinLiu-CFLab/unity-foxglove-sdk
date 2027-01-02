@@ -18,6 +18,9 @@
       "supported": false,
       "reason": "MCAP container reading and writing are implemented only in the mutually exclusive Foxglove package."
     },
+    "rerun.rrd": {
+      "supported": true
+    },
     "payload.msgpack": {
       "supported": false,
       "reason": "Terun typed MessagePack payload encoding is owned by the Foxglove package."

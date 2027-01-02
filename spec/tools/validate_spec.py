@@ -47,11 +47,56 @@ def verify_mcap_vector_metadata(vector: dict[str, Any]) -> list[str]:
     return []
 
 
+def verify_rrd_vector_metadata(vector: dict[str, Any]) -> list[str]:
+    """Validate rerun.rrd vector metadata using only the Python standard library."""
+    vid = vector["id"]
+    if vector["level"] != "decoded":
+        return [f"{vid}: rerun.rrd only supports level 'decoded', got {vector['level']!r}"]
+    inp = vector["input"]
+    exp = vector["expected"]
+    if inp.get("kind") != "rrd-scene":
+        return [f"{vid}: unsupported rerun.rrd input kind {inp.get('kind')!r}"]
+    if not isinstance(inp.get("officialFile"), str) or not inp["officialFile"]:
+        return [f"{vid}: missing officialFile reference"]
+    entries = inp.get("entries")
+    if not isinstance(entries, list) or not entries:
+        return [f"{vid}: entries must be a non-empty list"]
+    allowed_archetypes = {
+        "ViewCoordinates",
+        "Boxes3D",
+        "Scalars",
+        "TextLog",
+        "Transform3D",
+        "Points3D",
+        "LineStrips3D",
+        "EncodedImage",
+        "Clear",
+    }
+    allowed_kinds = {"sequence", "duration_ns", "timestamp_ns"}
+    for entry in entries:
+        if entry.get("archetype") not in allowed_archetypes:
+            return [f"{vid}: unsupported archetype {entry.get('archetype')!r}"]
+        if not isinstance(entry.get("entityPath"), str) or not entry["entityPath"].startswith("/"):
+            return [f"{vid}: entityPath must start with '/'"]
+        if entry["archetype"] == "EncodedImage":
+            bytes.fromhex(entry["data"]["blobHex"])
+        timelines = entry.get("timelines", [])
+        if bool(entry.get("static")) != (len(timelines) == 0):
+            return [f"{vid}: static flag must match whether timelines list is empty"]
+        for tl in timelines:
+            if tl.get("kind") not in allowed_kinds:
+                return [f"{vid}: unsupported timeline kind {tl.get('kind')!r}"]
+    if len(exp.get("rows", [])) != len(entries):
+        return [f"{vid}: expected row count mismatch"]
+    return []
+
+
 CAPABILITY_VERIFIERS = {
     "frames.foxglove": verify_foxglove_frame_vector,
     "frames.rerun": verify_rerun_frame_vector,
     "foxglove.ws": verify_foxglove_ws_vector,
     "foxglove.mcap": verify_mcap_vector_metadata,
+    "rerun.rrd": verify_rrd_vector_metadata,
     "payload.msgpack": verify_msgpack_payload_vector,
     "payload.json": verify_json_payload_vector,
     "payload.protobuf": verify_protobuf_payload_vector,
@@ -278,11 +323,11 @@ def validate_spec(spec_root: Path = SPEC_ROOT) -> list[str]:
                     continue
                 try:
                     errors.extend(verifier(vector))
-                    if file_capability == "foxglove.mcap" and "officialFile" in vector["input"]:
+                    if file_capability in {"foxglove.mcap", "rerun.rrd"} and "officialFile" in vector["input"]:
                         rel_sample = vector["input"]["officialFile"]
                         sample_path = (vec_file.parent / rel_sample).resolve()
                         if vec_file.parent.resolve() not in sample_path.parents or not sample_path.is_file():
-                            errors.append(f"{vid}: missing official MCAP sample file {rel_sample!r}")
+                            errors.append(f"{vid}: missing official {file_capability} sample file {rel_sample!r}")
                 except (KeyError, TypeError, ValueError) as exc:
                     errors.append(f"{vid}: recomputation failed ({exc})")
     return errors

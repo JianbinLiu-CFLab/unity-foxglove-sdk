@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <RrdConformanceBuildRoot>$(MSBuildThisFileDirectory)..\..\..\..\..\..\build\RrdConformance\</RrdConformanceBuildRoot>
+    <BaseOutputPath>$(RrdConformanceBuildRoot)</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(RrdConformanceBuildRoot)obj\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(RrdConformanceBuildRoot)obj\</MSBuildProjectExtensionsPath>
+    <RestoreOutputPath>$(RrdConformanceBuildRoot)obj\</RestoreOutputPath>
+  </PropertyGroup>
+</Project>

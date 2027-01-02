@@ -48,6 +48,20 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^\.github/workflows/(?:dotnet-tests|windows-ros2-native)\.yml$"),
 )
 
+_RRD_CONFORMANCE_PATTERNS = (
+    re.compile(r"^Packages/(?:[^/.]+/)*dev\.terun\.rerun/Runtime/(?:Encoding|IO/Rrd)/"),
+    re.compile(
+        r"^Packages/(?:[^/.]+/)*dev\.terun\.rerun/Runtime/"
+        r"(?:Core/(?:IRerunBackend|Rerun(?:EntityPath|RecordingCompression|RowMerger|Runtime|Timeline|TimelineEntry))|"
+        r"Utilities/XxHash32)\.cs$"
+    ),
+    re.compile(r"^Packages/(?:[^/.]+/)*dev\.terun\.rerun/Tests/Runtime/Unity\.RerunSDK\.RrdConformance/"),
+    re.compile(r"^spec/(?:chapters/rerun-rrd\.md$|vectors/rerun\.rrd/|tools/(?:compare_rrd|test_compare_rrd)\.py$)"),
+    re.compile(r"^NuGet\.config$"),
+    re.compile(r"^Scripts/release/ci_scope\.py$"),
+    re.compile(r"^\.github/workflows/rrd-spec-conformance\.yml$"),
+)
+
 # These files have no conditional compilation, so the hosted Linux and Windows xUnit lanes run all their tests.
 _HOSTED_CONTRACT_TEST_PATTERN = re.compile(
     r"^Packages/(?:[^/.]+/)*dev\.terun\.foxglove/Tests/Unit/(?:Architecture|Harness|Sensors)/"
@@ -153,6 +167,7 @@ class ScopeDecision:
     distro_targets: str = "none"
     rerun_modes: tuple[str, ...] = ()
     rerun_il2cpp: str = "none"
+    rrd_conformance: bool = False
 
     @property
     def rerun_integration(self) -> bool:
@@ -178,6 +193,7 @@ class ScopeDecision:
             "rerun_integration": str(self.rerun_integration).lower(),
             "rerun_modes": ",".join(self.rerun_modes),
             "rerun_il2cpp": self.rerun_il2cpp,
+            "rrd_conformance": str(self.rrd_conformance).lower(),
         }
 
 
@@ -282,6 +298,11 @@ def matches_windows_ros2_native(path: str) -> bool:
     )
 
 
+def matches_rrd_conformance(path: str) -> bool:
+    """Return True when path is an input to the Linux rerun.rrd conformance workflow."""
+    return any(pattern.search(path) for pattern in _RRD_CONFORMANCE_PATTERNS)
+
+
 def _is_sdk_non_import_test_change(status: str, path: str) -> bool:
     """Return whether a change stays within the exempted SDK unit/runtime test subset."""
     if not _SDK_NON_IMPORT_TEST_PATTERN.search(path):
@@ -320,7 +341,7 @@ def evaluate_scope(
     lane: str = "all",
 ) -> tuple[ScopeDecision, list[tuple[str, str]]]:
     """Classify changed paths in repo into fail-closed self-hosted CI requirements."""
-    if lane not in {"all", "dotnet", "unity"}:
+    if lane not in {"all", "dotnet", "unity", "rrd"}:
         raise ValueError(f"Unsupported lane: {lane}")
     if event not in {"pull_request", "push", "workflow_dispatch", "schedule"}:
         raise ValueError(f"Unsupported GitHub event: {event}")
@@ -335,6 +356,7 @@ def evaluate_scope(
                 distro_targets="both",
                 rerun_modes=PRODUCT_MODES,
                 rerun_il2cpp="all",
+                rrd_conformance=True,
             ),
             [],
         )
@@ -356,6 +378,7 @@ def evaluate_scope(
                 distro_targets=distro_normalized,
                 rerun_modes=() if rerun_normalized == "skip" else PRODUCT_MODES,
                 rerun_il2cpp=rerun_il2cpp,
+                rrd_conformance=True,
             ),
             [],
         )
@@ -384,6 +407,7 @@ def evaluate_scope(
     lyrical_distro = False
     rerun_modes: set[str] = set()
     rerun_il2cpp = "none"
+    rrd_conformance = False
     catalog_status: str | None = None
 
     for status, path in entries:
@@ -392,6 +416,9 @@ def evaluate_scope(
 
         if matches_windows_ros2_native(path):
             windows_ros2_native = True
+
+        if matches_rrd_conformance(path):
+            rrd_conformance = True
 
         if not _is_sdk_non_import_test_change(status, path) and _UNITY_IMPORT_SENSITIVE_PATTERN.search(path):
             unity_required = True
@@ -448,6 +475,7 @@ def evaluate_scope(
         distro_targets=_resolve_distro_targets(humble_distro, lyrical_distro),
         rerun_modes=tuple(mode for mode in PRODUCT_MODES if mode in rerun_modes),
         rerun_il2cpp=rerun_il2cpp,
+        rrd_conformance=rrd_conformance,
     )
     return decision, entries
 
@@ -463,7 +491,7 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint for evaluating self-hosted CI scope."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path("."))
-    parser.add_argument("--lane", choices=("all", "dotnet", "unity"), default="all")
+    parser.add_argument("--lane", choices=("all", "dotnet", "unity", "rrd"), default="all")
     parser.add_argument("--event", required=True)
     parser.add_argument("--head", default="")
     parser.add_argument("--base", default="")
