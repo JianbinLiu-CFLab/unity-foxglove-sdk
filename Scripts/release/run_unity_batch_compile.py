@@ -24,14 +24,34 @@ if hasattr(sys.stdout, "reconfigure"):
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-DEFAULT_UNITY = Path(r"C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe")
-REQUIRED_ENVIRONMENT = ("ALLUSERSPROFILE", "ProgramData", "APPDATA", "LOCALAPPDATA", "USERPROFILE")
+WINDOWS_DEFAULT_UNITY = Path(r"C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe")
+LINUX_DEFAULT_UNITY = Path.home() / "Unity" / "Hub" / "Editor" / "6000.3.14f1" / "Editor" / "Unity"
+MACOS_DEFAULT_UNITY = Path("/Applications/Unity/Hub/Editor/6000.3.14f1/Unity.app/Contents/MacOS/Unity")
+
+
+def _default_unity_path() -> Path:
+    """Resolve the default Unity Editor executable for the host OS."""
+    for env_name in ("UNITY_EXE", "UNITY_PATH"):
+        configured = os.environ.get(env_name)
+        if configured:
+            return Path(configured)
+    if os.name == "nt":
+        return WINDOWS_DEFAULT_UNITY
+    if sys.platform == "darwin":
+        return MACOS_DEFAULT_UNITY
+    return LINUX_DEFAULT_UNITY
+
+
+DEFAULT_UNITY = _default_unity_path()
+WINDOWS_REQUIRED_ENVIRONMENT = ("ALLUSERSPROFILE", "ProgramData", "APPDATA", "LOCALAPPDATA", "USERPROFILE")
+POSIX_REQUIRED_ENVIRONMENT = ("HOME",)
+REQUIRED_ENVIRONMENT = WINDOWS_REQUIRED_ENVIRONMENT if os.name == "nt" else POSIX_REQUIRED_ENVIRONMENT
 INVALID_MARKERS = (
     '[Package Manager] The "path" argument must be of type string',
     "Failed to resolve packages",
     "No packages loaded",
 )
-ERROR_PATTERN = re.compile(r"\berror CS\d+\b")
+ERROR_PATTERN = re.compile(r"\berror [A-Z][A-Z0-9]*\d+\b")
 WARNING_PATTERN = re.compile(r"\bwarning CS\d+\b")
 DEFAULT_TIMEOUT_SECONDS = 60 * 60
 

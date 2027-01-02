@@ -429,6 +429,9 @@ def process_group_options(platform_name: str | None = None) -> dict[str, object]
     return {"start_new_session": True}
 
 
+_REAL_POPEN = subprocess.Popen
+
+
 def terminate_owned_process(process, *, grace_seconds: float = 10.0) -> int:
     """Gracefully stop only one caller-owned Popen, then bound the fallback."""
 
@@ -438,8 +441,14 @@ def terminate_owned_process(process, *, grace_seconds: float = 10.0) -> int:
     try:
         if os.name == "nt":
             process.send_signal(getattr(signal, "CTRL_BREAK_EVENT", signal.SIGTERM))
+        elif isinstance(process, _REAL_POPEN):
+            pid = getattr(process, "pid", None)
+            if isinstance(pid, int) and pid > 1:
+                os.killpg(pid, signal.SIGTERM)
+            else:
+                process.send_signal(signal.SIGTERM)
         else:
-            os.killpg(process.pid, signal.SIGTERM)
+            process.send_signal(signal.SIGTERM)
         return int(process.wait(timeout=grace_seconds))
     except (OSError, ProcessLookupError, subprocess.TimeoutExpired):
         with contextlib.suppress(OSError):

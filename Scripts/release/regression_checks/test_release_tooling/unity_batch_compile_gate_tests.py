@@ -37,15 +37,26 @@ class UnityBatchCompileGateTests(unittest.TestCase):
         self.gate = load_module("unity_batch_compile_under_test", UNITY_BATCH_COMPILE_PATH)
 
     def test_compile_verdict_rejects_compiler_errors_and_warnings(self) -> None:
-        """Reject a batch log containing compiler errors or warnings."""
+        """Reject a batch log containing compiler or analyzer errors or CS warnings."""
         verdict, errors, warnings = self.gate.compile_verdict(
             1,
             "Assets/Foo.cs(4,2): error CS0103: missing\n"
+            "Assets/Baz.cs(7,1): error FOXR2F007: missing native assembly\n"
             "Assets/Bar.cs(8,1): warning CS0219: unused\n",
         )
         self.assertEqual("FAIL", verdict)
-        self.assertEqual(1, len(errors))
+        self.assertEqual(2, len(errors))
         self.assertEqual(1, len(warnings))
+
+    def test_compile_verdict_ignores_non_cs_analyzer_warnings_on_zero_exit(self) -> None:
+        """Intentional non-CS analyzer warnings must not fail a clean Unity compile."""
+        verdict, errors, warnings = self.gate.compile_verdict(
+            0,
+            "Assets/Tests/PlayMode/TerunAsmdefProbeSource.cs(29,37): warning TERUNSERVICE006: defaults\n",
+        )
+        self.assertEqual("PASS", verdict)
+        self.assertEqual([], errors)
+        self.assertEqual([], warnings)
 
     def test_default_timeout_allows_cold_unity_import(self) -> None:
         """Allow a cold self-hosted workspace enough time for Unity package import."""
@@ -535,6 +546,16 @@ class UnityTestRunnerTests(unittest.TestCase):
         self.assertEqual("EditMode", run.call_args.args[2])
         self.assertTrue(run.call_args.args[6])
         self.assertIsNone(run.call_args.args[7])
+
+    def test_unexpected_residuals_accepts_posix_licensing_client_inside_editor(self) -> None:
+        """Allow the POSIX Unity.Licensing.Client inside the Unity Editor directory."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            unity = root / "Unity"
+            client = {"pid": 21, "ppid": 1, "name": "Unity.Licensing.Client", "exe": str(root / "Data/Unity.Licensing.Client")}
+            external = {"pid": 22, "ppid": 1, "name": "Unity.Licensing.Client", "exe": str(root.parent / "Unity.Licensing.Client")}
+            self.assertEqual([], self.runner.unexpected_residuals([client], unity))
+            self.assertEqual([22], self.runner.unexpected_residuals([client, external], unity))
 
     def test_main_forwards_test_category(self) -> None:
         """Forward a Unity test category filter to the runner."""
