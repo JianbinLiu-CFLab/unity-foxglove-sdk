@@ -184,9 +184,22 @@ namespace Terun.Foxglove.Tests
                 psi.ArgumentList.Add(mcapPath);
 
                 using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Failed to start Python.");
-                var stdout = await proc.StandardOutput.ReadToEndAsync();
-                var stderr = await proc.StandardError.ReadToEndAsync();
-                Assert.True(proc.WaitForExit(30_000), "Python official mcap verifier timed out.");
+                using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                var stdoutTask = proc.StandardOutput.ReadToEndAsync(timeoutCts.Token);
+                var stderrTask = proc.StandardError.ReadToEndAsync(timeoutCts.Token);
+                try
+                {
+                    await proc.WaitForExitAsync(timeoutCts.Token);
+                    await Task.WhenAll(stdoutTask, stderrTask);
+                }
+                catch (OperationCanceledException)
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    throw new TimeoutException("Python official mcap verifier timed out after 30 seconds.");
+                }
+
+                var stdout = await stdoutTask;
+                var stderr = await stderrTask;
                 Assert.True(proc.ExitCode == 0, $"Python mcap verifier failed ({proc.ExitCode}): {stderr}\n{stdout}");
                 Assert.Contains("OFFICIAL_MCAP_READBACK_OK", stdout, StringComparison.Ordinal);
             }
@@ -426,8 +439,19 @@ namespace Terun.Foxglove.Tests
                     psi.ArgumentList.Add("-c");
                     psi.ArgumentList.Add("import mcap.stream_reader; print('OK')");
                     using var proc = Process.Start(psi);
-                    if (proc != null && proc.WaitForExit(10_000) && proc.ExitCode == 0)
-                        return (exe, null);
+                    if (proc != null)
+                    {
+                        _ = proc.StandardOutput.ReadToEndAsync();
+                        _ = proc.StandardError.ReadToEndAsync();
+                        if (!proc.WaitForExit(10_000))
+                        {
+                            try { proc.Kill(entireProcessTree: true); } catch { }
+                        }
+                        else if (proc.ExitCode == 0)
+                        {
+                            return (exe, null);
+                        }
+                    }
                 }
                 catch
                 {
