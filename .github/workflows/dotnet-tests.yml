@@ -72,6 +72,20 @@ jobs:
         if: always()
         run: python3 -m unittest Scripts.performance.regression_checks.test_performance_tooling
 
+      - name: Build Unity-independent Terun.Foxglove library and dev CLI
+        if: always()
+        run: |
+          dotnet build src/Terun.Foxglove/Terun.Foxglove.csproj -c Release -p:TreatWarningsAsErrors=true --nologo
+          dotnet build Tools/terun_dev_cli/TerunDevCli.csproj -c Release -p:TreatWarningsAsErrors=true --nologo
+
+      - name: Restore Terun.Foxglove library xUnit tests
+        if: always()
+        run: dotnet restore src/Terun.Foxglove.Tests/Terun.Foxglove.Tests.csproj
+
+      - name: Run Terun.Foxglove library xUnit tests
+        if: always()
+        run: dotnet test --no-restore src/Terun.Foxglove.Tests/Terun.Foxglove.Tests.csproj -p:TreatWarningsAsErrors=true --logger "trx;LogFileName=terun-foxglove-lib.trx" --results-directory build/TestResults/TerunFoxglove
+
       - name: Upload xUnit test results
         id: sdk-test-results
         if: always()
@@ -617,6 +631,20 @@ jobs:
         env:
           ThreadPoolMinThreads: "8"
         run: python -B Scripts/release/run_ci.py --only xunit
+
+      - name: Build Unity-independent Terun.Foxglove library and dev CLI
+        if: always()
+        shell: pwsh
+        run: |
+          dotnet build src/Terun.Foxglove/Terun.Foxglove.csproj -c Release -p:TreatWarningsAsErrors=true --nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build Tools/terun_dev_cli/TerunDevCli.csproj -c Release -p:TreatWarningsAsErrors=true --nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run Windows Terun.Foxglove library xUnit tests
+        if: always()
+        shell: pwsh
+        run: dotnet test src/Terun.Foxglove.Tests/Terun.Foxglove.Tests.csproj -p:TreatWarningsAsErrors=true --logger "trx;LogFileName=terun-foxglove-lib-win.trx" --results-directory build/TestResults/TerunFoxgloveWin
 
   analyzer-freshness:
     runs-on: windows-latest

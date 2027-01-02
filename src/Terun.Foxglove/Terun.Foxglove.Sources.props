@@ -1,0 +1,44 @@
+<Project>
+  <PropertyGroup>
+    <TerunFoxgloveRuntimeRoot>$(MSBuildThisFileDirectory)..\..\Packages\backends\dev.terun.foxglove\Runtime\</TerunFoxgloveRuntimeRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="K4os.Compression.LZ4.Streams" Version="1.3.8" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="ZstdSharp.Port" Version="0.8.4" />
+    <PackageReference Include="Google.Protobuf" Version="3.29.3" />
+    <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Components\Attributes\*.cs" LinkBase="SdkComponents/Attributes" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Components\TerunService\FoxgloveGeneratedServiceDescriptor.cs" Link="SdkComponents/TerunService/FoxgloveGeneratedServiceDescriptor.cs" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Components\TerunService\IFoxgloveServiceSource.cs" Link="SdkComponents/TerunService/IFoxgloveServiceSource.cs" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Components\Terun\Terun*.cs"
+             Exclude="$(TerunFoxgloveRuntimeRoot)Components\Terun\TerunInboundJson.cs;$(TerunFoxgloveRuntimeRoot)Components\Terun\TerunProtobufWire.cs;$(TerunFoxgloveRuntimeRoot)Components\Terun\TerunInboundProtobuf.cs"
+             LinkBase="SdkComponents/Terun" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Components\Terun\ITerun*.cs" LinkBase="SdkComponents/Terun" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Components\Terun\Transport\*.cs" LinkBase="SdkComponents/Terun/Transport" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Components\Publishing\FoxglovePublisherEncoding.cs" Link="SdkComponents/Publishing/FoxglovePublisherEncoding.cs" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Components\Publishing\FoxglovePublisherRate.cs" Link="SdkComponents/Publishing/FoxglovePublisherRate.cs" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Components\Publishing\MessagePack\**\*.cs" LinkBase="SdkComponents/Publishing/MessagePack" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Components\Publishing\Session\**\*.cs" LinkBase="SdkComponents/Publishing/Session" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Core\**\*.cs" LinkBase="SdkCore" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Protocol\**\*.cs" LinkBase="SdkProtocol" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Transport\**\*.cs" LinkBase="SdkTransport" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)IO\**\*.cs" LinkBase="SdkIO" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Utilities\*.cs" LinkBase="SdkUtilities" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Schemas\MessageDefinitions\*.cs" LinkBase="SdkSchemas/MessageDefinitions" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Schemas\Registry\*.cs" LinkBase="SdkSchemas/Registry" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Schemas\Camera\**\*.cs" LinkBase="SdkSchemas/Camera" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Schemas\PointCloud\**\*.cs" LinkBase="SdkSchemas/PointCloud" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Schemas\Imu\*.cs" LinkBase="SdkSchemas/Imu" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Schemas\MsgPack\FoxgloveMsgPackWriter.cs" Link="SdkSchemas/MsgPack/FoxgloveMsgPackWriter.cs" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Schemas\MsgPack\FoxgloveMsgPackReader.cs" Link="SdkSchemas/MsgPack/FoxgloveMsgPackReader.cs" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Schemas\MsgPack\FoxgloveMsgPackReadLimits.cs" Link="SdkSchemas/MsgPack/FoxgloveMsgPackReadLimits.cs" />
+    <Compile Include="$(TerunFoxgloveRuntimeRoot)Schemas\Proto\**\*.cs"
+             Exclude="$(TerunFoxgloveRuntimeRoot)Schemas\Proto\AssemblyInfo.cs;$(TerunFoxgloveRuntimeRoot)Schemas\Proto\**\*Publisher.cs;$(TerunFoxgloveRuntimeRoot)Schemas\Proto\**\Channels\**\*.cs;$(TerunFoxgloveRuntimeRoot)Schemas\Proto\**\FoxgloveCameraPublisher.*.cs;$(TerunFoxgloveRuntimeRoot)Schemas\Proto\**\FoxglovePointCloudPublisher.*.cs;$(TerunFoxgloveRuntimeRoot)Schemas\Proto\**\ImuMessageBuilder.cs;$(TerunFoxgloveRuntimeRoot)Schemas\Proto\**\PointCloudTransformFrameBuilder.cs;$(TerunFoxgloveRuntimeRoot)Schemas\Proto\**\CameraCaptureResources.cs"
+             LinkBase="SdkSchemas/Proto" />
+  </ItemGroup>
+</Project>

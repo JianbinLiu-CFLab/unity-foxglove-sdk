@@ -151,7 +151,8 @@ namespace Unity.FoxgloveSDK.Transport
         /// <summary>Whether the TCP listener is actively accepting connections.</summary>
         public bool IsRunning => Volatile.Read(ref _listener) != null;
 
-        internal int? BoundPort
+        /// <summary>Actual local port bound by the TCP listener while running, or null when stopped.</summary>
+        public int? BoundPort
         {
             get
             {
