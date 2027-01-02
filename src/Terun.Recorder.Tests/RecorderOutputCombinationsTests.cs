@@ -5,6 +5,7 @@
 // Purpose: Verifies all four single-output modes and all-four-enabled mode with official mcap/rerun readback.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -84,7 +85,7 @@ namespace Terun.Recorder.Tests
         }
 
         [OfficialMcapFact]
-        public async Task SingleOutputMcapRecordsHostMetricsWithoutWebSocket()
+        public async Task SingleOutputMcapRecordsHostMetricsWithSharedTimestampPerTick()
         {
             var tempDir = OfficialTools.CreateTempDir("terun-rec-mcap-only-");
             try
@@ -93,24 +94,29 @@ namespace Terun.Recorder.Tests
                 {
                     EnableMcap = true,
                     EnableHostMetrics = true,
-                    HostMetricsInterval = TimeSpan.FromMilliseconds(100),
+                    HostMetricsInterval = TimeSpan.FromMilliseconds(50),
                     Rotation = new FileRotationPolicy { OutputDirectory = tempDir, FilePrefix = "mcaponly" },
                 };
 
                 using var host = new RecorderHost(options);
                 host.Start();
-                await Task.Delay(250);
+                await WaitUntilAsync(() => host.GetStatsSnapshot().Single(s => s.Name == "mcap").Written >= 12, TimeSpan.FromSeconds(5));
                 host.Stop();
 
                 Assert.False(host.HasFatalFault);
                 Assert.Single(host.CompletedMcapFiles);
                 var dump = await OfficialTools.DumpMcapJsonAsync(host.CompletedMcapFiles);
                 using var doc = JsonDocument.Parse(dump);
-                var topics = doc.RootElement.EnumerateArray().Select(e => e.GetProperty("topic").GetString()).ToHashSet(StringComparer.Ordinal);
+                var rows = doc.RootElement.EnumerateArray().ToArray();
+                var topics = rows.Select(e => e.GetProperty("topic").GetString()).ToHashSet(StringComparer.Ordinal);
                 Assert.Contains("/host/cpu_percent", topics);
                 Assert.Contains("/host/memory_used_bytes", topics);
                 Assert.Contains("/host/disk_used_ratio", topics);
                 Assert.Contains("/host/heartbeat", topics);
+
+                // Every host-metrics tick emits 6 metrics with one shared timestamp.
+                var firstTickTs = rows[0].GetProperty("logTimeNs").GetString();
+                Assert.Equal(6, rows.Count(r => r.GetProperty("logTimeNs").GetString() == firstTickTs));
             }
             finally
             {
@@ -128,13 +134,13 @@ namespace Terun.Recorder.Tests
                 {
                     EnableRerunRrd = true,
                     EnableHostMetrics = true,
-                    HostMetricsInterval = TimeSpan.FromMilliseconds(100),
+                    HostMetricsInterval = TimeSpan.FromMilliseconds(50),
                     Rotation = new FileRotationPolicy { OutputDirectory = tempDir, FilePrefix = "rrdonly" },
                 };
 
                 using var host = new RecorderHost(options);
                 host.Start();
-                await Task.Delay(250);
+                await WaitUntilAsync(() => host.GetStatsSnapshot().Single(s => s.Name == "rerun-rrd").Written >= 12, TimeSpan.FromSeconds(5));
                 host.Stop();
 
                 Assert.False(host.HasFatalFault);
@@ -155,7 +161,7 @@ namespace Terun.Recorder.Tests
         }
 
         [OfficialRerunFact]
-        public async Task SingleOutputRerunLiveStreamsThroughOfficialGrpcServer()
+        public async Task SingleOutputRerunLiveStreamsAllV1TypesWithExactValuesAndTimestamps()
         {
             const string appId = "terun_rec_live_only";
             using var server = await OfficialTools.StartRerunGrpcServerAsync();
@@ -171,16 +177,16 @@ namespace Terun.Recorder.Tests
             using (var host = new RecorderHost(options))
             {
                 host.Start();
-                await Task.Delay(500);
+                await OfficialTools.WaitForLiveConnectedAsync(host, TimeSpan.FromSeconds(10));
                 host.Emit(RecorderSample.CreateScalar("/live/temp", 21.5, BaseTimeNs));
                 host.Emit(RecorderSample.CreateBoolean("/live/flag", true, BaseTimeNs + 1_000_000L));
-                host.Emit(RecorderSample.CreateText("/live/log", "live-ok", "INFO", BaseTimeNs + 2_000_000L));
-                host.Emit(RecorderSample.CreatePose("/live/pose", 1f, 2f, -3f, 0f, 0f, 0f, 1f, BaseTimeNs + 3_000_000L));
-                await Task.Delay(500);
+                host.Emit(RecorderSample.CreateText("/live/log", "live-ok", "WARN", BaseTimeNs + 2_000_000L));
+                host.Emit(RecorderSample.CreatePose("/live/pose", 1f, 2f, -3f, 0.1f, -0.2f, 0.3f, 0.927f, BaseTimeNs + 3_000_000L));
                 host.Stop();
 
                 var stats = host.GetStatsSnapshot().ToDictionary(s => s.Name);
                 Assert.Equal(4, stats["rerun-live"].Written);
+                Assert.Equal(0, stats["rerun-live"].Dropped);
                 Assert.Equal(0, stats["rerun-live"].Errors);
             }
 
@@ -188,17 +194,28 @@ namespace Terun.Recorder.Tests
             Assert.Equal(4, rows.Count);
             Assert.Contains(rows, r => r.Entity == "/live/temp" && r.SourceTimeNs == BaseTimeNs && r.Scalar == 21.5);
             Assert.Contains(rows, r => r.Entity == "/live/flag" && r.SourceTimeNs == BaseTimeNs + 1_000_000L && r.Scalar == 1.0);
-            Assert.Contains(rows, r => r.Entity == "/live/log" && r.SourceTimeNs == BaseTimeNs + 2_000_000L);
-            Assert.Contains(rows, r => r.Entity == "/live/pose" && r.SourceTimeNs == BaseTimeNs + 3_000_000L);
+            Assert.Contains(rows, r => r.Entity == "/live/log" && r.SourceTimeNs == BaseTimeNs + 2_000_000L && r.Text == "live-ok" && r.Level == "WARN");
+
+            var poseRow = Assert.Single(rows, r => r.Entity == "/live/pose");
+            Assert.Equal(BaseTimeNs + 3_000_000L, poseRow.SourceTimeNs);
+            Assert.NotNull(poseRow.Translation);
+            Assert.Equal(1f, poseRow.Translation[0], precision: 5);
+            Assert.Equal(2f, poseRow.Translation[1], precision: 5);
+            Assert.Equal(-3f, poseRow.Translation[2], precision: 5);
+            Assert.NotNull(poseRow.Quaternion);
+            Assert.Equal(0.1f, poseRow.Quaternion[0], precision: 5);
+            Assert.Equal(-0.2f, poseRow.Quaternion[1], precision: 5);
+            Assert.Equal(0.3f, poseRow.Quaternion[2], precision: 5);
+            Assert.Equal(0.927f, poseRow.Quaternion[3], precision: 5);
         }
 
         [OfficialDualFact]
         public async Task AllFourOutputsShareTimestampsTranslateClientInboundAndWarnOnce()
         {
             var tempDir = OfficialTools.CreateTempDir("terun-rec-all-four-");
-            var warnings = new List<string>();
+            var warnings = new ConcurrentQueue<string>();
             const string appId = "terun_rec_all_four";
-            var fixedClock = BaseTimeNs + 50_000_000L;
+            const long fixedClock = BaseTimeNs + 50_000_000L;
 
             try
             {
@@ -221,9 +238,10 @@ namespace Terun.Recorder.Tests
 
                 ulong wsTimestamp = 0;
                 double wsValue = 0;
-                using (var host = new RecorderHost(options, logWarning: warnings.Add))
+                using (var host = new RecorderHost(options, logWarning: warnings.Enqueue))
                 {
                     host.Start();
+                    await OfficialTools.WaitForLiveConnectedAsync(host, TimeSpan.FromSeconds(10));
                     var port = Assert.IsType<int>(host.FoxgloveBoundPort);
 
                     using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
@@ -231,11 +249,8 @@ namespace Terun.Recorder.Tests
                     ws.Options.AddSubProtocol(Subprotocol.SdkV1);
                     await ws.ConnectAsync(new Uri($"ws://127.0.0.1:{port}/"), cts.Token);
 
-                    // Wait for live Rerun connection warm-up and emit shared-timestamp sample.
-                    await Task.Delay(500);
                     host.Emit(RecorderSample.CreateScalar("/dual/shared", 9.75, BaseTimeNs));
 
-                    // Wait for advertise of /dual/shared and subscribe.
                     var channels = new Dictionary<uint, string>();
                     while (!channels.ContainsValue("/dual/shared"))
                     {
@@ -250,13 +265,7 @@ namespace Terun.Recorder.Tests
 
                     var sharedCh = channels.First(kv => kv.Value == "/dual/shared").Key;
                     await SendTextAsync(ws, $"{{\"op\":\"subscribe\",\"subscriptions\":[{{\"id\":7,\"channelId\":{sharedCh}}}]}}", cts.Token);
-                    await SendTextAsync(ws, "{\"op\":\"getParameters\",\"parameterNames\":[],\"id\":\"sync-dual\"}", cts.Token);
-                    while (true)
-                    {
-                        var msg = await ReceiveAnyAsync(ws, cts.Token);
-                        if (msg.Type == WebSocketMessageType.Text && msg.Text.Contains("\"parameterValues\"", StringComparison.Ordinal))
-                            break;
-                    }
+                    await SyncParametersAsync(ws, "sync-dual", cts.Token);
 
                     // Emit second sample after subscription so WS, MCAP, RRD, and Rerun Live all receive exact same timestamp.
                     host.Emit(RecorderSample.CreateScalar("/dual/shared", 12.25, BaseTimeNs + 5_000_000L));
@@ -273,24 +282,26 @@ namespace Terun.Recorder.Tests
                         }
                     }
 
-                    // Client publishes supported (scalar, text, pose) and unsupported (complex nested object sent twice).
+                    // Send unsupported messages BEFORE the final supported pose so ReadLiveRerunRowsAsync would observe any leak.
                     await SendTextAsync(
                         ws,
                         "{\"op\":\"advertise\",\"channels\":[" +
-                        "{\"id\":10,\"topic\":\"/in/scalar\",\"encoding\":\"json\",\"schemaName\":\"s\",\"schema\":\"{}\",\"schemaEncoding\":\"jsonschema\"}," +
-                        "{\"id\":11,\"topic\":\"/in/text\",\"encoding\":\"json\",\"schemaName\":\"t\",\"schema\":\"{}\",\"schemaEncoding\":\"jsonschema\"}," +
-                        "{\"id\":12,\"topic\":\"/in/pose\",\"encoding\":\"json\",\"schemaName\":\"p\",\"schema\":\"{}\",\"schemaEncoding\":\"jsonschema\"}," +
-                        "{\"id\":13,\"topic\":\"/in/unsupported\",\"encoding\":\"json\",\"schemaName\":\"u\",\"schema\":\"{}\",\"schemaEncoding\":\"jsonschema\"}" +
+                        "{\"id\":10,\"topic\":\"/in/scalar\",\"encoding\":\"json\",\"schemaName\":\"custom.Scalar\",\"schema\":\"{}\",\"schemaEncoding\":\"jsonschema\"}," +
+                        "{\"id\":11,\"topic\":\"/in/text\",\"encoding\":\"json\",\"schemaName\":\"custom.Text\",\"schema\":\"{}\",\"schemaEncoding\":\"jsonschema\"}," +
+                        "{\"id\":12,\"topic\":\"/in/pose\",\"encoding\":\"json\",\"schemaName\":\"custom.Pose\",\"schema\":\"{}\",\"schemaEncoding\":\"jsonschema\"}," +
+                        "{\"id\":13,\"topic\":\"/in/unsupported\",\"encoding\":\"json\",\"schemaName\":\"custom.Nested\",\"schema\":\"{}\",\"schemaEncoding\":\"jsonschema\"}" +
                         "]}",
                         cts.Token);
 
                     await SendClientBinaryAsync(ws, 10u, "{\"value\":55.5}", cts.Token);
-                    await SendClientBinaryAsync(ws, 11u, "{\"text\":\"from-client\",\"level\":\"INFO\"}", cts.Token);
-                    await SendClientBinaryAsync(ws, 12u, "{\"translation\":{\"x\":1,\"y\":2,\"z\":3},\"rotation\":{\"x\":0,\"y\":0,\"z\":0,\"w\":1}}", cts.Token);
+                    await SendClientBinaryAsync(ws, 11u, "{\"text\":\"from-client\",\"level\":\"WARN\"}", cts.Token);
                     await SendClientBinaryAsync(ws, 13u, "{\"nested\":{\"a\":1}}", cts.Token);
                     await SendClientBinaryAsync(ws, 13u, "{\"nested\":{\"a\":2}}", cts.Token);
+                    await SendClientBinaryAsync(ws, 12u, "{\"translation\":{\"x\":1,\"y\":2,\"z\":-3},\"rotation\":{\"x\":0.1,\"y\":-0.2,\"z\":0.3,\"w\":0.927}}", cts.Token);
 
-                    await Task.Delay(700);
+                    // Deterministic sequential-socket barrier guarantees all 5 binary frames were processed before Stop().
+                    await SyncParametersAsync(ws, "sync-inbound-done", cts.Token);
+
                     if (ws.State == WebSocketState.Open)
                         await ws.CloseAsync(WebSocketCloseStatus.NormalClosure, "done", cts.Token);
                     host.Stop();
@@ -300,13 +311,15 @@ namespace Terun.Recorder.Tests
                     Assert.False(host.HasFatalFault);
 
                     var stats = host.GetStatsSnapshot().ToDictionary(s => s.Name);
+                    Assert.Equal(2, stats["foxglove-ws"].Queued);
                     Assert.Equal(2, stats["foxglove-ws"].Written);
                     Assert.Equal(7, stats["mcap"].Written);
                     Assert.Equal(5, stats["rerun-rrd"].Written);
                     Assert.Equal(5, stats["rerun-live"].Written);
+                    Assert.Equal(0, stats["rerun-live"].Dropped);
                     Assert.Single(warnings, w => w.Contains("/in/unsupported", StringComparison.Ordinal));
 
-                    // Verify MCAP contains all 7 messages including both /in/unsupported payloads.
+                    // Verify MCAP contains all 7 messages, client timestamps, and preserved client schemas.
                     var mcapDump = await OfficialTools.DumpMcapJsonAsync(host.CompletedMcapFiles);
                     using (var mcapDoc = JsonDocument.Parse(mcapDump))
                     {
@@ -314,10 +327,18 @@ namespace Terun.Recorder.Tests
                         Assert.Equal(7, rows.Length);
                         Assert.Contains(rows, r => r.GetProperty("topic").GetString() == "/dual/shared"
                                                    && r.GetProperty("logTimeNs").GetString() == (BaseTimeNs + 5_000_000L).ToString());
-                        Assert.Equal(2, rows.Count(r => r.GetProperty("topic").GetString() == "/in/unsupported"));
+                        Assert.Contains(rows, r => r.GetProperty("topic").GetString() == "/in/scalar"
+                                                   && r.GetProperty("schemaName").GetString() == "custom.Scalar"
+                                                   && r.GetProperty("logTimeNs").GetString() == fixedClock.ToString());
+                        Assert.Contains(rows, r => r.GetProperty("topic").GetString() == "/in/pose"
+                                                   && r.GetProperty("schemaName").GetString() == "custom.Pose"
+                                                   && r.GetProperty("logTimeNs").GetString() == fixedClock.ToString());
+                        Assert.Equal(2, rows.Count(r => r.GetProperty("topic").GetString() == "/in/unsupported"
+                                                        && r.GetProperty("schemaName").GetString() == "custom.Nested"
+                                                        && r.GetProperty("logTimeNs").GetString() == fixedClock.ToString()));
                     }
 
-                    // Verify RRD contains 5 translated rows and excludes /in/unsupported.
+                    // Verify RRD contains 5 translated rows with exact fixedClock timestamps and excludes /in/unsupported.
                     await OfficialTools.VerifyRrdAsync(host.CompletedRrdFiles[0]);
                     var rrdDump = await OfficialTools.DumpRrdJsonAsync(host.CompletedRrdFiles);
                     using (var rrdDoc = JsonDocument.Parse(rrdDump))
@@ -327,6 +348,15 @@ namespace Terun.Recorder.Tests
                         Assert.DoesNotContain(rows, r => r.GetProperty("entity").GetString() == "/in/unsupported");
                         Assert.Contains(rows, r => r.GetProperty("entity").GetString() == "/dual/shared"
                                                    && r.GetProperty("sourceTimeNs").GetString() == (BaseTimeNs + 5_000_000L).ToString());
+                        Assert.Contains(rows, r => r.GetProperty("entity").GetString() == "/in/scalar"
+                                                   && r.GetProperty("sourceTimeNs").GetString() == fixedClock.ToString()
+                                                   && r.GetProperty("components").GetProperty("Scalars:scalars")[0].GetDouble() == 55.5);
+                        Assert.Contains(rows, r => r.GetProperty("entity").GetString() == "/in/text"
+                                                   && r.GetProperty("sourceTimeNs").GetString() == fixedClock.ToString()
+                                                   && r.GetProperty("components").GetProperty("TextLog:text")[0].GetString() == "from-client"
+                                                   && r.GetProperty("components").GetProperty("TextLog:level")[0].GetString() == "WARN");
+                        Assert.Contains(rows, r => r.GetProperty("entity").GetString() == "/in/pose"
+                                                   && r.GetProperty("sourceTimeNs").GetString() == fixedClock.ToString());
                     }
                 }
 
@@ -334,6 +364,12 @@ namespace Terun.Recorder.Tests
                 Assert.Equal(5, liveRows.Count);
                 Assert.DoesNotContain(liveRows, r => r.Entity == "/in/unsupported");
                 Assert.Contains(liveRows, r => r.Entity == "/dual/shared" && r.SourceTimeNs == BaseTimeNs + 5_000_000L && r.Scalar == 12.25);
+                Assert.Contains(liveRows, r => r.Entity == "/in/scalar" && r.SourceTimeNs == fixedClock && r.Scalar == 55.5);
+                Assert.Contains(liveRows, r => r.Entity == "/in/text" && r.SourceTimeNs == fixedClock && r.Text == "from-client" && r.Level == "WARN");
+                var livePose = Assert.Single(liveRows, r => r.Entity == "/in/pose");
+                Assert.Equal(fixedClock, livePose.SourceTimeNs);
+                Assert.Equal(-3f, livePose.Translation[2], precision: 5);
+                Assert.Equal(0.3f, livePose.Quaternion[2], precision: 5);
             }
             finally
             {
@@ -341,13 +377,40 @@ namespace Terun.Recorder.Tests
             }
         }
 
-        private static async Task SendTextAsync(ClientWebSocket ws, string text, CancellationToken ct)
+        private static async Task SyncParametersAsync(ClientWebSocket ws, string id, CancellationToken ct)
+        {
+            await SendTextAsync(ws, $"{{\"op\":\"getParameters\",\"parameterNames\":[],\"id\":\"{id}\"}}", ct);
+            while (true)
+            {
+                var msg = await ReceiveAnyAsync(ws, ct);
+                if (msg.Type == WebSocketMessageType.Text
+                    && msg.Text.Contains("\"parameterValues\"", StringComparison.Ordinal)
+                    && msg.Text.Contains($"\"{id}\"", StringComparison.Ordinal))
+                {
+                    return;
+                }
+            }
+        }
+
+        private static async Task WaitUntilAsync(Func<bool> predicate, TimeSpan timeout)
+        {
+            var deadline = DateTime.UtcNow + timeout;
+            while (DateTime.UtcNow < deadline)
+            {
+                if (predicate())
+                    return;
+                await Task.Delay(25);
+            }
+            Assert.True(predicate(), "Timed out waiting for condition.");
+        }
+
+        internal static async Task SendTextAsync(ClientWebSocket ws, string text, CancellationToken ct)
         {
             var bytes = Encoding.UTF8.GetBytes(text);
             await ws.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, endOfMessage: true, ct);
         }
 
-        private static async Task SendClientBinaryAsync(ClientWebSocket ws, uint channelId, string json, CancellationToken ct)
+        internal static async Task SendClientBinaryAsync(ClientWebSocket ws, uint channelId, string json, CancellationToken ct)
         {
             var payload = Encoding.UTF8.GetBytes(json);
             var frame = new byte[5 + payload.Length];
@@ -357,7 +420,7 @@ namespace Terun.Recorder.Tests
             await ws.SendAsync(new ArraySegment<byte>(frame), WebSocketMessageType.Binary, endOfMessage: true, ct);
         }
 
-        private static async Task<string> ReceiveTextAsync(ClientWebSocket ws, CancellationToken ct)
+        internal static async Task<string> ReceiveTextAsync(ClientWebSocket ws, CancellationToken ct)
         {
             while (true)
             {
@@ -367,7 +430,7 @@ namespace Terun.Recorder.Tests
             }
         }
 
-        private static async Task<(WebSocketMessageType Type, string Text, byte[] Bytes)> ReceiveAnyAsync(ClientWebSocket ws, CancellationToken ct)
+        internal static async Task<(WebSocketMessageType Type, string Text, byte[] Bytes)> ReceiveAnyAsync(ClientWebSocket ws, CancellationToken ct)
         {
             using var ms = new MemoryStream();
             var buf = new byte[4096];

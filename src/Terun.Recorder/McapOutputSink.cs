@@ -8,7 +8,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading;
 using Newtonsoft.Json;
+using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
 
 namespace Terun.Recorder
@@ -30,6 +32,7 @@ namespace Terun.Recorder
         private readonly FileRotationPolicy _rotation;
         private readonly string _compression;
         private readonly int _chunkSizeBytes;
+        private readonly bool _usesDefaultFileStream;
         private readonly Func<string, Stream> _streamFactory;
         private readonly Dictionary<ChannelDescriptor, uint> _channelIds = new Dictionary<ChannelDescriptor, uint>();
         private readonly List<(uint Id, ChannelDescriptor Descriptor)> _registeredChannels =
@@ -37,6 +40,7 @@ namespace Terun.Recorder
 
         private Stream _stream;
         private McapRecorder _recorder;
+        private SegmentErrorTracker _segmentErrors;
         private string _activePath;
         private int _segmentIndex;
         private long _fileStartNs;
@@ -51,8 +55,9 @@ namespace Terun.Recorder
             : base(SinkName, options.MaxQueueMessagesPerOutput, onFatalFault)
         {
             _rotation = options.Rotation ?? new FileRotationPolicy();
-            _compression = options.McapCompression ?? string.Empty;
+            _compression = RecorderOptions.NormalizeMcapCompression(options.McapCompression);
             _chunkSizeBytes = ResolveChunkSizeBytes(options.McapChunkSizeBytes, _rotation.MaxFileBytes);
+            _usesDefaultFileStream = options.McapStreamFactory == null;
             _streamFactory = options.McapStreamFactory
                              ?? (path => new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.Read));
         }
@@ -61,7 +66,11 @@ namespace Terun.Recorder
 
         protected override void OnStarting()
         {
-            OpenNextSegment(0);
+            if (_usesDefaultFileStream)
+            {
+                var dir = Path.GetFullPath(string.IsNullOrWhiteSpace(_rotation.OutputDirectory) ? "." : _rotation.OutputDirectory);
+                Directory.CreateDirectory(dir);
+            }
         }
 
         protected override void WriteSample(RecorderSample sample)
@@ -101,7 +110,11 @@ namespace Terun.Recorder
                 _pendingBytesEstimate += 24 + payload.LongLength;
             }
 
-            UpdateStreamPositionEstimate();
+            var recordedError = _segmentErrors?.LastError;
+            if (!string.IsNullOrEmpty(recordedError))
+                throw new IOException(recordedError);
+
+            UpdateStreamPositionEstimate(resetPending: true);
             _fileMessageCount++;
             IncrementWritten();
         }
@@ -173,6 +186,7 @@ namespace Terun.Recorder
                 _channelIds.Add(descriptor, channelId);
                 _registeredChannels.Add((channelId, descriptor));
                 _recorder.AddChannel(channelId, descriptor.Topic, descriptor.Encoding, descriptor.SchemaName, descriptor.SchemaEncoding, descriptor.SchemaContent);
+                UpdateStreamPositionEstimate(resetPending: false);
             }
             return (channelId, payload);
         }
@@ -182,12 +196,13 @@ namespace Terun.Recorder
             var path = _rotation.NextSegmentPath(".mcap", ref _segmentIndex, DateTime.UtcNow);
             Stream stream = null;
             McapRecorder recorder = null;
+            var tracker = new SegmentErrorTracker();
             try
             {
                 stream = _streamFactory(path);
                 recorder = new McapRecorder(
                     stream,
-                    logger: null,
+                    logger: tracker,
                     new McapWriterOptions
                     {
                         ChunkSizeBytes = _chunkSizeBytes,
@@ -204,6 +219,7 @@ namespace Terun.Recorder
 
                 _stream = stream;
                 _recorder = recorder;
+                _segmentErrors = tracker;
                 _activePath = path;
                 _fileStartNs = startTimestampNs;
                 _fileMessageCount = 0;
@@ -223,9 +239,11 @@ namespace Terun.Recorder
         {
             var recorder = _recorder;
             var stream = _stream;
+            var tracker = _segmentErrors;
             var path = _activePath;
             _recorder = null;
             _stream = null;
+            _segmentErrors = null;
             _activePath = null;
             _fileMessageCount = 0;
             _pendingBytesEstimate = 0;
@@ -250,6 +268,9 @@ namespace Terun.Recorder
                 try { stream?.Dispose(); } catch { }
             }
 
+            if (closeError == null && !string.IsNullOrEmpty(tracker?.LastError))
+                closeError = new IOException(tracker.LastError);
+
             if (closeError != null)
                 throw closeError;
 
@@ -263,11 +284,11 @@ namespace Terun.Recorder
 
         private long GetEstimatedFileBytes()
         {
-            UpdateStreamPositionEstimate();
+            UpdateStreamPositionEstimate(resetPending: false);
             return _lastStreamPosition + _pendingBytesEstimate;
         }
 
-        private void UpdateStreamPositionEstimate()
+        private void UpdateStreamPositionEstimate(bool resetPending)
         {
             if (_stream == null || !_stream.CanSeek)
                 return;
@@ -275,7 +296,8 @@ namespace Terun.Recorder
             if (currentPos > _lastStreamPosition)
             {
                 _lastStreamPosition = currentPos;
-                _pendingBytesEstimate = 0;
+                if (resetPending)
+                    _pendingBytesEstimate = 0;
             }
         }
 
@@ -287,6 +309,21 @@ namespace Terun.Recorder
             var halfCap = maxFileBytes / 2;
             var clamped = Math.Min(baseSize, halfCap > 0 ? (int)Math.Min(halfCap, int.MaxValue) : 1024);
             return Math.Max(1024, clamped);
+        }
+
+        private sealed class SegmentErrorTracker : IFoxgloveLogger
+        {
+            private string _lastError;
+
+            public string LastError => Volatile.Read(ref _lastError);
+
+            public void LogWarning(string message) { }
+
+            public void LogError(string message)
+            {
+                if (!string.IsNullOrEmpty(message))
+                    Interlocked.CompareExchange(ref _lastError, message, null);
+            }
         }
 
         private readonly struct ChannelDescriptor : IEquatable<ChannelDescriptor>

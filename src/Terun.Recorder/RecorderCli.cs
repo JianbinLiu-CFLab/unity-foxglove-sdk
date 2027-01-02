@@ -73,7 +73,15 @@ namespace Terun.Recorder
                         break;
                     case "--mcap-compression":
                         if (!TryNext(args, ref i, out var mcapComp, out error)) return false;
-                        options.McapCompression = mcapComp;
+                        try
+                        {
+                            options.McapCompression = RecorderOptions.NormalizeMcapCompression(mcapComp);
+                        }
+                        catch (ArgumentException ex)
+                        {
+                            error = ex.Message;
+                            return false;
+                        }
                         break;
                     case "--rerun-endpoint":
                         if (!TryNext(args, ref i, out var endpoint, out error)) return false;
@@ -108,13 +116,9 @@ namespace Terun.Recorder
                         options.Rotation.MaxFileBytes = maxBytes;
                         break;
                     case "--max-file-seconds":
-                        if (!TryNextDouble(args, ref i, arg, out var maxSecs, out error)) return false;
-                        if (maxSecs < 0)
-                        {
-                            error = "--max-file-seconds cannot be negative.";
+                        if (!TryNextDuration(args, ref i, arg, maxNanosecondSafe: true, out var maxDuration, out error))
                             return false;
-                        }
-                        options.Rotation.MaxFileDuration = TimeSpan.FromSeconds(maxSecs);
+                        options.Rotation.MaxFileDuration = maxDuration;
                         break;
                     case "--metrics-interval-ms":
                         if (!TryNextInt(args, ref i, arg, out var intervalMs, out error)) return false;
@@ -126,13 +130,9 @@ namespace Terun.Recorder
                         options.HostMetricsInterval = TimeSpan.FromMilliseconds(intervalMs);
                         break;
                     case "--duration-seconds":
-                        if (!TryNextDouble(args, ref i, arg, out var durationSecs, out error)) return false;
-                        if (durationSecs < 0)
-                        {
-                            error = "--duration-seconds cannot be negative.";
+                        if (!TryNextDuration(args, ref i, arg, maxNanosecondSafe: false, out var runDuration, out error))
                             return false;
-                        }
-                        options.RunDuration = TimeSpan.FromSeconds(durationSecs);
+                        options.RunDuration = runDuration;
                         break;
                     case "--subscribe":
                         if (!TryNext(args, ref i, out var topic, out error)) return false;
@@ -168,18 +168,20 @@ namespace Terun.Recorder
             "  --file-prefix <name>          File prefix (default terun)\n" +
             "  --max-file-bytes <n>          Rotate files after <n> estimated bytes (0 = unlimited)\n" +
             "  --max-file-seconds <s>        Rotate files after <s> seconds (0 = unlimited)\n" +
+            "  --mcap-compression <mode>     MCAP compression: none, lz4, or zstd (default zstd)\n" +
+            "  --rerun-compression <mode>    RRD compression: none or lz4 (default lz4)\n" +
             "\nInput & runtime options:\n" +
             "  --metrics-interval-ms <ms>    Host metrics polling interval (default 1000)\n" +
             "  --no-host-metrics             Disable built-in CPU/memory/disk input\n" +
-            "  --subscribe <topic>           Declare inbound subscription (requires --foxglove-ws)\n" +
+            "  --subscribe <topic>           Filter inbound client topics (requires --foxglove-ws)\n" +
             "  --duration-seconds <s>        Exit gracefully after <s> seconds (0 = run until Ctrl+C/SIGTERM)\n" +
             "\nSecurity options & environment:\n" +
             "  --foxglove-host <host>        Non-loopback requires WSS cert and shared token\n" +
             "  --foxglove-port <port>        Listening port (0 = ephemeral)\n" +
-            "  --tls-pfx <path>              PFX cert path (or TERUN_RECORDER_TLS_PFX)\n" +
+            "  --tls-pfx <path>              PFX cert path (or FOXGLOVE_TLS_PFX)\n" +
             "  --rerun-endpoint <url>        Rerun gRPC URL (remote requires TLS)\n" +
             "  --allow-insecure-remote-rerun Explicitly permit remote non-TLS Rerun gRPC\n" +
-            "  Env: TERUN_RECORDER_TOKEN, TERUN_RECORDER_TLS_PFX, TERUN_RECORDER_TLS_PASSWORD, UNITY2RERUN_LIVE_AUTH_TOKEN\n";
+            "  Env: FOXGLOVE_SHARED_TOKEN, FOXGLOVE_TLS_PFX, FOXGLOVE_CERTIFICATE_PASSWORD, UNITY2RERUN_LIVE_AUTH_TOKEN\n";
 
         private static bool TryNext(string[] args, ref int i, out string value, out string error)
         {
@@ -220,18 +222,53 @@ namespace Terun.Recorder
             return true;
         }
 
-        private static bool TryNextDouble(string[] args, ref int i, string flag, out double value, out string error)
+        private static bool TryNextDuration(
+            string[] args,
+            ref int i,
+            string flag,
+            bool maxNanosecondSafe,
+            out TimeSpan value,
+            out string error)
         {
-            value = 0;
+            value = TimeSpan.Zero;
             if (!TryNext(args, ref i, out var raw, out error))
                 return false;
-            if (!double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
-                || double.IsNaN(value) || double.IsInfinity(value))
+            if (!double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds)
+                || double.IsNaN(seconds) || double.IsInfinity(seconds))
             {
                 error = $"Invalid number for {flag}: '{raw}'.";
                 return false;
             }
-            return true;
+            if (seconds < 0)
+            {
+                error = $"{flag} cannot be negative.";
+                return false;
+            }
+
+            var maxSeconds = maxNanosecondSafe
+                ? FileRotationPolicy.MaxDurationTicks / (double)TimeSpan.TicksPerSecond
+                : TimeSpan.MaxValue.TotalSeconds;
+            if (seconds > maxSeconds)
+            {
+                error = $"{flag} exceeds supported duration range.";
+                return false;
+            }
+
+            try
+            {
+                value = TimeSpan.FromSeconds(seconds);
+                if (maxNanosecondSafe && value.Ticks > FileRotationPolicy.MaxDurationTicks)
+                {
+                    error = $"{flag} exceeds supported duration range.";
+                    return false;
+                }
+                return true;
+            }
+            catch (OverflowException)
+            {
+                error = $"{flag} exceeds supported duration range.";
+                return false;
+            }
         }
     }
 }

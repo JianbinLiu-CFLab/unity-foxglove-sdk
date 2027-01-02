@@ -5,6 +5,7 @@
 // Purpose: Independent Rerun live gRPC output sink.
 
 using System;
+using System.Threading;
 using Unity.RerunSDK.Core;
 
 namespace Terun.Recorder
@@ -17,6 +18,10 @@ namespace Terun.Recorder
         private readonly RecorderOptions _options;
         private readonly ClientMessageTranslator _translator;
         private RerunOutputSession _session;
+        private long _finalLiveDropped;
+        private long _finalLiveErrors;
+        private string _finalLiveLastError = string.Empty;
+        private volatile RerunLiveState _finalLiveState = RerunLiveState.Disconnected;
 
         public RerunLiveOutputSink(
             RecorderOptions options,
@@ -27,6 +32,8 @@ namespace Terun.Recorder
             _options = options;
             _translator = translator ?? new ClientMessageTranslator();
         }
+
+        public RerunLiveState LiveState => _session?.LiveDiagnostics.LiveState ?? _finalLiveState;
 
         protected override void OnStarting()
         {
@@ -47,34 +54,42 @@ namespace Terun.Recorder
 
         protected override void WriteSample(RecorderSample sample)
         {
-            if (_session == null)
+            var session = _session;
+            if (session == null)
                 return;
 
             var target = ResolveRerunSample(sample, _translator);
             if (target == null)
                 return;
 
-            var accepted = WriteRerunSample(_session, target);
+            var beforeDrops = session.LiveDiagnostics.DroppedCount;
+            var accepted = WriteRerunSample(session, target);
             if (accepted)
                 IncrementWritten();
-            else
+            else if (session.LiveDiagnostics.DroppedCount == beforeDrops)
                 IncrementDropped();
         }
 
         protected override void OnStopping()
         {
             var session = _session;
-            _session = null;
             if (session == null)
                 return;
 
             try
             {
-                session.Flush();
                 session.Stop();
+                var live = session.LiveDiagnostics;
+                Interlocked.Exchange(ref _finalLiveDropped, live.DroppedCount + live.WriteTimeoutCount);
+                var err = live.LastError ?? string.Empty;
+                Volatile.Write(ref _finalLiveLastError, err);
+                if (!string.IsNullOrEmpty(err) || live.WriteTimeoutCount > 0)
+                    Interlocked.Exchange(ref _finalLiveErrors, 1L);
+                _finalLiveState = live.LiveState;
             }
             finally
             {
+                _session = null;
                 session.Dispose();
             }
         }
@@ -87,8 +102,18 @@ namespace Terun.Recorder
             {
                 var live = session.LiveDiagnostics;
                 stats.Dropped += live.DroppedCount + live.WriteTimeoutCount;
+                if (!string.IsNullOrEmpty(live.LastError) || live.WriteTimeoutCount > 0)
+                    stats.Errors = Math.Max(stats.Errors, 1L);
                 if (string.IsNullOrEmpty(stats.LastError) && !string.IsNullOrEmpty(live.LastError))
                     stats.LastError = live.LastError;
+            }
+            else
+            {
+                stats.Dropped += Interlocked.Read(ref _finalLiveDropped);
+                stats.Errors += Interlocked.Read(ref _finalLiveErrors);
+                var finalErr = Volatile.Read(ref _finalLiveLastError);
+                if (string.IsNullOrEmpty(stats.LastError) && !string.IsNullOrEmpty(finalErr))
+                    stats.LastError = finalErr;
             }
             return stats;
         }

@@ -19,10 +19,11 @@ namespace Terun.Recorder
         private readonly Func<long> _clockNs;
         private readonly string _diskPath;
         private readonly object _gate = new object();
+        private readonly object _sampleLock = new object();
 
         private Timer _timer;
         private Action<RecorderSample> _emit;
-        private bool _stopped;
+        private volatile bool _stopped;
         private bool _hasPrevProcStat;
         private ulong _prevTotalCpu;
         private ulong _prevIdleCpu;
@@ -45,14 +46,24 @@ namespace Terun.Recorder
 
         public void Start(Action<RecorderSample> emit)
         {
+            if (emit == null)
+                throw new ArgumentNullException(nameof(emit));
+
             lock (_gate)
             {
                 if (_timer != null)
                     return;
-                _emit = emit ?? throw new ArgumentNullException(nameof(emit));
+                _emit = emit;
                 _stopped = false;
-                SampleOnce();
-                _timer = new Timer(_ => SampleOnce(), null, _interval, _interval);
+            }
+
+            SampleOnce();
+
+            lock (_gate)
+            {
+                if (_stopped || _timer != null)
+                    return;
+                _timer = new Timer(_ => TrySampleFromTimer(), null, _interval, _interval);
             }
         }
 
@@ -65,13 +76,42 @@ namespace Terun.Recorder
                 timer = _timer;
                 _timer = null;
             }
-            timer?.Dispose();
+
+            if (timer != null)
+            {
+                using var wait = new ManualResetEvent(false);
+                if (timer.Dispose(wait))
+                    wait.WaitOne(5_000);
+            }
+
+            // Ensure any in-flight SampleOnce() completes before Stop() returns.
+            lock (_sampleLock) { }
         }
 
         public void Dispose() => Stop();
 
         /// <summary>Captures a single snapshot and emits all metrics using the same timestamp.</summary>
         public void SampleOnce()
+        {
+            lock (_sampleLock)
+                SampleOnceCore();
+        }
+
+        private void TrySampleFromTimer()
+        {
+            if (_stopped || !Monitor.TryEnter(_sampleLock))
+                return;
+            try
+            {
+                SampleOnceCore();
+            }
+            finally
+            {
+                Monitor.Exit(_sampleLock);
+            }
+        }
+
+        private void SampleOnceCore()
         {
             Action<RecorderSample> emit;
             lock (_gate)
@@ -129,7 +169,10 @@ namespace Terun.Recorder
 
             // Cross-platform fallback measuring current process CPU share.
             var now = DateTime.UtcNow;
-            var procTime = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime;
+            TimeSpan procTime;
+            using (var proc = System.Diagnostics.Process.GetCurrentProcess())
+                procTime = proc.TotalProcessorTime;
+
             if (_prevWallUtc != default && now > _prevWallUtc)
             {
                 var elapsedMs = (now - _prevWallUtc).TotalMilliseconds;
@@ -248,8 +291,22 @@ namespace Terun.Recorder
         private static string ResolveDiskPath(string configured)
         {
             var target = Path.GetFullPath(string.IsNullOrWhiteSpace(configured) ? "." : configured);
-            var root = Path.GetPathRoot(target);
-            return string.IsNullOrEmpty(root) ? target : root;
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                var root = Path.GetPathRoot(target);
+                return string.IsNullOrEmpty(root) ? target : root;
+            }
+
+            // Preserve mounted filesystem path on Linux/macOS instead of collapsing to "/".
+            var current = target;
+            while (!Directory.Exists(current))
+            {
+                var parent = Path.GetDirectoryName(current);
+                if (string.IsNullOrEmpty(parent) || string.Equals(parent, current, StringComparison.Ordinal))
+                    break;
+                current = parent;
+            }
+            return Directory.Exists(current) ? current : (Path.GetPathRoot(target) ?? "/");
         }
     }
 }

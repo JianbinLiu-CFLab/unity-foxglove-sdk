@@ -33,12 +33,15 @@ namespace Terun.Recorder
         private readonly ConcurrentQueue<RecorderSample> _queue = new ConcurrentQueue<RecorderSample>();
         private readonly ManualResetEventSlim _signal = new ManualResetEventSlim(false);
         private readonly object _lifecycleGate = new object();
+        private readonly object _signalGate = new object();
 
         private Task _worker;
         private volatile bool _accepting;
         private volatile bool _running;
         private volatile bool _stopRequested;
         private volatile bool _faulted;
+        private bool _signalDisposed;
+        private int _finalized;
         private int _queuedDepth;
         private long _queuedTotal;
         private long _writtenTotal;
@@ -71,8 +74,14 @@ namespace Terun.Recorder
                     return;
 
                 OnStarting();
-                _accepting = true;
-                _running = true;
+                lock (_signalGate)
+                {
+                    if (_stopRequested || _signalDisposed)
+                        return;
+                    _accepting = true;
+                    _running = true;
+                }
+
                 _worker = Task.Factory.StartNew(
                     WorkerLoop,
                     CancellationToken.None,
@@ -96,17 +105,20 @@ namespace Terun.Recorder
                 return false;
             }
 
-            if (!_accepting || _faulted)
+            lock (_signalGate)
             {
-                Interlocked.Decrement(ref _queuedDepth);
-                Interlocked.Increment(ref _droppedTotal);
-                return false;
-            }
+                if (!_accepting || _faulted || _signalDisposed)
+                {
+                    Interlocked.Decrement(ref _queuedDepth);
+                    Interlocked.Increment(ref _droppedTotal);
+                    return false;
+                }
 
-            _queue.Enqueue(sample);
-            Interlocked.Increment(ref _queuedTotal);
-            _signal.Set();
-            return true;
+                _queue.Enqueue(sample);
+                Interlocked.Increment(ref _queuedTotal);
+                _signal.Set();
+                return true;
+            }
         }
 
         public void Stop(int timeoutMilliseconds)
@@ -114,35 +126,28 @@ namespace Terun.Recorder
             Task worker;
             lock (_lifecycleGate)
             {
-                if (_stopRequested)
-                    return;
-                _stopRequested = true;
-                _accepting = false;
-                _signal.Set();
+                lock (_signalGate)
+                {
+                    _stopRequested = true;
+                    _accepting = false;
+                    if (!_signalDisposed)
+                        _signal.Set();
+                }
+
                 worker = _worker;
             }
 
             if (worker != null)
             {
+                // All concurrent Stop() callers wait on the same worker task until
+                // WorkerLoop's finally block completes OnStopping() on the worker thread.
                 var completed = worker.Wait(Math.Max(1, timeoutMilliseconds));
                 if (!completed)
                     RecordError(new TimeoutException($"{Name} worker did not drain within {timeoutMilliseconds}ms."), isFatal: false);
             }
-
-            try
+            else
             {
-                OnStopping();
-            }
-            catch (Exception ex)
-            {
-                RecordError(ex, isFatal: IsFatalError(ex));
-            }
-            finally
-            {
-                _running = false;
-                DrainRemainingAsDropped();
-                if (worker == null || worker.IsCompleted)
-                    _signal.Dispose();
+                FinalizeSinkOnce();
             }
         }
 
@@ -175,8 +180,11 @@ namespace Terun.Recorder
             Volatile.Write(ref _lastError, ex?.Message ?? "Unknown error.");
             if (isFatal)
             {
-                _faulted = true;
-                _accepting = false;
+                lock (_signalGate)
+                {
+                    _faulted = true;
+                    _accepting = false;
+                }
                 _onFatalFault?.Invoke(Name, ex);
             }
         }
@@ -215,9 +223,21 @@ namespace Terun.Recorder
                     if (_stopRequested)
                         break;
 
-                    OnIdle();
+                    try
+                    {
+                        OnIdle();
+                    }
+                    catch (Exception ex)
+                    {
+                        RecordError(ex, isFatal: IsFatalError(ex));
+                    }
+
                     _signal.Wait(50);
-                    _signal.Reset();
+                    lock (_signalGate)
+                    {
+                        if (!_signalDisposed && !_stopRequested && _queue.IsEmpty)
+                            _signal.Reset();
+                    }
                 }
             }
             catch (Exception ex)
@@ -226,11 +246,40 @@ namespace Terun.Recorder
             }
             finally
             {
-                _running = false;
+                FinalizeSinkOnce();
             }
         }
 
         protected virtual bool IsFatalError(Exception ex) => false;
+
+        private void FinalizeSinkOnce()
+        {
+            if (Interlocked.Exchange(ref _finalized, 1) != 0)
+                return;
+
+            try
+            {
+                OnStopping();
+            }
+            catch (Exception ex)
+            {
+                RecordError(ex, isFatal: IsFatalError(ex));
+            }
+            finally
+            {
+                lock (_signalGate)
+                {
+                    _accepting = false;
+                    _running = false;
+                    DrainRemainingAsDropped();
+                    if (!_signalDisposed)
+                    {
+                        _signalDisposed = true;
+                        _signal.Dispose();
+                    }
+                }
+            }
+        }
 
         private void DrainRemainingAsDropped()
         {

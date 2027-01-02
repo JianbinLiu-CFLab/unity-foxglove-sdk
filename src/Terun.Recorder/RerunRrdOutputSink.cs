@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using Unity.RerunSDK.Core;
 
 namespace Terun.Recorder
@@ -26,6 +27,8 @@ namespace Terun.Recorder
         private long _fileStartNs;
         private long _fileMessageCount;
         private long _fileEstimatedBytes;
+        private long _finalSessionDropped;
+        private string _finalSessionError = string.Empty;
 
         public RerunRrdOutputSink(
             RecorderOptions options,
@@ -42,7 +45,8 @@ namespace Terun.Recorder
 
         protected override void OnStarting()
         {
-            OpenNextSegment(0);
+            var dir = Path.GetFullPath(string.IsNullOrWhiteSpace(_rotation.OutputDirectory) ? "." : _rotation.OutputDirectory);
+            Directory.CreateDirectory(dir);
         }
 
         protected override void WriteSample(RecorderSample sample)
@@ -91,12 +95,37 @@ namespace Terun.Recorder
             CloseCurrentSegment(completed: _fileMessageCount > 0 && !IsFaulted);
         }
 
+        public override RecorderBackendStats GetStatsSnapshot()
+        {
+            var stats = base.GetStatsSnapshot();
+            var session = _session;
+            if (session != null)
+            {
+                var diag = session.Diagnostics;
+                stats.Dropped += Interlocked.Read(ref _finalSessionDropped) + diag.Dropped;
+                var diagError = !string.IsNullOrEmpty(diag.LastError) ? diag.LastError : diag.LastEncodingError;
+                if (string.IsNullOrEmpty(stats.LastError) && !string.IsNullOrEmpty(diagError))
+                    stats.LastError = diagError;
+            }
+            else
+            {
+                stats.Dropped += Interlocked.Read(ref _finalSessionDropped);
+                var err = Volatile.Read(ref _finalSessionError);
+                if (string.IsNullOrEmpty(stats.LastError) && !string.IsNullOrEmpty(err))
+                    stats.LastError = err;
+            }
+            return stats;
+        }
+
         protected override bool IsFatalError(Exception ex)
             => ex is IOException || ex is UnauthorizedAccessException;
 
         private void OpenNextSegment(long startTimestampNs)
         {
             var path = _rotation.NextSegmentPath(".rrd", ref _segmentIndex, DateTime.UtcNow);
+            if (_options.RrdSegmentPathOverride != null)
+                path = _options.RrdSegmentPathOverride(path);
+
             _session = new RerunOutputSession(new RerunOutputSessionOptions
             {
                 OutputMode = RerunOutputMode.FileOnly,
@@ -118,7 +147,6 @@ namespace Terun.Recorder
         {
             var session = _session;
             var path = _activePath;
-            _session = null;
             _activePath = null;
             _fileMessageCount = 0;
             _fileEstimatedBytes = 0;
@@ -130,15 +158,23 @@ namespace Terun.Recorder
             string faultMessage = null;
             try
             {
-                session.Flush();
                 session.Stop();
-                if (session.Diagnostics.IsFaulted)
-                    faultMessage = string.IsNullOrEmpty(session.Diagnostics.LastError)
+                var diag = session.Diagnostics;
+                Interlocked.Add(ref _finalSessionDropped, diag.Dropped);
+                var diagErr = !string.IsNullOrEmpty(diag.LastError) ? diag.LastError : diag.LastEncodingError;
+                if (!string.IsNullOrEmpty(diagErr))
+                    Volatile.Write(ref _finalSessionError, diagErr);
+
+                if (diag.IsFaulted)
+                {
+                    faultMessage = string.IsNullOrEmpty(diag.LastError)
                         ? "Rerun RRD recording session reported a storage fault."
-                        : session.Diagnostics.LastError;
+                        : diag.LastError;
+                }
             }
             finally
             {
+                _session = null;
                 session.Dispose();
             }
 

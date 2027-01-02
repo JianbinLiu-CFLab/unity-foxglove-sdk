@@ -22,8 +22,11 @@
 
   <ItemGroup>
     <Compile Include="OfficialTools.cs" />
+    <Compile Include="OfficialRerunLiveHelper.cs" />
+    <Compile Include="SimulatedDiskFullStreams.cs" />
     <Compile Include="RecorderSecurityAndCliTests.cs" />
     <Compile Include="RecorderOutputCombinationsTests.cs" />
     <Compile Include="RecorderRotationAndIsolationTests.cs" />
+    <Compile Include="RecorderEndToEndRuntimeTests.cs" />
   </ItemGroup>
 </Project>

@@ -16,8 +16,11 @@ namespace Terun.Recorder
     /// </summary>
     public sealed class ClientMessageTranslator
     {
+        private const int MaxTrackedWarnedTopics = 4096;
+
         private readonly ConcurrentDictionary<string, byte> _warnedTopics =
             new ConcurrentDictionary<string, byte>(StringComparer.Ordinal);
+        private readonly object _warnGate = new object();
         private readonly Action<string> _warn;
 
         public ClientMessageTranslator(Action<string> warn = null)
@@ -193,10 +196,15 @@ namespace Terun.Recorder
 
         private void WarnOnce(string topic, string encoding)
         {
+            if (_warnedTopics.Count >= MaxTrackedWarnedTopics && !_warnedTopics.ContainsKey(topic))
+                return;
             if (_warnedTopics.TryAdd(topic, 0))
             {
-                _warn(
-                    $"Topic '{topic}' (encoding='{encoding ?? "unknown"}') cannot be mapped to Rerun v1 archetypes (Scalars, TextLog, Transform3D); writing to MCAP only.");
+                lock (_warnGate)
+                {
+                    _warn(
+                        $"Topic '{topic}' (encoding='{encoding ?? "unknown"}') cannot be mapped to Rerun v1 archetypes (Scalars, TextLog, Transform3D); skipping Rerun output (recorded to MCAP if enabled).");
+                }
             }
         }
     }

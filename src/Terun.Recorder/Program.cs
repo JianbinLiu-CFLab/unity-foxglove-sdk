@@ -5,6 +5,7 @@
 // Purpose: Console entry point handling Ctrl+C/SIGTERM graceful shutdown and per-backend diagnostics.
 
 using System;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -13,6 +14,8 @@ namespace Terun.Recorder
     /// <summary>Headless dual-backend recorder executable entry point.</summary>
     internal static class Program
     {
+        private static readonly TimeSpan MaxWaitChunk = TimeSpan.FromDays(1);
+
         private static int Main(string[] args)
         {
             if (!RecorderCli.TryParse(args, out var options, out var showHelp, out var parseError))
@@ -83,7 +86,7 @@ namespace Terun.Recorder
 
                     using var linked = CancellationTokenSource.CreateLinkedTokenSource(shutdownCts.Token, host.FatalFaultToken);
                     if (options.RunDuration > TimeSpan.Zero)
-                        linked.Token.WaitHandle.WaitOne(options.RunDuration);
+                        WaitForDurationOrSignal(linked.Token, options.RunDuration);
                     else
                         linked.Token.WaitHandle.WaitOne();
 
@@ -112,6 +115,21 @@ namespace Terun.Recorder
                 Console.CancelKeyPress -= cancelHandler;
                 sigTermReg?.Dispose();
                 sigIntReg?.Dispose();
+            }
+        }
+
+        internal static bool WaitForDurationOrSignal(CancellationToken token, TimeSpan duration)
+        {
+            var sw = Stopwatch.StartNew();
+            while (true)
+            {
+                var remaining = duration - sw.Elapsed;
+                if (remaining <= TimeSpan.Zero)
+                    return false;
+
+                var chunk = remaining > MaxWaitChunk ? MaxWaitChunk : remaining;
+                if (token.WaitHandle.WaitOne(chunk))
+                    return true;
             }
         }
     }

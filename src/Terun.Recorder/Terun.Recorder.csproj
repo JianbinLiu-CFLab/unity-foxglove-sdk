@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Terun.Recorder.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Terun.Foxglove\Terun.Foxglove.csproj" />
     <ProjectReference Include="..\Terun.Rerun\Terun.Rerun.csproj" />
   </ItemGroup>

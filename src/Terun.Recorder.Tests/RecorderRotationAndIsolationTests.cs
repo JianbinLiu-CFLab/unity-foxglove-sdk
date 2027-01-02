@@ -9,9 +9,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Unity.FoxgloveSDK.IO;
 using Xunit;
 
 namespace Terun.Recorder.Tests
@@ -46,17 +48,18 @@ namespace Terun.Recorder.Tests
                 for (var i = 0; i < totalSamples; i++)
                 {
                     var text = $"{i:D3}_" + new string('X', 700);
-                    host.Emit(RecorderSample.CreateText("/rot/seq", text, "INFO", BaseTimeNs + i * 1_000_000L));
+                    var topic = i % 2 == 0 ? "/rot/even" : "/rot/odd";
+                    host.Emit(RecorderSample.CreateText(topic, text, "WARN", BaseTimeNs + i * 1_000_000L));
                 }
                 host.Stop();
 
                 Assert.False(host.HasFatalFault);
-                Assert.True(host.CompletedMcapFiles.Count >= 2, $"Expected >=2 MCAP files, got {host.CompletedMcapFiles.Count}.");
-                Assert.True(host.CompletedRrdFiles.Count >= 2, $"Expected >=2 RRD files, got {host.CompletedRrdFiles.Count}.");
+                Assert.InRange(host.CompletedMcapFiles.Count, 2, totalSamples - 1);
+                Assert.InRange(host.CompletedRrdFiles.Count, 2, totalSamples - 1);
 
                 var expectedSeqs = Enumerable.Range(0, totalSamples).ToArray();
 
-                // Verify every MCAP segment independently and union of sequences.
+                // Verify every MCAP segment independently, multi-channel re-registration, timestamps, and union.
                 var mcapSeqs = new List<int>();
                 var mcapDump = await OfficialTools.DumpMcapJsonAsync(host.CompletedMcapFiles);
                 using (var mcapDoc = JsonDocument.Parse(mcapDump))
@@ -64,8 +67,10 @@ namespace Terun.Recorder.Tests
                     foreach (var row in mcapDoc.RootElement.EnumerateArray())
                     {
                         using var payload = JsonDocument.Parse(row.GetProperty("dataUtf8").GetString());
-                        var prefix = payload.RootElement.GetProperty("text").GetString().Substring(0, 3);
-                        mcapSeqs.Add(int.Parse(prefix));
+                        var seq = int.Parse(payload.RootElement.GetProperty("text").GetString().Substring(0, 3));
+                        Assert.Equal("WARN", payload.RootElement.GetProperty("level").GetString());
+                        Assert.Equal((BaseTimeNs + seq * 1_000_000L).ToString(), row.GetProperty("logTimeNs").GetString());
+                        mcapSeqs.Add(seq);
                     }
                 }
                 mcapSeqs.Sort();
@@ -81,10 +86,15 @@ namespace Terun.Recorder.Tests
                 {
                     foreach (var row in rrdDoc.RootElement.EnumerateArray())
                     {
-                        if (row.GetProperty("entity").GetString() != "/rot/seq")
+                        var entity = row.GetProperty("entity").GetString();
+                        if (entity != "/rot/even" && entity != "/rot/odd")
                             continue;
-                        var text = row.GetProperty("components").GetProperty("TextLog:text")[0].GetString();
-                        rrdSeqs.Add(int.Parse(text.Substring(0, 3)));
+                        var comps = row.GetProperty("components");
+                        var text = comps.GetProperty("TextLog:text")[0].GetString();
+                        Assert.Equal("WARN", comps.GetProperty("TextLog:level")[0].GetString());
+                        var seq = int.Parse(text.Substring(0, 3));
+                        Assert.Equal((BaseTimeNs + seq * 1_000_000L).ToString(), row.GetProperty("sourceTimeNs").GetString());
+                        rrdSeqs.Add(seq);
                     }
                 }
                 rrdSeqs.Sort();
@@ -97,7 +107,7 @@ namespace Terun.Recorder.Tests
         }
 
         [OfficialDualFact]
-        public async Task DurationBasedRotationUsesSharedRuleForMcapAndRrd()
+        public async Task DurationBasedRotationUsesSharedRuleAndExactPartitionForMcapAndRrd()
         {
             var tempDir = OfficialTools.CreateTempDir("terun-rec-rot-time-");
             try
@@ -115,13 +125,19 @@ namespace Terun.Recorder.Tests
                     },
                 };
 
+                var timestamps = new[]
+                {
+                    BaseTimeNs,
+                    BaseTimeNs + 500_000_000L,
+                    BaseTimeNs + 1_100_000_000L,
+                    BaseTimeNs + 1_500_000_000L,
+                    BaseTimeNs + 2_200_000_000L,
+                };
+
                 using var host = new RecorderHost(options);
                 host.Start();
-                host.Emit(RecorderSample.CreateScalar("/t/v", 0, BaseTimeNs));
-                host.Emit(RecorderSample.CreateScalar("/t/v", 1, BaseTimeNs + 500_000_000L));
-                host.Emit(RecorderSample.CreateScalar("/t/v", 2, BaseTimeNs + 1_100_000_000L));
-                host.Emit(RecorderSample.CreateScalar("/t/v", 3, BaseTimeNs + 1_500_000_000L));
-                host.Emit(RecorderSample.CreateScalar("/t/v", 4, BaseTimeNs + 2_200_000_000L));
+                for (var i = 0; i < timestamps.Length; i++)
+                    host.Emit(RecorderSample.CreateScalar("/t/v", i, timestamps[i]));
                 host.Stop();
 
                 Assert.False(host.HasFatalFault);
@@ -132,13 +148,27 @@ namespace Terun.Recorder.Tests
                     await OfficialTools.VerifyRrdAsync(rrd);
 
                 var mcapDump = await OfficialTools.DumpMcapJsonAsync(host.CompletedMcapFiles);
-                using var mcapDoc = JsonDocument.Parse(mcapDump);
-                Assert.Equal(5, mcapDoc.RootElement.GetArrayLength());
+                using (var mcapDoc = JsonDocument.Parse(mcapDump))
+                {
+                    var byFile = mcapDoc.RootElement.EnumerateArray()
+                        .GroupBy(r => r.GetProperty("file").GetString())
+                        .ToDictionary(g => g.Key, g => g.Select(r => r.GetProperty("logTimeNs").GetString()).ToArray());
+                    Assert.Equal(new[] { timestamps[0].ToString(), timestamps[1].ToString() }, byFile[host.CompletedMcapFiles[0]]);
+                    Assert.Equal(new[] { timestamps[2].ToString(), timestamps[3].ToString() }, byFile[host.CompletedMcapFiles[1]]);
+                    Assert.Equal(new[] { timestamps[4].ToString() }, byFile[host.CompletedMcapFiles[2]]);
+                }
 
                 var rrdDump = await OfficialTools.DumpRrdJsonAsync(host.CompletedRrdFiles);
-                using var rrdDoc = JsonDocument.Parse(rrdDump);
-                var scalarRows = rrdDoc.RootElement.EnumerateArray().Count(r => r.GetProperty("entity").GetString() == "/t/v");
-                Assert.Equal(5, scalarRows);
+                using (var rrdDoc = JsonDocument.Parse(rrdDump))
+                {
+                    var byFile = rrdDoc.RootElement.EnumerateArray()
+                        .Where(r => r.GetProperty("entity").GetString() == "/t/v")
+                        .GroupBy(r => r.GetProperty("file").GetString())
+                        .ToDictionary(g => g.Key, g => g.Select(r => r.GetProperty("sourceTimeNs").GetString()).ToArray());
+                    Assert.Equal(new[] { timestamps[0].ToString(), timestamps[1].ToString() }, byFile[host.CompletedRrdFiles[0]]);
+                    Assert.Equal(new[] { timestamps[2].ToString(), timestamps[3].ToString() }, byFile[host.CompletedRrdFiles[1]]);
+                    Assert.Equal(new[] { timestamps[4].ToString() }, byFile[host.CompletedRrdFiles[2]]);
+                }
             }
             finally
             {
@@ -147,7 +177,7 @@ namespace Terun.Recorder.Tests
         }
 
         [Fact]
-        public void StoppingOneBackendOrUnreachableRerunLiveDoesNotAffectOtherOutputs()
+        public void UnreachableRerunLiveRetainsPostStopDropsAndErrorsWhileOtherOutputsContinue()
         {
             var tempDir = OfficialTools.CreateTempDir("terun-rec-isolation-");
             try
@@ -172,8 +202,10 @@ namespace Terun.Recorder.Tests
                 for (var i = 0; i < 5; i++)
                     host.Emit(RecorderSample.CreateScalar("/iso/v", i, BaseTimeNs + i * 1_000_000L));
 
-                // Stop live outputs explicitly while recording sinks keep running.
-                Assert.True(host.StopOutput(RerunLiveOutputSink.SinkName));
+                // Do NOT call StopOutput("rerun-live") before Stop(): post-Stop stats must preserve
+                // live gRPC drops and LastError when the target server was unreachable.
+                Assert.False(host.StopOutput("unknown-sink"));
+                Assert.True(host.StopOutput(McapOutputSink.SinkName));
                 Assert.True(host.StopOutput(FoxgloveWsOutputSink.SinkName));
 
                 for (var i = 5; i < 10; i++)
@@ -183,14 +215,20 @@ namespace Terun.Recorder.Tests
 
                 Assert.False(host.HasFatalFault);
                 var stats = host.GetStatsSnapshot().ToDictionary(s => s.Name);
-                Assert.Equal(10, stats["mcap"].Written);
-                Assert.Equal(0, stats["mcap"].Dropped);
+                Assert.Equal(5, stats["mcap"].Written);
+                Assert.Equal(5, stats["mcap"].Dropped);
                 Assert.Equal(0, stats["mcap"].Errors);
                 Assert.Equal(10, stats["rerun-rrd"].Written);
                 Assert.Equal(0, stats["rerun-rrd"].Dropped);
                 Assert.Equal(0, stats["rerun-rrd"].Errors);
-                Assert.True(stats["rerun-live"].Dropped > 0);
-                Assert.True(stats["foxglove-ws"].Dropped > 0);
+                Assert.True(stats["rerun-live"].Dropped > 0, $"Expected unreachable rerun-live drops to survive Stop(), got: {stats["rerun-live"]}");
+                Assert.True(stats["foxglove-ws"].Dropped >= 5);
+
+                Assert.Single(host.CompletedMcapFiles);
+                using var reader = McapIndexedReader.OpenRead(host.CompletedMcapFiles[0]);
+                Assert.Equal(5, reader.ReadMessages().Count);
+                Assert.Single(host.CompletedRrdFiles);
+                Assert.Equal("RRF2", Encoding.ASCII.GetString(File.ReadAllBytes(host.CompletedRrdFiles[0]), 0, 4));
             }
             finally
             {
@@ -198,8 +236,8 @@ namespace Terun.Recorder.Tests
             }
         }
 
-        [OfficialMcapFact]
-        public async Task DiskFullFailureReportsFatalFaultAndKeepsCompletedSegmentReadable()
+        [Fact]
+        public async Task DiskFullFailureReportsFatalFaultAndKeepsCompletedSegmentReadableOnAllPlatforms()
         {
             var tempDir = OfficialTools.CreateTempDir("terun-rec-diskfull-");
             try
@@ -237,11 +275,55 @@ namespace Terun.Recorder.Tests
                 Assert.Equal(McapOutputSink.SinkName, host.FatalFault.SinkName);
                 Assert.IsAssignableFrom<IOException>(host.FatalFault.Exception);
 
-                // First segment completed before the simulated disk-full fault and must remain readable via official mcap.
+                // First segment completed before disk-full and must remain readable via managed McapIndexedReader
+                // (runs on both Windows and Linux) plus official Python mcap when available.
                 Assert.NotEmpty(host.CompletedMcapFiles);
-                var dump = await OfficialTools.DumpMcapJsonAsync(host.CompletedMcapFiles);
-                using var doc = JsonDocument.Parse(dump);
-                Assert.True(doc.RootElement.GetArrayLength() > 0);
+                using (var reader = McapIndexedReader.OpenRead(host.CompletedMcapFiles[0]))
+                    Assert.NotEmpty(reader.ReadMessages());
+
+                if (!string.IsNullOrEmpty(OfficialTools.ProbeMcap.Value.Exe))
+                {
+                    var dump = await OfficialTools.DumpMcapJsonAsync(host.CompletedMcapFiles);
+                    using var doc = JsonDocument.Parse(dump);
+                    Assert.True(doc.RootElement.GetArrayLength() > 0);
+                }
+            }
+            finally
+            {
+                OfficialTools.DeleteTempDir(tempDir);
+            }
+        }
+
+        [Fact]
+        public void McapCloseRecoveryAfterChunkFlushDiskFullStillReportsFatalFault()
+        {
+            var tempDir = OfficialTools.CreateTempDir("terun-rec-close-diskfull-");
+            try
+            {
+                var options = new RecorderOptions
+                {
+                    EnableMcap = true,
+                    EnableHostMetrics = false,
+                    McapCompression = "",
+                    McapChunkSizeBytes = 16_384,
+                    Rotation = new FileRotationPolicy { OutputDirectory = tempDir, FilePrefix = "closefull" },
+                    McapStreamFactory = path =>
+                    {
+                        var inner = new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.Read);
+                        // Allow header + schema/channel + small recovery trailer, but fail when final 6 KiB chunk flushes on Close().
+                        return new DiskFullSingleWriteLimitStream(inner, maxSingleWriteBytes: 2_048);
+                    },
+                };
+
+                using var host = new RecorderHost(options);
+                host.Start();
+                for (var i = 0; i < 8; i++)
+                    host.Emit(RecorderSample.CreateText("/closefull/msg", new string('B', 600), "INFO", BaseTimeNs + i * 1_000_000L));
+                host.Stop();
+
+                Assert.True(host.HasFatalFault, "Expected chunk-flush recovery disk-full to report a fatal fault.");
+                Assert.Equal(McapOutputSink.SinkName, host.FatalFault.SinkName);
+                Assert.Empty(host.CompletedMcapFiles);
             }
             finally
             {
@@ -253,6 +335,7 @@ namespace Terun.Recorder.Tests
         public async Task SigTermTriggersGracefulShutdownWithValidOutputs()
         {
             var tempDir = OfficialTools.CreateTempDir("terun-rec-sigterm-");
+            Process proc = null;
             try
             {
                 var dllPath = typeof(RecorderHost).Assembly.Location;
@@ -274,40 +357,50 @@ namespace Terun.Recorder.Tests
                 psi.ArgumentList.Add("--metrics-interval-ms");
                 psi.ArgumentList.Add("100");
 
-                using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Failed to start Terun.Recorder.");
-                var stderrTask = proc.StandardError.ReadToEndAsync();
-                using var readyCts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                proc = Process.Start(psi) ?? throw new InvalidOperationException("Failed to start Terun.Recorder.");
+                using var exitCts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+                var stderrTask = proc.StandardError.ReadToEndAsync(exitCts.Token);
+
                 string line;
                 do
                 {
-                    line = await proc.StandardOutput.ReadLineAsync(readyCts.Token);
+                    line = await proc.StandardOutput.ReadLineAsync(exitCts.Token);
                 } while (line != null && !line.StartsWith("READY", StringComparison.Ordinal));
                 Assert.NotNull(line);
 
-                await Task.Delay(350);
+                await Task.Delay(250, exitCts.Token);
 
-                // Send POSIX SIGTERM cleanly via system kill.
                 using var kill = Process.Start(new ProcessStartInfo("kill", $"-TERM {proc.Id}") { UseShellExecute = false });
                 Assert.NotNull(kill);
-                Assert.True(kill.WaitForExit(5_000));
+                Assert.True(kill.WaitForExit(5_000), "kill -TERM did not complete within 5s.");
+                Assert.Equal(0, kill.ExitCode);
 
-                var stdoutTail = await proc.StandardOutput.ReadToEndAsync();
+                var stdoutTailTask = proc.StandardOutput.ReadToEndAsync(exitCts.Token);
+                await proc.WaitForExitAsync(exitCts.Token);
+                await Task.WhenAll(stdoutTailTask, stderrTask);
+
+                var stdoutTail = await stdoutTailTask;
                 var stderr = await stderrTask;
-                Assert.True(proc.WaitForExit(15_000), "Terun.Recorder did not exit gracefully on SIGTERM.");
                 Assert.True(proc.ExitCode == 0, $"Expected exit code 0 on SIGTERM, got {proc.ExitCode}: {stderr}\n{stdoutTail}");
+                Assert.Contains("mcap: state=stopped", stdoutTail, StringComparison.Ordinal);
+                Assert.Contains("rerun-rrd: state=stopped", stdoutTail, StringComparison.Ordinal);
 
                 var mcapFiles = Directory.GetFiles(tempDir, "*.mcap");
                 var rrdFiles = Directory.GetFiles(tempDir, "*.rrd");
                 Assert.NotEmpty(mcapFiles);
                 Assert.NotEmpty(rrdFiles);
 
-                if (!string.IsNullOrEmpty(OfficialTools.ProbeMcap.Value.Exe))
+                using (var reader = McapIndexedReader.OpenRead(mcapFiles[0]))
+                    Assert.NotEmpty(reader.ReadMessages());
+                Assert.Equal("RRF2", Encoding.ASCII.GetString(File.ReadAllBytes(rrdFiles[0]), 0, 4));
+
+                if (OfficialTools.IsLinuxCi || !string.IsNullOrEmpty(OfficialTools.ProbeMcap.Value.Exe))
                 {
                     var dump = await OfficialTools.DumpMcapJsonAsync(mcapFiles);
                     using var doc = JsonDocument.Parse(dump);
                     Assert.True(doc.RootElement.GetArrayLength() > 0);
                 }
-                if (!string.IsNullOrEmpty(OfficialTools.ProbeRerun.Value.Exe))
+                if (OfficialTools.IsLinuxCi || !string.IsNullOrEmpty(OfficialTools.ProbeRerun.Value.Exe))
                 {
                     foreach (var rrd in rrdFiles)
                         await OfficialTools.VerifyRrdAsync(rrd);
@@ -315,50 +408,12 @@ namespace Terun.Recorder.Tests
             }
             finally
             {
+                if (proc != null)
+                {
+                    OfficialTools.KillAndReap(proc);
+                    proc.Dispose();
+                }
                 OfficialTools.DeleteTempDir(tempDir);
-            }
-        }
-
-        private sealed class DiskFullAfterBytesStream : Stream
-        {
-            private readonly Stream _inner;
-            private readonly long _limitBytes;
-            private long _written;
-
-            public DiskFullAfterBytesStream(Stream inner, long limitBytes)
-            {
-                _inner = inner;
-                _limitBytes = limitBytes;
-            }
-
-            public override bool CanRead => _inner.CanRead;
-            public override bool CanSeek => _inner.CanSeek;
-            public override bool CanWrite => _inner.CanWrite;
-            public override long Length => _inner.Length;
-            public override long Position
-            {
-                get => _inner.Position;
-                set => _inner.Position = value;
-            }
-
-            public override void Flush() => _inner.Flush();
-            public override int Read(byte[] buffer, int offset, int count) => _inner.Read(buffer, offset, count);
-            public override long Seek(long offset, SeekOrigin origin) => _inner.Seek(offset, origin);
-            public override void SetLength(long value) => _inner.SetLength(value);
-
-            public override void Write(byte[] buffer, int offset, int count)
-            {
-                if (_written + count > _limitBytes)
-                    throw new IOException("No space left on device (simulated).");
-                _inner.Write(buffer, offset, count);
-                _written += count;
-            }
-
-            protected override void Dispose(bool disposing)
-            {
-                if (disposing)
-                    _inner.Dispose();
-                base.Dispose(disposing);
             }
         }
     }
