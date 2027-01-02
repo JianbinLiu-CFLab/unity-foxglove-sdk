@@ -290,7 +290,7 @@ def read_rrd_via_official(rrd_path: Path) -> dict[str, Any]:
             meta = field.metadata or {}
             kind_bytes = meta.get(b"rerun:kind", b"")
             col = batch.column(field.name)
-            if kind_bytes == b"control" or field.name.endswith("RowId") or field.name == "row_id":
+            if kind_bytes == b"control":
                 continue
             if kind_bytes == b"index":
                 tl_name = meta.get(b"rerun:index_name", field.name.encode("utf-8")).decode("utf-8")

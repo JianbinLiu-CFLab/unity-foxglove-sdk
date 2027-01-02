@@ -89,17 +89,19 @@ class CompareRrdTests(unittest.TestCase):
             self.assertTrue(any("entityPath mismatch" in err for err in errors), errors)
 
     def test_extra_timeline_fails(self) -> None:
-        """Adding an extra user-defined timeline to a row must fail comparison."""
-        vector = copy.deepcopy(_load_vector())
-        for entry in vector["input"]["entries"]:
-            if not entry["static"]:
-                entry["timelines"].append({"name": "extra_seq", "kind": "sequence", "valueInt64": "99"})
-                break
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "extra_tl.rrd"
-            write_official_rrd(vector, path)
-            errors = compare_rrd_file(path, _load_vector())
-            self.assertTrue(any("timelines mismatch" in err for err in errors), errors)
+        """Adding an extra user-defined timeline (including names like extraRowId or row_id) must fail comparison."""
+        for timeline_name in ("extra_seq", "extraRowId", "row_id"):
+            with self.subTest(timeline=timeline_name):
+                vector = copy.deepcopy(_load_vector())
+                for entry in vector["input"]["entries"]:
+                    if not entry["static"]:
+                        entry["timelines"].append({"name": timeline_name, "kind": "sequence", "valueInt64": "99"})
+                        break
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / f"{timeline_name}.rrd"
+                    write_official_rrd(vector, path)
+                    errors = compare_rrd_file(path, _load_vector())
+                    self.assertTrue(any("timelines mismatch" in err for err in errors), errors)
 
     def test_changed_timeline_kind_fails(self) -> None:
         """Changing a timeline kind from duration_ns to sequence must fail comparison."""
