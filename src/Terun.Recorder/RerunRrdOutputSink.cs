@@ -1,0 +1,187 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: src/Terun.Recorder
+// Purpose: Independent rotating Rerun .rrd file sink using the shared FileRotationPolicy.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Unity.RerunSDK.Core;
+
+namespace Terun.Recorder
+{
+    /// <summary>Records supported samples to rotating, independently readable .rrd files.</summary>
+    public sealed class RerunRrdOutputSink : QueuedRecorderSink
+    {
+        public const string SinkName = "rerun-rrd";
+
+        private readonly RecorderOptions _options;
+        private readonly FileRotationPolicy _rotation;
+        private readonly ClientMessageTranslator _translator;
+
+        private RerunOutputSession _session;
+        private string _activePath;
+        private int _segmentIndex;
+        private long _fileStartNs;
+        private long _fileMessageCount;
+        private long _fileEstimatedBytes;
+
+        public RerunRrdOutputSink(
+            RecorderOptions options,
+            ClientMessageTranslator translator,
+            Action<string, Exception> onFatalFault)
+            : base(SinkName, options.MaxQueueMessagesPerOutput, onFatalFault)
+        {
+            _options = options;
+            _rotation = options.Rotation ?? new FileRotationPolicy();
+            _translator = translator ?? new ClientMessageTranslator();
+        }
+
+        public List<string> CompletedFiles { get; } = new List<string>();
+
+        protected override void OnStarting()
+        {
+            OpenNextSegment(0);
+        }
+
+        protected override void WriteSample(RecorderSample sample)
+        {
+            var target = RerunLiveOutputSink.ResolveRerunSample(sample, _translator);
+            if (target == null)
+                return;
+
+            CheckSessionFault();
+
+            var estimatedBytes = GetEstimatedFileBytes();
+            if (_session != null && _rotation.ShouldRotate(_fileStartNs, target.TimestampNs, estimatedBytes, _fileMessageCount))
+            {
+                CloseCurrentSegment(completed: true);
+                OpenNextSegment(target.TimestampNs);
+            }
+
+            if (_session == null)
+                OpenNextSegment(target.TimestampNs);
+
+            if (_fileMessageCount == 0)
+                _fileStartNs = target.TimestampNs;
+
+            var accepted = RerunLiveOutputSink.WriteRerunSample(_session, target);
+            CheckSessionFault();
+
+            if (accepted)
+            {
+                _fileMessageCount++;
+                _fileEstimatedBytes += target.EstimateByteSize();
+                IncrementWritten();
+            }
+            else
+            {
+                IncrementDropped();
+            }
+        }
+
+        protected override void OnIdle()
+        {
+            CheckSessionFault();
+        }
+
+        protected override void OnStopping()
+        {
+            CloseCurrentSegment(completed: _fileMessageCount > 0 && !IsFaulted);
+        }
+
+        protected override bool IsFatalError(Exception ex)
+            => ex is IOException || ex is UnauthorizedAccessException;
+
+        private void OpenNextSegment(long startTimestampNs)
+        {
+            var path = _rotation.NextSegmentPath(".rrd", ref _segmentIndex, DateTime.UtcNow);
+            _session = new RerunOutputSession(new RerunOutputSessionOptions
+            {
+                OutputMode = RerunOutputMode.FileOnly,
+                RrdPath = path,
+                ApplicationId = _options.RerunApplicationId,
+                RecordingCompression = _options.RerunCompression,
+                WriteViewCoordinates = _options.RerunWriteViewCoordinates,
+                MaximumQueueMessages = Math.Max(16, _options.MaxQueueMessagesPerOutput),
+                ShutdownTimeoutMilliseconds = _options.ShutdownTimeoutMilliseconds,
+            });
+            _activePath = path;
+            _fileStartNs = startTimestampNs;
+            _fileMessageCount = 0;
+            _fileEstimatedBytes = 0;
+            SetActiveFilePath(path);
+        }
+
+        private void CloseCurrentSegment(bool completed)
+        {
+            var session = _session;
+            var path = _activePath;
+            _session = null;
+            _activePath = null;
+            _fileMessageCount = 0;
+            _fileEstimatedBytes = 0;
+            SetActiveFilePath(null);
+
+            if (session == null)
+                return;
+
+            string faultMessage = null;
+            try
+            {
+                session.Flush();
+                session.Stop();
+                if (session.Diagnostics.IsFaulted)
+                    faultMessage = string.IsNullOrEmpty(session.Diagnostics.LastError)
+                        ? "Rerun RRD recording session reported a storage fault."
+                        : session.Diagnostics.LastError;
+            }
+            finally
+            {
+                session.Dispose();
+            }
+
+            if (faultMessage != null)
+                throw new IOException(faultMessage);
+
+            if (completed && !string.IsNullOrEmpty(path))
+            {
+                lock (CompletedFiles)
+                    CompletedFiles.Add(path);
+                IncrementFilesCompleted();
+            }
+        }
+
+        private void CheckSessionFault()
+        {
+            var session = _session;
+            if (session == null)
+                return;
+            var diag = session.Diagnostics;
+            if (diag.IsFaulted)
+            {
+                throw new IOException(string.IsNullOrEmpty(diag.LastError)
+                    ? "Rerun RRD recording session reported a storage fault."
+                    : diag.LastError);
+            }
+        }
+
+        private long GetEstimatedFileBytes()
+        {
+            long diskBytes = 0;
+            var path = _activePath;
+            if (!string.IsNullOrEmpty(path))
+            {
+                try
+                {
+                    var info = new FileInfo(path);
+                    if (info.Exists)
+                        diskBytes = info.Length;
+                }
+                catch { }
+            }
+            return Math.Max(diskBytes, _fileEstimatedBytes);
+        }
+    }
+}

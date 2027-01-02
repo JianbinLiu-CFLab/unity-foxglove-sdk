@@ -108,6 +108,18 @@ jobs:
         if: always()
         run: dotnet test --no-restore src/Terun.Rerun.Tests/Terun.Rerun.Tests.csproj -p:TreatWarningsAsErrors=true --logger "trx;LogFileName=terun-rerun-lib.trx" --results-directory build/TestResults/TerunRerun
 
+      - name: Build Terun.Recorder console application
+        if: always()
+        run: dotnet build src/Terun.Recorder/Terun.Recorder.csproj -c Release -p:TreatWarningsAsErrors=true --nologo
+
+      - name: Restore Terun.Recorder xUnit tests
+        if: always()
+        run: dotnet restore src/Terun.Recorder.Tests/Terun.Recorder.Tests.csproj
+
+      - name: Run Terun.Recorder xUnit tests
+        if: always()
+        run: dotnet test --no-restore src/Terun.Recorder.Tests/Terun.Recorder.Tests.csproj -p:TreatWarningsAsErrors=true --logger "trx;LogFileName=terun-recorder.trx" --results-directory build/TestResults/TerunRecorder
+
       - name: Upload xUnit test results
         id: sdk-test-results
         if: always()
@@ -677,6 +689,16 @@ jobs:
         if: always()
         shell: pwsh
         run: dotnet test src/Terun.Rerun.Tests/Terun.Rerun.Tests.csproj -p:TreatWarningsAsErrors=true --logger "trx;LogFileName=terun-rerun-lib-win.trx" --results-directory build/TestResults/TerunRerunWin
+
+      - name: Build Terun.Recorder console application
+        if: always()
+        shell: pwsh
+        run: dotnet build src/Terun.Recorder/Terun.Recorder.csproj -c Release -p:TreatWarningsAsErrors=true --nologo
+
+      - name: Run Windows Terun.Recorder xUnit tests
+        if: always()
+        shell: pwsh
+        run: dotnet test src/Terun.Recorder.Tests/Terun.Recorder.Tests.csproj -p:TreatWarningsAsErrors=true --logger "trx;LogFileName=terun-recorder-win.trx" --results-directory build/TestResults/TerunRecorderWin
 
   analyzer-freshness:
     runs-on: windows-latest
