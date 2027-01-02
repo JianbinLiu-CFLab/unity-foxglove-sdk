@@ -39,6 +39,7 @@ namespace Terun.Recorder
         private volatile bool _accepting;
         private volatile bool _running;
         private volatile bool _stopRequested;
+        private volatile bool _stopTimedOut;
         private volatile bool _faulted;
         private bool _signalDisposed;
         private int _finalized;
@@ -139,11 +140,17 @@ namespace Terun.Recorder
 
             if (worker != null)
             {
+                if (worker.IsCompleted || _stopTimedOut)
+                    return;
+
                 // All concurrent Stop() callers wait on the same worker task until
                 // WorkerLoop's finally block completes OnStopping() on the worker thread.
                 var completed = worker.Wait(Math.Max(1, timeoutMilliseconds));
-                if (!completed)
-                    RecordError(new TimeoutException($"{Name} worker did not drain within {timeoutMilliseconds}ms."), isFatal: false);
+                if (!completed && !_stopTimedOut)
+                {
+                    _stopTimedOut = true;
+                    RecordError(new TimeoutException($"{Name} worker did not drain within {timeoutMilliseconds}ms."), isFatal: IsStopTimeoutFatal);
+                }
             }
             else
             {
@@ -251,6 +258,7 @@ namespace Terun.Recorder
         }
 
         protected virtual bool IsFatalError(Exception ex) => false;
+        protected virtual bool IsStopTimeoutFatal => false;
 
         private void FinalizeSinkOnce()
         {

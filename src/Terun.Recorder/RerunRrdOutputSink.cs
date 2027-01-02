@@ -103,6 +103,8 @@ namespace Terun.Recorder
             {
                 var diag = session.Diagnostics;
                 stats.Dropped += Interlocked.Read(ref _finalSessionDropped) + diag.Dropped;
+                if (diag.IsRunning && !string.IsNullOrEmpty(session.FilePath))
+                    stats.ActiveFilePath = session.FilePath;
                 var diagError = !string.IsNullOrEmpty(diag.LastError) ? diag.LastError : diag.LastEncodingError;
                 if (string.IsNullOrEmpty(stats.LastError) && !string.IsNullOrEmpty(diagError))
                     stats.LastError = diagError;
@@ -120,21 +122,27 @@ namespace Terun.Recorder
         protected override bool IsFatalError(Exception ex)
             => ex is IOException || ex is UnauthorizedAccessException;
 
+        protected override bool IsStopTimeoutFatal => true;
+
         private void OpenNextSegment(long startTimestampNs)
         {
             var path = _rotation.NextSegmentPath(".rrd", ref _segmentIndex, DateTime.UtcNow);
             if (_options.RrdSegmentPathOverride != null)
                 path = _options.RrdSegmentPathOverride(path);
 
+            var innerTimeoutMs = _options.ShutdownTimeoutMilliseconds > 500
+                ? _options.ShutdownTimeoutMilliseconds - 250
+                : _options.ShutdownTimeoutMilliseconds;
             _session = new RerunOutputSession(new RerunOutputSessionOptions
             {
                 OutputMode = RerunOutputMode.FileOnly,
                 RrdPath = path,
+                KeepExistingFiles = true,
                 ApplicationId = _options.RerunApplicationId,
                 RecordingCompression = _options.RerunCompression,
                 WriteViewCoordinates = _options.RerunWriteViewCoordinates,
                 MaximumQueueMessages = Math.Max(16, _options.MaxQueueMessagesPerOutput),
-                ShutdownTimeoutMilliseconds = _options.ShutdownTimeoutMilliseconds,
+                ShutdownTimeoutMilliseconds = innerTimeoutMs,
             });
             _activePath = path;
             _fileStartNs = startTimestampNs;
@@ -156,9 +164,12 @@ namespace Terun.Recorder
                 return;
 
             string faultMessage = null;
+            string actualPath = path;
             try
             {
                 session.Stop();
+                if (!string.IsNullOrEmpty(session.FilePath))
+                    actualPath = session.FilePath;
                 var diag = session.Diagnostics;
                 Interlocked.Add(ref _finalSessionDropped, diag.Dropped);
                 var diagErr = !string.IsNullOrEmpty(diag.LastError) ? diag.LastError : diag.LastEncodingError;
@@ -181,10 +192,10 @@ namespace Terun.Recorder
             if (faultMessage != null)
                 throw new IOException(faultMessage);
 
-            if (completed && !string.IsNullOrEmpty(path))
+            if (completed && !IsFaulted && !string.IsNullOrEmpty(actualPath))
             {
                 lock (CompletedFiles)
-                    CompletedFiles.Add(path);
+                    CompletedFiles.Add(actualPath);
                 IncrementFilesCompleted();
             }
         }
@@ -206,7 +217,8 @@ namespace Terun.Recorder
         private long GetEstimatedFileBytes()
         {
             long diskBytes = 0;
-            var path = _activePath;
+            var session = _session;
+            var path = session != null && session.Diagnostics.IsRunning ? session.FilePath : null;
             if (!string.IsNullOrEmpty(path))
             {
                 try

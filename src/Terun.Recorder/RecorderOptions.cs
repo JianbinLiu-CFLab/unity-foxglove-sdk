@@ -194,6 +194,7 @@ namespace Terun.Recorder
         public TimeSpan RunDuration { get; set; } = TimeSpan.Zero;
         public Func<long> ClockNs { get; set; }
         internal Func<string, string> RrdSegmentPathOverride { get; set; }
+        internal Action<string> BeforeMcapFileOpen { get; set; }
 
         public RecorderOptions Clone()
         {
@@ -235,6 +236,7 @@ namespace Terun.Recorder
                 RunDuration = RunDuration,
                 ClockNs = ClockNs,
                 RrdSegmentPathOverride = RrdSegmentPathOverride,
+                BeforeMcapFileOpen = BeforeMcapFileOpen,
             };
         }
 

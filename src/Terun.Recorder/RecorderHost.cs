@@ -30,6 +30,7 @@ namespace Terun.Recorder
         private readonly CancellationTokenSource _fatalCts = new CancellationTokenSource();
         private bool _started;
         private volatile bool _stopped;
+        private int _disposeStarted;
         private bool _disposed;
         private string _fatalSinkName;
         private Exception _fatalException;
@@ -229,6 +230,9 @@ namespace Terun.Recorder
 
         public void Dispose()
         {
+            if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
+                return;
+
             Stop();
             foreach (var input in _inputs)
             {

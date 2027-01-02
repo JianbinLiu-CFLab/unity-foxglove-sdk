@@ -34,6 +34,7 @@ namespace Terun.Recorder
         private readonly int _chunkSizeBytes;
         private readonly bool _usesDefaultFileStream;
         private readonly Func<string, Stream> _streamFactory;
+        private readonly Action<string> _beforeFileOpen;
         private readonly Dictionary<ChannelDescriptor, uint> _channelIds = new Dictionary<ChannelDescriptor, uint>();
         private readonly List<(uint Id, ChannelDescriptor Descriptor)> _registeredChannels =
             new List<(uint Id, ChannelDescriptor Descriptor)>();
@@ -58,6 +59,7 @@ namespace Terun.Recorder
             _compression = RecorderOptions.NormalizeMcapCompression(options.McapCompression);
             _chunkSizeBytes = ResolveChunkSizeBytes(options.McapChunkSizeBytes, _rotation.MaxFileBytes);
             _usesDefaultFileStream = options.McapStreamFactory == null;
+            _beforeFileOpen = options.BeforeMcapFileOpen;
             _streamFactory = options.McapStreamFactory
                              ?? (path => new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.Read));
         }
@@ -127,6 +129,8 @@ namespace Terun.Recorder
         protected override bool IsFatalError(Exception ex)
             => ex is IOException || ex is UnauthorizedAccessException;
 
+        protected override bool IsStopTimeoutFatal => true;
+
         internal static (string Encoding, string SchemaName, string SchemaEncoding, string SchemaContent, byte[] Payload)
             EncodeSamplePayload(RecorderSample sample)
         {
@@ -193,45 +197,56 @@ namespace Terun.Recorder
 
         private void OpenNextSegment(long startTimestampNs)
         {
-            var path = _rotation.NextSegmentPath(".mcap", ref _segmentIndex, DateTime.UtcNow);
-            Stream stream = null;
-            McapRecorder recorder = null;
-            var tracker = new SegmentErrorTracker();
-            try
+            const int maxCollisionRetries = 64;
+            for (var attempt = 0; attempt < maxCollisionRetries; attempt++)
             {
-                stream = _streamFactory(path);
-                recorder = new McapRecorder(
-                    stream,
-                    logger: tracker,
-                    new McapWriterOptions
-                    {
-                        ChunkSizeBytes = _chunkSizeBytes,
-                        Compression = _compression,
-                        EnableCrcs = true,
-                        EnableDataCrcs = true,
-                    },
-                    leaveOpen: false);
-
-                foreach (var (id, desc) in _registeredChannels)
+                var path = _rotation.NextSegmentPath(".mcap", ref _segmentIndex, DateTime.UtcNow);
+                Stream stream = null;
+                McapRecorder recorder = null;
+                var tracker = new SegmentErrorTracker();
+                try
                 {
-                    recorder.AddChannel(id, desc.Topic, desc.Encoding, desc.SchemaName, desc.SchemaEncoding, desc.SchemaContent);
-                }
+                    _beforeFileOpen?.Invoke(path);
+                    stream = _streamFactory(path);
+                    recorder = new McapRecorder(
+                        stream,
+                        logger: tracker,
+                        new McapWriterOptions
+                        {
+                            ChunkSizeBytes = _chunkSizeBytes,
+                            Compression = _compression,
+                            EnableCrcs = true,
+                            EnableDataCrcs = true,
+                        },
+                        leaveOpen: false);
 
-                _stream = stream;
-                _recorder = recorder;
-                _segmentErrors = tracker;
-                _activePath = path;
-                _fileStartNs = startTimestampNs;
-                _fileMessageCount = 0;
-                _pendingBytesEstimate = 0;
-                _lastStreamPosition = stream.CanSeek ? stream.Position : 0;
-                SetActiveFilePath(path);
-            }
-            catch
-            {
-                try { recorder?.Dispose(); } catch { }
-                try { stream?.Dispose(); } catch { }
-                throw;
+                    foreach (var (id, desc) in _registeredChannels)
+                    {
+                        recorder.AddChannel(id, desc.Topic, desc.Encoding, desc.SchemaName, desc.SchemaEncoding, desc.SchemaContent);
+                    }
+
+                    _stream = stream;
+                    _recorder = recorder;
+                    _segmentErrors = tracker;
+                    _activePath = path;
+                    _fileStartNs = startTimestampNs;
+                    _fileMessageCount = 0;
+                    _pendingBytesEstimate = 0;
+                    _lastStreamPosition = stream.CanSeek ? stream.Position : 0;
+                    SetActiveFilePath(path);
+                    return;
+                }
+                catch (IOException) when (_usesDefaultFileStream && stream == null && File.Exists(path) && attempt + 1 < maxCollisionRetries)
+                {
+                    try { recorder?.Dispose(); } catch { }
+                    try { stream?.Dispose(); } catch { }
+                }
+                catch
+                {
+                    try { recorder?.Dispose(); } catch { }
+                    try { stream?.Dispose(); } catch { }
+                    throw;
+                }
             }
         }
 

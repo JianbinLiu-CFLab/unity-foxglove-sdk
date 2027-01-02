@@ -28,5 +28,6 @@
     <Compile Include="RecorderOutputCombinationsTests.cs" />
     <Compile Include="RecorderRotationAndIsolationTests.cs" />
     <Compile Include="RecorderEndToEndRuntimeTests.cs" />
+    <Compile Include="RecorderShutdownAndMetricsTests.cs" />
   </ItemGroup>
 </Project>

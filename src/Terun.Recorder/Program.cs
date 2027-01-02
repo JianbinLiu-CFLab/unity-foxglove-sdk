@@ -6,6 +6,7 @@
 
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -75,46 +76,59 @@ namespace Terun.Recorder
 
             try
             {
-                using (host)
-                {
-                    host.Start();
-                    if (options.EnableFoxgloveWs)
-                        Console.WriteLine($"READY foxglove_port={host.FoxgloveBoundPort}");
-                    else
-                        Console.WriteLine("READY");
-                    Console.Out.Flush();
-
-                    using var linked = CancellationTokenSource.CreateLinkedTokenSource(shutdownCts.Token, host.FatalFaultToken);
-                    if (options.RunDuration > TimeSpan.Zero)
-                        WaitForDurationOrSignal(linked.Token, options.RunDuration);
-                    else
-                        linked.Token.WaitHandle.WaitOne();
-
-                    host.Stop();
-
-                    foreach (var stat in host.GetStatsSnapshot())
-                        Console.WriteLine(stat.ToString());
-                    Console.Out.Flush();
-
-                    if (host.HasFatalFault)
-                    {
-                        var (sinkName, ex) = host.FatalFault;
-                        Console.Error.WriteLine($"[Terun.Recorder][Fatal] Backend '{sinkName}' failed: {ex?.Message}");
-                        return 1;
-                    }
-                }
-                return 0;
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"[Terun.Recorder][Error] {ex.Message}");
-                return 1;
+                return RunHostAndReport(host, options, shutdownCts.Token, Console.Out, Console.Error);
             }
             finally
             {
                 Console.CancelKeyPress -= cancelHandler;
                 sigTermReg?.Dispose();
                 sigIntReg?.Dispose();
+            }
+        }
+
+        internal static int RunHostAndReport(
+            RecorderHost host,
+            RecorderOptions options,
+            CancellationToken shutdownToken,
+            TextWriter stdout,
+            TextWriter stderr)
+        {
+            try
+            {
+                using (host)
+                {
+                    host.Start();
+                    if (options.EnableFoxgloveWs)
+                        stdout.WriteLine($"READY foxglove_port={host.FoxgloveBoundPort}");
+                    else
+                        stdout.WriteLine("READY");
+                    stdout.Flush();
+
+                    using var linked = CancellationTokenSource.CreateLinkedTokenSource(shutdownToken, host.FatalFaultToken);
+                    if (options.RunDuration > TimeSpan.Zero)
+                        WaitForDurationOrSignal(linked.Token, options.RunDuration);
+                    else
+                        linked.Token.WaitHandle.WaitOne();
+
+                    host.Stop();
+                }
+
+                foreach (var stat in host.GetStatsSnapshot())
+                    stdout.WriteLine(stat.ToString());
+                stdout.Flush();
+
+                if (host.HasFatalFault)
+                {
+                    var (sinkName, ex) = host.FatalFault;
+                    stderr.WriteLine($"[Terun.Recorder][Fatal] Backend '{sinkName}' failed: {ex?.Message}");
+                    return 1;
+                }
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                stderr.WriteLine($"[Terun.Recorder][Error] {ex.Message}");
+                return 1;
             }
         }
 

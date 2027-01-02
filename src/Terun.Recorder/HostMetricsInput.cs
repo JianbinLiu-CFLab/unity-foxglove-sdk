@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: src/Terun.Recorder
-// Purpose: Cross-platform host metrics input (CPU, memory, disk) with zero extra dependencies.
+// Purpose: Cross-platform host metrics input (Linux /proc, Windows kernel32, explicit process fallback on other OSes).
 
 using System;
 using System.Globalization;
@@ -12,19 +12,20 @@ using System.Threading;
 
 namespace Terun.Recorder
 {
-    /// <summary>Periodically samples CPU, memory, and disk metrics once per tick with one shared timestamp.</summary>
+    /// <summary>Periodically samples host CPU, physical memory, and disk metrics once per tick with one shared timestamp.</summary>
     public sealed class HostMetricsInput : IRecorderInput
     {
         private readonly TimeSpan _interval;
         private readonly Func<long> _clockNs;
         private readonly string _diskPath;
+        private readonly bool _forceProcessFallback;
         private readonly object _gate = new object();
         private readonly object _sampleLock = new object();
 
         private Timer _timer;
         private Action<RecorderSample> _emit;
         private volatile bool _stopped;
-        private bool _hasPrevProcStat;
+        private bool _hasPrevHostCpu;
         private ulong _prevTotalCpu;
         private ulong _prevIdleCpu;
         private DateTime _prevWallUtc;
@@ -34,12 +35,22 @@ namespace Terun.Recorder
             TimeSpan interval,
             Func<long> clockNs = null,
             string diskPath = null)
+            : this(interval, clockNs, diskPath, forceProcessFallback: false)
+        {
+        }
+
+        internal HostMetricsInput(
+            TimeSpan interval,
+            Func<long> clockNs,
+            string diskPath,
+            bool forceProcessFallback)
         {
             if (interval <= TimeSpan.Zero)
                 throw new ArgumentOutOfRangeException(nameof(interval));
             _interval = interval;
             _clockNs = clockNs ?? DefaultUnixTimestampNs;
             _diskPath = ResolveDiskPath(diskPath);
+            _forceProcessFallback = forceProcessFallback;
         }
 
         public string Name => "host-metrics";
@@ -122,20 +133,34 @@ namespace Terun.Recorder
             }
 
             var timestampNs = _clockNs();
-            var cpuPercent = SampleCpuPercent();
-            var (memUsedBytes, memTotalBytes) = SampleMemoryBytes();
+            var (cpuPercent, isHostCpu) = SampleCpuPercent();
+            var (memUsedBytes, memTotalBytes, isHostMemory) = SampleMemoryBytes();
             var (diskUsedRatio, diskFreeBytes) = SampleDisk();
 
-            emit(RecorderSample.CreateScalar("/host/cpu_percent", cpuPercent, timestampNs));
-            emit(RecorderSample.CreateScalar("/host/memory_used_bytes", memUsedBytes, timestampNs));
-            emit(RecorderSample.CreateScalar("/host/memory_total_bytes", memTotalBytes, timestampNs));
+            if (isHostCpu)
+                emit(RecorderSample.CreateScalar("/host/cpu_percent", cpuPercent, timestampNs));
+            else
+                emit(RecorderSample.CreateScalar("/process/cpu_percent", cpuPercent, timestampNs));
+
+            if (isHostMemory)
+            {
+                emit(RecorderSample.CreateScalar("/host/memory_used_bytes", memUsedBytes, timestampNs));
+                emit(RecorderSample.CreateScalar("/host/memory_total_bytes", memTotalBytes, timestampNs));
+            }
+            else
+            {
+                emit(RecorderSample.CreateScalar("/process/memory_working_set_bytes", memUsedBytes, timestampNs));
+                emit(RecorderSample.CreateScalar("/process/memory_available_bytes", memTotalBytes, timestampNs));
+            }
+
             emit(RecorderSample.CreateScalar("/host/disk_used_ratio", diskUsedRatio, timestampNs));
             emit(RecorderSample.CreateScalar("/host/disk_free_bytes", diskFreeBytes, timestampNs));
 
+            var scope = (isHostCpu && isHostMemory) ? "host" : (isHostCpu || isHostMemory) ? "mixed" : "process-fallback";
             var memMiB = memUsedBytes / (1024.0 * 1024.0);
             emit(RecorderSample.CreateText(
                 "/host/heartbeat",
-                $"host={Environment.MachineName} cpu={cpuPercent.ToString("F1", CultureInfo.InvariantCulture)}% mem={memMiB.ToString("F1", CultureInfo.InvariantCulture)}MiB disk={diskUsedRatio.ToString("P1", CultureInfo.InvariantCulture)}",
+                $"host={Environment.MachineName} scope={scope} cpu={cpuPercent.ToString("F1", CultureInfo.InvariantCulture)}% mem={memMiB.ToString("F1", CultureInfo.InvariantCulture)}MiB disk={diskUsedRatio.ToString("P1", CultureInfo.InvariantCulture)}",
                 "INFO",
                 timestampNs));
         }
@@ -147,27 +172,25 @@ namespace Terun.Recorder
                    + (now.Ticks % TimeSpan.TicksPerMillisecond) * 100L;
         }
 
-        private double SampleCpuPercent()
+        private (double Percent, bool IsHostScope) SampleCpuPercent()
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) && TryReadLinuxProcStat(out var total, out var idle))
+            if (!_forceProcessFallback && TryReadHostCpuCounters(out var total, out var idle))
             {
-                if (_hasPrevProcStat && total > _prevTotalCpu)
+                if (_hasPrevHostCpu && total > _prevTotalCpu)
                 {
-                    var dTotal = total - _prevTotalCpu;
-                    var dIdle = idle >= _prevIdleCpu ? idle - _prevIdleCpu : 0UL;
+                    var percent = ComputeCpuPercent(_prevTotalCpu, _prevIdleCpu, total, idle);
                     _prevTotalCpu = total;
                     _prevIdleCpu = idle;
-                    var busy = dTotal >= dIdle ? dTotal - dIdle : 0UL;
-                    return Math.Clamp(100.0 * busy / dTotal, 0.0, 100.0);
+                    return (percent, true);
                 }
 
                 _prevTotalCpu = total;
                 _prevIdleCpu = idle;
-                _hasPrevProcStat = true;
-                return 0.0;
+                _hasPrevHostCpu = true;
+                return (0.0, true);
             }
 
-            // Cross-platform fallback measuring current process CPU share.
+            // Explicit process-scope fallback for platforms without host CPU counters.
             var now = DateTime.UtcNow;
             TimeSpan procTime;
             using (var proc = System.Diagnostics.Process.GetCurrentProcess())
@@ -179,13 +202,73 @@ namespace Terun.Recorder
                 var cpuMs = (procTime - _prevProcTime).TotalMilliseconds;
                 _prevWallUtc = now;
                 _prevProcTime = procTime;
-                return Math.Clamp(100.0 * cpuMs / (elapsedMs * Math.Max(1, Environment.ProcessorCount)), 0.0, 100.0);
+                return (Math.Clamp(100.0 * cpuMs / (elapsedMs * Math.Max(1, Environment.ProcessorCount)), 0.0, 100.0), false);
             }
 
             _prevWallUtc = now;
             _prevProcTime = procTime;
-            return 0.0;
+            return (0.0, false);
         }
+
+        private static bool TryReadHostCpuCounters(out ulong total, out ulong idle)
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                return TryReadLinuxProcStat(out total, out idle);
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                return TryReadWindowsSystemTimes(out total, out idle);
+            total = 0;
+            idle = 0;
+            return false;
+        }
+
+        private static bool TryReadWindowsSystemTimes(out ulong total, out ulong idle)
+        {
+            total = 0;
+            idle = 0;
+            try
+            {
+                if (!GetSystemTimes(out var idleTime, out var kernelTime, out var userTime))
+                    return false;
+                return TryComputeWindowsCpuCounters(idleTime, kernelTime, userTime, out total, out idle);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        internal static bool TryComputeWindowsCpuCounters(
+            ulong idleTime,
+            ulong kernelTime,
+            ulong userTime,
+            out ulong total,
+            out ulong idle)
+        {
+            // Win32 GetSystemTimes includes idleTime inside kernelTime.
+            if (kernelTime < idleTime)
+            {
+                total = 0;
+                idle = 0;
+                return false;
+            }
+
+            total = unchecked(kernelTime + userTime);
+            idle = idleTime;
+            return total > 0;
+        }
+
+        internal static double ComputeCpuPercent(ulong prevTotal, ulong prevIdle, ulong total, ulong idle)
+        {
+            if (total <= prevTotal)
+                return 0.0;
+            var dTotal = total - prevTotal;
+            var dIdle = idle >= prevIdle ? idle - prevIdle : 0UL;
+            var busy = dTotal >= dIdle ? dTotal - dIdle : 0UL;
+            return Math.Clamp(100.0 * busy / dTotal, 0.0, 100.0);
+        }
+
+        internal static double ComputeMemoryUsedBytes(ulong totalBytes, ulong availBytes)
+            => totalBytes >= availBytes ? (double)(totalBytes - availBytes) : 0.0;
 
         private static bool TryReadLinuxProcStat(out ulong total, out ulong idle)
         {
@@ -218,15 +301,39 @@ namespace Terun.Recorder
             }
         }
 
-        private static (double UsedBytes, double TotalBytes) SampleMemoryBytes()
+        private (double UsedBytes, double TotalBytes, bool IsHostScope) SampleMemoryBytes()
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) && TryReadLinuxMemInfo(out var used, out var total))
-                return (used, total);
+            if (!_forceProcessFallback)
+            {
+                if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) && TryReadLinuxMemInfo(out var linuxUsed, out var linuxTotal))
+                    return (linuxUsed, linuxTotal, true);
+                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && TryReadWindowsMemoryStatus(out var winUsed, out var winTotal))
+                    return (winUsed, winTotal, true);
+            }
 
             var gcInfo = GC.GetGCMemoryInfo();
-            var fallbackTotal = gcInfo.TotalAvailableMemoryBytes > 0 ? (double)gcInfo.TotalAvailableMemoryBytes : 0.0;
+            var fallbackAvail = gcInfo.TotalAvailableMemoryBytes > 0 ? (double)gcInfo.TotalAvailableMemoryBytes : 0.0;
             var fallbackUsed = (double)Environment.WorkingSet;
-            return (fallbackUsed, fallbackTotal);
+            return (fallbackUsed, fallbackAvail, false);
+        }
+
+        private static bool TryReadWindowsMemoryStatus(out double usedBytes, out double totalBytes)
+        {
+            usedBytes = 0;
+            totalBytes = 0;
+            try
+            {
+                var status = new MEMORYSTATUSEX { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
+                if (!GlobalMemoryStatusEx(ref status) || status.ullTotalPhys == 0)
+                    return false;
+                totalBytes = (double)status.ullTotalPhys;
+                usedBytes = ComputeMemoryUsedBytes(status.ullTotalPhys, status.ullAvailPhys);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private static bool TryReadLinuxMemInfo(out double usedBytes, out double totalBytes)
@@ -255,7 +362,7 @@ namespace Terun.Recorder
                     return false;
 
                 totalBytes = memTotalKb * 1024.0;
-                usedBytes = memTotalKb >= memAvailableKb ? (memTotalKb - memAvailableKb) * 1024.0 : 0.0;
+                usedBytes = ComputeMemoryUsedBytes(memTotalKb, memAvailableKb) * 1024.0;
                 return true;
             }
             catch
@@ -308,5 +415,27 @@ namespace Terun.Recorder
             }
             return Directory.Exists(current) ? current : (Path.GetPathRoot(target) ?? "/");
         }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MEMORYSTATUSEX
+        {
+            public uint dwLength;
+            public uint dwMemoryLoad;
+            public ulong ullTotalPhys;
+            public ulong ullAvailPhys;
+            public ulong ullTotalPageFile;
+            public ulong ullAvailPageFile;
+            public ulong ullTotalVirtual;
+            public ulong ullAvailVirtual;
+            public ulong ullAvailExtendedVirtual;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true, ExactSpelling = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        private static extern bool GetSystemTimes(out ulong idleTime, out ulong kernelTime, out ulong userTime);
+
+        [DllImport("kernel32.dll", SetLastError = true, ExactSpelling = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
     }
 }

@@ -45,7 +45,7 @@ namespace Terun.Recorder.Tests
             await ws.ConnectAsync(new Uri($"ws://127.0.0.1:{port}/"), cts.Token);
 
             var channels = new Dictionary<uint, string>();
-            while (!channels.ContainsValue("/host/cpu_percent"))
+            while (!channels.ContainsValue("/host/disk_used_ratio"))
             {
                 var text = await ReceiveTextAsync(ws, cts.Token);
                 using var doc = JsonDocument.Parse(text);
@@ -56,8 +56,9 @@ namespace Terun.Recorder.Tests
                 }
             }
 
-            var cpuChannel = channels.First(kv => kv.Value == "/host/cpu_percent").Key;
-            await SendTextAsync(ws, $"{{\"op\":\"subscribe\",\"subscriptions\":[{{\"id\":1,\"channelId\":{cpuChannel}}}]}}", cts.Token);
+            var targetTopic = channels.ContainsValue("/host/cpu_percent") ? "/host/cpu_percent" : "/host/disk_used_ratio";
+            var metricChannel = channels.First(kv => kv.Value == targetTopic).Key;
+            await SendTextAsync(ws, $"{{\"op\":\"subscribe\",\"subscriptions\":[{{\"id\":1,\"channelId\":{metricChannel}}}]}}", cts.Token);
             await SendTextAsync(ws, "{\"op\":\"getParameters\",\"parameterNames\":[],\"id\":\"sync\"}", cts.Token);
 
             var gotMetric = false;
@@ -109,8 +110,8 @@ namespace Terun.Recorder.Tests
                 using var doc = JsonDocument.Parse(dump);
                 var rows = doc.RootElement.EnumerateArray().ToArray();
                 var topics = rows.Select(e => e.GetProperty("topic").GetString()).ToHashSet(StringComparer.Ordinal);
-                Assert.Contains("/host/cpu_percent", topics);
-                Assert.Contains("/host/memory_used_bytes", topics);
+                Assert.True(topics.Contains("/host/cpu_percent") || topics.Contains("/process/cpu_percent"));
+                Assert.True(topics.Contains("/host/memory_used_bytes") || topics.Contains("/process/memory_working_set_bytes"));
                 Assert.Contains("/host/disk_used_ratio", topics);
                 Assert.Contains("/host/heartbeat", topics);
 
@@ -150,8 +151,8 @@ namespace Terun.Recorder.Tests
                 var dump = await OfficialTools.DumpRrdJsonAsync(host.CompletedRrdFiles);
                 using var doc = JsonDocument.Parse(dump);
                 var entities = doc.RootElement.EnumerateArray().Select(e => e.GetProperty("entity").GetString()).ToHashSet(StringComparer.Ordinal);
-                Assert.Contains("/host/cpu_percent", entities);
-                Assert.Contains("/host/memory_used_bytes", entities);
+                Assert.True(entities.Contains("/host/cpu_percent") || entities.Contains("/process/cpu_percent"));
+                Assert.True(entities.Contains("/host/memory_used_bytes") || entities.Contains("/process/memory_working_set_bytes"));
                 Assert.Contains("/host/heartbeat", entities);
             }
             finally

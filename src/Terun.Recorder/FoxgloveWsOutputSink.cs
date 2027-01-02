@@ -7,8 +7,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.Schemas;
@@ -20,9 +18,8 @@ namespace Terun.Recorder
     public sealed class FoxgloveWsOutputSink : QueuedRecorderSink
     {
         public const string SinkName = "foxglove-ws";
-        private const int MaxCachedClientChannels = 4096;
 
-        /// <summary>Callback signature carrying full client-advertised channel schema metadata.</summary>
+        /// <summary>Callback signature carrying SDK-accepted client channel schema metadata.</summary>
         public delegate void ClientInboundHandler(
             uint clientId,
             uint channelId,
@@ -38,9 +35,6 @@ namespace Terun.Recorder
         private readonly ClientInboundHandler _onClientInbound;
         private readonly Func<long> _clockNs;
         private readonly Dictionary<string, uint> _channelIdsByTopic = new Dictionary<string, uint>(StringComparer.Ordinal);
-        private readonly Dictionary<(uint ClientId, uint ChannelId), AdvertiseChannel> _clientChannelMeta =
-            new Dictionary<(uint ClientId, uint ChannelId), AdvertiseChannel>();
-        private readonly object _clientSchemaGate = new object();
 
         private ManagedWsBackend _backend;
         private FoxgloveRuntime _runtime;
@@ -87,13 +81,8 @@ namespace Terun.Recorder
             _backend = backend;
             _runtime = runtime;
 
-            if (_onClientInbound != null)
-            {
-                backend.OnTextReceived += HandleClientTextForSchemaCache;
-                backend.OnClientDisconnected += HandleClientDisconnectedForSchemaCache;
-                if (runtime.Session != null)
-                    runtime.Session.OnClientMessageWithEncoding += HandleClientMessage;
-            }
+            if (_onClientInbound != null && runtime.Session != null)
+                runtime.Session.OnClientPublishedMessage += HandleClientPublishedMessage;
         }
 
         protected override void WriteSample(RecorderSample sample)
@@ -131,13 +120,8 @@ namespace Terun.Recorder
 
             try
             {
-                if (backend != null)
-                {
-                    backend.OnTextReceived -= HandleClientTextForSchemaCache;
-                    backend.OnClientDisconnected -= HandleClientDisconnectedForSchemaCache;
-                }
                 if (runtime?.Session != null)
-                    runtime.Session.OnClientMessageWithEncoding -= HandleClientMessage;
+                    runtime.Session.OnClientPublishedMessage -= HandleClientPublishedMessage;
             }
             catch { }
 
@@ -155,9 +139,6 @@ namespace Terun.Recorder
             _runtime = null;
             _backend = null;
 
-            lock (_clientSchemaGate)
-                _clientChannelMeta.Clear();
-
             try { runtime?.Dispose(); } catch { }
             try { backend?.Dispose(); } catch { }
         }
@@ -172,131 +153,22 @@ namespace Terun.Recorder
             return stats;
         }
 
-        private void HandleClientTextForSchemaCache(uint clientId, string json)
+        private void HandleClientPublishedMessage(uint clientId, AdvertiseChannel channel, byte[] payload)
         {
-            if (IsStopRequested || string.IsNullOrEmpty(json))
+            if (IsStopRequested || _onClientInbound == null || channel == null)
                 return;
-            if (json.IndexOf("advertise", StringComparison.Ordinal) < 0)
-                return;
-
-            try
-            {
-                var obj = JObject.Parse(json);
-                var op = obj["op"]?.Value<string>();
-                if (string.Equals(op, "advertise", StringComparison.Ordinal))
-                    CacheAdvertisedChannels(clientId, json);
-                else if (string.Equals(op, "unadvertise", StringComparison.Ordinal))
-                    RemoveUnadvertisedChannels(clientId, json);
-            }
-            catch
-            {
-                // Protocol errors are handled by FoxgloveSession.
-            }
-        }
-
-        private void CacheAdvertisedChannels(uint clientId, string json)
-        {
-            var msg = JsonConvert.DeserializeObject<Advertise>(json);
-            var channels = msg?.Channels;
-            if (channels == null || channels.Count == 0)
-                return;
-
-            var deduped = new Dictionary<uint, AdvertiseChannel>();
-            foreach (var ch in channels)
-            {
-                if (ch == null || string.IsNullOrWhiteSpace(ch.Topic) || string.IsNullOrWhiteSpace(ch.Encoding))
-                    return;
-                if (deduped.TryGetValue(ch.Id, out var existing) && !SameDescriptor(existing, ch))
-                    return;
-                deduped[ch.Id] = ch;
-            }
-
-            lock (_clientSchemaGate)
-            {
-                var additions = 0;
-                foreach (var ch in deduped.Values)
-                {
-                    var key = (clientId, ch.Id);
-                    if (_clientChannelMeta.TryGetValue(key, out var existing))
-                    {
-                        if (!SameDescriptor(existing, ch))
-                            return;
-                    }
-                    else
-                    {
-                        additions++;
-                    }
-                }
-
-                if (_clientChannelMeta.Count + additions > MaxCachedClientChannels)
-                    return;
-
-                foreach (var ch in deduped.Values)
-                {
-                    var key = (clientId, ch.Id);
-                    if (!_clientChannelMeta.ContainsKey(key))
-                        _clientChannelMeta[key] = ch;
-                }
-            }
-        }
-
-        private void RemoveUnadvertisedChannels(uint clientId, string json)
-        {
-            var msg = JsonConvert.DeserializeObject<Unadvertise>(json);
-            if (msg?.ChannelIds == null || msg.ChannelIds.Count == 0)
-                return;
-
-            lock (_clientSchemaGate)
-            {
-                foreach (var chId in msg.ChannelIds)
-                    _clientChannelMeta.Remove((clientId, chId));
-            }
-        }
-
-        private void HandleClientDisconnectedForSchemaCache(uint clientId)
-        {
-            lock (_clientSchemaGate)
-            {
-                var toRemove = new List<(uint ClientId, uint ChannelId)>();
-                foreach (var key in _clientChannelMeta.Keys)
-                {
-                    if (key.ClientId == clientId)
-                        toRemove.Add(key);
-                }
-                foreach (var key in toRemove)
-                    _clientChannelMeta.Remove(key);
-            }
-        }
-
-        private void HandleClientMessage(uint clientId, uint channelId, string topic, string encoding, byte[] payload)
-        {
-            if (IsStopRequested || _onClientInbound == null)
-                return;
-
-            var schemaName = string.Empty;
-            var schemaEncoding = string.Empty;
-            var schemaContent = string.Empty;
-            lock (_clientSchemaGate)
-            {
-                if (_clientChannelMeta.TryGetValue((clientId, channelId), out var meta)
-                    && string.Equals(meta.Topic, topic, StringComparison.Ordinal)
-                    && string.Equals(meta.Encoding, encoding, StringComparison.Ordinal))
-                {
-                    schemaName = meta.SchemaName ?? string.Empty;
-                    schemaEncoding = meta.SchemaEncoding ?? string.Empty;
-                    schemaContent = meta.Schema ?? string.Empty;
-                }
-            }
 
             var copy = payload == null ? Array.Empty<byte>() : (byte[])payload.Clone();
-            _onClientInbound(clientId, channelId, topic, encoding, schemaName, schemaEncoding, schemaContent, copy, _clockNs());
+            _onClientInbound(
+                clientId,
+                channel.Id,
+                channel.Topic,
+                channel.Encoding,
+                channel.SchemaName ?? string.Empty,
+                channel.SchemaEncoding ?? string.Empty,
+                channel.Schema ?? string.Empty,
+                copy,
+                _clockNs());
         }
-
-        private static bool SameDescriptor(AdvertiseChannel left, AdvertiseChannel right)
-            => string.Equals(left.Topic, right.Topic, StringComparison.Ordinal)
-               && string.Equals(left.Encoding, right.Encoding, StringComparison.Ordinal)
-               && string.Equals(left.SchemaName ?? string.Empty, right.SchemaName ?? string.Empty, StringComparison.Ordinal)
-               && string.Equals(left.SchemaEncoding ?? string.Empty, right.SchemaEncoding ?? string.Empty, StringComparison.Ordinal)
-               && string.Equals(left.Schema ?? string.Empty, right.Schema ?? string.Empty, StringComparison.Ordinal);
     }
 }
