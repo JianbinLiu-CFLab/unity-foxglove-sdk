@@ -4,6 +4,10 @@
 // Module: ManualAcceptance/Phase179
 // Purpose: Four-type Linux-to-Unity native ROS2 subscription acceptance surface.
 
+#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))
+#pragma warning disable CS0414 // Inspector diagnostic fields are read only when the Windows native ROS2 runtime compiles.
+#endif
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -549,9 +553,6 @@ public sealed partial class TerunRos2NativeSubscribeAcceptance : MonoBehaviour
             _activeCorrelationToken = value;
     }
 
-    private string PlayerOrFallbackToken(string fallback)
-        => !string.IsNullOrWhiteSpace(_playerToken) ? _playerToken : fallback;
-
     private string BuildStringValue(string data)
         => "{\"type\":\"String\",\"data\":\""
            + EscapeJson(CopySafeText(data, MaximumMarkerTextLength)) + "\"}";
@@ -579,6 +580,9 @@ public sealed partial class TerunRos2NativeSubscribeAcceptance : MonoBehaviour
            + ",\"y\":" + FormatNumber(_imuLinearAccelerationY)
            + ",\"z\":" + FormatNumber(_imuLinearAccelerationZ) + "}}";
 #endif
+
+    private string PlayerOrFallbackToken(string fallback)
+        => !string.IsNullOrWhiteSpace(_playerToken) ? _playerToken : fallback;
 
     private static bool Matches(float[] values, float first, float second, float third)
         => values != null

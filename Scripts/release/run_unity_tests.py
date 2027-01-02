@@ -20,11 +20,38 @@ if hasattr(sys.stdout, "reconfigure"):
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-DEFAULT_UNITY = Path(r"C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe")
-REQUIRED_ENVIRONMENT = ("ALLUSERSPROFILE", "ProgramData", "APPDATA", "LOCALAPPDATA", "USERPROFILE")
+UNITY_EDITOR_VERSION = "6000.3.14f1"
+WINDOWS_DEFAULT_UNITY = Path(rf"C:\Program Files\Unity\Hub\Editor\{UNITY_EDITOR_VERSION}\Editor\Unity.exe")
+LINUX_DEFAULT_UNITY = Path("~") / "Unity" / "Hub" / "Editor" / UNITY_EDITOR_VERSION / "Editor" / "Unity"
+MACOS_DEFAULT_UNITY = Path(f"/Applications/Unity/Hub/Editor/{UNITY_EDITOR_VERSION}/Unity.app/Contents/MacOS/Unity")
+
+
+def _platform_default_unity() -> Path:
+    """Return the pinned Unity Editor default path for the host OS without expanding user home."""
+    if os.name == "nt":
+        return WINDOWS_DEFAULT_UNITY
+    if sys.platform == "darwin":
+        return MACOS_DEFAULT_UNITY
+    return LINUX_DEFAULT_UNITY
+
+
+def _default_unity_path() -> Path:
+    """Resolve the default Unity Editor executable lazily, honoring local env overrides."""
+    for env_name in ("UNITY_EXE", "UNITY_PATH"):
+        configured = os.environ.get(env_name)
+        if configured:
+            return Path(configured)
+    return _platform_default_unity()
+
+
+DEFAULT_UNITY = _platform_default_unity()
+WINDOWS_REQUIRED_ENVIRONMENT = ("ALLUSERSPROFILE", "ProgramData", "APPDATA", "LOCALAPPDATA", "USERPROFILE")
+POSIX_REQUIRED_ENVIRONMENT = ("HOME",)
+REQUIRED_ENVIRONMENT = WINDOWS_REQUIRED_ENVIRONMENT if os.name == "nt" else POSIX_REQUIRED_ENVIRONMENT
 DEFAULT_TIMEOUT_SECONDS = 60 * 60
 VALID_PLATFORMS = ("EditMode", "PlayMode")
 LICENSING_CLIENT = "Unity.Licensing.Client.exe"
+LICENSING_CLIENT_NAMES = frozenset({LICENSING_CLIENT, "Unity.Licensing.Client"})
 CONSOLE_HOST = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "conhost.exe"
 
 
@@ -115,7 +142,7 @@ def unexpected_residuals(processes: list[dict[str, object]], unity: Path) -> lis
     clients = {
         entry["pid"]
         for entry in processes
-        if entry["name"] == LICENSING_CLIENT
+        if entry["name"] in LICENSING_CLIENT_NAMES
         and entry["exe"]
         and Path(str(entry["exe"])).resolve().is_relative_to(unity.parent)
     }
@@ -161,14 +188,21 @@ def run(
     """Run one owned Unity test process and classify NUnit results."""
     if platform not in VALID_PLATFORMS:
         raise ValueError(f"unsupported test platform: {platform}")
-    unity = unity.expanduser().resolve()
-    project_path = project_path.expanduser().resolve()
-    results_path = results_path.expanduser().resolve()
-    log_path = log_path.expanduser().resolve()
+    try:
+        results_path = results_path.expanduser().resolve()
+        log_path = log_path.expanduser().resolve()
+    except RuntimeError:
+        results_path = results_path.resolve()
+        log_path = log_path.resolve()
     result_path = results_path.with_suffix(".json")
     missing = [name for name in REQUIRED_ENVIRONMENT if not os.environ.get(name)]
     if missing:
         return _not_run(result_path, "missing environment " + ", ".join(missing))
+    try:
+        unity = unity.expanduser().resolve()
+        project_path = project_path.expanduser().resolve()
+    except RuntimeError as exc:
+        return _not_run(result_path, f"unable to resolve path: {exc}")
     if not unity.is_file():
         return _not_run(result_path, f"Unity executable not found: {unity}")
     if not project_path.is_dir():
@@ -257,7 +291,7 @@ def run(
 def main(argv: list[str] | None = None) -> int:
     """Parse command-line arguments and run the requested Unity test platform."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--unity", type=Path, default=DEFAULT_UNITY)
+    parser.add_argument("--unity", type=Path, default=None)
     parser.add_argument("--project-path", type=Path, default=REPO_ROOT / "Unity2Foxglove")
     parser.add_argument("--test-platform", choices=VALID_PLATFORMS, required=True)
     parser.add_argument("--test-results", type=Path, required=True)
@@ -266,8 +300,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--nographics", action="store_true")
     parser.add_argument("--test-category")
     args = parser.parse_args(argv)
+    unity = args.unity if args.unity is not None else _default_unity_path()
     return run(
-        args.unity,
+        unity,
         args.project_path,
         args.test_platform,
         args.test_results,

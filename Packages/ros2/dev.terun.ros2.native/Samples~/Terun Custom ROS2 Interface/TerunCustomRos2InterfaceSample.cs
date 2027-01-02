@@ -64,6 +64,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Samples
 
         [Header("Custom DTO Native ROS2 Contracts")]
         [Tooltip("Unity publishes this custom DTO through the selected native ROS2 typesupport add-on.")]
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         [Terun(
             NativePublishTopic,
             Mode = TerunFlow.Publish,
@@ -71,14 +72,17 @@ namespace Unity2Foxglove.Ros2ForUnity.Samples
             {
                 NativeTransportId
             })]
+#endif
         [SerializeField] private SampleCustomState _nativePublish = CreateState("publish-only", 1);
 
         [Tooltip("The selected native ROS2 runtime applies this custom DTO on Unity's main thread.")]
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         [Terun(
             NativeSubscribeTopic,
             Mode = TerunFlow.Subscribe,
             SubscribeTransportId =
                 NativeTransportId)]
+#endif
         [SerializeField] private SampleCustomState _inputPort;
 
         /// <summary>
@@ -88,6 +92,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Samples
         public SampleCustomState NativeInputPort => _inputPort;
 
         [Tooltip("Native ROS2 is the inbound source while Foxglove is the explicit JSON output target.")]
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         [Terun(
             NativeBidirectionalTopic,
             Mode = TerunFlow.PublishAndSubscribe,
@@ -98,6 +103,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Samples
             {
                 FoxgloveWebSocketTransport.Id
             })]
+#endif
         [SerializeField] private SampleCustomState _nativeInputWebSocketOutput = CreateState("bidirectional", 2);
 
         private void Reset()

@@ -18,11 +18,11 @@ public sealed class Ros2ForUnityLocalFacadeContext : IUnity2FoxgloveRos2Context
         "Phase109 ROS2 For Unity manual adapter is unavailable. Import ROS2 For Unity and define UNITY2FOXGLOVE_ROS2_FOR_UNITY.";
 
     private readonly GameObject _host;
-    private readonly List<LocalFacadeRos2Node> _nodes = new List<LocalFacadeRos2Node>();
     private bool _disposed;
     private string _statusMessage = UnavailableMessage;
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
+    private readonly List<LocalFacadeRos2Node> _nodes = new List<LocalFacadeRos2Node>();
     private bool _ownsRos2UnityComponent;
     private ROS2UnityComponent _ros2Unity;
     private bool _initializationFailed;
@@ -145,8 +145,10 @@ public sealed class Ros2ForUnityLocalFacadeContext : IUnity2FoxgloveRos2Context
 
     public void DrainPendingCallbacks()
     {
+#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
         for (var i = 0; i < _nodes.Count; i++)
             _nodes[i].DrainPendingCallbacks();
+#endif
     }
 
     public void Dispose()
@@ -154,6 +156,7 @@ public sealed class Ros2ForUnityLocalFacadeContext : IUnity2FoxgloveRos2Context
         if (_disposed)
             return;
 
+#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
         for (var i = 0; i < _nodes.Count; i++)
             _nodes[i].Dispose();
 
@@ -167,7 +170,6 @@ public sealed class Ros2ForUnityLocalFacadeContext : IUnity2FoxgloveRos2Context
         }
 
         _nodes.Clear();
-#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
         if (_ownsRos2UnityComponent && _ros2Unity != null)
             UnityEngine.Object.Destroy(_ros2Unity);
         _ros2Unity = null;
