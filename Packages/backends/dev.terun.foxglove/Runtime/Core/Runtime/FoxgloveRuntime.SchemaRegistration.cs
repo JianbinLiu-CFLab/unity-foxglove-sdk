@@ -21,7 +21,8 @@ namespace Unity.FoxgloveSDK.Core
             try
             {
                 var type = Type.GetType(
-                    "Foxglove.Schemas.ProtobufSchemasSetup, Unity.FoxgloveSDK.Proto");
+                    "Foxglove.Schemas.ProtobufSchemasSetup, Unity.FoxgloveSDK.Proto")
+                    ?? typeof(FoxgloveRuntime).Assembly.GetType("Foxglove.Schemas.ProtobufSchemasSetup");
                 if (type == null) return;
 
                 var method = type.GetMethod("RegisterSchemas",

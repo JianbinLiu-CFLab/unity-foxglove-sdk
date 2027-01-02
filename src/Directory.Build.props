@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <SrcBuildRoot>$(MSBuildThisFileDirectory)..\build\src\$(MSBuildProjectName)\</SrcBuildRoot>
+    <BaseOutputPath>$(SrcBuildRoot)</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(SrcBuildRoot)obj\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(SrcBuildRoot)obj\</MSBuildProjectExtensionsPath>
+    <RestoreOutputPath>$(SrcBuildRoot)obj\</RestoreOutputPath>
+  </PropertyGroup>
+</Project>

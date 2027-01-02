@@ -37,21 +37,21 @@ namespace Unity.FoxgloveSDK.Util
     /// </summary>
     internal struct CameraPipelineHealthInput
     {
-        public CameraPipelineHealthMode Mode;
-        public int PendingReadbacks;
-        public int MaxPendingReadbacks;
-        public int EncodeQueueDepth;
-        public int MaxEncodeQueueDepth;
-        public int CompletedQueueDepth;
-        public int MaxCompletedQueueDepth;
-        public int VideoOutputQueueDepth;
-        public int MaxVideoOutputQueueDepth;
-        public int VideoInputQueueDepth;
-        public int MaxVideoInputQueueDepth;
-        public int Width;
-        public int Height;
-        public int MaxPixelsPerFrame;
-        public bool RenderPressureCooldownActive;
+        public CameraPipelineHealthMode Mode { get; set; }
+        public int PendingReadbacks { get; set; }
+        public int MaxPendingReadbacks { get; set; }
+        public int EncodeQueueDepth { get; set; }
+        public int MaxEncodeQueueDepth { get; set; }
+        public int CompletedQueueDepth { get; set; }
+        public int MaxCompletedQueueDepth { get; set; }
+        public int VideoOutputQueueDepth { get; set; }
+        public int MaxVideoOutputQueueDepth { get; set; }
+        public int VideoInputQueueDepth { get; set; }
+        public int MaxVideoInputQueueDepth { get; set; }
+        public int Width { get; set; }
+        public int Height { get; set; }
+        public int MaxPixelsPerFrame { get; set; }
+        public bool RenderPressureCooldownActive { get; set; }
     }
 
     /// <summary>
