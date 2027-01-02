@@ -36,6 +36,7 @@ namespace Unity.FoxgloveSDK.Core
         private readonly IFoxgloveLogger _logger;
         private readonly SessionGraphHandler _graph;
         private readonly Action<uint, uint, string, string, byte[]> _messageCallback;
+        private readonly Action<uint, AdvertiseChannel, byte[]> _descriptorCallback;
         private readonly Func<string, bool> _encodingSupported;
         private readonly Dictionary<(uint clientId, uint chId), AdvertiseChannel> _clientChannels = new();
         private readonly Dictionary<(uint clientId, uint chId), long> _channelDescriptorBytes = new();
@@ -51,13 +52,15 @@ namespace Unity.FoxgloveSDK.Core
             IFoxgloveLogger logger,
             SessionGraphHandler graph,
             Action<uint, uint, string, string, byte[]> messageCallback,
-            Func<string, bool> encodingSupported = null)
+            Func<string, bool> encodingSupported = null,
+            Action<uint, AdvertiseChannel, byte[]> descriptorCallback = null)
         {
             _recorderProvider = recorderProvider ?? (() => null);
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _logger = logger ?? new ConsoleLogger();
             _graph = graph ?? throw new ArgumentNullException(nameof(graph));
             _messageCallback = messageCallback ?? ((_, _, _, _, _) => { });
+            _descriptorCallback = descriptorCallback;
             _encodingSupported = encodingSupported ?? (encoding =>
                 string.Equals(encoding, "json", StringComparison.OrdinalIgnoreCase));
         }
@@ -220,8 +223,9 @@ namespace Unity.FoxgloveSDK.Core
                                 if (_clientChannels.ContainsKey(key))
                                     continue;
 
-                                var bytes = DescriptorByteCount(ch);
-                                _clientChannels[key] = ch;
+                                var snapshot = ch.CreateImmutableSnapshot();
+                                var bytes = DescriptorByteCount(snapshot);
+                                _clientChannels[key] = snapshot;
                                 _channelDescriptorBytes[key] = bytes;
                                 _clientDescriptorBytes[clientId] = checked(
                                     (_clientDescriptorBytes.TryGetValue(clientId, out var currentClientBytes) ? currentClientBytes : 0L) + bytes);
@@ -353,7 +357,33 @@ namespace Unity.FoxgloveSDK.Core
 
             var recorder = _recorderProvider();
             WriteClientMessageSafely(recorder, clientId, chId, payload, ch);
-            _messageCallback(clientId, chId, ch.Topic, ch.Encoding, payload);
+            try
+            {
+                _messageCallback(clientId, chId, ch.Topic, ch.Encoding, payload);
+            }
+            finally
+            {
+                InvokeDescriptorCallbackSafely(clientId, ch, payload);
+            }
+        }
+
+        private void InvokeDescriptorCallbackSafely(uint clientId, AdvertiseChannel channel, byte[] payload)
+        {
+            var callback = _descriptorCallback;
+            if (callback == null)
+                return;
+
+            foreach (var entry in callback.GetInvocationList())
+            {
+                try
+                {
+                    ((Action<uint, AdvertiseChannel, byte[]>)entry)(clientId, channel, payload);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning($"Client publish descriptor callback failed: {ex.Message}");
+                }
+            }
         }
 
         private void WriteClientMessageSafely(

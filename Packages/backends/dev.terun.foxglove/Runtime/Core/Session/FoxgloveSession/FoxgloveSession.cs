@@ -107,6 +107,8 @@ namespace Unity.FoxgloveSDK.Core
         public event Action<uint, uint, string, byte[]> OnClientMessage;
         /// <summary>Raised with the client-advertised channel encoding for inbound routing.</summary>
         public event Action<uint, uint, string, string, byte[]> OnClientMessageWithEncoding;
+        /// <summary>Raised with the SDK-accepted client channel descriptor (including schema metadata) when a client publishes a binary message.</summary>
+        public event Action<uint, AdvertiseChannel, byte[]> OnClientPublishedMessage;
 
         private McapRecorder _recorder;
         private IFoxgloveMirrorSink _mirrorSink;
@@ -293,7 +295,8 @@ namespace Unity.FoxgloveSDK.Core
                     OnClientMessage?.Invoke(clientId, chId, topic, payload);
                     OnClientMessageWithEncoding?.Invoke(clientId, chId, topic, encoding, payload);
                 },
-                IsClientPublishEncodingSupported);
+                IsClientPublishEncodingSupported,
+                (clientId, channel, payload) => OnClientPublishedMessage?.Invoke(clientId, channel, payload));
             _assets = new SessionAssetHandler(() => Volatile.Read(ref _runtime), _transport);
 
             try

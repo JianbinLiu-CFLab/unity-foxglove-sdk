@@ -29,7 +29,7 @@ namespace Unity.RerunSDK.Core
         public string ApplicationId { get; set; } = "unity2rerun";
         public string RrdPath { get; set; } = string.Empty;
         /// <summary>Adds a number to the file name instead of replacing a file that exists.</summary>
-        internal bool KeepExistingFiles { get; set; }
+        public bool KeepExistingFiles { get; set; }
         public RerunRecordingCompression RecordingCompression { get; set; }
         /// <summary>Writes the Unity axis directions on the <c>world</c> entity of every output.</summary>
         public bool WriteViewCoordinates { get; set; }

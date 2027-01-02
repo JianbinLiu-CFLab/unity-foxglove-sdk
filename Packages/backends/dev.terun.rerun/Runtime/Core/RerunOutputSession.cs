@@ -174,16 +174,18 @@ namespace Unity.RerunSDK.Core
             if (!_options.KeepExistingFiles)
                 return new FileStream(_filePath, FileMode.Create, FileAccess.Write, FileShare.Read);
 
+            var candidate = _options.RrdPath;
             for (var number = 2; ; number++)
             {
                 try
                 {
-                    return new FileStream(_filePath, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+                    var stream = new FileStream(candidate, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+                    _filePath = candidate;
+                    return stream;
                 }
-                catch (IOException) when (File.Exists(_filePath))
+                catch (IOException) when (File.Exists(candidate))
                 {
-                    _filePath = Path.ChangeExtension(_options.RrdPath, null) + "_" + number
-                        + Path.GetExtension(_options.RrdPath);
+                    candidate = Path.ChangeExtension(_options.RrdPath, null) + "_" + number + Path.GetExtension(_options.RrdPath);
                 }
             }
         }
@@ -208,7 +210,7 @@ namespace Unity.RerunSDK.Core
         }
 
         /// <summary>The path of the recording. A number can be added until the file is open.</summary>
-        internal string FilePath => _filePath;
+        public string FilePath => _filePath;
 
         public RerunOutputMode OutputMode => _options.OutputMode;
         public long LiveUnsent => _live?.UnsentCount ?? 0;

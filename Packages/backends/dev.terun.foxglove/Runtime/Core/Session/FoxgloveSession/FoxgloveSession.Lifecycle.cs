@@ -9,12 +9,8 @@
 
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Runtime.ExceptionServices;
-using System.Text;
 using System.Threading;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Transport;
@@ -76,6 +72,7 @@ namespace Unity.FoxgloveSDK.Core
             Volatile.Write(ref _mirrorSink, null);
             OnClientMessage = null;
             OnClientMessageWithEncoding = null;
+            OnClientPublishedMessage = null;
 
             if (_disposeStopComplete
                 && _disposeClientConnectedComplete
