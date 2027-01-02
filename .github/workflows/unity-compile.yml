@@ -177,7 +177,7 @@ jobs:
       - name: Run exact Unity batch import and compile gate
         id: batch_compile
         shell: pwsh
-        run: python -B Scripts/release/run_unity_batch_compile.py --project-path Unity2Foxglove --timeout-seconds 3600
+        run: python -B Scripts/release/run_unity_batch_compile.py --unity "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe" --project-path Unity2Foxglove --timeout-seconds 3600
 
       - name: Upload Unity batch diagnostics
         if: always()
@@ -233,6 +233,7 @@ jobs:
           U2F_R2FU_TEST_RMW: ${{ needs.unity_scope.outputs.packaged_typesupport == 'true' && 'rmw_fastrtps_cpp' || '' }}
         run: >-
           python -B Scripts/release/run_unity_tests.py
+          --unity "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe"
           --project-path Unity2Foxglove
           --test-platform EditMode
           --test-results build/unity-tests/editmode/results.xml
@@ -253,6 +254,7 @@ jobs:
           U2F_R2FU_TEST_RMW: ${{ needs.unity_scope.outputs.packaged_typesupport == 'true' && 'rmw_fastrtps_cpp' || '' }}
         run: >-
           python -B Scripts/release/run_unity_tests.py
+          --unity "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe"
           --project-path Unity2Foxglove
           --test-platform PlayMode
           --test-results build/unity-tests/playmode/results.xml
@@ -283,6 +285,7 @@ jobs:
         shell: pwsh
         run: >-
           python -B Scripts/release/run_unity_tests.py
+          --unity "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe"
           --project-path Unity2Foxglove
           --test-platform PlayMode
           --test-category GraphicsAcceptance
@@ -415,6 +418,7 @@ jobs:
           U2F_R2FU_TEST_RMW: ${{ needs.unity_scope.outputs.packaged_typesupport == 'true' && 'rmw_fastrtps_cpp' || '' }}
         run: >-
           python -B Scripts/release/run_unity_tests.py
+          --unity "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe"
           --project-path Unity2Foxglove
           --test-platform EditMode
           --test-results build/unity-tests/editmode/results.xml
@@ -430,6 +434,7 @@ jobs:
           U2F_R2FU_TEST_RMW: ${{ needs.unity_scope.outputs.packaged_typesupport == 'true' && 'rmw_fastrtps_cpp' || '' }}
         run: >-
           python -B Scripts/release/run_unity_tests.py
+          --unity "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe"
           --project-path Unity2Foxglove
           --test-platform PlayMode
           --test-results build/unity-tests/playmode/results.xml
@@ -452,6 +457,7 @@ jobs:
         shell: pwsh
         run: >-
           python -B Scripts/release/run_unity_tests.py
+          --unity "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe"
           --project-path Unity2Foxglove
           --test-platform PlayMode
           --test-category GraphicsAcceptance
@@ -602,7 +608,7 @@ jobs:
 
       - name: Run distro Unity batch import and compile gate
         shell: pwsh
-        run: python -B Scripts/release/run_unity_batch_compile.py --project-path Unity2Foxglove --timeout-seconds 3600
+        run: python -B Scripts/release/run_unity_batch_compile.py --unity "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe" --project-path Unity2Foxglove --timeout-seconds 3600
 
       - name: Run distro R2FU executor race EditMode test
         shell: pwsh
@@ -610,6 +616,7 @@ jobs:
           U2F_R2FU_TEST_RMW: ${{ needs.unity_scope.outputs.packaged_typesupport == 'true' && 'rmw_fastrtps_cpp' || '' }}
         run: >-
           python -B Scripts/release/run_unity_tests.py
+          --unity "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe"
           --project-path Unity2Foxglove
           --test-platform EditMode
           --test-category R2fuExecutorRace
@@ -632,7 +639,7 @@ jobs:
               $env:ZENOH_ROUTER_CHECK_ATTEMPTS = '-1'
             }
             $report = "build/unity-batch-compile/packaged-typesupport/$implementation"
-            python -B Scripts/release/run_unity_tests.py --project-path Unity2Foxglove --test-platform PlayMode --test-category R2fuPackagedTypesupport --test-results "$report/results.xml" --log-file "$report/unity.log" --timeout-seconds 900 --nographics
+            python -B Scripts/release/run_unity_tests.py --unity "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe" --project-path Unity2Foxglove --test-platform PlayMode --test-category R2fuPackagedTypesupport --test-results "$report/results.xml" --log-file "$report/unity.log" --timeout-seconds 900 --nographics
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 

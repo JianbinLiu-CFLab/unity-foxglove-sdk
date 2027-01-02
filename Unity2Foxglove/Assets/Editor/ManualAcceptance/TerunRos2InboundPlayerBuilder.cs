@@ -369,11 +369,11 @@ public static class TerunRos2InboundPlayerBuilder
             Array.Empty<string>(),
             subscriptionsEnabled: true,
             TerunRos2TransportProvider.IdValue);
+        EditorUtility.SetDirty(manager);
 #else
         throw new InvalidOperationException(
             "Phase179 requires an active ROS2 For Unity runtime package.");
 #endif
-        EditorUtility.SetDirty(manager);
     }
 
     private static void ConfigureAcceptanceReceiver(

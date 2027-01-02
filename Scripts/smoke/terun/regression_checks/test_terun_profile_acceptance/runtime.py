@@ -366,8 +366,8 @@ class _Phase184ProfileAcceptanceOrchestratorTests_runtime:
         """Verify process owner terminates only registered children."""
 
         module = load_module()
-        first = FakeProcess(1)
-        second = FakeProcess(2)
+        first = FakeProcess(18411)
+        second = FakeProcess(18412)
         owner = module.OwnedProcessSet(job=None)
         owner.register("foxglove-client", first)
         owner.register("ros2-peer", second)
@@ -384,8 +384,8 @@ class _Phase184ProfileAcceptanceOrchestratorTests_runtime:
         """Verify process owner can stop one preflight child without closing others."""
 
         module = load_module()
-        preflight = FakeProcess(1)
-        actual = FakeProcess(2)
+        preflight = FakeProcess(18413)
+        actual = FakeProcess(18414)
         owner = module.OwnedProcessSet(job=None)
         owner.register("bridge-health", preflight)
         owner.register("bridge", actual)
@@ -399,6 +399,38 @@ class _Phase184ProfileAcceptanceOrchestratorTests_runtime:
         owner.close()
         self.assertEqual(1, actual.terminated)
         self.assertTrue(owner.all_stopped())
+    def test_terminate_owned_process_never_calls_killpg_for_fake_or_system_pids(self):
+        """Prevent os.killpg(1, SIGTERM) from signaling the user's POSIX session."""
+
+        import signal
+        import subprocess
+
+        module = load_module()
+        fake = FakeProcess(1)
+        with mock.patch.object(module.os, "killpg", create=True) as killpg:
+            self.assertEqual(0, module.terminate_owned_process(fake))
+            killpg.assert_not_called()
+        self.assertEqual(1, fake.terminated)
+
+        for unsafe_pid in (-1, 0, 1):
+            popen_mock = mock.MagicMock(spec=subprocess.Popen)
+            popen_mock.pid = unsafe_pid
+            popen_mock.poll.return_value = None
+            popen_mock.wait.return_value = 0
+            with mock.patch.object(module.os, "name", "posix"):
+                with mock.patch.object(module.os, "killpg", create=True) as killpg:
+                    self.assertEqual(0, module.terminate_owned_process(popen_mock))
+                    killpg.assert_not_called()
+            popen_mock.send_signal.assert_called_once_with(signal.SIGTERM)
+
+        safe_popen = mock.MagicMock(spec=subprocess.Popen)
+        safe_popen.pid = 18499
+        safe_popen.poll.return_value = None
+        safe_popen.wait.return_value = 0
+        with mock.patch.object(module.os, "name", "posix"):
+            with mock.patch.object(module.os, "killpg", create=True) as killpg:
+                self.assertEqual(0, module.terminate_owned_process(safe_popen))
+                killpg.assert_called_once_with(18499, signal.SIGTERM)
 
 
 __all__ = [name for name in globals() if not name.startswith("__")]

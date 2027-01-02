@@ -37,15 +37,26 @@ class UnityBatchCompileGateTests(unittest.TestCase):
         self.gate = load_module("unity_batch_compile_under_test", UNITY_BATCH_COMPILE_PATH)
 
     def test_compile_verdict_rejects_compiler_errors_and_warnings(self) -> None:
-        """Reject a batch log containing compiler errors or warnings."""
+        """Reject a batch log containing compiler or analyzer errors or CS warnings."""
         verdict, errors, warnings = self.gate.compile_verdict(
             1,
             "Assets/Foo.cs(4,2): error CS0103: missing\n"
+            "Assets/Baz.cs(7,1): error FOXR2F007: missing native assembly\n"
             "Assets/Bar.cs(8,1): warning CS0219: unused\n",
         )
         self.assertEqual("FAIL", verdict)
-        self.assertEqual(1, len(errors))
+        self.assertEqual(2, len(errors))
         self.assertEqual(1, len(warnings))
+
+    def test_compile_verdict_ignores_non_cs_analyzer_warnings_on_zero_exit(self) -> None:
+        """Intentional non-CS analyzer warnings must not fail a clean Unity compile."""
+        verdict, errors, warnings = self.gate.compile_verdict(
+            0,
+            "Assets/Tests/PlayMode/TerunAsmdefProbeSource.cs(29,37): warning TERUNSERVICE006: defaults\n",
+        )
+        self.assertEqual("PASS", verdict)
+        self.assertEqual([], errors)
+        self.assertEqual([], warnings)
 
     def test_default_timeout_allows_cold_unity_import(self) -> None:
         """Allow a cold self-hosted workspace enough time for Unity package import."""
@@ -125,6 +136,70 @@ class UnityBatchCompileGateTests(unittest.TestCase):
         result_payload = json.loads(output.getvalue())
         self.assertEqual("NOT_RUN", result_payload["verdict"])
         self.assertEqual(7, result_payload["exit_code"])
+
+    def test_import_and_missing_env_preflight_do_not_require_home_directory(self) -> None:
+        """Importing and preflighting the compile gate must emit NOT_RUN even if Path.home fails."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            log_path = root / "missing-home.log"
+            cleared = {name: "" for name in (*self.gate.REQUIRED_ENVIRONMENT, "UNITY_EXE", "UNITY_PATH")}
+            with mock.patch.object(Path, "home", side_effect=RuntimeError("Could not determine home directory")):
+                reloaded = load_module("unity_batch_compile_no_home", UNITY_BATCH_COMPILE_PATH)
+                with mock.patch.dict(os.environ, cleared, clear=False):
+                    with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+                        result = reloaded.main(
+                            [
+                                "--project-path",
+                                str(root / "Project"),
+                                "--log-file",
+                                str(log_path),
+                            ]
+                        )
+            payload = json.loads(log_path.with_suffix(".json").read_text(encoding="utf-8"))
+        self.assertEqual(7, result)
+        self.assertEqual("NOT_RUN", payload["verdict"])
+        self.assertEqual(7, payload["exit_code"])
+        self.assertTrue(any("missing environment" in item for item in payload["diagnostics"]))
+        self.assertEqual("NOT_RUN", json.loads(output.getvalue())["verdict"])
+
+    def test_run_returns_not_run_when_tilde_expansion_fails(self) -> None:
+        """Unresolvable ~ Unity paths must return NOT_RUN instead of crashing."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            log_path = root / "tilde-fail.log"
+            environment = {name: "present" for name in self.gate.REQUIRED_ENVIRONMENT}
+            with mock.patch.dict(os.environ, environment, clear=False):
+                with mock.patch.object(Path, "expanduser", side_effect=RuntimeError("Could not determine home directory")):
+                    with mock.patch("sys.stdout", new_callable=io.StringIO):
+                        result = self.gate.run(
+                            Path("~/Unity/Hub/Editor/6000.3.14f1/Editor/Unity"),
+                            root / "Project",
+                            log_path,
+                        )
+            payload = json.loads(log_path.with_suffix(".json").read_text(encoding="utf-8"))
+        self.assertEqual(7, result)
+        self.assertEqual("NOT_RUN", payload["verdict"])
+        self.assertTrue(any("unable to resolve path" in item for item in payload["diagnostics"]))
+
+    def test_main_honors_local_env_override_and_explicit_unity_precedence(self) -> None:
+        """Honor local UNITY_EXE/UNITY_PATH when --unity is omitted, while explicit --unity always wins."""
+        with mock.patch.object(self.gate, "run", return_value=0) as run:
+            with mock.patch.dict(os.environ, {"UNITY_EXE": "", "UNITY_PATH": "/alt/Unity"}, clear=False):
+                self.assertEqual(0, self.gate.main(["--project-path", "project", "--log-file", "unity.log"]))
+            self.assertEqual(Path("/alt/Unity"), run.call_args.args[0])
+            run.reset_mock()
+            with mock.patch.dict(os.environ, {"UNITY_EXE": "/env/Unity", "UNITY_PATH": "/alt/Unity"}, clear=False):
+                self.assertEqual(0, self.gate.main(["--project-path", "project", "--log-file", "unity.log"]))
+            self.assertEqual(Path("/env/Unity"), run.call_args.args[0])
+            run.reset_mock()
+            with mock.patch.dict(os.environ, {"UNITY_EXE": "/env/Unity", "UNITY_PATH": "/alt/Unity"}, clear=False):
+                self.assertEqual(
+                    0,
+                    self.gate.main(
+                        ["--unity", "/pinned/Unity", "--project-path", "project", "--log-file", "unity.log"]
+                    ),
+                )
+            self.assertEqual(Path("/pinned/Unity"), run.call_args.args[0])
 
     def test_main_passes_timeout_to_batch_runner(self) -> None:
         """Forward the command-line timeout to the batch runner."""
@@ -425,6 +500,79 @@ class UnityTestRunnerTests(unittest.TestCase):
         self.assertEqual("NOT_RUN", payload["verdict"])
         self.assertEqual([], payload["residual_processes"])
 
+    def test_import_and_missing_env_preflight_do_not_require_home_directory(self) -> None:
+        """Importing and preflighting the test runner must emit NOT_RUN even if Path.home fails."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            results = root / "results.xml"
+            cleared = {name: "" for name in (*self.runner.REQUIRED_ENVIRONMENT, "UNITY_EXE", "UNITY_PATH")}
+            with mock.patch.object(Path, "home", side_effect=RuntimeError("Could not determine home directory")):
+                reloaded = load_module("unity_test_runner_no_home", UNITY_TEST_RUNNER_PATH)
+                with mock.patch.dict(os.environ, cleared, clear=False):
+                    with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+                        result = reloaded.main(
+                            [
+                                "--project-path",
+                                str(root / "Project"),
+                                "--test-platform",
+                                "EditMode",
+                                "--test-results",
+                                str(results),
+                                "--log-file",
+                                str(root / "unity.log"),
+                            ]
+                        )
+            payload = json.loads(results.with_suffix(".json").read_text(encoding="utf-8"))
+        self.assertEqual(7, result)
+        self.assertEqual("NOT_RUN", payload["verdict"])
+        self.assertEqual(7, payload["exit_code"])
+        self.assertTrue(any("missing environment" in item for item in payload["diagnostics"]))
+        self.assertEqual("NOT_RUN", json.loads(output.getvalue())["verdict"])
+
+    def test_run_returns_not_run_when_tilde_expansion_fails(self) -> None:
+        """Unresolvable ~ Unity paths must return NOT_RUN instead of crashing."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            results = root / "results.xml"
+            environment = {name: "present" for name in self.runner.REQUIRED_ENVIRONMENT}
+            with mock.patch.dict(os.environ, environment, clear=False):
+                with mock.patch.object(Path, "expanduser", side_effect=RuntimeError("Could not determine home directory")):
+                    with mock.patch("sys.stdout", new_callable=io.StringIO):
+                        result = self.runner.run(
+                            Path("~/Unity/Hub/Editor/6000.3.14f1/Editor/Unity"),
+                            root / "Project",
+                            "EditMode",
+                            results,
+                            root / "unity.log",
+                        )
+            payload = json.loads(results.with_suffix(".json").read_text(encoding="utf-8"))
+        self.assertEqual(7, result)
+        self.assertEqual("NOT_RUN", payload["verdict"])
+        self.assertTrue(any("unable to resolve path" in item for item in payload["diagnostics"]))
+
+    def test_main_honors_local_env_override_and_explicit_unity_precedence(self) -> None:
+        """Honor local UNITY_EXE/UNITY_PATH when --unity is omitted, while explicit --unity always wins."""
+        base_args = [
+            "--test-platform",
+            "EditMode",
+            "--test-results",
+            "results.xml",
+            "--log-file",
+            "unity.log",
+        ]
+        with mock.patch.object(self.runner, "run", return_value=0) as run:
+            with mock.patch.dict(os.environ, {"UNITY_EXE": "", "UNITY_PATH": "/alt/Unity"}, clear=False):
+                self.assertEqual(0, self.runner.main(base_args))
+            self.assertEqual(Path("/alt/Unity"), run.call_args.args[0])
+            run.reset_mock()
+            with mock.patch.dict(os.environ, {"UNITY_EXE": "/env/Unity", "UNITY_PATH": "/alt/Unity"}, clear=False):
+                self.assertEqual(0, self.runner.main(base_args))
+            self.assertEqual(Path("/env/Unity"), run.call_args.args[0])
+            run.reset_mock()
+            with mock.patch.dict(os.environ, {"UNITY_EXE": "/env/Unity", "UNITY_PATH": "/alt/Unity"}, clear=False):
+                self.assertEqual(0, self.runner.main(["--unity", "/pinned/Unity", *base_args]))
+            self.assertEqual(Path("/pinned/Unity"), run.call_args.args[0])
+
     def _run_unity(
         self,
         case_result: str,
@@ -535,6 +683,16 @@ class UnityTestRunnerTests(unittest.TestCase):
         self.assertEqual("EditMode", run.call_args.args[2])
         self.assertTrue(run.call_args.args[6])
         self.assertIsNone(run.call_args.args[7])
+
+    def test_unexpected_residuals_accepts_posix_licensing_client_inside_editor(self) -> None:
+        """Allow the POSIX Unity.Licensing.Client inside the Unity Editor directory."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            unity = root / "Unity"
+            client = {"pid": 21, "ppid": 1, "name": "Unity.Licensing.Client", "exe": str(root / "Data/Unity.Licensing.Client")}
+            external = {"pid": 22, "ppid": 1, "name": "Unity.Licensing.Client", "exe": str(root.parent / "Unity.Licensing.Client")}
+            self.assertEqual([], self.runner.unexpected_residuals([client], unity))
+            self.assertEqual([22], self.runner.unexpected_residuals([client, external], unity))
 
     def test_main_forwards_test_category(self) -> None:
         """Forward a Unity test category filter to the runner."""

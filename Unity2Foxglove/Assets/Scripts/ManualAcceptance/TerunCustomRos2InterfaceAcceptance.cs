@@ -53,6 +53,7 @@ namespace Unity2Foxglove.ManualAcceptance
         [Tooltip("The Manager that owns the custom native ROS2 session.")]
         [SerializeField] private FoxgloveManager _manager;
 
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         [Terun(
             NativePublishTopic,
             Mode = TerunFlow.Publish,
@@ -60,16 +61,20 @@ namespace Unity2Foxglove.ManualAcceptance
             {
                 NativeTransportId
             })]
+#endif
         [SerializeField] private SampleCustomState _nativePublish;
 
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         [Terun(
             NativeSubscribeTopic,
             Mode = TerunFlow.Subscribe,
             SubscribeTransportId =
                 NativeTransportId)]
+#endif
         [SerializeField] private SampleCustomState _inputPort;
 
         // The peer protocol explicitly owns the native inbound/output-loop evidence.
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         [Terun(
             NativeBidirectionalTopic,
             Mode = TerunFlow.PublishAndSubscribe,
@@ -79,6 +84,7 @@ namespace Unity2Foxglove.ManualAcceptance
             {
                 NativeTransportId
             })]
+#endif
         [SerializeField] private SampleCustomState _nativeInputWebSocketOutput;
 
         // Keep the declarations source-generator-visible before an add-on is

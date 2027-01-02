@@ -4,6 +4,10 @@
 // Module: ManualAcceptance/Phase179
 // Purpose: Unity-side owned-copy and latest-wins acceptance probe for Terun ROS2 input.
 
+#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))
+#pragma warning disable CS0414 // Inspector diagnostic fields are read only when the Windows native ROS2 runtime compiles.
+#endif
+
 using System;
 using System.Globalization;
 using System.Text;

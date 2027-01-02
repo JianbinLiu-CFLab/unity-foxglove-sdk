@@ -31,6 +31,7 @@ namespace Unity2Foxglove.ManualAcceptance
         public const string KeepLastDepthTopic =
             "/terun/phase184/qos/keep_last_depth";
 
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         [Terun(
             SystemDefaultTopic,
             Mode = TerunFlow.Publish,
@@ -42,8 +43,10 @@ namespace Unity2Foxglove.ManualAcceptance
             Reliability = TerunDeliveryReliability.SystemDefault,
             Durability = TerunDeliveryDurability.SystemDefault,
             History = TerunDeliveryHistory.SystemDefault)]
+#endif
         [SerializeField] private SampleCustomState _qosSystemDefault;
 
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         [Terun(
             KeepAllTopic,
             Mode = TerunFlow.Publish,
@@ -53,8 +56,10 @@ namespace Unity2Foxglove.ManualAcceptance
                 Ros2BridgeTransportProvider.ProviderId
             },
             History = TerunDeliveryHistory.KeepAll)]
+#endif
         [SerializeField] private SampleCustomState _qosKeepAll;
 
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
         [Terun(
             KeepLastDepthTopic,
             Mode = TerunFlow.Publish,
@@ -67,6 +72,7 @@ namespace Unity2Foxglove.ManualAcceptance
             Durability = TerunDeliveryDurability.TransientLocal,
             History = TerunDeliveryHistory.KeepLast,
             Depth = 7)]
+#endif
         [SerializeField] private SampleCustomState _qosKeepLastDepth;
 
         [Header("Read-only QoS Evidence")]

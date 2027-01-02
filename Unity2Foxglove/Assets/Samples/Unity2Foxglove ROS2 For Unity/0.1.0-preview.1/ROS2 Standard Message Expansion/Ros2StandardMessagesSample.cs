@@ -4,6 +4,10 @@
 // Module: Ros2ForUnity.Sample
 // Purpose: Coordinates standard ROS2 message sample publishers.
 
+#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))
+#pragma warning disable CS0414 // Inspector diagnostic fields are read only when the Windows native ROS2 runtime compiles.
+#endif
+
 using System;
 using System.IO;
 using System.Reflection;
@@ -462,11 +466,6 @@ public sealed class Ros2StandardMessagesSample : MonoBehaviour
         nanosec = nanos;
     }
 
-    private static double RealtimeSeconds()
-    {
-        return Time.realtimeSinceStartupAsDouble;
-    }
-
     private void CleanupRuntime()
     {
         var cleanupFailed = false;
@@ -528,6 +527,11 @@ public sealed class Ros2StandardMessagesSample : MonoBehaviour
         Debug.LogWarning(LogPrefix + " cleanup failed for " + resource + ": " + ex.GetType().Name + ": " + ex.Message);
     }
 #endif
+
+    private static double RealtimeSeconds()
+    {
+        return Time.realtimeSinceStartupAsDouble;
+    }
 
     private void LogRuntimeRootOnce()
     {

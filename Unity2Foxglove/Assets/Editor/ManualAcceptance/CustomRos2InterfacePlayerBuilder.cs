@@ -376,11 +376,11 @@ public static class CustomRos2InterfacePlayerBuilder
             },
             subscriptionsEnabled: true,
             TerunRos2TransportProvider.IdValue);
+        EditorUtility.SetDirty(manager);
 #else
         throw new InvalidOperationException(
             "Phase181 requires an active ROS2 For Unity runtime package.");
 #endif
-        EditorUtility.SetDirty(manager);
     }
 
     private static void ConfigureAcceptanceReceiver(

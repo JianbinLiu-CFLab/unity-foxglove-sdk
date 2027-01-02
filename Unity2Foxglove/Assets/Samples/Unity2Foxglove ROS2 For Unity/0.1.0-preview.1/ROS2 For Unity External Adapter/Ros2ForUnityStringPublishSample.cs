@@ -4,6 +4,10 @@
 // Module: Ros2ForUnity.Sample
 // Purpose: ROS2 For Unity bidirectional string topic smoke component.
 
+#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))
+#pragma warning disable CS0414 // Inspector diagnostic fields are read only when the Windows native ROS2 runtime compiles.
+#endif
+
 using Unity2Foxglove.Ros2ForUnity;
 using Unity.FoxgloveSDK.Utilities;
 using UnityEngine;
