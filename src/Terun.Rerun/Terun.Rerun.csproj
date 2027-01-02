@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>Terun.Rerun</AssemblyName>
+    <RootNamespace>Unity.RerunSDK</RootNamespace>
+  </PropertyGroup>
+
+  <Import Project="Terun.Rerun.Sources.props" />
+</Project>
